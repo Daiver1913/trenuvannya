@@ -141,9 +141,11 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .rest{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;width:min(540px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:26px;background:var(--glass2);border:1px solid color-mix(in srgb,var(--hot) 40%,var(--line));backdrop-filter:blur(16px);box-shadow:0 12px 40px rgba(0,0,0,.45)}
 .rest svg{width:70px;height:70px;flex:none}.rest>div{flex:1;min-width:0}.rest .num{font-size:34px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top,0px));z-index:70;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:600}
+.setw{max-width:760px;display:grid;gap:14px;margin-top:14px}
+.setw h3{margin-top:0}
 .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;width:min(520px,calc(100% - 24px));padding:6px;border-radius:24px}
-.tabs nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:7px 4px;border-radius:18px;color:var(--mute)}
+.tabs nav{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:2px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:7px 5px;white-space:nowrap;border-radius:18px;color:var(--mute)}
 .tab svg{width:22px;height:22px}
 .tab[aria-current=true]{color:var(--neo);background:color-mix(in srgb,var(--neo) 12%,transparent)}
 .tab[aria-current=true] svg{filter:drop-shadow(0 0 6px var(--neo))}
@@ -319,7 +321,7 @@ function setHist(a){hist=a.slice().sort((x,y)=>y.finished-x.finished);REC=null;r
 function useLocal(){store='local';DL={save:async({filename,data})=>{const b=new Blob([data],{type:'application/json'});
   try{const f=new File([b],filename,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})&&!S.forceDl){await navigator.share({files:[f],title:filename});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}};
- const h=LS.get('gym2.hist',[]);if(!h.length)loadNote='Історії ще немає. Щоб перенести її: Профіль (кружечок угорі) → Резервна копія → «Відновити з файлу».';setHist(h)}
+ const h=LS.get('gym2.hist',[]);if(!h.length)loadNote='Історії ще немає. Щоб перенести її: вкладка «Налаштування» внизу → Резервна копія → «Відновити з файлу».';setHist(h)}
 async function initStore(){try{const use=window.claude&&window.claude.use;if(!use)return useLocal();
  use('downloads').then(x=>{DL=x}).catch(()=>{});
  const db=await use('db');if(!db)return useLocal();store='db';col=db.collection('workouts');
@@ -362,8 +364,8 @@ function ringSvg(v,max,col){const C=2*Math.PI*26,f=Math.min(1,v/max);return`<svg
 
 /* ---------- views ---------- */
 const S={view:'train',sess:LS.get('gym2.sess',null),open:null,detail:null,back:null,pe:'row'};
-const ICON={train:'<path d="M9 7a3 3 0 0 1 6 0M6.5 10h11l1.2 10H5.3z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',stats:'<path d="M4 20V12M10 20V5M16 20v-8M22 20H2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',hist:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>',lib:'<circle cx="12" cy="5" r="2.5" fill="currentColor"/><path d="M12 8v6m0 0-3 7m3-7 3 7M7 10l5 1 5-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>'};
-const TN={train:'Тренування',stats:'Статистика',hist:'Історія',lib:'Вправи'};
+const ICON={train:'<path d="M9 7a3 3 0 0 1 6 0M6.5 10h11l1.2 10H5.3z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',stats:'<path d="M4 20V12M10 20V5M16 20v-8M22 20H2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',hist:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>',lib:'<circle cx="12" cy="5" r="2.5" fill="currentColor"/><path d="M12 8v6m0 0-3 7m3-7 3 7M7 10l5 1 5-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>',set:'<circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="6.6" stroke="currentColor" stroke-width="2" fill="none"/>'};
+const TN={train:'Тренування',stats:'Статистика',hist:'Історія',lib:'Вправи',set:'Налаштування'};
 function tabs(){$('#tabs').innerHTML=Object.keys(TN).map(k=>`<button class="tab" data-tab="${k}" aria-current="${S.view===k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${TN[k]}</button>`).join('')}
 function vTrain(){const nd=nextDay(),D=DAYS[nd],m=dayMus(nd),v=dayVid(nd),sets=Object.values(D.x).reduce((a,b)=>a+b,0);
  const ws=weekStart(Date.now()),wk=hist.filter(w=>w.finished>=ws),s=wk.filter(strength).length,r=wk.filter(w=>w.run).length,km=wk.reduce((a,w)=>a+(w.run?w.run.km:0),0);
@@ -374,7 +376,7 @@ function vTrain(){const nd=nextDay(),D=DAYS[nd],m=dayMus(nd),v=dayVid(nd),sets=O
  <div class="rings" style="margin-top:14px"><div class="glass ring">${ringSvg(s,pS,'var(--neo)')}<div><div class="tag">Силові цього тижня</div><div class="num">${s}<small class="tag"> / ${pS}</small></div></div></div><div class="glass ring">${ringSvg(r,pR,'var(--neo2)')}<div><div class="tag">Пробіжки${km?' · '+km.toLocaleString('uk-UA')+' км':''}</div><div class="num">${r}<small class="tag"> / ${pR}</small></div></div></div></div></div>
  <div class="side"><div class="top" style="margin-top:0"><div><div class="eyebrow">ОБЕРИ НА СЬОГОДНІ</div><div class="sub" style="margin-top:4px">План не обов'язковий: вправи можна додавати й прибирати.</div></div></div><div class="days">${['A','B','C','R'].filter(k=>k!==nd).sort((a,b)=>lastDay(b)-lastDay(a)).map(day).join('')}</div>
  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="ghost" data-start="F">+ Вільне тренування</button>${S.sess&&S.sess.day!==nd?`<button class="ghost" data-resume>Продовжити незавершене</button>`:''}</div>
- <p class="tag" style="margin-top:12px">${store==='db'?'Історія зберігається у твоєму акаунті Claude.':'Історія зберігається на цьому телефоні. Раз на місяць роби резервну копію в профілі.'} ${loadNote}</p></div></div>`}
+ <p class="tag" style="margin-top:12px">${store==='db'?'Історія зберігається у твоєму акаунті Claude.':'Історія зберігається на цьому телефоні. Раз на місяць роби резервну копію в Налаштуваннях.'} ${loadNote}</p></div></div>`}
 function bars(rows,fmt,cols){const mx=Math.max(1,...rows.map(r=>r.v.reduce((a,b)=>a+b,0)));
  return`<div class="bars">${rows.map(r=>{const tot=r.v.reduce((a,b)=>a+b,0);return`<div class="r"><span>${r.l}</span><div class="t"><div style="display:flex;width:${Math.max(1.5,tot/mx*100)}%">${r.v.map((v,i)=>`<i style="width:${tot?v/tot*100:0}%;background:${cols[i]};box-shadow:0 0 10px ${cols[i]}"></i>`).join('')}</div></div><span>${fmt(r)}</span></div>`}).join('')}</div>`}
 function progData(e){const pts=hist.slice().reverse().map(w=>{const x=(w.ex||[]).find(z=>z.id===e);if(!x)return null;const ok=x.sets.filter(s=>!s.bad);if(!ok.length)return null;return{t:w.finished,v:exVol(x),r:ok.reduce((a,s)=>a+s.r,0)}}).filter(Boolean);
@@ -438,7 +440,7 @@ function vHist(){if(!hist.length)return`<div class="top"><div><div class="eyebro
 function vLib(){const card=e=>`<button class="glass card" data-info="${e}"><div class="thumb">${VID[e]?`<video src="${VID[e]}" autoplay loop muted playsinline preload="metadata"></video>`:anatomy(EX[e].pr,EX[e].se,'front')}</div><b>${EX[e].n}</b>${mchips(EX[e].pr,[],3)}</button>`;
  const cur=Object.keys(EX).filter(e=>!EX[e].old),old=Object.keys(EX).filter(e=>EX[e].old);
  return`<div class="top"><div><div class="eyebrow">ВПРАВИ</div><h1>Бібліотека</h1><div class="sub">${Object.keys(VID).filter(k=>VID[k]).length} з ${cur.length} уже з відео. Решта поки з неоновою схемою м'язів.</div></div></div><h3>Мої вправи</h3><div class="lib">${cur.map(card).join('')}</div><h3 style="margin-top:22px">З історії</h3><div class="lib">${old.map(card).join('')}</div>`}
-function render(){tabs();$('#app').innerHTML={train:vTrain,stats:vStats,hist:vHist,lib:vLib}[S.view]();if(S.view==='stats')requestAnimationFrame(drawProg);if(S.view==='train')calSync()}
+function render(){tabs();$('#app').innerHTML={train:vTrain,stats:vStats,hist:vHist,lib:vLib,set:vSet}[S.view]();if(S.view==='stats')requestAnimationFrame(drawProg);if(S.view==='train')calSync()}
 
 /* ---------- detail ---------- */
 function renderDetail(){const e=S.detail,E=EX[e],b=best(e),cnt=hist.filter(w=>(w.ex||[]).some(x=>x.id===e)||(e==='run'&&w.run)).length,sh=$('#sheet');sh.hidden=false;
@@ -488,16 +490,20 @@ function renderProf(soft){const sh=$('#sheet');if(soft&&sh.contains(document.act
  :`<div class="frow" style="margin-top:10px"><label class="fl">Дистанція, км<input id="g_km" inputmode="decimal" value="${P.plan.km}"></label><label class="fl">Час, хв<input id="g_min" inputmode="decimal" value="55"></label></div>`}
  <div style="margin-top:10px"><button class="ghost" data-gadd>+ Додати ціль</button></div></div>
  <div class="glass pad"><h3>Досягнення</h3><div class="tag" style="margin:-4px 0 10px">Відкрито ${bd.filter(b=>b[0]).length} з ${bd.length}</div><div class="badges">${bd.map(b=>`<div class="bdg ${b[0]?'on':''}"><b>${b[0]?'':'🔒 '}${b[1]}</b>${b[2]}</div>`).join('')}</div></div>
- <div class="glass pad"><h3>Налаштування</h3><div class="tag">Відпочинок між підходами за замовчуванням</div><div class="seg" style="margin:8px 0 14px">${[60,90,120,150,180].map(v=>`<button data-restdef="${v}" aria-pressed="${+P.rest===v}">${v} с</button>`).join('')}</div>
- <div class="tag">Як швидко відновлюються м'язи (впливає на відсотки готовності)</div><div class="seg" style="margin-top:8px">${[['Швидко',.8],['Звичайно',1],['Повільно',1.25]].map(([l,v])=>`<button data-recov="${v}" aria-pressed="${+P.recov===v}">${l}</button>`).join('')}</div></div>
+ </div>`;sh.scrollTop=y}
+function vSet(){return`<div class="topbar"><div><div class="eyebrow">ЗАСТОСУНОК</div><h1 style="font-size:26px;margin-top:2px">Налаштування</h1></div></div><div class="setw">
+ <div class="glass pad"><h3>Тренування</h3><div class="tag">Відпочинок між підходами за замовчуванням</div><div class="seg" style="margin:8px 0 14px">${[60,90,120,150,180].map(v=>`<button data-restdef="${v}" aria-pressed="${+PROF.rest===v}">${v} с</button>`).join('')}</div>
+ <div class="tag">Як швидко відновлюються м'язи (впливає на відсотки готовності)</div><div class="seg" style="margin-top:8px">${[['Швидко',.8],['Звичайно',1],['Повільно',1.25]].map(([l,v])=>`<button data-recov="${v}" aria-pressed="${+PROF.recov===v}">${l}</button>`).join('')}</div></div>
  <div class="glass pad"><h3>Резервна копія</h3><div class="tag" style="margin:-4px 0 10px">Уся історія (${hist.length} тренувань) і профіль в одному файлі. Зберігай його раз на місяць.</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap">${DL?'<button class="ghost" data-backup>⤓ Зберегти копію</button>':'<span class="tag">Збереження файлу тут недоступне.</span>'}<label class="ghost" style="cursor:pointer">⤒ Відновити з файлу<input type="file" id="restore" accept=".json,application/json" hidden></label></div>
  ${S.restore?`<div class="warn r1" style="margin-top:12px">У файлі ${S.restore.workouts.length} тренувань${S.restore.profile?' і профіль':''}. Тренування з тими самими датами буде перезаписано, решта лишиться.<div style="margin-top:10px;display:flex;gap:8px"><button class="ghost" data-restorego>Відновити</button><button class="ghost" data-restorecancel>Скасувати</button></div></div>`:''}</div>
- </div>`;sh.scrollTop=y}
+ <div class="glass pad"><h3>Про застосунок</h3><div class="tag">${store==='db'?'Історія зберігається у твоєму акаунті Claude.':'Історія зберігається на цьому телефоні. Раз на місяць роби резервну копію в Налаштуваннях.'} Записано тренувань: <b>${hist.length}</b>.</div></div>
+ </div>`}
 /* ---------- session ---------- */
 function setsFor(e,n){const l=lastSets(e),o=optsFor(e);return[...Array(n||(l&&l.length?l.length:3))].map((_,i)=>{const s=l&&l.length?(l[i]||l[l.length-1]):null;const m=s&&(s.k?o.find(x=>x.k===s.k):o.find(x=>x.w===s.w));return{w:s?s.w:o[0].w,k:s?(s.k||(m?m.k:String(s.w))):o[0].k,r:s?s.r:10,done:false}})}
 function newSess(d){if(d==='R')return{day:'R',started:Date.now(),run:{km:'',min:'',hr:''}};const x=d==='F'?{}:DAYS[d].x;return{day:d,started:Date.now(),idx:0,ex:Object.entries(x).map(([e,n])=>({id:e,sets:setsFor(e,n)}))}}
 const saveSess=()=>LS.set('gym2.sess',S.sess);
+const reSet=()=>S.open==='prof'?renderProf(true):render();
 function renderSession(){const s=S.sess,sh=$('#sheet');sh.hidden=false;const title=s.day==='F'?'Вільне тренування':DAYS[s.day].n;
  if(s.day==='R'){const km=parseFloat(String(s.run.km).replace(',','.'))||0,sec=(parseFloat(String(s.run.min).replace(',','.'))||0)*60;
   sh.innerHTML=`<div class="wrap" style="max-width:680px"><div class="bar"><button class="ghost" data-pause>‹ Згорнути</button><div class="grow"></div><button class="ghost" data-cancel>Скасувати</button></div><div class="eyebrow">ПРОБІЖКА</div><h1>Біг</h1><p class="sub">Перепиши з годинника після пробіжки.</p>
@@ -551,11 +557,11 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
   else{const r=parseInt($('#g_r').value);if(!(r>0)){toast('Введи кількість повторів');return}g={t:'ex',e:$('#g_e').value,w:+$('#g_w').value,r}}
   g.id='g'+Date.now();PROF.goals=[...(PROF.goals||[]),g];saveProf(1);renderProf()}
  else if(d.gdel){if(b.dataset.armed){PROF.goals=(PROF.goals||[]).filter(g=>g.id!==d.gdel);saveProf(1);renderProf()}else{b.dataset.armed=1;b.textContent='Видалити?'}}
- else if(d.restdef){PROF.rest=+d.restdef;saveProf();renderProf()}
- else if(d.recov){PROF.recov=+d.recov;saveProf();renderProf()}
+ else if(d.restdef){PROF.rest=+d.restdef;saveProf();reSet()}
+ else if(d.recov){PROF.recov=+d.recov;REC=null;saveProf();reSet()}
  else if(d.backup!==undefined){if(!DL)return;try{await DL.save({filename:'trenuvannya-kopiya-'+dk(Date.now())+'.json',data:JSON.stringify({app:'trenuvannya',v:1,saved:Date.now(),profile:PROF,workouts:hist},null,1)})}catch(e){if(e&&e.code!=='declined')toast('Не вдалося зберегти файл')}}
- else if(d.restorecancel!==undefined){S.restore=null;renderProf()}
- else if(d.restorego!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Відновлюю…';let ok=0;if(store==='local'){const m=new Map(LS.get('gym2.hist',[]).map(w=>[w.id,w]));R.workouts.forEach(w=>m.set(w.id,w));const a=[...m.values()];LS.set('gym2.hist',a);loadNote='';setHist(a);ok=R.workouts.length}else for(const w of R.workouts){if(await saveW(w))ok++}if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}toast('Відновлено тренувань: '+ok);renderProf()}
+ else if(d.restorecancel!==undefined){S.restore=null;reSet()}
+ else if(d.restorego!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Відновлюю…';let ok=0;if(store==='local'){const m=new Map(LS.get('gym2.hist',[]).map(w=>[w.id,w]));R.workouts.forEach(w=>m.set(w.id,w));const a=[...m.values()];LS.set('gym2.hist',a);loadNote='';setHist(a);ok=R.workouts.length}else for(const w of R.workouts){if(await saveW(w))ok++}if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}toast('Відновлено тренувань: '+ok);reSet()}
  else if(d.info){S.back=S.open;S.open='detail';S.detail=d.info;renderDetail();$('#sheet').scrollTo(0,0)}
  else if(d.start){if(!s||s.day!==d.start){if(s&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершене тренування. Натисни ще раз, щоб почати нове');return}S.sess=newSess(d.start);saveSess()}S.open='sess';renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.resume!==undefined){S.open='sess';renderSession()}
@@ -581,7 +587,7 @@ document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='pe'){S.pe=t
  if(t.dataset.pf){setTimeout(()=>renderProf(true),0);return}
  if(t.id==='restore'&&t.files&&t.files[0]){const f=t.files[0];f.text().then(x=>{let j;try{j=JSON.parse(x)}catch(e){toast('Це не файл копії');return}
   const ws=(Array.isArray(j)?j:j.workouts||[]).filter(w=>w&&typeof w.id==='string'&&/^[\w-]{1,60}$/.test(w.id)&&typeof w.finished==='number');if(!ws.length){toast('У файлі немає тренувань');return}
-  S.restore={workouts:ws,profile:j.profile&&typeof j.profile==='object'?j.profile:null};renderProf()});return}
+  S.restore={workouts:ws,profile:j.profile&&typeof j.profile==='object'?j.profile:null};reSet()});return}
  if(t.dataset.w!==undefined&&S.sess){const[w,k]=t.value.split('|');const z=S.sess.ex[S.sess.idx].sets[+t.dataset.w];z.w=+w;z.k=k;saveSess();const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y}});
 document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.pf){PROF[t.dataset.pf]=t.value.slice(0,60);saveProf();return}if(!s)return;
  if(t.dataset.r!==undefined){s.ex[s.idx].sets[+t.dataset.r].r=t.value;saveSess()}

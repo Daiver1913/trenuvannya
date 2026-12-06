@@ -101,7 +101,7 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 /* library */
 .lib{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 .card{text-align:left;padding:8px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
-.card .thumb{border-radius:18px;overflow:hidden;aspect-ratio:1.25/1;display:grid;place-items:center;background:radial-gradient(70% 70% at 50% 40%,light-dark(#ffffff,#123247),light-dark(#d9e3ea,#071017))}
+.card .thumb{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:1.25/1;display:grid;place-items:center;background:radial-gradient(70% 70% at 50% 40%,light-dark(#ffffff,#123247),light-dark(#d9e3ea,#071017))}
 .card .thumb svg{height:92%}
 .card .thumb video{width:100%;height:100%;object-fit:cover}
 .card b{font-size:14px;line-height:1.3;padding:0 4px}
@@ -119,6 +119,9 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .afig .op path{fill:none;stroke:#8ff6ff;stroke-width:2.4;stroke-linejoin:round}
 .afig .os path{fill:none;stroke:#6eeaff;stroke-width:1.3;stroke-opacity:.6;stroke-linejoin:round}
 .afig{display:block;max-width:100%}
+.nov{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;background:radial-gradient(60% 70% at 50% 45%,#123247,#071017 75%);color:#2de2ff}
+.nov i{display:block;width:clamp(30px,22%,64px);opacity:.75}.nov i svg{width:100%!important;height:auto!important;display:block}
+.nov span{font-size:13px;color:#9fb5c4;text-align:center;padding:0 10px}
 .media .lab{position:absolute;left:14px;bottom:12px;font-size:12px;color:#9fb5c4}
 .bar{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
 .bar .grow{flex:1}
@@ -326,8 +329,9 @@ function anatomy(pr,se,view){if(view!=='f'&&view!=='b')view=figView(pr,se);const
 <image href="${src}" width="460" height="1060" class="${any?'dim':''}"/>${lay(1,'hot1')}${lay(2,'hot2')}<g filter="url(#${id}g)"><g class="os">${ol[1]}</g><g class="op">${ol[2]}</g></g></svg>`}
 const dayMus=d=>{const p=new Set(),s=new Set();Object.keys(DAYS[d].x).forEach(e=>{EX[e].pr.forEach(m=>p.add(m));EX[e].se.forEach(m=>s.add(m))});if(d==='R'){EX.run.pr.forEach(m=>p.add(m));EX.run.se.forEach(m=>s.add(m))}return{pr:[...p],se:[...s].filter(m=>!p.has(m))}};
 const mchips=(pr,se,max)=>`<div class="mchips">${pr.slice(0,max||9).map(m=>`<span class="mc p">${MN[m]}</span>`).join('')}${se.slice(0,max?Math.max(0,max-pr.length):9).map(m=>`<span class="mc">${MN[m]}</span>`).join('')}</div>`;
+function noVid(e,t){const q=EQN[(EX[e]||{}).eq]||EQN.kb;return`<div class="nov"><i>${q[1]}</i>${t?`<span>${t}</span>`:''}</div>`}
 function media(e){const v=VID[e];if(v)return`<div class="media"><video src="${v}" autoplay loop muted playsinline preload="auto"></video></div>`;
- return`<div class="media"><div class="art">${anatomy(EX[e].pr,EX[e].se,EX[e].v)}</div><span class="lab">Відео ще немає · світяться робочі м'язи</span></div>`}
+ return`<div class="media">${noVid(e,'Відео як виконувати — скоро')}</div>`}
 
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
@@ -403,7 +407,7 @@ function vTrain(){const nd=nextDay(),D=DAYS[nd],m=dayMus(nd),v=dayVid(nd),sets=O
  const bkDue=PROF.bkr!=='off'&&hist.length>0&&Date.now()>(PROF.bkNext||(PROF.bk?PROF.bk+30*864e5:0)),bkDays=PROF.bk?Math.floor((Date.now()-PROF.bk)/864e5):0;
  const bkBan=bkDue&&DL?`<div class="glass pad bkban"><div><b>Час зробити резервну копію</b><div class="tag">${PROF.bk?'Остання копія '+bkDays+' дн. тому.':'Копії ще не було.'} ${hist.length} тренувань зараз лише тут.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" data-backup>⤓ Зберегти копію</button><button class="ghost" data-bklater>Пізніше</button></div></div>`:'';
  const ini=(PROF.name||'').trim().split(/\s+/).filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase()||'Я',pS=+PROF.plan.s||3,pR=+PROF.plan.r||2;
- return`<div class="topbar"><div><div class="eyebrow">ТРЕНУВАННЯ</div><h1 style="font-size:26px;margin-top:2px">${PROF.name?'Привіт, '+esc(PROF.name.trim().split(/\s+/)[0]):'Привіт!'}</h1></div><div style="display:flex;gap:10px"><button class="ava calb" data-calopen aria-label="Календар тренувань"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><text x="12" y="18.2" text-anchor="middle" font-family="Oswald,sans-serif" font-size="7.5" fill="currentColor" stroke="none">${new Date().getDate()}</text></svg></button><button class="ava" data-prof aria-label="Мій профіль">${esc(ini)}</button></div></div>${bkBan}<div class="layout"><div><div class="hero">${v?`<video src="${VID[v]}" autoplay loop muted playsinline></video>`:`<div class="art">${anatomy(m.pr,m.se)}</div>`}<div class="in"><div class="eyebrow">НАСТУПНЕ ТРЕНУВАННЯ</div><h1>${D.n}</h1><div class="meta"><span><b>${Object.keys(D.x).length}</b>вправ</span><span><b>${sets}</b>підходів</span><span>востаннє <b style="font-size:18px">${lastDay(nd)?ago(lastDay(nd)):'—'}</b></span></div>${rchips(dayPr(nd))}${rbar(dayRead(nd))}<div style="margin-top:16px"><button class="neo-btn" data-start="${nd}">${S.sess&&S.sess.day===nd?'ПРОДОВЖИТИ':'ПОЧАТИ'} ›</button></div></div></div>
+ return`<div class="topbar"><div><div class="eyebrow">ТРЕНУВАННЯ</div><h1 style="font-size:26px;margin-top:2px">${PROF.name?'Привіт, '+esc(PROF.name.trim().split(/\s+/)[0]):'Привіт!'}</h1></div><div style="display:flex;gap:10px"><button class="ava calb" data-calopen aria-label="Календар тренувань"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><text x="12" y="18.2" text-anchor="middle" font-family="Oswald,sans-serif" font-size="7.5" fill="currentColor" stroke="none">${new Date().getDate()}</text></svg></button><button class="ava" data-prof aria-label="Мій профіль">${esc(ini)}</button></div></div>${bkBan}<div class="layout"><div><div class="hero">${v?`<video src="${VID[v]}" autoplay loop muted playsinline></video>`:`<div class="art"></div>`}<div class="in"><div class="eyebrow">НАСТУПНЕ ТРЕНУВАННЯ</div><h1>${D.n}</h1><div class="meta"><span><b>${Object.keys(D.x).length}</b>вправ</span><span><b>${sets}</b>підходів</span><span>востаннє <b style="font-size:18px">${lastDay(nd)?ago(lastDay(nd)):'—'}</b></span></div>${rchips(dayPr(nd))}${rbar(dayRead(nd))}<div style="margin-top:16px"><button class="neo-btn" data-start="${nd}">${S.sess&&S.sess.day===nd?'ПРОДОВЖИТИ':'ПОЧАТИ'} ›</button></div></div></div>
  <div class="rings" style="margin-top:14px"><div class="glass ring">${ringSvg(s,pS,'var(--neo)')}<div><div class="tag">Силові цього тижня</div><div class="num">${s}<small class="tag"> / ${pS}</small></div></div></div><div class="glass ring">${ringSvg(r,pR,'var(--neo2)')}<div><div class="tag">Пробіжки${km?' · '+km.toLocaleString('uk-UA')+' км':''}</div><div class="num">${r}<small class="tag"> / ${pR}</small></div></div></div></div></div>
  <div class="side"><div class="top" style="margin-top:0"><div><div class="eyebrow">ОБЕРИ НА СЬОГОДНІ</div><div class="sub" style="margin-top:4px">План не обов'язковий: вправи можна додавати й прибирати.</div></div></div><div class="days">${['A','B','C','R'].filter(k=>k!==nd).sort((a,b)=>lastDay(b)-lastDay(a)).map(day).join('')}</div>
  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="ghost" data-start="F">+ Вільне тренування</button>${S.sess&&S.sess.day!==nd?`<button class="ghost" data-resume>Продовжити незавершене</button>`:''}</div>
@@ -468,15 +472,15 @@ const hrow=(w,op)=>`<details class="hrow" ${op?'open':''}><summary><div class="h
  ${w.src==='lyfta'?'':`<div style="margin-top:10px"><button class="ghost" data-del="${esc(w.id)}">Видалити</button></div>`}</details>`;
 function vHist(){if(!hist.length)return`<div class="top"><div><div class="eyebrow">ІСТОРІЯ</div><h1>Поки порожньо</h1><div class="sub">${loadNote}</div></div></div>`;
  return`<div class="top"><div><div class="eyebrow">ІСТОРІЯ</div><h1>${hist.length} тренувань</h1><div class="sub">Календар — на головній, у вкладці «Тренування».</div></div></div><div class="glass">${hist.slice(0,S.hn||120).map(w=>hrow(w,false)).join('')}</div>${hist.length>(S.hn||120)?`<div style="margin-top:12px"><button class="ghost" data-hmore>Показати старіші (ще ${hist.length-(S.hn||120)})</button></div>`:''}`}
-function vLib(){const card=e=>`<button class="glass card" data-info="${e}"><div class="thumb">${VID[e]?`<video src="${VID[e]}" autoplay loop muted playsinline preload="metadata"></video>`:anatomy(EX[e].pr,EX[e].se,EX[e].v)}</div><b>${EX[e].n}</b>${mchips(EX[e].pr,[],3)}</button>`;
+function vLib(){const card=e=>`<button class="glass card" data-info="${e}"><div class="thumb">${VID[e]?`<video src="${VID[e]}" autoplay loop muted playsinline preload="metadata"></video>`:noVid(e,'Відео скоро')}</div><b>${EX[e].n}</b>${mchips(EX[e].pr,[],3)}</button>`;
  const cur=Object.keys(EX).filter(e=>!EX[e].old),old=Object.keys(EX).filter(e=>EX[e].old);
- return`<div class="top"><div><div class="eyebrow">ВПРАВИ</div><h1>Бібліотека</h1><div class="sub">${Object.keys(VID).filter(k=>VID[k]).length} з ${cur.length} уже з відео. Решта поки з неоновою схемою м'язів.</div></div></div><h3>Мої вправи</h3><div class="lib">${cur.map(card).join('')}</div><h3 style="margin-top:22px">З історії</h3><div class="lib">${old.map(card).join('')}</div>`}
+ return`<div class="top"><div><div class="eyebrow">ВПРАВИ</div><h1>Бібліотека</h1><div class="sub">${Object.keys(VID).filter(k=>VID[k]).length} з ${cur.length} уже з відео. Решту відео додаємо по одному.</div></div></div><h3>Мої вправи</h3><div class="lib">${cur.map(card).join('')}</div><h3 style="margin-top:22px">З історії</h3><div class="lib">${old.map(card).join('')}</div>`}
 function render(){applyLook();wakeSync();tabs();$('#app').innerHTML={train:vTrain,stats:vStats,hist:vHist,lib:vLib,set:vSet}[S.view]();if(S.view==='stats')requestAnimationFrame(drawProg);if(S.view==='train')calSync()}
 
 /* ---------- detail ---------- */
 function renderDetail(){const e=S.detail,E=EX[e],b=best(e),cnt=hist.filter(w=>(w.ex||[]).some(x=>x.id===e)||(e==='run'&&w.run)).length,sh=$('#sheet');sh.hidden=false;
  sh.innerHTML=`<div class="wrap"><div class="bar"><button class="ghost" data-close>‹ Назад</button></div><div class="layout"><div>${media(e)}</div><div class="glass pad"><div class="eyebrow">ВПРАВА</div><h1 style="font-size:clamp(28px,5vw,40px);margin:4px 0 8px">${E.n}</h1>${eqb(e)}
- <div style="display:flex;gap:14px;align-items:center;margin-top:14px"><div style="width:104px;flex:none">${anatomy(E.pr,E.se,E.v)}</div><div><div class="tag">Світиться — основні, приглушено — допоміжні</div>${mchips(E.pr,E.se)}</div></div>
+ <div style="margin-top:14px"><div class="tag">Яскраві — основні м'язи, приглушені — допоміжні</div>${mchips(E.pr,E.se)}</div>
  ${E.h&&E.h[0]?`<h3 style="margin-top:18px">Як виконую</h3><p style="margin:0"><b>Початок:</b> ${E.h[0]}</p>${E.h[1]?`<p style="margin:6px 0 0"><b>Кінець:</b> ${E.h[1]}</p>`:''}`:''}
  <h3 style="margin-top:18px">Моя статистика</h3><p style="margin:0">Тренувань з цією вправою: <b>${cnt}</b>${b?`<br>Найкращий підхід за пів року: <b style="color:var(--hot)">${esc(b.lbl)}${b.w?' кг':''} × ${b.r}</b> (${fmtD(b.t)})`:''}</p></div></div></div>`}
 
@@ -601,7 +605,7 @@ function renderSession(){const s=S.sess,sh=$('#sheet');sh.hidden=false;wakeSync(
  <div style="margin-top:16px"><button class="neo-btn" data-finish>${done===all?'ЗАВЕРШИТИ ТРЕНУВАННЯ':`ЗАВЕРШИТИ · ${done}/${all}`}</button></div></div></div>`:`<div class="glass empty">Додай вправу кнопкою «+ Вправа».</div>`}
  <div id="picker" hidden></div></div>`;clock()}
 function picker(){const p=$('#picker'),have=new Set(S.sess.ex.map(z=>z.id));p.hidden=false;
- p.innerHTML=`<div class="glass pad" style="margin-top:16px"><div class="hs"><h2>Додати вправу</h2><button class="ghost" data-pclose>Закрити</button></div><div class="lib" style="margin-top:12px">${Object.keys(EX).filter(e=>e!=='run'&&!have.has(e)).map(e=>`<button class="glass card" data-pick="${e}"><div class="thumb" style="aspect-ratio:1.6/1">${anatomy(EX[e].pr,EX[e].se,EX[e].v)}</div><b>${EX[e].n}</b></button>`).join('')}</div></div>`;p.scrollIntoView({behavior:'smooth'})}
+ p.innerHTML=`<div class="glass pad" style="margin-top:16px"><div class="hs"><h2>Додати вправу</h2><button class="ghost" data-pclose>Закрити</button></div><div class="lib" style="margin-top:12px">${Object.keys(EX).filter(e=>e!=='run'&&!have.has(e)).map(e=>`<button class="glass card" data-pick="${e}"><div class="thumb" style="aspect-ratio:1.6/1">${VID[e]?`<video src="${VID[e]}" autoplay loop muted playsinline preload="metadata"></video>`:noVid(e)}</div><b>${EX[e].n}</b></button>`).join('')}</div></div>`;p.scrollIntoView({behavior:'smooth'})}
 function clock(){const c=$('#clock');if(c&&S.sess)c.textContent=fmtT((Date.now()-S.sess.started)/1000)}
 setInterval(clock,1000);
 let rest=null,restT=null;

@@ -109,3 +109,48 @@ test('контраст кольорів у темній і світлій тем
   assert.deepEqual(problems, []);
   await ctx.close();
 });
+
+// Панель відпочинку: час і кнопки не налазять одне на одне; внизу під системними кнопками не просвічує вміст
+for (const width of [360, 412]) for (const fs of ['n', 'l']) {
+  test(`панель відпочинку ${width} px, шрифт ${fs === 'l' ? 'великий' : 'звичайний'}: без накладок, низ екрана закритий`, async () => {
+    const { page, errors, ctx } = await openApp(browser, srv.url, { file: 'www/index.html', width, init: [PHONE, [SA.top, 48]],
+      profile: { name: 'Тест', bkr: 'off', fs, rest: 90 } });
+    await page.setViewportSize({ width, height: 760 });
+    await page.locator('.hero [data-start]').click();
+    await page.locator('#sheet [data-tick="0"]').click();
+    await page.waitForSelector('#rest:not([hidden])');
+    // підкладки не ловлять дотики (pointer-events:none); для перевірки «що видно» робимо їх видимими для elementFromPoint
+    await page.addStyleTag({ content: '.tabs::before,.nbar,.sbar{pointer-events:auto!important}' });
+    const problems = [];
+    const check = async where => {
+      const r = await page.evaluate(() => {
+        const box = e => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+        const rg = n => { const x = document.createRange(); x.selectNodeContents(n); return x.getBoundingClientRect(); };
+        const rest = document.getElementById('rest'), parts = [];
+        const tw = document.createTreeWalker(rest, NodeFilter.SHOW_TEXT);
+        for (let n; (n = tw.nextNode());) if (n.textContent.trim() && !n.parentElement.closest('button')) parts.push([n.textContent.trim(), rg(n)]);
+        rest.querySelectorAll('button').forEach(b => parts.push([b.innerText.trim(), box(b)]));
+        const over = [];
+        for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) if (hit(parts[i][1], parts[j][1])) over.push(`«${parts[i][0]}» на «${parts[j][0]}»`);
+        const R = box(rest); if (R.right > innerWidth || R.left < 0) over.push('панель ширша за екран');
+        // що видно під системними кнопками й між панеллю та низом екрана
+        const seen = [];
+        for (const y of [innerHeight - 2, innerHeight - 24, innerHeight - 46, R.bottom + 4]) for (const x of [30, innerWidth / 2, innerWidth - 30]) {
+          const e = document.elementFromPoint(x, y);
+          if (e && (e.closest('#app') || e.closest('#sheet'))) seen.push(`${Math.round(y)}: ${e.tagName.toLowerCase()} «${(e.innerText || '').trim().slice(0, 20)}»`);
+        }
+        return { over, seen };
+      });
+      if (r.over.length) problems.push(`${where}: накладка ${r.over.join(', ')}`);
+      if (r.seen.length) problems.push(`${where}: внизу просвічує ${r.seen.slice(0, 3).join('; ')}`);
+    };
+    await check('тренування');
+    await page.locator('#sheet [data-pause]').first().click();
+    await page.waitForTimeout(150);
+    await page.evaluate(() => scrollTo(0, 600));
+    await check('головна');
+    assert.deepEqual(problems, []);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}

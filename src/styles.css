@@ -170,7 +170,8 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .field{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}
 .field input{font-family:Oswald,sans-serif;font-size:30px;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:var(--glass2);color:var(--ink);width:100%}
 .rest{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--sa-bottom));z-index:60;width:min(540px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:26px;background:var(--glass2);border:1px solid color-mix(in srgb,var(--hot) 40%,var(--line));backdrop-filter:blur(16px);box-shadow:0 12px 40px rgba(0,0,0,.45)}
-.rest svg{width:70px;height:70px;flex:none}.rest>div{flex:1;min-width:0}.rest .num{font-size:34px}
+.rest .rring{position:relative;width:70px;height:70px;flex:none}.rest svg{width:70px;height:70px;display:block}.rest .rring .num{position:absolute;inset:0;display:grid;place-items:center;font-size:21px}
+.rest .rctl{flex:1;min-width:0}.rest .rbtn{display:flex;gap:8px;margin-top:6px}.rest .rbtn button{flex:1;min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + var(--sa-top));z-index:70;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:600}
 .big #app,.big #sheet{zoom:1.12}
 .bkban{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 14px;border-color:color-mix(in srgb,var(--amb) 55%,transparent)}
@@ -268,6 +269,10 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 .mrow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:baseline;font-size:12.5px;margin:7px 0}.mrow .t{grid-column:1/-1;height:7px;border-radius:4px;background:var(--line);overflow:hidden}.mrow .t i{display:block;height:100%;background:var(--hot);box-shadow:0 0 8px var(--hot)}.mrow small{color:var(--mute);white-space:nowrap}
 .cmp{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px}
 /* під нижньою панеллю нічого не просвічує: тло від краю екрана до верху панелі */
-.tabs::before{content:"";position:absolute;z-index:-1;left:calc(50% - 50vw);width:100vw;top:-18px;bottom:calc(-12px - var(--sa-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 18px);pointer-events:none}
+.tabs::before{content:"";position:absolute;z-index:-1;left:calc(50% - 50vw);width:100vw;top:-18px;bottom:calc(-112px - var(--sa-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 18px);pointer-events:none}
 /* під рядком годинника вміст не просвічує, коли гортаєш */
+/* смужка під системними кнопками (◁ ○ ☰ або жест): вміст під ними не просвічує; поки йде відпочинок — і під панеллю відпочинку.
+   Виходить за край екрана на 100px: деякі телефони округлюють висоту смуги, і внизу лишалась щілина */
+.nbar{position:fixed;left:0;right:0;bottom:-100px;height:calc(100px + var(--sa-bottom));background:var(--bg);z-index:50;pointer-events:none}
+.resting .nbar{height:calc(100px + var(--sa-bottom) + 64px);background:linear-gradient(to bottom,transparent,var(--bg) 18px)}
 .sbar{position:fixed;top:0;left:0;right:0;height:var(--sa-top);background:var(--bg);z-index:65;pointer-events:none}

@@ -29,9 +29,9 @@ function clock(){const c=$('#clock');if(c&&S.sess)c.textContent=fmtT((Date.now()
 setInterval(clock,1000);
 let rest=null,restT=null;
 function startRest(sec){audioOn();rest={end:Date.now()+sec*1000,total:sec};clearInterval(restT);restT=setInterval(drawRest,250);drawRest()}
-function drawRest(){const el=$('#rest');if(!rest){el.hidden=true;return}const ms=rest.end-Date.now(),left=Math.max(0,Math.ceil(ms/1000));
- if(ms<=0){rest=null;clearInterval(restT);el.hidden=true;restSignal();return}
- const C=2*Math.PI*29,f=ms/(rest.total*1000);el.hidden=false;el.innerHTML=`<svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="29" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="35" cy="35" r="29" fill="none" stroke="var(--hot)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 35 35)" style="filter:drop-shadow(0 0 5px var(--hot))"/></svg><div><div class="tag">Відпочинок</div><div class="num">${fmtT(left)}</div></div><button class="ghost" data-rest="-15">−15</button><button class="ghost" data-rest="15">+15</button><button class="ghost" data-rest="0">Далі</button>`}
+function drawRest(){const el=$('#rest');if(!rest){el.hidden=true;document.body.classList.remove('resting');return}const ms=rest.end-Date.now(),left=Math.max(0,Math.ceil(ms/1000));
+ if(ms<=0){rest=null;clearInterval(restT);el.hidden=true;document.body.classList.remove('resting');restSignal();return}
+ const C=2*Math.PI*29,f=ms/(rest.total*1000);el.hidden=false;el.innerHTML=`<div class="rring"><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="29" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="35" cy="35" r="29" fill="none" stroke="var(--hot)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 35 35)" style="filter:drop-shadow(0 0 5px var(--hot))"/></svg><b class="num">${fmtT(left)}</b></div><div class="rctl"><div class="tag">Відпочинок</div><div class="rbtn"><button class="ghost" data-rest="-15">−15</button><button class="ghost" data-rest="15">+15</button><button class="ghost" data-rest="0">Далі</button></div></div>`;document.body.classList.toggle('resting',!el.hidden)}
 async function finish(){const s=S.sess,fin=Date.now();let w;
  if(s.day==='R'){const km=parseFloat(String(s.run.km).replace(',','.'))||0,min=parseFloat(String(s.run.min).replace(',','.'))||0;if(!km||!min){toast('Введи дистанцію й час');return}
   const D0=s.run.dt||dk(fin),sec0=Math.round(min*60);let st,f2;

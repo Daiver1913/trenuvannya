@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MfT35gfs7AxkpFcm9IjuQ/ws9NPQbtpzDDO9FXnf4ZI=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xBwiK935A31X6jkIf7y3en+bRbfZnJvzvAOZuaRt8Ug=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -178,7 +178,8 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .field{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}
 .field input{font-family:Oswald,sans-serif;font-size:30px;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:var(--glass2);color:var(--ink);width:100%}
 .rest{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--sa-bottom));z-index:60;width:min(540px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:26px;background:var(--glass2);border:1px solid color-mix(in srgb,var(--hot) 40%,var(--line));backdrop-filter:blur(16px);box-shadow:0 12px 40px rgba(0,0,0,.45)}
-.rest svg{width:70px;height:70px;flex:none}.rest>div{flex:1;min-width:0}.rest .num{font-size:34px}
+.rest .rring{position:relative;width:70px;height:70px;flex:none}.rest svg{width:70px;height:70px;display:block}.rest .rring .num{position:absolute;inset:0;display:grid;place-items:center;font-size:21px}
+.rest .rctl{flex:1;min-width:0}.rest .rbtn{display:flex;gap:8px;margin-top:6px}.rest .rbtn button{flex:1;min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + var(--sa-top));z-index:70;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:600}
 .big #app,.big #sheet{zoom:1.12}
 .bkban{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 14px;border-color:color-mix(in srgb,var(--amb) 55%,transparent)}
@@ -276,8 +277,12 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 .mrow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:baseline;font-size:12.5px;margin:7px 0}.mrow .t{grid-column:1/-1;height:7px;border-radius:4px;background:var(--line);overflow:hidden}.mrow .t i{display:block;height:100%;background:var(--hot);box-shadow:0 0 8px var(--hot)}.mrow small{color:var(--mute);white-space:nowrap}
 .cmp{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px}
 /* під нижньою панеллю нічого не просвічує: тло від краю екрана до верху панелі */
-.tabs::before{content:"";position:absolute;z-index:-1;left:calc(50% - 50vw);width:100vw;top:-18px;bottom:calc(-12px - var(--sa-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 18px);pointer-events:none}
+.tabs::before{content:"";position:absolute;z-index:-1;left:calc(50% - 50vw);width:100vw;top:-18px;bottom:calc(-112px - var(--sa-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 18px);pointer-events:none}
 /* під рядком годинника вміст не просвічує, коли гортаєш */
+/* смужка під системними кнопками (◁ ○ ☰ або жест): вміст під ними не просвічує; поки йде відпочинок — і під панеллю відпочинку.
+   Виходить за край екрана на 100px: деякі телефони округлюють висоту смуги, і внизу лишалась щілина */
+.nbar{position:fixed;left:0;right:0;bottom:-100px;height:calc(100px + var(--sa-bottom));background:var(--bg);z-index:50;pointer-events:none}
+.resting .nbar{height:calc(100px + var(--sa-bottom) + 64px);background:linear-gradient(to bottom,transparent,var(--bg) 18px)}
 .sbar{position:fixed;top:0;left:0;right:0;height:var(--sa-top);background:var(--bg);z-index:65;pointer-events:none}
 </style>
 
@@ -288,7 +293,7 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 <div class="tabs glass"><nav id="tabs"></nav></div>
 <div id="sheet" class="sheet" hidden></div>
 <div id="rest" class="rest" hidden></div>
-<div class="sbar" aria-hidden="true"></div><div id="toast" class="toast" hidden></div>
+<div class="sbar" aria-hidden="true"></div><div class="nbar" aria-hidden="true"></div><div id="toast" class="toast" hidden></div>
 
 <script>
 {
@@ -820,9 +825,9 @@ function clock(){const c=$('#clock');if(c&&S.sess)c.textContent=fmtT((Date.now()
 setInterval(clock,1000);
 let rest=null,restT=null;
 function startRest(sec){audioOn();rest={end:Date.now()+sec*1000,total:sec};clearInterval(restT);restT=setInterval(drawRest,250);drawRest()}
-function drawRest(){const el=$('#rest');if(!rest){el.hidden=true;return}const ms=rest.end-Date.now(),left=Math.max(0,Math.ceil(ms/1000));
- if(ms<=0){rest=null;clearInterval(restT);el.hidden=true;restSignal();return}
- const C=2*Math.PI*29,f=ms/(rest.total*1000);el.hidden=false;el.innerHTML=`<svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="29" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="35" cy="35" r="29" fill="none" stroke="var(--hot)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 35 35)" style="filter:drop-shadow(0 0 5px var(--hot))"/></svg><div><div class="tag">Відпочинок</div><div class="num">${fmtT(left)}</div></div><button class="ghost" data-rest="-15">−15</button><button class="ghost" data-rest="15">+15</button><button class="ghost" data-rest="0">Далі</button>`}
+function drawRest(){const el=$('#rest');if(!rest){el.hidden=true;document.body.classList.remove('resting');return}const ms=rest.end-Date.now(),left=Math.max(0,Math.ceil(ms/1000));
+ if(ms<=0){rest=null;clearInterval(restT);el.hidden=true;document.body.classList.remove('resting');restSignal();return}
+ const C=2*Math.PI*29,f=ms/(rest.total*1000);el.hidden=false;el.innerHTML=`<div class="rring"><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="29" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="35" cy="35" r="29" fill="none" stroke="var(--hot)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 35 35)" style="filter:drop-shadow(0 0 5px var(--hot))"/></svg><b class="num">${fmtT(left)}</b></div><div class="rctl"><div class="tag">Відпочинок</div><div class="rbtn"><button class="ghost" data-rest="-15">−15</button><button class="ghost" data-rest="15">+15</button><button class="ghost" data-rest="0">Далі</button></div></div>`;document.body.classList.toggle('resting',!el.hidden)}
 async function finish(){const s=S.sess,fin=Date.now();let w;
  if(s.day==='R'){const km=parseFloat(String(s.run.km).replace(',','.'))||0,min=parseFloat(String(s.run.min).replace(',','.'))||0;if(!km||!min){toast('Введи дистанцію й час');return}
   const D0=s.run.dt||dk(fin),sec0=Math.round(min*60);let st,f2;

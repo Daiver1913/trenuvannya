@@ -43,16 +43,16 @@ def texts(root):
     return [n.get('text') or n.get('content-desc') or '' for n in root.iter('node')]
 
 
-def wait_for(pattern, name, sec=40):
-    """Чекає, поки на екрані з’явиться текст за шаблоном; повертає вузол."""
+def wait_for(pattern, name, sec=40, last=False):
+    """Чекає, поки на екрані з’явиться текст за шаблоном; повертає вузол (last — останній з таких, напр. у нижній панелі)."""
     end = time.time() + sec
     while time.time() < end:
         root = snap(name)
-        for n in root.iter('node'):
-            if re.search(pattern, (n.get('text') or '') + ' ' + (n.get('content-desc') or '')):
-                return n
+        found = [n for n in root.iter('node') if re.search(pattern, (n.get('text') or '') + ' ' + (n.get('content-desc') or ''))]
+        if found:
+            return found[-1] if last else found[0]
         time.sleep(3)
-    print('Текст на екрані:', [t for t in texts(root) if t][:60])
+    print('Текст на екрані:', [t for t in texts(root) if t])
     fail(f'на екрані не з’явилось «{pattern}»', name)
 
 
@@ -82,11 +82,11 @@ if not alive():
     fail('застосунок закрився одразу після запуску', '1-zapusk')
 
 # 2. натискання: вкладка «Статистика»
-tap(wait_for(r'^Статистика$', '2-vkladky'))
+tap(wait_for(r'Статистика', '2-vkladky', last=True))
 wait_for(r'Твій прогрес|СТАТИСТИКА', '2-statystyka')
 
 # 3. оновлення поверх себе зберігає дані
-tap(wait_for(r'^Тренування$', '3-golovna'))
+tap(wait_for(r'Тренування', '3-golovna', last=True))
 tap(wait_for(r'ПОЧАТИ', '3-golovna'))
 wait_for(r'ЗАВЕРШИТИ|Завершити', '3-trenuvannya')
 time.sleep(2)

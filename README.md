@@ -28,7 +28,7 @@ npm run build               # збирає index.html і dist/claude.html
 npm test                    # збирання + усі тести
 ```
 
-Закомітити треба і `src/…`, і зібраний `index.html`. GitHub при кожному пуші сам запускає тести й перевіряє, що `index.html` зібраний із `src` (вкладка Actions).
+Закомітити треба і `src/…`, і зібраний `index.html`. GitHub при кожному пуші сам запускає тести й перевіряє, що `index.html` зібраний із `src` (вкладка Actions). Сайт оновлюється **тільки якщо тести зелені**: після них той самий запуск публікує на GitHub Pages лише файли сайту (`index.html`, `sw.js`, `manifest.webmanifest`, `icons/`, `fig/`, `lib/`, `video/`). Для цього в Settings → Pages → Source стоїть «GitHub Actions».
 
 ## Тести
 

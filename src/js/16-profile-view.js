@@ -11,7 +11,7 @@ function goalProg(g){if(g.t==='run'){const k=+g.km,ok=hist.filter(w=>w.run&&w.ru
  let br=0;for(const w of hist)for(const x of w.ex||[])if(x.id===g.e)for(const t of x.sets||[])if(!t.bad&&t.w>=+g.w&&t.r>br)br=t.r;
  return br?{p:Math.min(1,br/g.r),txt:`найкраще з ≥${+g.w?g.w+' кг':'власною вагою'}: ${br} повт.`}:{p:0,txt:`ще не було з вагою ≥ ${g.w} кг`}}
 const gName=g=>g.t==='run'?`Біг ${g.km} км за ${g.min} хв`:`${EX[g.e]?EX[g.e].n:g.e}: ${+g.w?g.w+' кг':'власна вага'} × ${g.r}`;
-function weekStreak(){let n=0,ws=weekStart(Date.now());const has=t=>hist.some(w=>w.finished>=t&&w.finished<t+6048e5);if(!has(ws))ws-=6048e5;while(has(ws)){n++;ws-=6048e5}return n}
+function weekStreak(){let n=0,ws=weekStart(Date.now());const has=t=>hist.some(w=>w.finished>=t&&w.finished<addWeeks(t,1));if(!has(ws))ws=addWeeks(ws,-1);while(has(ws)){n++;ws=addWeeks(ws,-1)}return n}
 function badges(){const n=hist.length,km=hist.reduce((a,w)=>a+(w.run?+w.run.km||0:0),0),t=hist.reduce((a,w)=>a+(w.volume||0),0)/1000,st=weekStreak(),bm=hist.reduce((a,w)=>Math.max(a,w.run?+w.run.km||0:0),0);
  return[[n>=10,'10','тренувань'],[n>=50,'50','тренувань'],[n>=100,'100','тренувань'],[n>=250,'250','тренувань'],[km>=100,'100','км бігу'],[km>=500,'500','км бігу'],[km>=1000,'1000','км бігу'],[bm>=21.1,'21,1','км за раз'],[t>=100,'100 т','піднято'],[t>=1000,'1000 т','піднято'],[t>=2500,'2500 т','піднято'],[st>=4,'4','тижні поспіль'],[st>=12,'12','тижнів поспіль'],[st>=26,'26','тижнів поспіль']]}
 function renderProf(soft){const sh=$('#sheet');if(soft&&sh.contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName))return;

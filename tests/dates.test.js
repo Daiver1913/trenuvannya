@@ -68,7 +68,7 @@ for (const [now, day] of [
   });
 }
 
-test('статистика по тижнях після переходу на літній час: підписи — понеділки', { todo: 'виправлення чекає погодження (прев’ю)' }, async () => {
+test('статистика по тижнях після переходу на літній час: підписи — понеділки', async () => {
   const { page, ctx } = await openApp(browser, srv.url, { now: '2027-04-07T12:00:00+03:00', hash: 'stats' });
   const t = await page.locator('#app').innerText();
   for (const d of ['22 бер', '15 бер', '1 бер', '8 лют']) assert.match(t, new RegExp('(^|\\D)' + d), `тиждень з ${d}`);

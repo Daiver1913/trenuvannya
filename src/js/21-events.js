@@ -21,7 +21,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.clgo!==undefined){const ids=cleanPlan().filter(x=>!x.keep).map(x=>x.w.id);if(!ids.length)return;const kp=cleanPlan().filter(x=>x.keep).map(x=>x.w.id);if(kp.length){PROF.clOk=(PROF.clOk||[]).concat(kp);saveProf()}await delMany(ids);S.clKeep=null;toast('Прибрано записів: '+ids.length);reSet()}
  else if(d.bton!==undefined){btConnect()}
  else if(d.btoff!==undefined){btOff()}
- else if(d.hcgo!==undefined){const ws=hcPick().map(hcWork);S.hc={st:'load',msg:'Додаю '+ws.length+' тренувань…'};reSet();const ok=await addMany(ws,n=>{S.hc.msg='Додаю… '+n+' з '+ws.length;reSet()});S.hc={st:'done',ok};reSet()}
+ else if(d.hcgo!==undefined){const ws=hcPick().map(hcWork);S.hc={st:'load',msg:'Додаю '+ws.length+' тренувань…'};reSet();const ok=await addMany(ws,n=>{S.hc.msg='Додаю… '+n+' з '+ws.length;reSet()});S.hc=ok===null?{st:'err',msg:FULL}:{st:'done',ok};reSet()}
  else if(d.hmore!==undefined){S.hn=(S.hn||120)+200;render()}
  else if(d.pset){const i=d.pset.indexOf('|');PROF[d.pset.slice(0,i)]=d.pset.slice(i+1);saveProf();reSet()}
  else if(d.sigtest!==undefined){audioOn();restSignal(true)}
@@ -30,8 +30,8 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.recov){PROF.recov=+d.recov;REC=null;saveProf();reSet()}
  else if(d.backup!==undefined){if(!PLAT.files.can())return;const now=Date.now(),pr=Object.assign({},PROF,{bk:now,bkNext:now+30*864e5});try{await PLAT.files.save({filename:'trenuvannya-kopiya-'+dk(now)+'.json',data:JSON.stringify({app:'trenuvannya',v:1,saved:now,profile:pr,workouts:hist},null,1)});PROF=pr;saveProf(1);toast('Копію збережено');S.open==='prof'?renderProf(true):render()}catch(e){if(e&&e.code!=='declined')toast('Не вдалося зберегти файл')}}
  else if(d.restorecancel!==undefined){S.restore=null;reSet()}
- else if(d.restorerep!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Замінюю…';const keep=new Set(R.workouts.map(w=>w.id)),gone=hist.filter(w=>!keep.has(w.id)).map(w=>w.id);await delMany(gone);const ok=await addMany(R.workouts);if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}toast('Історію замінено: '+ok+' тренувань, прибрано '+gone.length);reSet()}
- else if(d.restorego!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Відновлюю…';const ok=await addMany(R.workouts);if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}toast('Відновлено тренувань: '+ok);reSet()}
+ else if(d.restorerep!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Замінюю…';const keep=new Set(R.workouts.map(w=>w.id)),gone=hist.filter(w=>!keep.has(w.id)).map(w=>w.id);const ok=await addMany(R.workouts);if(ok===null){reSet();return}await delMany(gone);if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}toast('Історію замінено: '+ok+' тренувань, прибрано '+gone.length);reSet()}
+ else if(d.restorego!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Відновлюю…';const ok=await addMany(R.workouts);if(ok===null){reSet();return}if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}toast('Відновлено тренувань: '+ok);reSet()}
  else if(d.info){S.back=S.open;S.open='detail';S.detail=d.info;renderDetail();$('#sheet').scrollTo(0,0)}
  else if(d.start){if(!s||s.day!==d.start){if(s&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершене тренування. Натисни ще раз, щоб почати нове');return}S.sess=newSess(d.start);saveSess()}S.open='sess';renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.pick){LS.set('gym2.pick',{d:dk(Date.now()),k:d.pick});render()}

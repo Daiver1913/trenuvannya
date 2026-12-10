@@ -9,8 +9,9 @@ async function initStore(){try{const use=window.claude&&window.claude.use;if(!us
  pdoc=db.doc('profile/me');pdoc.onSnapshot(sn=>{if(sn.exists){PROF=Object.assign({},PDEF,sn.data());LS.set('gym2.prof',PROF);REC=null;if(S.open==='prof')renderProf(true);else if(!S.open)render()}},()=>{});
  const tm=setTimeout(()=>{loadNote='Історія ще завантажується…';render()},10000);
  col.onSnapshot(s=>{clearTimeout(tm);loadNote='';setHist(s.docs.map(d=>({id:d.id,...d.data()})))},err=>{clearTimeout(tm);loadNote='Не вдалося завантажити історію.';render()})}catch(e){useLocal()}}
+const FULL='Пам’ять застосунку заповнена — НЕ збережено. Зроби резервну копію в Налаштуваннях і звільни місце на телефоні.';
 async function saveW(w){if(store==='db'&&col){try{await col.doc(w.id).set(w);return true}catch(e){toast('Не вдалося зберегти: '+(e&&e.code||'помилка'));return false}}
- const a=LS.get('gym2.hist',[]).filter(x=>x.id!==w.id);a.push(w);LS.set('gym2.hist',a);setHist(a);return true}
+ const a=LS.get('gym2.hist',[]).filter(x=>x.id!==w.id);a.push(w);if(!LS.set('gym2.hist',a)){toast(FULL,7000);return false}setHist(a);return true}
 let pT=null;
 function saveProf(now){LS.set('gym2.prof',PROF);REC=null;clearTimeout(pT);const go=async()=>{if(pdoc){try{await pdoc.set(JSON.parse(JSON.stringify(PROF)))}catch(e){toast('Профіль не збережено: '+(e&&e.code||'помилка'))}}};if(now)go();else pT=setTimeout(go,700)}
 async function delW(id){if(store==='db'&&col){try{await col.doc(id).delete()}catch(e){toast('Не вдалося видалити')}return}

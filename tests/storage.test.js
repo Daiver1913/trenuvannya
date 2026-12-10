@@ -44,7 +44,7 @@ test('10 років історії: займає менше половини с�
   await ctx.close();
 });
 
-test('пам’ять заповнена: тренування не зникає мовчки, його можна зберегти пізніше', { todo: 'виправлення чекає погодження (прев’ю)' }, async () => {
+test('пам’ять заповнена: тренування не зникає мовчки, його можна зберегти пізніше', async () => {
   const { page, ctx } = await openApp(browser, srv.url, { init: FULL });
   const before = (await hist(page)).length;
   await page.locator('.hero [data-start]').click();
@@ -65,7 +65,7 @@ test('пам’ять заповнена: тренування не зникає
   await ctx.close();
 });
 
-test('пам’ять заповнена: відновлення з копії чесно каже, що не вдалося', { todo: 'виправлення чекає погодження (прев’ю)' }, async () => {
+test('пам’ять заповнена: відновлення з копії чесно каже, що не вдалося', async () => {
   const f = path.join(tmp, 'kopiya.json');
   const ws = makeHistory().slice(0, 3).map((w, i) => ({ ...w, id: 'r' + i }));
   fs.writeFileSync(f, JSON.stringify({ app: 'trenuvannya', v: 1, workouts: ws }));

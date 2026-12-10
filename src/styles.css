@@ -12,7 +12,7 @@
 --glass:light-dark(rgba(255,255,255,.72),rgba(18,28,38,.58));--glass2:light-dark(rgba(255,255,255,.9),rgba(26,38,50,.72));
 --line:light-dark(rgba(20,50,70,.14),rgba(150,195,225,.13));--ink:light-dark(#0a1218,#eaf3f8);--mute:light-dark(#4d6272,#8aa1b2);
 --neo:light-dark(#0090c0,#2de2ff);--neo2:light-dark(#0a9b57,#3dffa0);--hot:light-dark(#d23b2c,#ff5a4a);--muscle:light-dark(#b9473d,#7d3a36);
---body:light-dark(#c3ced6,#1c2a35);--bodyline:light-dark(#9fb0bc,#2f4250);--amb:light-dark(#c27a00,#ffb547)}
+--body:light-dark(#c3ced6,#1c2a35);--bodyline:light-dark(#9fb0bc,#2f4250);--amb:light-dark(#a86a00,#ffb547)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}

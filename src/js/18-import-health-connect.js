@@ -7,7 +7,7 @@ const hcName=t=>HCT[t]||('Тип '+t);
 function need(u){return new Promise((ok,no)=>{if(document.querySelector('script[data-lib="'+u+'"]'))return ok();const x=document.createElement('script');x.src=u;x.dataset.lib=u;x.onload=ok;x.onerror=()=>{x.remove();no(Error('Не вдалося завантажити модуль імпорту. Потрібен інтернет.'))};document.head.appendChild(x)})}
 async function hcLoad(file){S.hc={st:'load',msg:'Читаю файл…'};reSet();const step=m=>{S.hc.msg=m;reSet();return new Promise(r=>setTimeout(r,30))};
  try{const{ses,apps}=await hcReadFile(file,step);hcPreview(ses,apps)}
- catch(e){S.hc={st:'err',msg:(e&&e.message)||'Не вдалося прочитати файл.'}}reSet()}
+ catch(e){const m=(e&&e.message)||'';S.hc={st:'err',msg:/[а-яіїєґ]/i.test(m)?m:'Не вдалося прочитати файл. Обери архів експорту Health Connect (.zip або .db).'}}reSet()}
 // Файл експорту Health Connect (zip або .db) → тренування {s,e,t,title,app,km?,hr?} і назви програм
 async function hcReadFile(file,step){let bytes=new Uint8Array(await file.arrayBuffer());
   if(bytes[0]===0x50&&bytes[1]===0x4b){await step('Розпаковую архів…');await need(LIB.zip);let z=await JSZip.loadAsync(bytes);bytes=null;const f=Object.values(z.files).filter(f=>!f.dir&&/\.db$/i.test(f.name)).sort((a,b)=>(b._data&&b._data.uncompressedSize||0)-(a._data&&a._data.uncompressedSize||0))[0];if(!f)throw Error('У архіві немає бази Health Connect (файлу .db).');bytes=await f.async('uint8array');z=null}

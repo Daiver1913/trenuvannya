@@ -139,7 +139,7 @@ test('вкладка «Пристрої» показує OnePlus Watch і йог
   await ctx.close();
 });
 
-test('Health Connect: інші версії архіву — неповна база, окремий .db, архів без бази, не той файл', { todo: 'виправлення чекає погодження (прев’ю)' }, async () => {
+test('Health Connect: інші версії архіву — неповна база, окремий .db, архів без бази, не той файл', async () => {
   const mk = (name, variant) => { const f = path.join(tmp, name); execFileSync('python3', ['-I', path.join(ROOT, 'tests/fixtures/make_hc.py'), f, variant]); return f; };
   const junk = path.join(tmp, 'photo.zip'); fs.writeFileSync(junk, 'це не архів');
   const { page, errors, ctx } = await open({ hash: 'dev' });

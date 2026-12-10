@@ -7,7 +7,7 @@ const PLAT=(()=>{
  const native=BUILD==='app',nat=(p,m,o)=>window.Capacitor&&window.Capacitor.nativePromise?window.Capacitor.nativePromise(p,m,o||{}):Promise.reject(Error('Capacitor недоступний'));
  const os=()=>{try{return window.Capacitor.getPlatform()}catch(e){return'web'}};
  // дані на пристрої (ключ → JSON)
- const kv={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+ const kv={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
  // збереження файлу: у Claude — дозвіл «downloads», на сайті — «Поділитися» або звичайне завантаження
  let claudeDl=null;
  async function webSave({filename,data}){const b=new Blob([data],{type:'application/json'});

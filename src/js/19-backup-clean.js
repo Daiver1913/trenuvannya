@@ -28,4 +28,4 @@ const SAN=(()=>{const T0=946684800000,txt=(v,n)=>typeof v==='string'?v.replace(/
  return function(j){const raw=Array.isArray(j)?j:j&&typeof j==='object'&&Array.isArray(j.workouts)?j.workouts:[];const seen=new Set(),ws=[];
   for(const w of raw.slice(0,20000)){const c=workout(w);if(c&&!seen.has(c.id)){seen.add(c.id);ws.push(c)}}
   return{workouts:ws,profile:Array.isArray(j)?null:profile(j&&j.profile),dropped:raw.length-ws.length}}})();
-async function addMany(ws,prog){if(store==='local'){const m=new Map(LS.get('gym2.hist',[]).map(w=>[w.id,w]));ws.forEach(w=>m.set(w.id,w));const a=[...m.values()];LS.set('gym2.hist',a);loadNote='';setHist(a);return ws.length}let ok=0;for(const w of ws){if(await saveW(w))ok++;if(prog&&ok%25===0)prog(ok)}return ok}
+async function addMany(ws,prog){if(store==='local'){const m=new Map(LS.get('gym2.hist',[]).map(w=>[w.id,w]));ws.forEach(w=>m.set(w.id,w));const a=[...m.values()];if(!LS.set('gym2.hist',a)){toast(FULL,7000);return null}loadNote='';setHist(a);return ws.length}let ok=0;for(const w of ws){if(await saveW(w))ok++;if(prog&&ok%25===0)prog(ok)}return ok}

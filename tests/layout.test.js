@@ -90,7 +90,7 @@ for (const width of [360, 390, 412]) for (const theme of ['dark', 'light']) for 
 }
 
 // Контраст тексту з фоном (WCAG): основний ≥ 7, другорядний ≥ 4.5, кольорові акценти ≥ 3 (великі цифри й значки)
-test('контраст кольорів у темній і світлій темі', { todo: 'виправлення чекає погодження (прев’ю)' }, async () => {
+test('контраст кольорів у темній і світлій темі', async () => {
   const { page, ctx } = await openApp(browser, srv.url, { file: 'www/index.html' });
   const problems = [];
   for (const theme of ['dark', 'light']) {

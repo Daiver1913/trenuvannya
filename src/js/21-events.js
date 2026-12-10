@@ -39,7 +39,8 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.pause!==undefined){S.open=null;$('#sheet').hidden=true;render()}
  else if(d.cancel!==undefined){if(b.dataset.armed){S.sess=null;saveSess();closeSheet()}else{b.dataset.armed=1;b.textContent='Точно скасувати?'}}
  else if(d.close!==undefined){if(S.open==='day'&&S.dayBack){S.dayBack=false;renderCal(true)}else if(S.open==='detail'&&S.back==='sess'&&s){S.open='sess';S.detail=null;renderSession()}else closeSheet()}
- else if(d.tick!==undefined){const t=s.ex[s.idx].sets[+d.tick];t.done=!t.done;saveSess();if(t.done)startRest(s.restLen||PROF.rest||90);renderSession()}
+ else if(d.tick!==undefined){const t=s.ex[s.idx].sets[+d.tick];t.done=!t.done;if(t.done)t.at=Date.now();else delete t.at;saveSess();if(t.done)startRest(s.restLen||PROF.rest||90);
+  const z=s.ex[s.idx];if(t.done&&z.sets.every(q=>q.done)){const k=exKcalNow(s,s.idx);toast('✓ '+EX[z.id].n+(k?' · '+Math.max(1,Math.round(k.sec/60))+' хв · ≈ '+k.kcal+' ккал':''),3500)}renderSession()}
  else if(d.rp){const[i,k]=d.rp.split('|');const t=s.ex[s.idx].sets[+i];t.r=Math.max(0,(parseInt(t.r)||0)+ +k);saveSess();const inp=$('#r'+i);if(inp)inp.value=t.r}
  else if(d.addset!==undefined){const z=s.ex[s.idx],l=z.sets[z.sets.length-1];z.sets.push({w:l.w,k:l.k,r:l.r,done:false});saveSess();renderSession()}
  else if(d.rmset!==undefined){const z=s.ex[s.idx];if(z.sets.length>1)z.sets.pop();saveSess();renderSession()}
@@ -53,6 +54,9 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.rest){if(!rest)return;if(+d.rest===0)rest.end=0;else{rest.end+=+d.rest*1000;rest.total=Math.max(rest.total,(rest.end-Date.now())/1000)}drawRest()}
  else if(d.finish!==undefined)finish();
  else if(d.del){if(b.dataset.armed){await delW(d.del)}else{b.dataset.armed=1;b.textContent='Точно видалити?'}}});
+// аналіз тренування в історії рахується лише при розгортанні
+document.addEventListener('toggle',ev=>{const d=ev.target;if(!d.open||!d.classList||!d.classList.contains('hrow'))return;const sl=d.querySelector('.insslot');if(!sl||sl.childElementCount)return;
+ const w=hist.find(x=>x.id===sl.dataset.wid);if(w)sl.innerHTML=insCard(w,insights(w,null,prevSame(w)))},true);
 document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='pe'){S.pe=t.value;drawProg();return}
  if(t.id==='g_e'){S.ge=t.value;renderProf();return}
  if(t.dataset.pf){setTimeout(()=>renderProf(true),0);return}

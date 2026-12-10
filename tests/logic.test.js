@@ -73,3 +73,53 @@ test('дати й слова', async () => {
   assert.equal(await call('hcIsRun', { t: 33, title: 'Біг на вулиці' }), true);
   assert.equal(await call('hcIsRun', { t: 58, title: 'Тренування' }), false);
 });
+
+// --- аналіз тренування (src/js/22-insights.js) ---
+const P = { sex: 'm', age: 36, kg: 82, hrmax: 183, rest: 90 };
+function synthWorkout({ withHr = true } = {}) {
+  const ex = [], hr = []; let t = 240;
+  for (const [id, w, r] of [['floor_press', 16, 10], ['oh_ext', 10, 12]]) {
+    const sets = []; for (let i = 0; i < 3; i++) { t += r * 3; sets.push({ w, r, at: t }); t += 95; } ex.push({ id, sets });
+  }
+  const dur = t + 60;
+  if (withHr) for (let s = 0; s <= dur; s += 5) hr.push(s, 130);
+  const T0 = Date.parse('2026-12-09T08:00:00+02:00');
+  return { id: 'aX', day: 'A', title: 'Груди, руки', started: T0, finished: T0 + dur * 1000, dur, volume: 3 * (160 + 120), ex, rest: 90, ...(withHr ? { hr } : {}) };
+}
+
+test('калорії за пульсом: формула Keytel для чоловіка', async () => {
+  // (-55.0969 + 0.6309·130 + 0.1988·82 + 0.2017·36) / 4.184 ≈ 12.07 ккал/хв
+  assert.ok(Math.abs(await call('keytel', 130, P) - 12.066) < 0.01);
+});
+
+test('аналіз з пульсом: ккал з пульсу, зони, вправи в сумі не більше загальних', async () => {
+  const w = synthWorkout(), a = await call('insights', w, P, null);
+  assert.equal(a.src, 'hr');
+  assert.equal(a.avgHr, 130);
+  assert.ok(Math.abs(a.kcal - 12.066 * w.dur / 60) < 3, `kcal ${a.kcal}`);
+  assert.ok(a.zones[2] >= w.dur - 5);                           // 130/183 = 71% → зона «аеробна»
+  const sum = a.perEx.reduce((x, e) => x + e.kcal, 0);
+  assert.ok(sum <= a.kcal, `${sum} > ${a.kcal}`);
+  assert.deepEqual(a.perEx.map(e => e.id), ['floor_press', 'oh_ext']);
+  assert.equal(a.carbs, Math.round(a.kcal * 0.7 / 4));          // 71% пульсу → 70% вуглеводів
+  // трицепс: основний у розгинанні (360) + допоміжний у жимі (240) > груди (480)
+  assert.deepEqual(a.muscles.slice(0, 2).map(m => m.m), ['triceps', 'chest']);
+  assert.equal(a.restAvg, 95);
+});
+
+test('аналіз без пульсу: оцінка за часом; без ваги — калорій немає й підказка', async () => {
+  const a = await call('insights', synthWorkout({ withHr: false }), P, null);
+  assert.equal(a.src, 'met'); assert.ok(a.kcal > 50 && a.kcal < 400, `kcal ${a.kcal}`); assert.equal(a.avgHr, null);
+  const b = await call('insights', synthWorkout(), { ...P, kg: null, sex: null }, null);
+  assert.equal(b.kcal, null); assert.equal(b.carbs, null);
+  assert.deepEqual(b.missing, ['вагу', 'стать']);
+});
+
+test('файл копії зберігає час підходів, пульс, відпочинок і стать', async () => {
+  const w = synthWorkout();
+  const r = await call('SAN', { app: 'trenuvannya', workouts: [w], profile: { sex: 'm' } });
+  assert.deepEqual(r.workouts[0].hr, w.hr);
+  assert.deepEqual(r.workouts[0].ex[0].sets.map(s => s.at), w.ex[0].sets.map(s => s.at));
+  assert.equal(r.workouts[0].rest, 90);
+  assert.equal(r.profile.sex, 'm');
+});

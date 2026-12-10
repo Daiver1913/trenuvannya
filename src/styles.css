@@ -255,3 +255,12 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 .hero .mc.r2{color:#3dffa0;border-color:rgba(61,255,160,.5);background:rgba(61,255,160,.1)}
 .hero .rd{color:#b9cad6}
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+/* аналіз тренування */
+.ins .kpi{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.insh{margin:16px 0 8px;font-size:15px;letter-spacing:.02em}
+.zbar{display:flex;height:12px;border-radius:7px;overflow:hidden;gap:2px}.zbar i{display:block;min-width:3px}
+.zleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12px;color:var(--mute)}.zleg b{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.insx>div{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:13px}.insx>div:first-child{border-top:0}.insx b{font-weight:600;min-width:0}
+.insm{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:start}.insf .afig{width:100%;height:auto}
+.mrow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:baseline;font-size:12.5px;margin:7px 0}.mrow .t{grid-column:1/-1;height:7px;border-radius:4px;background:var(--line);overflow:hidden}.mrow .t i{display:block;height:100%;background:var(--hot);box-shadow:0 0 8px var(--hot)}.mrow small{color:var(--mute);white-space:nowrap}
+.cmp{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px}

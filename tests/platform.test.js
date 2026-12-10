@@ -73,8 +73,8 @@ const FAKE_CAPACITOR = () => {
 };
 const calls = page => page.evaluate(() => window.__calls);
 
-// Android-збірка з GitHub: плагін оновлення. installErr: 'permission' — Android ще не дозволив встановлювати оновлення
-const FAKE_UPDATE = ([installErr]) => {
+// Android-збірка з GitHub: плагін оновлення. openErr — посилання не відкрилось
+const FAKE_UPDATE = ([openErr]) => {
   window.__calls = [];
   window.Capacitor = {
     getPlatform: () => 'android', PluginHeaders: [{ name: 'AppUpdate', methods: [] }],
@@ -84,14 +84,13 @@ const FAKE_UPDATE = ([installErr]) => {
       if (method === 'info') return Promise.resolve({ current: 12 });
       if (method === 'check') return Promise.resolve({ current: 12, latest: 14, version: '0.1.14', size: 4500000,
         url: 'https://github.com/Daiver1913/trenuvannya/releases/download/v0.1.14/trenuvannya-14.apk' });
-      if (method === 'progress') return Promise.resolve({ done: 2250000, total: 4500000 });
-      if (method === 'install') return installErr ? Promise.reject(Object.assign(new Error('Потрібен дозвіл'), { code: installErr })) : new Promise(r => setTimeout(r, 1500));
+      if (method === 'open') return openErr ? Promise.reject(new Error(openErr)) : Promise.resolve({});
       return Promise.resolve({});
     },
   };
 };
 
-test('застосунок з GitHub: кнопка оновлення знаходить нову версію, завантажує і відкриває встановлення', async () => {
+test('застосунок з GitHub: кнопка оновлення знаходить нову версію і відкриває її в браузері', async () => {
   const { page, errors, csp, ctx } = await open({ file: 'www/index.html', hash: 'set', init: [FAKE_UPDATE, [null]],
     profile: { name: 'Тест', bkr: 'off', upd: 'off' } });
   await page.waitForSelector('[data-updchk]');
@@ -100,19 +99,19 @@ test('застосунок з GitHub: кнопка оновлення знахо
   await page.waitForSelector('[data-updgo]');
   assert.match(await text(page, '#app'), /Є нова версія 0\.1\.14 \(4,3 МБ\)/);
   await page.locator('[data-updgo]').click();
-  await page.waitForFunction(() => /Завантажую… 50%/.test(document.getElementById('app').innerText));
-  await page.waitForFunction(() => /Відкрилось вікно встановлення/.test(document.getElementById('app').innerText));
-  const inst = (await calls(page)).find(c => c.method === 'install');
+  await page.waitForFunction(() => /завантажується в браузері[\s\S]*trenuvannya-14\.apk/.test(document.getElementById('app').innerText));
+  const inst = (await calls(page)).find(c => c.method === 'open');
   assert.equal(inst.options.url, 'https://github.com/Daiver1913/trenuvannya/releases/download/v0.1.14/trenuvannya-14.apk');
   assert.deepEqual(errors, []); assert.deepEqual(csp, []);
   await ctx.close();
 });
 
-test('застосунок з GitHub: без дозволу на встановлення — пояснює, що зробити', async () => {
-  const { page, ctx } = await open({ file: 'www/index.html', hash: 'set', init: [FAKE_UPDATE, ['permission']], profile: { name: 'Тест', bkr: 'off', upd: 'off' } });
+test('застосунок з GitHub: посилання не відкрилось — пояснює і дає спробувати ще', async () => {
+  const { page, ctx } = await open({ file: 'www/index.html', hash: 'set', init: [FAKE_UPDATE, ['no browser']], profile: { name: 'Тест', bkr: 'off', upd: 'off' } });
   await page.locator('[data-updchk]').click();
   await page.locator('[data-updgo]').click();
-  await page.waitForFunction(() => /Один раз дозволь/.test(document.getElementById('app').innerText));
+  await page.waitForFunction(() => /Не вдалося відкрити посилання/.test(document.getElementById('app').innerText));
+  assert.equal(await page.locator('[data-updgo]').count(), 1);
   await ctx.close();
 });
 

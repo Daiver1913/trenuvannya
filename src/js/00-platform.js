@@ -40,6 +40,6 @@ const PLAT=(()=>{
   if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
  // оновлення з GitHub: плагін AppUpdate є лише в Android-збірці з GitHub (див. tools/android/java)
  const hasUpd=()=>{try{const C=window.Capacitor;return native&&!!C&&((C.PluginHeaders||[]).some(h=>h.name==='AppUpdate')||(C.isPluginAvailable&&C.isPluginAvailable('AppUpdate')))}catch(e){return false}};
- const update={can:hasUpd,info:()=>nat('AppUpdate','info'),check:()=>nat('AppUpdate','check'),install:url=>nat('AppUpdate','install',{url}),progress:()=>nat('AppUpdate','progress')};
+ const update={can:hasUpd,info:()=>nat('AppUpdate','info'),check:()=>nat('AppUpdate','check'),open:url=>nat('AppUpdate','open',{url})};
  return{native,os,kv,files,keepAwake,vibrate,hrm,health,update,init}})();
 

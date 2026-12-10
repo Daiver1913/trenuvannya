@@ -56,9 +56,24 @@ def wait_for(pattern, name, sec=40, last=False):
     fail(f'на екрані не з’явилось «{pattern}»', name)
 
 
-def tap(node):
+def center(node):
     x1, y1, x2, y2 = map(int, re.findall(r'\d+', node.get('bounds')))
-    adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
+    return (x1 + x2) // 2, (y1 + y2) // 2
+
+
+def tap(node, pattern=None, name='tap'):
+    """Натискає на елемент; якщо він за краєм екрана або під нижньою панеллю — спершу прокручує."""
+    W, H = map(int, re.findall(r'(\d+)x(\d+)', adb('shell', 'wm', 'size'))[-1])
+    for _ in range(8):
+        x, y = center(node)
+        if 0.12 * H < y < 0.78 * H or pattern is None:
+            adb('shell', 'input', 'tap', str(x), str(y))
+            return
+        d = 0.35 * H if y >= 0.78 * H else -0.35 * H
+        adb('shell', 'input', 'swipe', str(W // 2), str(int(H / 2 + d / 2)), str(W // 2), str(int(H / 2 - d / 2)), '400')
+        time.sleep(1.5)
+        node = wait_for(pattern, name)
+    fail(f'не вдалося докрутити до «{pattern}»', name)
 
 
 def alive():
@@ -87,7 +102,7 @@ wait_for(r'Твій прогрес|СТАТИСТИКА', '2-statystyka')
 
 # 3. оновлення поверх себе зберігає дані
 tap(wait_for(r'Тренування', '3-golovna', last=True))
-tap(wait_for(r'ПОЧАТИ', '3-golovna'))
+tap(wait_for(r'ПОЧАТИ', '3-golovna'), r'ПОЧАТИ', '3-golovna')
 wait_for(r'ЗАВЕРШИТИ|Завершити', '3-trenuvannya')
 time.sleep(2)
 adb('shell', 'am', 'force-stop', PKG)

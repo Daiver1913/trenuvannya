@@ -6,7 +6,10 @@ const RUN_RE=/бег|біг|run|пробіж/i,hcIsRun=r=>HC_RUN.includes(r.t)||
 const hcName=t=>HCT[t]||('Тип '+t);
 function need(u){return new Promise((ok,no)=>{if(document.querySelector('script[data-lib="'+u+'"]'))return ok();const x=document.createElement('script');x.src=u;x.dataset.lib=u;x.onload=ok;x.onerror=()=>{x.remove();no(Error('Не вдалося завантажити модуль імпорту. Потрібен інтернет.'))};document.head.appendChild(x)})}
 async function hcLoad(file){S.hc={st:'load',msg:'Читаю файл…'};reSet();const step=m=>{S.hc.msg=m;reSet();return new Promise(r=>setTimeout(r,30))};
- try{let bytes=new Uint8Array(await file.arrayBuffer());
+ try{const{ses,apps}=await hcReadFile(file,step);hcPreview(ses,apps)}
+ catch(e){S.hc={st:'err',msg:(e&&e.message)||'Не вдалося прочитати файл.'}}reSet()}
+// Файл експорту Health Connect (zip або .db) → тренування {s,e,t,title,app,km?,hr?} і назви програм
+async function hcReadFile(file,step){let bytes=new Uint8Array(await file.arrayBuffer());
   if(bytes[0]===0x50&&bytes[1]===0x4b){await step('Розпаковую архів…');await need(LIB.zip);let z=await JSZip.loadAsync(bytes);bytes=null;const f=Object.values(z.files).filter(f=>!f.dir&&/\.db$/i.test(f.name)).sort((a,b)=>(b._data&&b._data.uncompressedSize||0)-(a._data&&a._data.uncompressedSize||0))[0];if(!f)throw Error('У архіві немає бази Health Connect (файлу .db).');bytes=await f.async('uint8array');z=null}
   await step('Читаю базу…');await need(LIB.sql);const SQL=await initSqlJs({locateFile:f=>LIB.wasm+f});const db=new SQL.Database(bytes);bytes=null;
   try{const q=(sql,p)=>{const r=[],st=db.prepare(sql);if(p)st.bind(p);while(st.step())r.push(st.getAsObject());st.free();return r};
@@ -20,15 +23,16 @@ async function hcLoad(file){S.hc={st:'load',msg:'Читаю файл…'};reSet(
     ses.forEach(r=>{if(!hcIsRun(r))return;const by={};for(const d of D){if(d[0]>r.e+6e4)break;if(d[0]>=r.s-6e4&&d[1]<=r.e+6e4)by[d[3]]=(by[d[3]]||0)+d[2]}const m=Math.max(0,...Object.values(by));r.km=Math.round(m/10)/100})}
    if(T.has('heart_rate_record_series_table')){try{const hc=cols('heart_rate_record_series_table');if(hc.has('epoch_millis')&&hc.has('beats_per_minute')){db.run('create index if not exists tmp_hr_t on heart_rate_record_series_table(epoch_millis)');
     ses.forEach(r=>{if(!hcIsRun(r))return;const a=q('select avg(beats_per_minute) v from heart_rate_record_series_table where epoch_millis between ? and ?',[r.s,r.e])[0];if(a&&a.v)r.hr=Math.round(a.v)})}}catch(e){}}
-   const kind=r=>hcIsRun(r)?'run':'gym',kept=[];
+   return{ses,apps:[...new Set(ses.map(r=>r.app).filter(Boolean))]}}
+  finally{db.close()}}
+// Попередній перегляд: без ходьби, один запис на день і вид, позначені ті, що вже є в історії
+function hcPreview(ses,apps){const kind=r=>hcIsRun(r)?'run':'gym',kept=[];
    for(const r of ses){if(HC_WALK.includes(r.t)||/ходьб|walk|прогулян|пішк/i.test(r.title||''))continue;const o=kept.find(k=>kind(k)===kind(r)&&dk(k.s)===dk(r.s));
     if(!o){kept.push(r);continue}const better=kind(r)==='run'?(r.km||0)>(o.km||0):(r.e-r.s)>(o.e-o.s);if(better)Object.assign(o,r)}
    const ex=new Set(hist.map(w=>wKind(w)+dk(w.started||w.finished)));
    kept.forEach(r=>{r.dup=ex.has(kind(r)+dk(r.s))});
    const types={};kept.forEach(r=>{const x=types[r.t]||(types[r.t]={n:0,dup:0});x.n++;if(r.dup)x.dup++});
-   S.hc={st:'prev',rows:kept,types,sel:Object.keys(types).map(Number).filter(t=>HC_DEF.includes(t)),apps:[...new Set(ses.map(r=>r.app).filter(Boolean))]}}
-  finally{db.close()}}
- catch(e){S.hc={st:'err',msg:(e&&e.message)||'Не вдалося прочитати файл.'}}reSet()}
+   S.hc={st:'prev',rows:kept,types,sel:Object.keys(types).map(Number).filter(t=>HC_DEF.includes(t)),apps}}
 function hcPick(){const H=S.hc;return H.rows.filter(r=>!r.dup&&H.sel.includes(r.t))}
 function hcWork(r){const sec=Math.round((r.e-r.s)/1000),src={src:'hc',app:r.app||''};
  if(hcIsRun(r))return Object.assign({id:'h'+r.s,title:'Біг',day:'R',started:r.s,finished:r.e,dur:sec,volume:0,ex:[],run:{km:r.km||0,sec,hr:r.hr||null}},src);

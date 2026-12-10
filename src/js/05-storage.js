@@ -1,9 +1,10 @@
 /* ---------- storage ---------- */
-let hist=[],store='local',col=null,loadNote='',pdoc=null,DL=null;
+let hist=[],store='local',col=null,loadNote='',pdoc=null;
 function setHist(a){hist=a.slice().sort((x,y)=>y.finished-x.finished);REC=null;render()}
-function useLocal(){store='local';setHist(LS.get('gym2.hist',[]))}
+function useLocal(){store='local';const h=LS.get('gym2.hist',[]);if(!h.length&&BUILD!=='claude')loadNote='Історії ще немає. Щоб перенести її: вкладка «Налаштування» внизу → Резервна копія → «Відновити з файлу».';setHist(h)}
+const storeNote=()=>store==='db'?'Історія зберігається у твоєму акаунті Claude.':BUILD==='claude'?'Історія зберігається лише в цьому браузері.':'Історія зберігається на цьому телефоні. Раз на місяць роби резервну копію в Налаштуваннях.';
 async function initStore(){try{const use=window.claude&&window.claude.use;if(!use)return useLocal();
- use('downloads').then(x=>{DL=x}).catch(()=>{});
+ use('downloads').then(x=>{if(x)PLAT.files.useClaude(x)}).catch(()=>{});
  const db=await use('db');if(!db)return useLocal();store='db';col=db.collection('workouts');
  pdoc=db.doc('profile/me');pdoc.onSnapshot(sn=>{if(sn.exists){PROF=Object.assign({},PDEF,sn.data());LS.set('gym2.prof',PROF);REC=null;if(S.open==='prof')renderProf(true);else if(!S.open)render()}},()=>{});
  const tm=setTimeout(()=>{loadNote='Історія ще завантажується…';render()},10000);

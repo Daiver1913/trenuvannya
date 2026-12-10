@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-I6hGUWWGGcAwCTGcv+CcIw/bEbhLkV9wTkG3N4Zob78=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6W20Xnc8oaiUMRVSCrquwCgDfPKx+vqEVKbVe5mnZBc=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -276,6 +276,39 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 
 <script>
 {
+/* ---------- platform: усе, що різниться між Claude, сайтом і телефоном ---------- */
+// Решта коду звертається до пристрою лише через PLAT. Для Android/iOS (Capacitor) міняється тільки цей модуль.
+// BUILD підставляє tools/build.py: 'claude' — артефакт у Claude, 'web' — сайт. Далі: 'android', 'ios'.
+const BUILD='web';
+const PLAT=(()=>{
+ // дані на пристрої (ключ → JSON)
+ const kv={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+ // збереження файлу: у Claude — дозвіл «downloads», на сайті — «Поділитися» або звичайне завантаження
+ let claudeDl=null;
+ async function webSave({filename,data}){const b=new Blob([data],{type:'application/json'});
+  try{const f=new File([b],filename,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})&&!S.forceDl){await navigator.share({files:[f],title:filename});return}}catch(e){if(e&&e.name==='AbortError')throw{code:'declined'}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+ const files={can:()=>BUILD==='claude'?!!claudeDl:true,save:o=>BUILD==='claude'?claudeDl.save(o):webSave(o),useClaude(x){claudeDl=x}};
+ // екран не гасне під час тренування
+ let WL=null;
+ async function keepAwake(on){if(on&&!WL&&navigator.wakeLock){try{WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}catch(e){WL=null}}else if(!on&&WL){const w=WL;WL=null;try{await w.release()}catch(e){}}}
+ // вібрація: true — є, false — заблоковано, null — не підтримується
+ function vibrate(p){try{return'vibrate' in navigator?navigator.vibrate(p):null}catch(e){return false}}
+ // пульсометр по Bluetooth (стандартний сервіс heart_rate)
+ const hrm={can:()=>!!navigator.bluetooth,
+  async connect({picked,bpm,gone}){const dev=await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']}]});picked(dev.name||'');
+   dev.addEventListener('gattserverdisconnected',gone);
+   const ch=await(await(await dev.gatt.connect()).getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
+   ch.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value,f=v.getUint8(0);bpm(f&1?v.getUint16(1,true):v.getUint8(1))});
+   await ch.startNotifications();return{off(){try{if(dev.gatt.connected)dev.gatt.disconnect()}catch(e){}}}}};
+ // Health Connect: зараз лише з файлу експорту. У телефонному застосунку тут буде пряме читання,
+ // яке віддає такі самі рядки, як hcReadFile: {s,e,t,title,app,km?,hr?}
+ const health={direct:false};
+ // запуск: на сайті — офлайн-режим і захист даних від автоочищення браузером
+ function init(){if(BUILD!=='web')return;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+ return{kv,files,keepAwake,vibrate,hrm,health,init}})();
+
 /* ---------- exercises ---------- */
 const VID={decline_pushup:'video/decline_pushup_k1.mp4'};
 const EX={
@@ -323,8 +356,7 @@ const PDEF={name:'',born:'',height:'',hrmax:'',kb:[16,24,32],db:[10],plan:{s:3,r
 let PROF=Object.assign({},PDEF,LSget('gym2.prof',{}));
 const HOST_THEME=document.documentElement.getAttribute('data-theme');
 function applyLook(){const r=document.documentElement,t=PROF.theme;if(t==='dark'||t==='light')r.setAttribute('data-theme',t);else if(HOST_THEME)r.setAttribute('data-theme',HOST_THEME);else r.removeAttribute('data-theme');r.classList.toggle('big',PROF.fs==='l')}
-let WL=null;async function wakeSync(){const want=PROF.wake!=='off'&&S.sess&&S.sess.day!=='R'&&document.visibilityState==='visible';
- if(want&&!WL&&navigator.wakeLock){try{WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}catch(e){WL=null}}else if(!want&&WL){const w=WL;WL=null;try{await w.release()}catch(e){}}}
+function wakeSync(){PLAT.keepAwake(PROF.wake!=='off'&&!!S.sess&&S.sess.day!=='R'&&document.visibilityState==='visible')}
 document.addEventListener('visibilitychange',()=>wakeSync());
 let AC=null,AU=null,AUok=false;
 function beepWav(){const R=22050,seg=[[0,.2,880],[.28,.2,880],[.56,.45,1320]],N=Math.round(R*1.05),b=new ArrayBuffer(44+N*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -336,10 +368,10 @@ function audioOn(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext
 function beep(){if(!AC)return false;try{const t=AC.currentTime;[0,.28,.56].forEach((d,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=i===2?1320:880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.5,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+(i===2?.45:.2));o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+.5)});return AC.state==='running'}catch(e){return false}}
 async function playSound(){if(AU){try{AU.muted=false;AU.currentTime=0;await AU.play();return true}catch(e){}}return beep()}
 async function restSignal(test){const v=PROF.sig||'both',out=[];
- if(v==='vib'||v==='both'){let r=false;try{r='vibrate' in navigator?navigator.vibrate([250,120,250,120,400]):null}catch(e){}out.push(r===null?'вібрація не підтримується браузером':r?'вібрація ✓':'вібрацію заблоковано')}
+ if(v==='vib'||v==='both'){const r=PLAT.vibrate([250,120,250,120,400]);out.push(r===null?'вібрація не підтримується браузером':r?'вібрація ✓':'вібрацію заблоковано')}
  if(v==='snd'||v==='both'){const r=await playSound();out.push(r?'звук ✓':'звук заблоковано')}
  if(test)toast(v==='off'?'Сигнал вимкнено — обери «Звук» або «Вібрація»':'Перевірка: '+out.join(' · ')+'. Не чути? Додай гучність мультимедіа (не дзвінка). Немає вібрації? Вимкни «Не турбувати» та економію енергії.',7000)}
-function LSget(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function LSget(k,d){return PLAT.kv.get(k,d)}
 function wopt(){const kb=[...new Set((PROF.kb||[]).map(Number))].filter(x=>x>0).sort((a,b)=>a-b),dbl=[...new Set((PROF.db||[]).map(Number))].filter(x=>x>0).sort((a,b)=>a-b),pairs=[];
  kb.forEach((a,i)=>kb.slice(i).forEach(b=>pairs.push({w:a+b,k:a===b?'2×'+a:a+'+'+b,eq:a===b})));pairs.sort((x,y)=>x.w-y.w||y.eq-x.eq);
  const one=kb.map(w=>({w,k:String(w)}));
@@ -376,7 +408,7 @@ function media(e){const v=VID[e];if(v)return`<div class="media"><video src="${v}
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const LS=PLAT.kv;
 const fmtD=t=>new Date(t).toLocaleDateString('uk-UA',{day:'numeric',month:'short',year:new Date(t).getFullYear()!==new Date().getFullYear()?'numeric':undefined});
 const fmtDur=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} год ${m} хв`:`${m} хв`};
 const fmtT=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
@@ -390,14 +422,12 @@ function weekStart(t){const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDat
 function toast(m,ms){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,ms||2400)}
 
 /* ---------- storage ---------- */
-let hist=[],store='local',col=null,loadNote='',pdoc=null,DL=null;
+let hist=[],store='local',col=null,loadNote='',pdoc=null;
 function setHist(a){hist=a.slice().sort((x,y)=>y.finished-x.finished);REC=null;render()}
-function useLocal(){store='local';DL={save:async({filename,data})=>{const b=new Blob([data],{type:'application/json'});
-  try{const f=new File([b],filename,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})&&!S.forceDl){await navigator.share({files:[f],title:filename});return}}catch(e){if(e&&e.name==='AbortError')throw{code:'declined'}}
-  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}};
- const h=LS.get('gym2.hist',[]);if(!h.length)loadNote='Історії ще немає. Щоб перенести її: вкладка «Налаштування» внизу → Резервна копія → «Відновити з файлу».';setHist(h)}
+function useLocal(){store='local';const h=LS.get('gym2.hist',[]);if(!h.length&&BUILD!=='claude')loadNote='Історії ще немає. Щоб перенести її: вкладка «Налаштування» внизу → Резервна копія → «Відновити з файлу».';setHist(h)}
+const storeNote=()=>store==='db'?'Історія зберігається у твоєму акаунті Claude.':BUILD==='claude'?'Історія зберігається лише в цьому браузері.':'Історія зберігається на цьому телефоні. Раз на місяць роби резервну копію в Налаштуваннях.';
 async function initStore(){try{const use=window.claude&&window.claude.use;if(!use)return useLocal();
- use('downloads').then(x=>{DL=x}).catch(()=>{});
+ use('downloads').then(x=>{if(x)PLAT.files.useClaude(x)}).catch(()=>{});
  const db=await use('db');if(!db)return useLocal();store='db';col=db.collection('workouts');
  pdoc=db.doc('profile/me');pdoc.onSnapshot(sn=>{if(sn.exists){PROF=Object.assign({},PDEF,sn.data());LS.set('gym2.prof',PROF);REC=null;if(S.open==='prof')renderProf(true);else if(!S.open)render()}},()=>{});
  const tm=setTimeout(()=>{loadNote='Історія ще завантажується…';render()},10000);
@@ -467,7 +497,7 @@ function vTrain(){const recD=nextDay(),pk=LS.get('gym2.pick',null),nd=pk&&pk.d==
  const day=k=>{const ld=lastDay(k),run=k==='R',p=dayRead(k);
   return`<button class="glass day ${run?'run':''}" data-start="${k}"><div class="fig">${ringSvg(p,100,rcol(p)).replace('<svg','<svg style="height:76px;width:76px"')}<span class="pct" style="color:${rcol(p)}">${p}</span></div><div><div class="tag">${ld?'востаннє '+ago(ld):'ще не було'}${S.sess&&S.sess.day===k?' · <b style="color:var(--neo)">незавершене</b>':''}</div><h2>${DAYS[k].n}</h2>${run?'<div class="tag" style="margin-top:4px">≈'+(+PROF.plan.km||10)+' км · дистанція, час і пульс з годинника</div>':''}${rchips(dayPr(k))}</div><span class="go">›</span></button>`};
  const bkDue=PROF.bkr!=='off'&&hist.length>0&&Date.now()>(PROF.bkNext||(PROF.bk?PROF.bk+30*864e5:0)),bkDays=PROF.bk?Math.floor((Date.now()-PROF.bk)/864e5):0;
- const bkBan=bkDue&&DL?`<div class="glass pad bkban"><div><b>Час зробити резервну копію</b><div class="tag">${PROF.bk?'Остання копія '+bkDays+' дн. тому.':'Копії ще не було.'} ${hist.length} тренувань зараз лише тут.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" data-backup>⤓ Зберегти копію</button><button class="ghost" data-bklater>Пізніше</button></div></div>`:'';
+ const bkBan=bkDue&&PLAT.files.can()?`<div class="glass pad bkban"><div><b>Час зробити резервну копію</b><div class="tag">${PROF.bk?'Остання копія '+bkDays+' дн. тому.':'Копії ще не було.'} ${hist.length} тренувань зараз лише тут.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" data-backup>⤓ Зберегти копію</button><button class="ghost" data-bklater>Пізніше</button></div></div>`:'';
  const ini=(PROF.name||'').trim().split(/\s+/).filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase()||'Я',pS=+PROF.plan.s||3,pR=+PROF.plan.r||2;
  return`<div class="topbar"><div><div class="eyebrow">ТРЕНУВАННЯ</div><h1 style="font-size:26px;margin-top:2px">${PROF.name?'Привіт, '+esc(PROF.name.trim().split(/\s+/)[0]):'Привіт!'}</h1></div><div style="display:flex;gap:10px"><button class="ava calb" data-calopen aria-label="Календар тренувань"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><text x="12" y="18.2" text-anchor="middle" font-family="Oswald,sans-serif" font-size="7.5" fill="currentColor" stroke="none">${new Date().getDate()}</text></svg></button><button class="ava" data-prof aria-label="Мій профіль">${esc(ini)}</button></div></div>${bkBan}<div class="layout"><div><div class="eyebrow" style="margin:4px 2px 10px">ОБЕРИ ТРЕНУВАННЯ НА СЬОГОДНІ</div><div class="pick">${['A','B','C','R','F'].map(pchip).join('')}</div>
 <div class="hero ${v?'hasv':'hnov'}">${v&&nd!=='R'?`<div class="hv"><video class="hvb" src="${VID[v]}" autoplay loop muted playsinline aria-hidden="true"></video><video class="hvf" src="${VID[v]}" autoplay loop muted playsinline></video><div class="ht"><div class="eyebrow">${nd===recD?'РАДИМО СЬОГОДНІ':'ТВІЙ ВИБІР НА СЬОГОДНІ'}</div><h1>${D.n}</h1></div><div class="hb"><div class="meta"><span><b>${Object.keys(D.x).length}</b>вправ</span><span><b>${sets}</b>підходів</span><span>востаннє <b style="font-size:18px">${lastDay(nd)?ago(lastDay(nd)):'—'}</b></span></div>${rchips(dayPr(nd))}${rbar(dayRead(nd))}</div></div>`:`<div class="art"></div>`}<div class="in">${v&&nd!=='R'?'':`<div class="eyebrow">${nd===recD?'РАДИМО СЬОГОДНІ':'ТВІЙ ВИБІР НА СЬОГОДНІ'}</div><h1>${D.n}</h1>`}
@@ -477,7 +507,7 @@ ${free?`<div class="meta"><span>Сам додаєш вправи під час �
 <div style="margin-top:16px"><button class="neo-btn" data-start="${nd}">${S.sess&&S.sess.day===nd?'ПРОДОВЖИТИ':'ПОЧАТИ'} ›</button></div></div></div>
  <div class="rings" style="margin-top:14px"><div class="glass ring">${ringSvg(s,pS,'var(--neo)')}<div><div class="tag">Силові цього тижня</div><div class="num">${s}<small class="tag"> / ${pS}</small></div>${s>pS?`<div class="overb">+${s-pS} понад план</div>`:''}</div></div><div class="glass ring">${ringSvg(r,pR,'var(--neo2)')}<div><div class="tag">Пробіжки${km?' · '+km.toLocaleString('uk-UA')+' км':''}</div><div class="num">${r}<small class="tag"> / ${pR}</small></div>${r>pR?`<div class="overb">+${r-pR} понад план</div>`:''}</div></div></div>${monthCard()}</div>
  <div class="side">${S.sess&&S.sess.day!==nd?`<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="ghost" data-resume>Продовжити незавершене: ${esc(S.sess.day==='F'?'Вільне':DAYS[S.sess.day]?DAYS[S.sess.day].n:'')}</button></div>`:''}
- <p class="tag" style="margin-top:12px">${store==='db'?'Історія зберігається у твоєму акаунті Claude.':'Історія зберігається на цьому телефоні. Раз на місяць роби резервну копію в Налаштуваннях.'} ${loadNote}</p></div></div>`}
+ <p class="tag" style="margin-top:12px">${storeNote()} ${loadNote}</p></div></div>`}
 /* ---------- views: statistics ---------- */
 function bars(rows,fmt,cols){const mx=Math.max(1,...rows.map(r=>r.v.reduce((a,b)=>a+b,0)));
  return`<div class="bars">${rows.map(r=>{const tot=r.v.reduce((a,b)=>a+b,0);return`<div class="r"><span>${r.l}</span><div class="t"><div style="display:flex;width:${Math.max(1.5,tot/mx*100)}%">${r.v.map((v,i)=>`<i style="width:${tot?v/tot*100:0}%;background:${cols[i]};box-shadow:0 0 10px ${cols[i]}"></i>`).join('')}</div></div><span>${fmt(r)}</span></div>`}).join('')}</div>`}
@@ -601,23 +631,22 @@ function vSet(){return`<div class="topbar"><div><div class="eyebrow">ЗАСТО�
  <div class="tag">Як швидко відновлюються м'язи (впливає на відсотки готовності)</div><div class="seg" style="margin-top:8px">${[['Швидко',.8],['Звичайно',1],['Повільно',1.25]].map(([l,v])=>`<button data-recov="${v}" aria-pressed="${+PROF.recov===v}">${l}</button>`).join('')}</div><div style="height:14px"></div><div class="tag">Екран не гасне під час силового тренування</div><div class="seg" style="margin:8px 0 14px"><button data-pset="wake|on" aria-pressed="${(PROF.wake||'on')==='on'}">Увімкнено</button><button data-pset="wake|off" aria-pressed="${(PROF.wake||'on')==='off'}">Вимкнено</button></div><div class="tag">Сигнал, коли закінчився відпочинок</div><div class="seg" style="margin:8px 0 8px"><button data-pset="sig|both" aria-pressed="${(PROF.sig||'both')==='both'}">Звук і вібрація</button><button data-pset="sig|snd" aria-pressed="${(PROF.sig||'both')==='snd'}">Звук</button><button data-pset="sig|vib" aria-pressed="${(PROF.sig||'both')==='vib'}">Вібрація</button><button data-pset="sig|off" aria-pressed="${(PROF.sig||'both')==='off'}">Без сигналу</button></div><button class="ghost" data-sigtest>▶ Перевірити сигнал</button></div>
  <div class="glass pad"><h3>Вигляд</h3><div class="tag">Тема</div><div class="seg" style="margin:8px 0 14px"><button data-pset="theme|auto" aria-pressed="${(PROF.theme||'auto')==='auto'}">Як у телефоні</button><button data-pset="theme|dark" aria-pressed="${(PROF.theme||'auto')==='dark'}">Темна</button><button data-pset="theme|light" aria-pressed="${(PROF.theme||'auto')==='light'}">Світла</button></div><div class="tag">Розмір тексту</div><div class="seg" style="margin:8px 0 0"><button data-pset="fs|n" aria-pressed="${(PROF.fs||'n')==='n'}">Звичайний</button><button data-pset="fs|l" aria-pressed="${(PROF.fs||'n')==='l'}">Великий</button></div></div>
  <div class="glass pad"><h3>Резервна копія</h3><div class="tag" style="margin:-4px 0 10px">Уся історія (${hist.length} тренувань) і профіль в одному файлі. Зберігай його раз на місяць.<br>Остання копія: <b>${PROF.bk?fmtD(PROF.bk):'ще не було'}</b></div>
- <div style="display:flex;gap:8px;flex-wrap:wrap">${DL?'<button class="ghost" data-backup>⤓ Зберегти копію</button>':'<span class="tag">Збереження файлу тут недоступне.</span>'}<label class="ghost" style="cursor:pointer">⤒ Відновити з файлу<input type="file" id="restore" accept=".json,application/json" hidden></label></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">${PLAT.files.can()?'<button class="ghost" data-backup>⤓ Зберегти копію</button>':'<span class="tag">Збереження файлу тут недоступне.</span>'}<label class="ghost" style="cursor:pointer">⤒ Відновити з файлу<input type="file" id="restore" accept=".json,application/json" hidden></label></div>
  <div class="tag" style="margin-top:14px">Нагадувати зробити копію раз на 30 днів</div><div class="seg" style="margin:8px 0 0"><button data-pset="bkr|on" aria-pressed="${(PROF.bkr||'on')==='on'}">Увімкнено</button><button data-pset="bkr|off" aria-pressed="${(PROF.bkr||'on')==='off'}">Вимкнено</button></div>
  ${S.restore?`<div class="warn r1" style="margin-top:12px">У файлі ${S.restore.workouts.length} тренувань${S.restore.profile?' і профіль':''}.${S.restore.dropped?` <br>Пропущено ${S.restore.dropped} пошкоджених або підозрілих записів.`:''} <br><b>Додати</b> — записи з файлу додаються, ті самі оновлюються, решта історії лишається.<br><b>Замінити все</b> — історія стане точно такою, як у файлі; записів, яких у файлі немає, не буде (зараз це ${hist.filter(w=>!S.restore.workouts.some(x=>x.id===w.id)).length}).<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" data-restorego>Додати</button><button class="ghost" data-restorerep style="border-color:var(--amb);color:var(--amb)">Замінити все</button><button class="ghost" data-restorecancel>Скасувати</button></div></div>`:''}</div>
 
- <div class="glass pad"><h3>Про застосунок</h3><div class="tag">${store==='db'?'Історія зберігається у твоєму акаунті Claude.':'Історія зберігається на цьому телефоні. Раз на місяць роби резервну копію в Налаштуваннях.'} Записано тренувань: <b>${hist.length}</b>.</div></div>
+ <div class="glass pad"><h3>Про застосунок</h3><div class="tag">${storeNote()} Записано тренувань: <b>${hist.length}</b>.</div></div>
  </div>`}
 /* ---------- devices ---------- */
-let BT={dev:null,bpm:null,st:'off',name:''};
+let BT={con:null,bpm:null,st:'off',name:''};
 const isOP=w=>w.src==='hc'&&/ohealth|oneplus/i.test(w.app||'');
-async function btConnect(){if(!navigator.bluetooth){toast('Bluetooth тут недоступний. Відкрий застосунок як сайт у Chrome на телефоні.',6000);return}
- try{const dev=await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']}]});BT.dev=dev;BT.name=dev.name||'Пульсометр';BT.st='conn';render();
-  dev.addEventListener('gattserverdisconnected',()=>{BT.st='off';BT.bpm=null;render()});
-  const ch=await(await(await dev.gatt.connect()).getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
-  ch.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value,f=v.getUint8(0);BT.bpm=f&1?v.getUint16(1,true):v.getUint8(1);const el=document.getElementById('btbpm');if(el)el.textContent=BT.bpm});
-  await ch.startNotifications();BT.st='on';render()}
+async function btConnect(){if(!PLAT.hrm.can()){toast('Bluetooth тут недоступний. Відкрий застосунок як сайт у Chrome на телефоні.',6000);return}
+ try{BT.con=await PLAT.hrm.connect({picked:n=>{BT.name=n||'Пульсометр';BT.st='conn';render()},
+   gone:()=>{BT.st='off';BT.bpm=null;render()},
+   bpm:v=>{BT.bpm=v;const el=document.getElementById('btbpm');if(el)el.textContent=v}});
+  BT.st='on';render()}
  catch(e){if(e&&e.name==='NotFoundError'){BT.st='off';render();return}BT.st='off';render();toast('Не вдалося під’єднати: '+((e&&e.message)||'помилка'),6000)}}
-function btOff(){try{if(BT.dev&&BT.dev.gatt.connected)BT.dev.gatt.disconnect()}catch(e){}BT.st='off';BT.bpm=null;render()}
+function btOff(){if(BT.con)BT.con.off();BT.st='off';BT.bpm=null;render()}
 function vDev(){const op=hist.filter(isOP),last=op.length?Math.max(...op.map(w=>w.finished)):0,runs=op.filter(w=>w.run||/бег|біг|run/i.test(w.title||'')).length;
  const chip=(t,c)=>`<span class="devchip ${c}">${t}</span>`;
  return`<div class="topbar"><div><div class="eyebrow">ПРИСТРОЇ</div><h1 style="font-size:26px;margin-top:2px">Підключені пристрої</h1></div></div><div class="setw">
@@ -640,7 +669,10 @@ const RUN_RE=/бег|біг|run|пробіж/i,hcIsRun=r=>HC_RUN.includes(r.t)||
 const hcName=t=>HCT[t]||('Тип '+t);
 function need(u){return new Promise((ok,no)=>{if(document.querySelector('script[data-lib="'+u+'"]'))return ok();const x=document.createElement('script');x.src=u;x.dataset.lib=u;x.onload=ok;x.onerror=()=>{x.remove();no(Error('Не вдалося завантажити модуль імпорту. Потрібен інтернет.'))};document.head.appendChild(x)})}
 async function hcLoad(file){S.hc={st:'load',msg:'Читаю файл…'};reSet();const step=m=>{S.hc.msg=m;reSet();return new Promise(r=>setTimeout(r,30))};
- try{let bytes=new Uint8Array(await file.arrayBuffer());
+ try{const{ses,apps}=await hcReadFile(file,step);hcPreview(ses,apps)}
+ catch(e){S.hc={st:'err',msg:(e&&e.message)||'Не вдалося прочитати файл.'}}reSet()}
+// Файл експорту Health Connect (zip або .db) → тренування {s,e,t,title,app,km?,hr?} і назви програм
+async function hcReadFile(file,step){let bytes=new Uint8Array(await file.arrayBuffer());
   if(bytes[0]===0x50&&bytes[1]===0x4b){await step('Розпаковую архів…');await need(LIB.zip);let z=await JSZip.loadAsync(bytes);bytes=null;const f=Object.values(z.files).filter(f=>!f.dir&&/\.db$/i.test(f.name)).sort((a,b)=>(b._data&&b._data.uncompressedSize||0)-(a._data&&a._data.uncompressedSize||0))[0];if(!f)throw Error('У архіві немає бази Health Connect (файлу .db).');bytes=await f.async('uint8array');z=null}
   await step('Читаю базу…');await need(LIB.sql);const SQL=await initSqlJs({locateFile:f=>LIB.wasm+f});const db=new SQL.Database(bytes);bytes=null;
   try{const q=(sql,p)=>{const r=[],st=db.prepare(sql);if(p)st.bind(p);while(st.step())r.push(st.getAsObject());st.free();return r};
@@ -654,15 +686,16 @@ async function hcLoad(file){S.hc={st:'load',msg:'Читаю файл…'};reSet(
     ses.forEach(r=>{if(!hcIsRun(r))return;const by={};for(const d of D){if(d[0]>r.e+6e4)break;if(d[0]>=r.s-6e4&&d[1]<=r.e+6e4)by[d[3]]=(by[d[3]]||0)+d[2]}const m=Math.max(0,...Object.values(by));r.km=Math.round(m/10)/100})}
    if(T.has('heart_rate_record_series_table')){try{const hc=cols('heart_rate_record_series_table');if(hc.has('epoch_millis')&&hc.has('beats_per_minute')){db.run('create index if not exists tmp_hr_t on heart_rate_record_series_table(epoch_millis)');
     ses.forEach(r=>{if(!hcIsRun(r))return;const a=q('select avg(beats_per_minute) v from heart_rate_record_series_table where epoch_millis between ? and ?',[r.s,r.e])[0];if(a&&a.v)r.hr=Math.round(a.v)})}}catch(e){}}
-   const kind=r=>hcIsRun(r)?'run':'gym',kept=[];
+   return{ses,apps:[...new Set(ses.map(r=>r.app).filter(Boolean))]}}
+  finally{db.close()}}
+// Попередній перегляд: без ходьби, один запис на день і вид, позначені ті, що вже є в історії
+function hcPreview(ses,apps){const kind=r=>hcIsRun(r)?'run':'gym',kept=[];
    for(const r of ses){if(HC_WALK.includes(r.t)||/ходьб|walk|прогулян|пішк/i.test(r.title||''))continue;const o=kept.find(k=>kind(k)===kind(r)&&dk(k.s)===dk(r.s));
     if(!o){kept.push(r);continue}const better=kind(r)==='run'?(r.km||0)>(o.km||0):(r.e-r.s)>(o.e-o.s);if(better)Object.assign(o,r)}
    const ex=new Set(hist.map(w=>wKind(w)+dk(w.started||w.finished)));
    kept.forEach(r=>{r.dup=ex.has(kind(r)+dk(r.s))});
    const types={};kept.forEach(r=>{const x=types[r.t]||(types[r.t]={n:0,dup:0});x.n++;if(r.dup)x.dup++});
-   S.hc={st:'prev',rows:kept,types,sel:Object.keys(types).map(Number).filter(t=>HC_DEF.includes(t)),apps:[...new Set(ses.map(r=>r.app).filter(Boolean))]}}
-  finally{db.close()}}
- catch(e){S.hc={st:'err',msg:(e&&e.message)||'Не вдалося прочитати файл.'}}reSet()}
+   S.hc={st:'prev',rows:kept,types,sel:Object.keys(types).map(Number).filter(t=>HC_DEF.includes(t)),apps}}
 function hcPick(){const H=S.hc;return H.rows.filter(r=>!r.dup&&H.sel.includes(r.t))}
 function hcWork(r){const sec=Math.round((r.e-r.s)/1000),src={src:'hc',app:r.app||''};
  if(hcIsRun(r))return Object.assign({id:'h'+r.s,title:'Біг',day:'R',started:r.s,finished:r.e,dur:sec,volume:0,ex:[],run:{km:r.km||0,sec,hr:r.hr||null}},src);
@@ -803,7 +836,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.bklater!==undefined){PROF.bkNext=Date.now()+7*864e5;saveProf();render()}
  else if(d.restdef){PROF.rest=+d.restdef;saveProf();reSet()}
  else if(d.recov){PROF.recov=+d.recov;REC=null;saveProf();reSet()}
- else if(d.backup!==undefined){if(!DL)return;const now=Date.now(),pr=Object.assign({},PROF,{bk:now,bkNext:now+30*864e5});try{await DL.save({filename:'trenuvannya-kopiya-'+dk(now)+'.json',data:JSON.stringify({app:'trenuvannya',v:1,saved:now,profile:pr,workouts:hist},null,1)});PROF=pr;saveProf(1);toast('Копію збережено');S.open==='prof'?renderProf(true):render()}catch(e){if(e&&e.code!=='declined')toast('Не вдалося зберегти файл')}}
+ else if(d.backup!==undefined){if(!PLAT.files.can())return;const now=Date.now(),pr=Object.assign({},PROF,{bk:now,bkNext:now+30*864e5});try{await PLAT.files.save({filename:'trenuvannya-kopiya-'+dk(now)+'.json',data:JSON.stringify({app:'trenuvannya',v:1,saved:now,profile:pr,workouts:hist},null,1)});PROF=pr;saveProf(1);toast('Копію збережено');S.open==='prof'?renderProf(true):render()}catch(e){if(e&&e.code!=='declined')toast('Не вдалося зберегти файл')}}
  else if(d.restorecancel!==undefined){S.restore=null;reSet()}
  else if(d.restorerep!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Замінюю…';const keep=new Set(R.workouts.map(w=>w.id)),gone=hist.filter(w=>!keep.has(w.id)).map(w=>w.id);await delMany(gone);const ok=await addMany(R.workouts);if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}toast('Історію замінено: '+ok+' тренувань, прибрано '+gone.length);reSet()}
  else if(d.restorego!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Відновлюю…';const ok=await addMany(R.workouts);if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}toast('Відновлено тренувань: '+ok);reSet()}
@@ -842,9 +875,7 @@ document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.p
  if(t.id==='rkm'||t.id==='rmin'||t.id==='rhr'){s.run[{rkm:'km',rmin:'min',rhr:'hr'}[t.id]]=t.value;saveSess();const km=parseFloat(String(s.run.km).replace(',','.'))||0,sec=(parseFloat(String(s.run.min).replace(',','.'))||0)*60;const p=$('#rpace');if(p)p.textContent=pace(km,sec)}});
 const pro=new ResizeObserver(()=>{if(S.view==='stats')drawProg()});pro.observe(document.body);
 function route(){const h=location.hash.slice(1);if(TN[h])S.view=h}
-addEventListener('hashchange',()=>{route();render()});route();render();initStore();
-try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+addEventListener('hashchange',()=>{route();render()});route();render();initStore();PLAT.init();
 }
 </script>
 

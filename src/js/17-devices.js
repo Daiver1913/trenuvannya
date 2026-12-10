@@ -1,14 +1,13 @@
 /* ---------- devices ---------- */
-let BT={dev:null,bpm:null,st:'off',name:''};
+let BT={con:null,bpm:null,st:'off',name:''};
 const isOP=w=>w.src==='hc'&&/ohealth|oneplus/i.test(w.app||'');
-async function btConnect(){if(!navigator.bluetooth){toast('Bluetooth тут недоступний. Відкрий застосунок як сайт у Chrome на телефоні.',6000);return}
- try{const dev=await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']}]});BT.dev=dev;BT.name=dev.name||'Пульсометр';BT.st='conn';render();
-  dev.addEventListener('gattserverdisconnected',()=>{BT.st='off';BT.bpm=null;render()});
-  const ch=await(await(await dev.gatt.connect()).getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
-  ch.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value,f=v.getUint8(0);BT.bpm=f&1?v.getUint16(1,true):v.getUint8(1);const el=document.getElementById('btbpm');if(el)el.textContent=BT.bpm});
-  await ch.startNotifications();BT.st='on';render()}
+async function btConnect(){if(!PLAT.hrm.can()){toast('Bluetooth тут недоступний. Відкрий застосунок як сайт у Chrome на телефоні.',6000);return}
+ try{BT.con=await PLAT.hrm.connect({picked:n=>{BT.name=n||'Пульсометр';BT.st='conn';render()},
+   gone:()=>{BT.st='off';BT.bpm=null;render()},
+   bpm:v=>{BT.bpm=v;const el=document.getElementById('btbpm');if(el)el.textContent=v}});
+  BT.st='on';render()}
  catch(e){if(e&&e.name==='NotFoundError'){BT.st='off';render();return}BT.st='off';render();toast('Не вдалося під’єднати: '+((e&&e.message)||'помилка'),6000)}}
-function btOff(){try{if(BT.dev&&BT.dev.gatt.connected)BT.dev.gatt.disconnect()}catch(e){}BT.st='off';BT.bpm=null;render()}
+function btOff(){if(BT.con)BT.con.off();BT.st='off';BT.bpm=null;render()}
 function vDev(){const op=hist.filter(isOP),last=op.length?Math.max(...op.map(w=>w.finished)):0,runs=op.filter(w=>w.run||/бег|біг|run/i.test(w.title||'')).length;
  const chip=(t,c)=>`<span class="devchip ${c}">${t}</span>`;
  return`<div class="topbar"><div><div class="eyebrow">ПРИСТРОЇ</div><h1 style="font-size:26px;margin-top:2px">Підключені пристрої</h1></div></div><div class="setw">

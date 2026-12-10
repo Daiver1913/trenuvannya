@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = lambda *a: os.path.join(ROOT, *a)
 
 # функції, які тести викликають напряму (є лише в _test.html)
-TEST_API = ['SAN', 'monthPlan', 'dk', 'ago', 'weekStart', 'nextDay', 'hcIsRun', 'pl']
+TEST_API = ['BUILD', 'PLAT', 'SAN', 'monthPlan', 'dk', 'ago', 'weekStart', 'nextDay', 'hcIsRun', 'pl']
 
 # --- що відрізняє сайт від версії для Claude -------------------------------
 VID_RE = (r"const VID=\{decline_pushup:'[^']*'\};", "const VID={decline_pushup:'video/decline_pushup_k1.mp4'};")
@@ -24,21 +24,11 @@ PWA_REPS = [
     ('<meta name="claude:viewport-fit-sides" content="cover">\n', '', 1),
     ("const FIGI={f:'/_blob/18b1be8a561a1f1f54c69a544a09b9f5',b:'/_blob/889b2ba891e015eec181ea34dc33a1ab'};",
      "const FIGI={f:'fig/front.webp',b:'fig/back.webp'};", 1),
-    # без акаунта Claude: історія в localStorage, копія — через «Поділитися» або завантаження
-    ("function useLocal(){store='local';setHist(LS.get('gym2.hist',[]))}",
-     """function useLocal(){store='local';DL={save:async({filename,data})=>{const b=new Blob([data],{type:'application/json'});
-  try{const f=new File([b],filename,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})&&!S.forceDl){await navigator.share({files:[f],title:filename});return}}catch(e){if(e&&e.name==='AbortError')throw{code:'declined'}}
-  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}};
- const h=LS.get('gym2.hist',[]);if(!h.length)loadNote='Історії ще немає. Щоб перенести її: вкладка «Налаштування» внизу → Резервна копія → «Відновити з файлу».';setHist(h)}""", 1),
-    ("'Історія зберігається у твоєму акаунті Claude.':'Історія зберігається лише в цьому браузері.'",
-     "'Історія зберігається у твоєму акаунті Claude.':'Історія зберігається на цьому телефоні. Раз на місяць роби резервну копію в Налаштуваннях.'", 2),
-    ("async function addMany(ws,prog){let ok=0;",
-     "async function addMany(ws,prog){if(store==='local'){const m=new Map(LS.get('gym2.hist',[]).map(w=>[w.id,w]));ws.forEach(w=>m.set(w.id,w));const a=[...m.values()];LS.set('gym2.hist',a);loadNote='';setHist(a);return ws.length}let ok=0;", 1),
+    # платформа: сайт (див. src/js/00-platform.js)
+    ("const BUILD='claude';", "const BUILD='web';", 1),
     # бібліотеки для імпорту Health Connect — з власного сайту, а не з CDN
     ("const LIB={zip:'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',sql:'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js',wasm:'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/'};",
      "const LIB={zip:'lib/jszip.min.js',sql:'lib/sql-wasm.js',wasm:'lib/'};", 1),
-    ("addEventListener('hashchange',()=>{route();render()});route();render();initStore();",
-     "addEventListener('hashchange',()=>{route();render()});route();render();initStore();\ntry{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}\nif('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));", 1),
 ]
 
 HEAD = '''<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">

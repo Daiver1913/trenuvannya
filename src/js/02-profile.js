@@ -3,8 +3,7 @@ const PDEF={name:'',born:'',height:'',hrmax:'',kb:[16,24,32],db:[10],plan:{s:3,r
 let PROF=Object.assign({},PDEF,LSget('gym2.prof',{}));
 const HOST_THEME=document.documentElement.getAttribute('data-theme');
 function applyLook(){const r=document.documentElement,t=PROF.theme;if(t==='dark'||t==='light')r.setAttribute('data-theme',t);else if(HOST_THEME)r.setAttribute('data-theme',HOST_THEME);else r.removeAttribute('data-theme');r.classList.toggle('big',PROF.fs==='l')}
-let WL=null;async function wakeSync(){const want=PROF.wake!=='off'&&S.sess&&S.sess.day!=='R'&&document.visibilityState==='visible';
- if(want&&!WL&&navigator.wakeLock){try{WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}catch(e){WL=null}}else if(!want&&WL){const w=WL;WL=null;try{await w.release()}catch(e){}}}
+function wakeSync(){PLAT.keepAwake(PROF.wake!=='off'&&!!S.sess&&S.sess.day!=='R'&&document.visibilityState==='visible')}
 document.addEventListener('visibilitychange',()=>wakeSync());
 let AC=null,AU=null,AUok=false;
 function beepWav(){const R=22050,seg=[[0,.2,880],[.28,.2,880],[.56,.45,1320]],N=Math.round(R*1.05),b=new ArrayBuffer(44+N*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -16,10 +15,10 @@ function audioOn(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext
 function beep(){if(!AC)return false;try{const t=AC.currentTime;[0,.28,.56].forEach((d,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=i===2?1320:880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.5,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+(i===2?.45:.2));o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+.5)});return AC.state==='running'}catch(e){return false}}
 async function playSound(){if(AU){try{AU.muted=false;AU.currentTime=0;await AU.play();return true}catch(e){}}return beep()}
 async function restSignal(test){const v=PROF.sig||'both',out=[];
- if(v==='vib'||v==='both'){let r=false;try{r='vibrate' in navigator?navigator.vibrate([250,120,250,120,400]):null}catch(e){}out.push(r===null?'вібрація не підтримується браузером':r?'вібрація ✓':'вібрацію заблоковано')}
+ if(v==='vib'||v==='both'){const r=PLAT.vibrate([250,120,250,120,400]);out.push(r===null?'вібрація не підтримується браузером':r?'вібрація ✓':'вібрацію заблоковано')}
  if(v==='snd'||v==='both'){const r=await playSound();out.push(r?'звук ✓':'звук заблоковано')}
  if(test)toast(v==='off'?'Сигнал вимкнено — обери «Звук» або «Вібрація»':'Перевірка: '+out.join(' · ')+'. Не чути? Додай гучність мультимедіа (не дзвінка). Немає вібрації? Вимкни «Не турбувати» та економію енергії.',7000)}
-function LSget(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function LSget(k,d){return PLAT.kv.get(k,d)}
 function wopt(){const kb=[...new Set((PROF.kb||[]).map(Number))].filter(x=>x>0).sort((a,b)=>a-b),dbl=[...new Set((PROF.db||[]).map(Number))].filter(x=>x>0).sort((a,b)=>a-b),pairs=[];
  kb.forEach((a,i)=>kb.slice(i).forEach(b=>pairs.push({w:a+b,k:a===b?'2×'+a:a+'+'+b,eq:a===b})));pairs.sort((x,y)=>x.w-y.w||y.eq-x.eq);
  const one=kb.map(w=>({w,k:String(w)}));

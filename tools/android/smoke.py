@@ -39,6 +39,29 @@ def snap(name):
     return ET.fromstring('<hierarchy/>')
 
 
+def show(name):
+    """Зменшений знімок екрана прямо в журнал (base64), щоб його можна було подивитися без завантаження артефакту."""
+    try:
+        import base64, io
+        from PIL import Image
+        im = Image.open(f'{OUT}/{name}.png').convert('RGB')
+        im = im.resize((360, round(im.height * 360 / im.width)))
+        b = io.BytesIO(); im.save(b, 'JPEG', quality=60)
+        d = base64.b64encode(b.getvalue()).decode()
+        for i in range(0, len(d), 2000):
+            print(f'IMG {name} {d[i:i + 2000]}')
+    except Exception as e:
+        print('знімок у журнал не вдався:', e)
+
+
+def scrolled(name):
+    """Головна, прокручена до середини: видно, що робиться під нижньою панеллю і біля системної смуги."""
+    W, H = map(int, re.findall(r'(\d+)x(\d+)', adb('shell', 'wm', 'size'))[-1])
+    adb('shell', 'input', 'swipe', str(W // 2), str(int(H * .7)), str(W // 2), str(int(H * .3)), '500')
+    time.sleep(2)
+    snap(name); show(name)
+
+
 def texts(root):
     return [n.get('text') or n.get('content-desc') or '' for n in root.iter('node')]
 
@@ -97,6 +120,14 @@ wait_for(r'Тренування', '1-zapusk')
 time.sleep(3)
 if not alive():
     fail('застосунок закрився одразу після запуску', '1-zapusk')
+
+# 1б. низ екрана з прокрученим вмістом: жестова навігація і три кнопки
+scrolled('1b-zhesty')
+adb('shell', 'cmd', 'overlay', 'enable', 'com.android.internal.systemui.navbar.threebutton', check=False)
+time.sleep(4)
+scrolled('1c-knopky')
+adb('shell', 'cmd', 'overlay', 'enable', 'com.android.internal.systemui.navbar.gestural', check=False)
+time.sleep(4)
 
 # 2. натискання: вкладка «Статистика»
 tap(wait_for(r'Статистика', '2-vkladky', last=True))

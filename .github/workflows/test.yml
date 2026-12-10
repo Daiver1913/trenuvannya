@@ -151,6 +151,8 @@ jobs:
         with:
           name: trenuvannya-android-${{ github.run_number }}
           path: out
+      - name: Pillow для знімків у журналі
+        run: pip install --quiet pillow
       - name: Апаратне прискорення емулятора
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

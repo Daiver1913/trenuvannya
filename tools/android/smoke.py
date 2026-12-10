@@ -70,7 +70,8 @@ def tap(node, pattern=None, name='tap'):
         if 0.12 * H < y < 0.78 * H or pattern is None:
             adb('shell', 'input', 'tap', str(x), str(y))
             return
-        d = 0.35 * H if y >= 0.78 * H else -0.35 * H
+        # елемент за краєм екрана Android віддає з нульовими координатами — тоді гортаємо вниз
+        d = 0.35 * H if (x, y) == (0, 0) or y >= 0.78 * H else -0.35 * H
         adb('shell', 'input', 'swipe', str(W // 2), str(int(H / 2 + d / 2)), str(W // 2), str(int(H / 2 - d / 2)), '400')
         time.sleep(1.5)
         node = wait_for(pattern, name)

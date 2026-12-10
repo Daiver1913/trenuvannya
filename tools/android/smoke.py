@@ -66,6 +66,7 @@ def tap(node, pattern=None, name='tap'):
     W, H = map(int, re.findall(r'(\d+)x(\d+)', adb('shell', 'wm', 'size'))[-1])
     for _ in range(8):
         x, y = center(node)
+        print(f'  «{node.get("text")}» {node.get("bounds")} екран {W}x{H}')
         if 0.12 * H < y < 0.78 * H or pattern is None:
             adb('shell', 'input', 'tap', str(x), str(y))
             return

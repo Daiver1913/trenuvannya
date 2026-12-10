@@ -4,12 +4,13 @@
 src/shell.html + src/styles.css + src/js/*.js (по порядку номерів)
   -> dist/claude.html  версія для Claude (артефакт)
   -> index.html        сайт (PWA, з CSP); його віддає GitHub Pages
+  -> www/              застосунок для Android та iPhone (Capacitor бере звідси; не комітиться)
 
   python3 tools/build.py           зібрати обидві версії
   python3 tools/build.py --check   лише перевірити, що index.html відповідає src (для CI)
   python3 tools/build.py --test    ще й _test.html: сайт, де тести мають доступ до функцій
 """
-import base64, glob, hashlib, os, re, sys
+import base64, glob, hashlib, os, re, shutil, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = lambda *a: os.path.join(ROOT, *a)
@@ -25,7 +26,7 @@ PWA_REPS = [
     ("const FIGI={f:'/_blob/18b1be8a561a1f1f54c69a544a09b9f5',b:'/_blob/889b2ba891e015eec181ea34dc33a1ab'};",
      "const FIGI={f:'fig/front.webp',b:'fig/back.webp'};", 1),
     # платформа: сайт (див. src/js/00-platform.js)
-    ("const BUILD='claude';", "const BUILD='web';", 1),
+    ("const BUILD='claude';", "const BUILD='@BUILD@';", 1),
     # бібліотеки для імпорту Health Connect — з власного сайту, а не з CDN
     ("const LIB={zip:'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',sql:'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js',wasm:'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/'};",
      "const LIB={zip:'lib/jszip.min.js',sql:'lib/sql-wasm.js',wasm:'lib/'};", 1),
@@ -54,11 +55,11 @@ def assemble():
     return shell.replace('/*@CSS*/', css, 1).replace('/*@JS*/', js, 1)
 
 
-def to_pwa(s, test=False):
+def to_pwa(s, test=False, build='web'):
     s = re.sub(VID_RE[0], VID_RE[1], s)
     for a, b, n in PWA_REPS:
         assert s.count(a) == n, 'PWA replacement not found: ' + a[:70]
-        s = s.replace(a, b)
+        s = s.replace(a, b.replace('@BUILD@', build))
     if test:
         end = '\n}\n</script>'
         assert s.count(end) == 1
@@ -77,6 +78,19 @@ def write(path, text):
         f.write(text)
 
 
+# файли, які потрібні застосунку поруч з index.html (без sw.js: у телефонному застосунку все й так локально)
+APP_FILES = ['manifest.webmanifest', 'icons', 'fig', 'lib', 'video']
+
+
+def write_app(html):
+    out = P('www')
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    write(os.path.join(out, 'index.html'), html)
+    for f in APP_FILES:
+        (shutil.copytree if os.path.isdir(P(f)) else shutil.copy2)(P(f), os.path.join(out, f))
+
+
 def main(argv):
     app = assemble()
     site = to_pwa(app)
@@ -88,9 +102,10 @@ def main(argv):
         return 0
     write(P('dist', 'claude.html'), app)
     write(P('index.html'), site)
+    write_app(to_pwa(app, build='app'))
     if '--test' in argv:
         write(P('_test.html'), to_pwa(app, test=True))
-    print('ok: dist/claude.html, index.html' + (', _test.html' if '--test' in argv else ''), len(site))
+    print('ok: dist/claude.html, index.html, www/' + (', _test.html' if '--test' in argv else ''), len(site))
     return 0
 
 

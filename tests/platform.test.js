@@ -58,3 +58,51 @@ test('версія для Claude: без акаунта Claude не пропон
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+// Імітація моста Capacitor: записує виклики плагінів, як їх побачив би телефон.
+const FAKE_CAPACITOR = () => {
+  window.__calls = [];
+  window.Capacitor = {
+    getPlatform: () => 'android',
+    nativePromise: (plugin, method, options) => {
+      window.__calls.push({ plugin, method, options });
+      if (plugin === 'Filesystem' && method === 'writeFile') return Promise.resolve({ uri: 'file:///cache/' + options.path });
+      return Promise.resolve({});
+    },
+  };
+};
+const calls = page => page.evaluate(() => window.__calls);
+
+test('застосунок (Android): копія — у файл і системне «Поділитися», без помилок', async () => {
+  const { page, errors, csp, ctx } = await open({ file: 'www/index.html', hash: 'set', init: FAKE_CAPACITOR });
+  assert.match(await text(page, '#app'), /Історія зберігається на цьому телефоні/);
+  await page.locator('[data-backup]').click();
+  await page.waitForFunction(() => window.__calls.some(c => c.plugin === 'Share'));
+  const [w, sh] = (await calls(page)).filter(c => c.plugin === 'Filesystem' || c.plugin === 'Share');
+  assert.equal(w.method, 'writeFile');
+  assert.equal(w.options.path, 'trenuvannya-kopiya-2026-12-10.json');
+  assert.equal(w.options.directory, 'CACHE');
+  assert.deepEqual(byId(JSON.parse(w.options.data).workouts), byId(makeHistory()));
+  assert.deepEqual(sh.options.files, ['file:///cache/trenuvannya-kopiya-2026-12-10.json']);
+  await page.waitForFunction(() => /Копію збережено/.test(document.querySelector('#toast').textContent));
+  assert.deepEqual(errors, []); assert.deepEqual(csp, []);
+  await ctx.close();
+});
+
+test('застосунок (Android): екран не гасне під час тренування', async () => {
+  const { page, errors, ctx } = await open({ file: 'www/index.html', init: FAKE_CAPACITOR });
+  await page.locator('[data-start]').first().click();
+  await page.waitForFunction(() => window.__calls.some(c => c.plugin === 'KeepAwake' && c.method === 'keepAwake'));
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('застосунок (Android): сигнал відпочинку вібрує через Haptics', async () => {
+  const { page, errors, ctx } = await open({ file: 'www/index.html', hash: 'set', init: FAKE_CAPACITOR });
+  await page.locator('[data-sigtest]').first().click();
+  await page.waitForFunction(() => window.__calls.filter(c => c.plugin === 'Haptics').length === 3, null, { timeout: 5000 });
+  assert.deepEqual((await calls(page)).filter(c => c.plugin === 'Haptics').map(c => c.options.duration), [250, 250, 400]);
+  assert.match(await text(page, '#toast'), /вібрація ✓/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

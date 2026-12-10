@@ -1,7 +1,7 @@
 /* ---------- devices ---------- */
 let BT={con:null,bpm:null,st:'off',name:''};
 const isOP=w=>w.src==='hc'&&/ohealth|oneplus/i.test(w.app||'');
-async function btConnect(){if(!PLAT.hrm.can()){toast('Bluetooth тут недоступний. Відкрий застосунок як сайт у Chrome на телефоні.',6000);return}
+async function btConnect(){if(!PLAT.hrm.can()){toast(PLAT.native?'Пульсометр по Bluetooth у застосунку додамо окремим кроком. Поки що він працює на сайті в Chrome.':'Bluetooth тут недоступний. Відкрий застосунок як сайт у Chrome на телефоні.',6000);return}
  try{BT.con=await PLAT.hrm.connect({picked:n=>{BT.name=n||'Пульсометр';BT.st='conn';render()},
    gone:()=>{BT.st='off';BT.bpm=null;render()},
    bpm:v=>{BT.bpm=v;const el=document.getElementById('btbpm');if(el)el.textContent=v}});

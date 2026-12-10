@@ -1,0 +1,11 @@
+{
+  "appId": "com.trenuvannya.app",
+  "appName": "Тренування",
+  "webDir": "www",
+  "backgroundColor": "#06090d",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

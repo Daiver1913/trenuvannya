@@ -9,7 +9,8 @@
 | `src/shell.html` | оболонка сторінки (заголовок, контейнери) |
 | `src/styles.css` | увесь вигляд |
 | `src/js/NN-*.js` | логіка по модулях; збираються по порядку номерів в один скрипт |
-| `tools/build.py` | збирання: `src` → `index.html` (сайт) і `dist/claude.html` (версія для Claude) |
+| `tools/build.py` | збирання: `src` → `index.html` (сайт), `dist/claude.html` (версія для Claude), `www/` (застосунок Android/iPhone) |
+| `capacitor.config.json`, `tools/android/` | Android-застосунок: налаштування Capacitor, іконки, екран запуску, підготовка проєкту |
 | `index.html` | готовий сайт — його віддає GitHub Pages; **руками не правити** |
 | `sw.js`, `manifest.webmanifest`, `icons/` | робота без інтернету, встановлення на телефон |
 | `lib/` | JSZip і sql.js — для імпорту з Health Connect, читаються лише на телефоні |
@@ -33,7 +34,7 @@
 | `health` | тренування з Health Connect | лише файл експорту | пряме читання: Health Connect / Apple Health |
 | `init` | запуск | на сайті — офлайн-режим | — |
 
-`BUILD` — для кого збірка: `claude` у вихідному коді, `web` підставляє `tools/build.py` для сайту.
+`BUILD` — для кого збірка: `claude` у вихідному коді; `tools/build.py` підставляє `web` для сайту й `app` для застосунку (Android/iPhone визначає `PLAT.os()`). У застосунку плагіни викликаються через міст Capacitor (`Capacitor.nativePromise`): Filesystem і Share — копія, KeepAwake — екран, Haptics — вібрація.
 
 ## Як змінювати
 
@@ -46,11 +47,21 @@ npm test                    # збирання + усі тести
 
 Закомітити треба і `src/…`, і зібраний `index.html`. GitHub при кожному пуші сам запускає тести й перевіряє, що `index.html` зібраний із `src` (вкладка Actions). Сайт оновлюється **тільки якщо тести зелені**: після них той самий запуск публікує на GitHub Pages лише файли сайту (`index.html`, `sw.js`, `manifest.webmanifest`, `icons/`, `fig/`, `lib/`, `video/`). Для цього в Settings → Pages → Source стоїть «GitHub Actions».
 
+## Android
+
+Android-проєкт не зберігається в репозиторії: GitHub Actions щоразу створює його заново з `www/` (`npx cap add android` → `tools/android/setup.py` → `npx cap sync android` → `gradlew assembleRelease`) і підписує APK ключем із секрету `ANDROID_KEYSTORE`.
+
+- Готовий APK: вкладка **Actions** → останній зелений запуск → **Artifacts** → `trenuvannya-android-N`.
+- Кожна збірка має новий номер версії й ставиться поверх попередньої, дані зберігаються.
+- `allowBackup="false"`: дані тренувань не потрапляють у хмарну копію Google.
+- Ключ у секреті — **тестовий**, лише для власних збірок. Для Google Play буде окремий ключ.
+- Іконки й екран запуску: `python3 tools/android/make_res.py` (з `icons/icon-maskable-512.png`).
+
 ## Тести
 
 - `tests/logic.test.js` — логіка напряму: перевірка файлу копії, місячний план, рекомендоване тренування, дати.
 - `tests/app.test.js` — застосунок у браузері, як людина: вкладки, вибір тренування, проходження тренування, борг і перевиконання за місяць, «отруєний» файл копії, CSP, імпорт Health Connect, пристрої.
-- `tests/platform.test.js` — шар «платформа»: дані переживають перезавантаження, копія зберігається у файл і відновлюється без втрат, версія для Claude не пропонує того, чого там немає.
+- `tests/platform.test.js` — шар «платформа»: дані переживають перезавантаження, копія зберігається у файл і відновлюється без втрат, версія для Claude не пропонує того, чого там немає; застосунок (з імітацією Capacitor) зберігає копію через Filesystem + Share, тримає екран увімкненим і вібрує через Haptics.
 - `tests/fixtures/` — вигадана історія й вигаданий архів Health Connect. **Справжніх даних у репозиторії немає й не має бути.**
 
 ## Безпека

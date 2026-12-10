@@ -106,3 +106,22 @@ test('застосунок (Android): сигнал відпочинку вібр
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('сайт вимкнули: встановлений застосунок відкривається зі збереженої версії, дані на місці', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'Europe/Kyiv', locale: 'uk-UA' });
+  await ctx.addInitScript(h => { if (!localStorage.getItem('gym2.hist')) localStorage.setItem('gym2.hist', h); }, JSON.stringify(makeHistory()));
+  const page = await ctx.newPage();
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  try {
+    await page.goto(`${srv.url}/index.html#hist`);
+    await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 15000 }).catch(async () => { await page.reload(); await page.waitForFunction(() => navigator.serviceWorker.controller); });
+    await page.reload();  // тепер сторінка точно в кеші service worker
+    await page.waitForSelector('#app .topbar, #app .top');
+    srv.state.gone = true;
+    await page.reload();
+    await page.waitForSelector('#app .topbar, #app .top');
+    assert.match(await text(page, '#app'), /історія/i);
+    assert.equal((await hist(page)).length, makeHistory().length);
+    assert.deepEqual(errors, []);
+  } finally { srv.state.gone = false; await ctx.close(); }
+});

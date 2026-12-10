@@ -12,14 +12,16 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
   '.mp4': 'video/mp4', '.wasm': 'application/wasm' };
 
 export function startServer() {
+  const state = { gone: false };  // gone: сервер відповідає 404 на все, як вимкнений сайт
   const srv = http.createServer((req, res) => {
+    if (state.gone) { res.writeHead(404, { 'content-type': 'text/html' }); return res.end('<h1>404</h1>'); }
     const p = path.normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '');
     const f = path.join(ROOT, p || 'index.html');
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' });
     fs.createReadStream(f).pipe(res);
   });
-  return new Promise(ok => srv.listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${srv.address().port}`, close: () => srv.close() })));
+  return new Promise(ok => srv.listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${srv.address().port}`, close: () => srv.close(), state })));
 }
 
 export const launch = () => chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});

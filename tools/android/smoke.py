@@ -129,6 +129,10 @@ time.sleep(4)
 scrolled('1c-knopky')
 adb('shell', 'cmd', 'overlay', 'enable', 'com.android.internal.systemui.navbar.gestural', check=False)
 time.sleep(4)
+# після зміни навігації WebView інколи перестає віддавати свої елементи для перевірки — перезапуск (дані зберігаються)
+adb('shell', 'am', 'force-stop', PKG)
+start()
+wait_for(r'ПОЧАТИ|ПРОДОВЖ', '1d-perezapusk')
 
 # 2. натискання: вкладка «Статистика»
 tap(wait_for(r'Статистика', '2-vkladky', last=True))

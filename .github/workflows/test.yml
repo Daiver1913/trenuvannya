@@ -25,7 +25,8 @@ jobs:
       - name: Залежності
         run: npm ci
       - name: Браузер для тестів
-        run: npx playwright install --with-deps chromium
+        # системні бібліотеки для Chrome на серверах GitHub уже є; apt-дзеркала інколи збоять
+        run: npx playwright install chromium
       - name: index.html зібраний з src
         run: python3 tools/build.py --check
       - name: Тести

@@ -1,0 +1,14 @@
+{
+  "name": "trenuvannya",
+  "private": true,
+  "description": "Тренування з гирями та біг — PWA",
+  "type": "module",
+  "scripts": {
+    "build": "python3 tools/build.py",
+    "check": "python3 tools/build.py --check",
+    "test": "python3 tools/build.py --test && node --test --test-concurrency=1 \"tests/*.test.js\""
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

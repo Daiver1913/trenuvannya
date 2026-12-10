@@ -1,0 +1,27 @@
+name: Тести
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Залежності
+        run: npm ci
+      - name: Браузер для тестів
+        run: npx playwright install --with-deps chromium
+      - name: index.html зібраний з src
+        run: python3 tools/build.py --check
+      - name: Тести
+        run: npm test

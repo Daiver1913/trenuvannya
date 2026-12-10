@@ -1,0 +1,58 @@
+// Спільне для тестів: локальний сервер, браузер, сторінка з вигаданими даними.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import { NOW, makeHistory } from './fixtures/history.js';
+
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml',
+  '.mp4': 'video/mp4', '.wasm': 'application/wasm' };
+
+export function startServer() {
+  const srv = http.createServer((req, res) => {
+    const p = path.normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '');
+    const f = path.join(ROOT, p || 'index.html');
+    if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' });
+    fs.createReadStream(f).pipe(res);
+  });
+  return new Promise(ok => srv.listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${srv.address().port}`, close: () => srv.close() })));
+}
+
+export const launch = () => chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
+
+/**
+ * Нова сторінка застосунку: вигадана історія, фіксована дата NOW, київський час.
+ * Повертає { page, errors, csp } — помилки сторінки й порушення CSP збираються.
+ */
+export async function openApp(browser, base, { file = 'index.html', hash = 'train', history = makeHistory(), profile = { name: 'Тест', bkr: 'off' }, width = 390, now = NOW } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, timezoneId: 'Europe/Kyiv', locale: 'uk-UA', serviceWorkers: 'block', colorScheme: 'dark' });
+  await ctx.addInitScript(([h, p]) => {
+    if (sessionStorage.getItem('__seeded')) return;
+    sessionStorage.setItem('__seeded', '1');
+    localStorage.clear();
+    localStorage.setItem('gym2.hist', h);
+    localStorage.setItem('gym2.prof', p);
+  }, [JSON.stringify(history), JSON.stringify(profile)]);
+  const page = await ctx.newPage();
+  await page.clock.setFixedTime(new Date(now));
+  const errors = [], csp = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (/Content Security Policy/i.test(m.text())) csp.push(m.text()); });
+  await page.goto(`${base}/${file}#${hash}`);
+  await page.waitForSelector('#app .topbar, #app .top');
+  return { page, errors, csp, ctx };
+}
+
+export const hist = page => page.evaluate(() => JSON.parse(localStorage.getItem('gym2.hist') || '[]'));
+export const text = (page, sel) => page.locator(sel).first().innerText();
+
+/** Відмітити підхід i поточної вправи й закрити таймер відпочинку, якщо він з’явився. */
+export async function tick(page, i) {
+  await page.locator(`#sheet [data-tick="${i}"]`).click();
+  const rest = page.locator('[data-rest="0"]');
+  if (await rest.count() && await rest.first().isVisible()) await rest.first().click();
+}

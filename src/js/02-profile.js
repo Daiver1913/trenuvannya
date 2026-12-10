@@ -1,0 +1,36 @@
+/* ---------- profile ---------- */
+const PDEF={name:'',born:'',height:'',hrmax:'',kb:[16,24,32],db:[10],plan:{s:3,r:2,km:10},rest:90,recov:1,bw:[],meas:[],goals:[],wake:'on',sig:'both',theme:'auto',fs:'n',bkr:'on',bk:0,bkNext:0};
+let PROF=Object.assign({},PDEF,LSget('gym2.prof',{}));
+const HOST_THEME=document.documentElement.getAttribute('data-theme');
+function applyLook(){const r=document.documentElement,t=PROF.theme;if(t==='dark'||t==='light')r.setAttribute('data-theme',t);else if(HOST_THEME)r.setAttribute('data-theme',HOST_THEME);else r.removeAttribute('data-theme');r.classList.toggle('big',PROF.fs==='l')}
+let WL=null;async function wakeSync(){const want=PROF.wake!=='off'&&S.sess&&S.sess.day!=='R'&&document.visibilityState==='visible';
+ if(want&&!WL&&navigator.wakeLock){try{WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}catch(e){WL=null}}else if(!want&&WL){const w=WL;WL=null;try{await w.release()}catch(e){}}}
+document.addEventListener('visibilitychange',()=>wakeSync());
+let AC=null,AU=null,AUok=false;
+function beepWav(){const R=22050,seg=[[0,.2,880],[.28,.2,880],[.56,.45,1320]],N=Math.round(R*1.05),b=new ArrayBuffer(44+N*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+N*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,R,true);v.setUint32(28,R*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,N*2,true);
+ for(let n=0;n<N;n++){const t=n/R;let x=0;for(const[a,d,f]of seg){if(t>=a&&t<a+d){const u=t-a,env=Math.min(1,u/.01,(d-u)/.03);x+=Math.sin(2*Math.PI*f*u)*env*.8}}v.setInt16(44+n*2,Math.max(-1,Math.min(1,x))*32767,true)}
+ return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function audioOn(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}
+ try{if(!AU){AU=new Audio(beepWav());AU.preload='auto'}if(!AUok){AU.muted=true;const p=AU.play();if(p)p.then(()=>{AU.pause();AU.currentTime=0;AU.muted=false;AUok=true}).catch(()=>{AU.muted=false})}}catch(e){}}
+function beep(){if(!AC)return false;try{const t=AC.currentTime;[0,.28,.56].forEach((d,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=i===2?1320:880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.5,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+(i===2?.45:.2));o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+.5)});return AC.state==='running'}catch(e){return false}}
+async function playSound(){if(AU){try{AU.muted=false;AU.currentTime=0;await AU.play();return true}catch(e){}}return beep()}
+async function restSignal(test){const v=PROF.sig||'both',out=[];
+ if(v==='vib'||v==='both'){let r=false;try{r='vibrate' in navigator?navigator.vibrate([250,120,250,120,400]):null}catch(e){}out.push(r===null?'вібрація не підтримується браузером':r?'вібрація ✓':'вібрацію заблоковано')}
+ if(v==='snd'||v==='both'){const r=await playSound();out.push(r?'звук ✓':'звук заблоковано')}
+ if(test)toast(v==='off'?'Сигнал вимкнено — обери «Звук» або «Вібрація»':'Перевірка: '+out.join(' · ')+'. Не чути? Додай гучність мультимедіа (не дзвінка). Немає вібрації? Вимкни «Не турбувати» та економію енергії.',7000)}
+function LSget(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function wopt(){const kb=[...new Set((PROF.kb||[]).map(Number))].filter(x=>x>0).sort((a,b)=>a-b),dbl=[...new Set((PROF.db||[]).map(Number))].filter(x=>x>0).sort((a,b)=>a-b),pairs=[];
+ kb.forEach((a,i)=>kb.slice(i).forEach(b=>pairs.push({w:a+b,k:a===b?'2×'+a:a+'+'+b,eq:a===b})));pairs.sort((x,y)=>x.w-y.w||y.eq-x.eq);
+ const one=kb.map(w=>({w,k:String(w)}));
+ return{bw:[{w:0,k:'власна вага'}],db:[...dbl.map(w=>({w,k:w+' гантеля'})),...one],kb:one.length?one:[{w:16,k:'16'}],kb2:[...pairs,...one]}}
+const KBI='<path d="M8.2 8.4a3.8 3.8 0 1 1 7.6 0h-1.8a2 2 0 1 0-4 0z"/><circle cx="12" cy="14.6" r="5.6"/>';
+const EQN={bw:['Власна вага','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="4.5" r="2.3" fill="currentColor" stroke="none"/><path d="M12 8v7m0 0-3.5 6.5M12 15l3.5 6.5M6 10.5l6 1 6-1"/></svg>'],
+ kb:['Гиря',`<svg viewBox="0 0 24 24" fill="currentColor">${KBI}</svg>`],
+ kb2:['Дві гирі',`<svg viewBox="0 0 24 24" fill="currentColor"><g transform="translate(-4.5 3) scale(.75)">${KBI}</g><g transform="translate(9.5 3) scale(.75)">${KBI}</g></svg>`],
+ db:['Гантеля','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M3 9.5v5M6.5 7v10M17.5 7v10M21 9.5v5M6.5 12h11"/></svg>'],
+ bb:['Штанга','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M1.5 12h21M5 7.5v9M8 6v12M16 6v12M19 7.5v9"/></svg>']};
+const eqb=e=>{const q=EQN[EX[e].eq]||EQN.kb;return`<div class="eqb">${q[1]}${q[0]}</div>`};
+const optsFor=e=>{const W=wopt();return W[EX[e].eq]||W.kb};
+const MN={chest:'груди',shoulders:'дельти',triceps:'трицепс',biceps:'біцепс',forearms:'передпліччя',abs:'прес',quads:'квадрицепс',calves:'литки',traps:'трапеція',lats:'найширші',lowerback:'поперек',glutes:'сідниці',hamstrings:'біцепс стегна'};
+

@@ -1,0 +1,70 @@
+/* ---------- events ---------- */
+document.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset,s=S.sess;
+ if(d.tab){S.view=d.tab;location.hash=d.tab;render();scrollTo(0,0)}
+ else if(d.cday)renderDay(d.cday);
+ else if(d.calopen!==undefined){S.open=null;renderCal()}
+ else if(d.prof!==undefined){S.open=null;$('#sheet').hidden=true;renderProf()}
+ else if(d.eqdel){const[k,v]=d.eqdel.split('|');PROF[k]=(PROF[k]||[]).filter(x=>+x!==+v);saveProf(1);renderProf()}
+ else if(d.eqadd){const el=$('#new_'+d.eqadd),v=parseFloat(String(el.value).replace(',','.'));if(!(v>0&&v<=200)){toast('Введи вагу в кг');return}PROF[d.eqadd]=[...new Set([...(PROF[d.eqadd]||[]),v])];saveProf(1);renderProf()}
+ else if(d.plan){const[k,dv]=d.plan.split('|'),lim={s:[1,7],r:[0,7],km:[1,50]}[k];PROF.plan=Object.assign({},PROF.plan,{[k]:Math.max(lim[0],Math.min(lim[1],(+PROF.plan[k]||0)+ +dv))});saveProf();renderProf()}
+ else if(d.bwadd!==undefined){const v=parseFloat(String($('#bwnew').value).replace(',','.'));if(!(v>30&&v<250)){toast('Введи вагу тіла в кг');return}PROF.bw=[...(PROF.bw||[]),{t:Date.now(),kg:v}];saveProf(1);renderProf()}
+ else if(d.bwdel){PROF.bw=(PROF.bw||[]).filter(x=>x.t!==+d.bwdel);saveProf(1);renderProf()}
+ else if(d.measadd!==undefined){const o={t:Date.now()};let n=0;['chest','arm','waist','thigh'].forEach(f=>{const v=parseFloat(String($('#m_'+f).value).replace(',','.'));if(v>0&&v<300){o[f]=v;n++}});if(!n){toast('Введи хоча б один замір');return}PROF.meas=[...(PROF.meas||[]),o];saveProf(1);renderProf()}
+ else if(d.gt){S.gt=d.gt;renderProf()}
+ else if(d.gadd!==undefined){let g;if((S.gt||'ex')==='run'){const km=parseFloat(String($('#g_km').value).replace(',','.')),min=parseFloat(String($('#g_min').value).replace(',','.'));if(!(km>0&&min>0)){toast('Введи дистанцію й час');return}g={t:'run',km,min}}
+  else{const r=parseInt($('#g_r').value);if(!(r>0)){toast('Введи кількість повторів');return}g={t:'ex',e:$('#g_e').value,w:+$('#g_w').value,r}}
+  g.id='g'+Date.now();PROF.goals=[...(PROF.goals||[]),g];saveProf(1);renderProf()}
+ else if(d.gdel){if(b.dataset.armed){PROF.goals=(PROF.goals||[]).filter(g=>g.id!==d.gdel);saveProf(1);renderProf()}else{b.dataset.armed=1;b.textContent='Видалити?'}}
+ else if(d.hcx!==undefined){S.hc=null;reSet()}
+ else if(d.hct){const t=+d.hct,H=S.hc;H.sel=H.sel.includes(t)?H.sel.filter(x=>x!==t):[...H.sel,t];reSet()}
+ else if(d.clk!==undefined){const k=S.clKeep||(S.clKeep=new Set());k.has(d.clk)?k.delete(d.clk):k.add(d.clk);const op=document.querySelector('#app details[open]')!=null;reSet();if(op){const x=document.querySelector('#app details');if(x)x.open=true}}
+ else if(d.clgo!==undefined){const ids=cleanPlan().filter(x=>!x.keep).map(x=>x.w.id);if(!ids.length)return;const kp=cleanPlan().filter(x=>x.keep).map(x=>x.w.id);if(kp.length){PROF.clOk=(PROF.clOk||[]).concat(kp);saveProf()}await delMany(ids);S.clKeep=null;toast('Прибрано записів: '+ids.length);reSet()}
+ else if(d.bton!==undefined){btConnect()}
+ else if(d.btoff!==undefined){btOff()}
+ else if(d.hcgo!==undefined){const ws=hcPick().map(hcWork);S.hc={st:'load',msg:'Додаю '+ws.length+' тренувань…'};reSet();const ok=await addMany(ws,n=>{S.hc.msg='Додаю… '+n+' з '+ws.length;reSet()});S.hc={st:'done',ok};reSet()}
+ else if(d.hmore!==undefined){S.hn=(S.hn||120)+200;render()}
+ else if(d.pset){const i=d.pset.indexOf('|');PROF[d.pset.slice(0,i)]=d.pset.slice(i+1);saveProf();reSet()}
+ else if(d.sigtest!==undefined){audioOn();restSignal(true)}
+ else if(d.bklater!==undefined){PROF.bkNext=Date.now()+7*864e5;saveProf();render()}
+ else if(d.restdef){PROF.rest=+d.restdef;saveProf();reSet()}
+ else if(d.recov){PROF.recov=+d.recov;REC=null;saveProf();reSet()}
+ else if(d.backup!==undefined){if(!DL)return;const now=Date.now(),pr=Object.assign({},PROF,{bk:now,bkNext:now+30*864e5});try{await DL.save({filename:'trenuvannya-kopiya-'+dk(now)+'.json',data:JSON.stringify({app:'trenuvannya',v:1,saved:now,profile:pr,workouts:hist},null,1)});PROF=pr;saveProf(1);toast('Копію збережено');S.open==='prof'?renderProf(true):render()}catch(e){if(e&&e.code!=='declined')toast('Не вдалося зберегти файл')}}
+ else if(d.restorecancel!==undefined){S.restore=null;reSet()}
+ else if(d.restorerep!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Замінюю…';const keep=new Set(R.workouts.map(w=>w.id)),gone=hist.filter(w=>!keep.has(w.id)).map(w=>w.id);await delMany(gone);const ok=await addMany(R.workouts);if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}toast('Історію замінено: '+ok+' тренувань, прибрано '+gone.length);reSet()}
+ else if(d.restorego!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Відновлюю…';const ok=await addMany(R.workouts);if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}toast('Відновлено тренувань: '+ok);reSet()}
+ else if(d.info){S.back=S.open;S.open='detail';S.detail=d.info;renderDetail();$('#sheet').scrollTo(0,0)}
+ else if(d.start){if(!s||s.day!==d.start){if(s&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершене тренування. Натисни ще раз, щоб почати нове');return}S.sess=newSess(d.start);saveSess()}S.open='sess';renderSession();$('#sheet').scrollTo(0,0)}
+ else if(d.pick){LS.set('gym2.pick',{d:dk(Date.now()),k:d.pick});render()}
+ else if(d.resume!==undefined){S.open='sess';renderSession()}
+ else if(d.pause!==undefined){S.open=null;$('#sheet').hidden=true;render()}
+ else if(d.cancel!==undefined){if(b.dataset.armed){S.sess=null;saveSess();closeSheet()}else{b.dataset.armed=1;b.textContent='Точно скасувати?'}}
+ else if(d.close!==undefined){if(S.open==='day'&&S.dayBack){S.dayBack=false;renderCal(true)}else if(S.open==='detail'&&S.back==='sess'&&s){S.open='sess';S.detail=null;renderSession()}else closeSheet()}
+ else if(d.tick!==undefined){const t=s.ex[s.idx].sets[+d.tick];t.done=!t.done;saveSess();if(t.done)startRest(s.restLen||PROF.rest||90);renderSession()}
+ else if(d.rp){const[i,k]=d.rp.split('|');const t=s.ex[s.idx].sets[+i];t.r=Math.max(0,(parseInt(t.r)||0)+ +k);saveSess();const inp=$('#r'+i);if(inp)inp.value=t.r}
+ else if(d.addset!==undefined){const z=s.ex[s.idx],l=z.sets[z.sets.length-1];z.sets.push({w:l.w,k:l.k,r:l.r,done:false});saveSess();renderSession()}
+ else if(d.rmset!==undefined){const z=s.ex[s.idx];if(z.sets.length>1)z.sets.pop();saveSess();renderSession()}
+ else if(d.rmex!==undefined){s.ex.splice(s.idx,1);s.idx=Math.max(0,Math.min(s.idx,s.ex.length-1));saveSess();renderSession()}
+ else if(d.add!==undefined)picker();
+ else if(d.pclose!==undefined)$('#picker').hidden=true;
+ else if(d.pick){s.ex.push({id:d.pick,sets:setsFor(d.pick,3)});s.idx=s.ex.length-1;saveSess();renderSession();$('#sheet').scrollTo(0,0)}
+ else if(d.nav){s.idx=Math.max(0,Math.min(s.ex.length-1,s.idx+ +d.nav));saveSess();renderSession();$('#sheet').scrollTo(0,0)}
+ else if(d.jump!==undefined){s.idx=+d.jump;saveSess();renderSession()}
+ else if(d.restlen!==undefined){const o=[60,90,120,150,180],c=s.restLen||PROF.rest||90;s.restLen=o[(o.indexOf(c)+1)%o.length];saveSess();b.textContent='Відпочинок '+s.restLen+' с'}
+ else if(d.rest){if(!rest)return;if(+d.rest===0)rest.end=0;else{rest.end+=+d.rest*1000;rest.total=Math.max(rest.total,(rest.end-Date.now())/1000)}drawRest()}
+ else if(d.finish!==undefined)finish();
+ else if(d.del){if(b.dataset.armed){await delW(d.del)}else{b.dataset.armed=1;b.textContent='Точно видалити?'}}});
+document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='pe'){S.pe=t.value;drawProg();return}
+ if(t.id==='g_e'){S.ge=t.value;renderProf();return}
+ if(t.dataset.pf){setTimeout(()=>renderProf(true),0);return}
+ if(t.id==='hcfile'&&t.files&&t.files[0]){hcLoad(t.files[0]);return}
+ if(t.id==='restore'&&t.files&&t.files[0]){const f=t.files[0];t.value='';if(f.size>20*1024*1024){toast('Файл завеликий для копії тренувань');return}f.text().then(x=>{let j;try{j=JSON.parse(x)}catch(e){toast('Це не файл копії');return}
+  const R=SAN(j);if(!R.workouts.length){toast('У файлі немає тренувань');return}
+  S.restore=R;reSet()});return}
+ if(t.dataset.w!==undefined&&S.sess){const[w,k]=t.value.split('|');const z=S.sess.ex[S.sess.idx].sets[+t.dataset.w];z.w=+w;z.k=k;saveSess();const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y}});
+document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.pf){PROF[t.dataset.pf]=t.value.slice(0,60);saveProf();return}if(!s)return;
+ if(t.dataset.r!==undefined){s.ex[s.idx].sets[+t.dataset.r].r=t.value;saveSess()}
+ if(t.id==='rdt'||t.id==='rst'){s.run[t.id==='rdt'?'dt':'st']=t.value;saveSess();return}
+ if(t.id==='rkm'||t.id==='rmin'||t.id==='rhr'){s.run[{rkm:'km',rmin:'min',rhr:'hr'}[t.id]]=t.value;saveSess();const km=parseFloat(String(s.run.km).replace(',','.'))||0,sec=(parseFloat(String(s.run.min).replace(',','.'))||0)*60;const p=$('#rpace');if(p)p.textContent=pace(km,sec)}});
+const pro=new ResizeObserver(()=>{if(S.view==='stats')drawProg()});pro.observe(document.body);
+function route(){const h=location.hash.slice(1);if(TN[h])S.view=h}
+addEventListener('hashchange',()=>{route();render()});route();render();initStore();

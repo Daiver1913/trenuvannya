@@ -73,6 +73,67 @@ const FAKE_CAPACITOR = () => {
 };
 const calls = page => page.evaluate(() => window.__calls);
 
+// Android-збірка з GitHub: плагін оновлення. installErr: 'permission' — Android ще не дозволив встановлювати оновлення
+const FAKE_UPDATE = ([installErr]) => {
+  window.__calls = [];
+  window.Capacitor = {
+    getPlatform: () => 'android', PluginHeaders: [{ name: 'AppUpdate', methods: [] }],
+    nativePromise: (plugin, method, options) => {
+      window.__calls.push({ plugin, method, options });
+      if (plugin !== 'AppUpdate') return Promise.resolve({});
+      if (method === 'info') return Promise.resolve({ current: 12 });
+      if (method === 'check') return Promise.resolve({ current: 12, latest: 14, version: '0.1.14', size: 4500000,
+        url: 'https://github.com/Daiver1913/trenuvannya/releases/download/v0.1.14/trenuvannya-14.apk' });
+      if (method === 'progress') return Promise.resolve({ done: 2250000, total: 4500000 });
+      if (method === 'install') return installErr ? Promise.reject(Object.assign(new Error('Потрібен дозвіл'), { code: installErr })) : new Promise(r => setTimeout(r, 1500));
+      return Promise.resolve({});
+    },
+  };
+};
+
+test('застосунок з GitHub: кнопка оновлення знаходить нову версію, завантажує і відкриває встановлення', async () => {
+  const { page, errors, csp, ctx } = await open({ file: 'www/index.html', hash: 'set', init: [FAKE_UPDATE, [null]],
+    profile: { name: 'Тест', bkr: 'off', upd: 'off' } });
+  await page.waitForSelector('[data-updchk]');
+  assert.match(await text(page, '#app'), /Версія 0\.1\.12/);
+  await page.locator('[data-updchk]').click();
+  await page.waitForSelector('[data-updgo]');
+  assert.match(await text(page, '#app'), /Є нова версія 0\.1\.14 \(4,3 МБ\)/);
+  await page.locator('[data-updgo]').click();
+  await page.waitForFunction(() => /Завантажую… 50%/.test(document.getElementById('app').innerText));
+  await page.waitForFunction(() => /Відкрилось вікно встановлення/.test(document.getElementById('app').innerText));
+  const inst = (await calls(page)).find(c => c.method === 'install');
+  assert.equal(inst.options.url, 'https://github.com/Daiver1913/trenuvannya/releases/download/v0.1.14/trenuvannya-14.apk');
+  assert.deepEqual(errors, []); assert.deepEqual(csp, []);
+  await ctx.close();
+});
+
+test('застосунок з GitHub: без дозволу на встановлення — пояснює, що зробити', async () => {
+  const { page, ctx } = await open({ file: 'www/index.html', hash: 'set', init: [FAKE_UPDATE, ['permission']], profile: { name: 'Тест', bkr: 'off', upd: 'off' } });
+  await page.locator('[data-updchk]').click();
+  await page.locator('[data-updgo]').click();
+  await page.waitForFunction(() => /Один раз дозволь/.test(document.getElementById('app').innerText));
+  await ctx.close();
+});
+
+test('застосунок з GitHub: раз на день сам перевіряє і підказує про нову версію', async () => {
+  const { page, ctx } = await open({ file: 'www/index.html', init: [FAKE_UPDATE, [null]] });
+  await page.waitForFunction(() => /Є нова версія застосунку/.test(document.getElementById('toast').textContent));
+  assert.equal((await calls(page)).filter(c => c.method === 'check').length, 1);
+  await page.reload(); await page.waitForTimeout(500);
+  assert.equal((await calls(page)).filter(c => c.method === 'check').length, 0, 'вдруге за день не перевіряє');
+  await ctx.close();
+});
+
+test('оновлення з GitHub немає на сайті, в Claude і в збірці без плагіна', async () => {
+  for (const [file, init] of [['index.html', null], ['dist/claude.html', null], ['www/index.html', FAKE_CAPACITOR]]) {
+    const { page, errors, ctx } = await open({ file, hash: 'set', init });
+    assert.doesNotMatch(await text(page, '#app'), /Оновлення застосунку/, file);
+    assert.deepEqual(errors, [], file);
+    await ctx.close();
+  }
+});
+
 test('застосунок (Android): копія — у файл і системне «Поділитися», без помилок', async () => {
   const { page, errors, csp, ctx } = await open({ file: 'www/index.html', hash: 'set', init: FAKE_CAPACITOR });
   assert.match(await text(page, '#app'), /Історія зберігається на цьому телефоні/);

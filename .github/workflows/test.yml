@@ -103,6 +103,7 @@ jobs:
       - name: Android-проєкт
         env:
           VERSION_CODE: ${{ github.run_number }}
+          SELF_UPDATE: '1'
         run: |
           npx cap add android
           python3 tools/android/setup.py
@@ -175,3 +176,28 @@ jobs:
           path: smoke
           retention-days: 7
           if-no-files-found: ignore
+
+  # Нова версія для кнопки «Оновити» в застосунку: лише з main і лише після перевірки на емуляторі.
+  release:
+    needs: android-smoke
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: trenuvannya-android-${{ github.run_number }}
+          path: out
+      - name: Випуск на GitHub (зберігаються 5 останніх)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          N: ${{ github.run_number }}
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          gh release create "v0.1.$N" "out/trenuvannya-$N.apk" --repo "$REPO" --title "Тренування 0.1.$N" \
+            --notes "$(printf '%s\n' "$MSG" | head -1)" --latest
+          gh release list --repo "$REPO" --limit 100 --json tagName --jq '.[5:][].tagName' |
+            xargs -r -I{} gh release delete {} --repo "$REPO" --yes --cleanup-tag

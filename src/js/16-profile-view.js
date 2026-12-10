@@ -49,5 +49,6 @@ function vSet(){return`<div class="topbar"><div><div class="eyebrow">ЗАСТО�
  <div class="tag" style="margin-top:14px">Нагадувати зробити копію раз на 30 днів</div><div class="seg" style="margin:8px 0 0"><button data-pset="bkr|on" aria-pressed="${(PROF.bkr||'on')==='on'}">Увімкнено</button><button data-pset="bkr|off" aria-pressed="${(PROF.bkr||'on')==='off'}">Вимкнено</button></div>
  ${S.restore?`<div class="warn r1" style="margin-top:12px">У файлі ${S.restore.workouts.length} тренувань${S.restore.profile?' і профіль':''}.${S.restore.dropped?` <br>Пропущено ${S.restore.dropped} пошкоджених або підозрілих записів.`:''} <br><b>Додати</b> — записи з файлу додаються, ті самі оновлюються, решта історії лишається.<br><b>Замінити все</b> — історія стане точно такою, як у файлі; записів, яких у файлі немає, не буде (зараз це ${hist.filter(w=>!S.restore.workouts.some(x=>x.id===w.id)).length}).<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" data-restorego>Додати</button><button class="ghost" data-restorerep style="border-color:var(--amb);color:var(--amb)">Замінити все</button><button class="ghost" data-restorecancel>Скасувати</button></div></div>`:''}</div>
 
+ ${updCard()}
  <div class="glass pad"><h3>Про застосунок</h3><div class="tag">${storeNote()} Записано тренувань: <b>${hist.length}</b>.</div></div>
  </div>`}

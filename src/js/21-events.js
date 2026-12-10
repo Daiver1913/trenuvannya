@@ -26,6 +26,8 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.pset){const i=d.pset.indexOf('|');PROF[d.pset.slice(0,i)]=d.pset.slice(i+1);saveProf();reSet()}
  else if(d.sigtest!==undefined){audioOn();restSignal(true)}
  else if(d.bklater!==undefined){PROF.bkNext=Date.now()+7*864e5;saveProf();render()}
+ else if(d.updchk!==undefined)updCheck(false);
+ else if(d.updgo!==undefined)updGo();
  else if(d.restdef){PROF.rest=+d.restdef;saveProf();reSet()}
  else if(d.recov){PROF.recov=+d.recov;REC=null;saveProf();reSet()}
  else if(d.backup!==undefined){if(!PLAT.files.can())return;const now=Date.now(),pr=Object.assign({},PROF,{bk:now,bkNext:now+30*864e5});try{await PLAT.files.save({filename:'trenuvannya-kopiya-'+dk(now)+'.json',data:JSON.stringify({app:'trenuvannya',v:1,saved:now,profile:pr,workouts:hist},null,1)});PROF=pr;saveProf(1);toast('Копію збережено');S.open==='prof'?renderProf(true):render()}catch(e){if(e&&e.code!=='declined')toast('Не вдалося зберегти файл')}}
@@ -71,4 +73,4 @@ document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.p
  if(t.id==='rkm'||t.id==='rmin'||t.id==='rhr'){s.run[{rkm:'km',rmin:'min',rhr:'hr'}[t.id]]=t.value;saveSess();const km=parseFloat(String(s.run.km).replace(',','.'))||0,sec=(parseFloat(String(s.run.min).replace(',','.'))||0)*60;const p=$('#rpace');if(p)p.textContent=pace(km,sec)}});
 const pro=new ResizeObserver(()=>{if(S.view==='stats')drawProg()});pro.observe(document.body);
 function route(){const h=location.hash.slice(1);if(TN[h])S.view=h}
-addEventListener('hashchange',()=>{route();render()});route();render();initStore();PLAT.init();
+addEventListener('hashchange',()=>{route();render()});route();render();initStore();PLAT.init();updInit();

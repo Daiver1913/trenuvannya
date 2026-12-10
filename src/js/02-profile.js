@@ -1,5 +1,5 @@
 /* ---------- profile ---------- */
-const PDEF={name:'',born:'',height:'',hrmax:'',sex:'',kb:[16,24,32],db:[10],plan:{s:3,r:2,km:10},rest:90,recov:1,bw:[],meas:[],goals:[],wake:'on',sig:'both',theme:'auto',fs:'n',bkr:'on',bk:0,bkNext:0};
+const PDEF={name:'',born:'',height:'',hrmax:'',sex:'',kb:[16,24,32],db:[10],plan:{s:3,r:2,km:10},rest:90,recov:1,bw:[],meas:[],goals:[],wake:'on',sig:'both',theme:'auto',fs:'n',bkr:'on',upd:'on',bk:0,bkNext:0};
 let PROF=Object.assign({},PDEF,LSget('gym2.prof',{}));
 const HOST_THEME=document.documentElement.getAttribute('data-theme');
 function applyLook(){const r=document.documentElement,t=PROF.theme;if(t==='dark'||t==='light')r.setAttribute('data-theme',t);else if(HOST_THEME)r.setAttribute('data-theme',HOST_THEME);else r.removeAttribute('data-theme');r.classList.toggle('big',PROF.fs==='l')}

@@ -38,5 +38,8 @@ const PLAT=(()=>{
  // запуск: на сайті — офлайн-режим і захист даних від автоочищення браузером
  function init(){if(BUILD!=='web')return;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
- return{native,os,kv,files,keepAwake,vibrate,hrm,health,init}})();
+ // оновлення з GitHub: плагін AppUpdate є лише в Android-збірці з GitHub (див. tools/android/java)
+ const hasUpd=()=>{try{const C=window.Capacitor;return native&&!!C&&((C.PluginHeaders||[]).some(h=>h.name==='AppUpdate')||(C.isPluginAvailable&&C.isPluginAvailable('AppUpdate')))}catch(e){return false}};
+ const update={can:hasUpd,info:()=>nat('AppUpdate','info'),check:()=>nat('AppUpdate','check'),install:url=>nat('AppUpdate','install',{url}),progress:()=>nat('AppUpdate','progress')};
+ return{native,os,kv,files,keepAwake,vibrate,hrm,health,update,init}})();
 

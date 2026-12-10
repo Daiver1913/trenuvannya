@@ -4,6 +4,7 @@
 1. Застосунок встановлюється, запускається і не падає; на екрані головна сторінка.
 2. Натискання працюють: вкладка «Статистика» відкривається.
 3. Оновлення поверх старої версії не стирає дані: розпочате тренування лишається після перевстановлення.
+4. Кнопка «Перевірити оновлення» доходить до GitHub і показує результат.
 Знімки екрана й дерево елементів — у папці smoke/ (викладаються як артефакт).
 """
 import os, re, subprocess, sys, time
@@ -143,15 +144,21 @@ adb('install', '-r', APK)
 start()
 wait_for(r'Продовжити незавершене|ПРОДОВЖ', '3-pislya-onovlennya')
 
+# 4. кнопка «Перевірити оновлення» (плагін AppUpdate, мережа до GitHub)
+tap(wait_for(r'Налаштування', '4-nalashtuvannya', last=True))
+tap(wait_for(r'Перевірити оновлення', '4-nalashtuvannya'), r'Перевірити оновлення', '4-nalashtuvannya')
+wait_for(r'остання версія|Є нова версія', '4-onovlennya')
+show('4-onovlennya')
+
 crash = adb('logcat', '-d', '-b', 'crash', check=False)
 if PKG in crash:
     print(crash)
-    fail('у журналі є падіння застосунку', '4-kinec')
+    fail('у журналі є падіння застосунку', '5-kinec')
 log = adb('logcat', '-d', check=False)
 # помилки сторінки (журнал WebView); системне «JavaBinder: Uncaught remote exception» — не наше
 bad = [l for l in log.splitlines() if re.search(r'Uncaught (\w*Error|\(in promise\))|Content Security Policy', l) and 'JavaBinder' not in l]
 if bad:
     print('\n'.join(bad[:20]))
-    fail('у журналі є помилки JavaScript або блокування CSP', '4-kinec')
-snap('4-kinec')
+    fail('у журналі є помилки JavaScript або блокування CSP', '5-kinec')
+snap('5-kinec')
 print('Перевірка на Android пройдена ✓')

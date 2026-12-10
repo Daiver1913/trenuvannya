@@ -14,7 +14,7 @@ const SAN=(()=>{const T0=946684800000,txt=(v,n)=>typeof v==='string'?v.replace(/
  const list=(a,max,f)=>Array.isArray(a)?a.slice(0,max).map(x=>x&&typeof x==='object'?f(x):null).filter(Boolean):null;
  function profile(p){if(!p||typeof p!=='object'||Array.isArray(p))return null;const o={};
   for(const k of ['name','born','height','hrmax'])if(k in p)o[k]=txt(String(p[k]??''),40);
-  for(const k of ['wake','sig','theme','fs','bkr','sex'])if(typeof p[k]==='string'&&/^[a-z]{1,8}$/.test(p[k]))o[k]=p[k];
+  for(const k of ['wake','sig','theme','fs','bkr','sex','upd'])if(typeof p[k]==='string'&&/^[a-z]{1,8}$/.test(p[k]))o[k]=p[k];
   const kb=nums(p.kb,1,100,20),db=nums(p.db,0.5,100,20);if(kb)o.kb=kb;if(db)o.db=db;
   if(p.plan&&typeof p.plan==='object'){const s=num(p.plan.s,0,14,1),r=num(p.plan.r,0,14,1),km=num(p.plan.km,0,500);if(s!==null&&r!==null&&km!==null)o.plan={s,r,km}}
   for(const[k,a,b]of[['rest',0,900],['recov',0,10],['bk',0,Date.now()+864e5],['bkNext',0,Date.now()+400*864e5]]){const v=num(p[k],a,b,1);if(v!==null)o[k]=v}

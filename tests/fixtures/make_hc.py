@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Вигаданий архів Health Connect для тестів: python3 make_hc.py <out.zip>.
+"""Вигаданий архів Health Connect для тестів: python3 make_hc.py <out.zip|out.db> [варіант].
+
+Варіанти (інші версії експорту): full — як зараз; bare — лише таблиця тренувань без назв і програм,
+без дистанції й пульсу; notrain — база без таблиці тренувань; nodb — архів без бази.
 
 Схема — як у справжньому експорті (лише потрібні застосунку таблиці).
 Час — київський (UTC+2). Очікування тестів:
@@ -19,10 +22,23 @@ SESSIONS = [  # start, end, exercise_type, title, distance m, avg hr
 ]
 
 
-def main(out):
+def main(out, variant='full'):
     d = tempfile.mkdtemp()
     db = os.path.join(d, 'health_connect_export.db')
     c = sqlite3.connect(db)
+    if variant == 'nodb':
+        with zipfile.ZipFile(out, 'w') as z:
+            z.writestr('readme.txt', 'нічого')
+        return
+    if variant == 'notrain':
+        c.execute('create table steps_record_table(row_id integer primary key, count integer)'); c.commit(); c.close()
+        return pack(db, out)
+    if variant == 'bare':
+        c.execute('create table exercise_session_record_table(row_id integer primary key, start_time integer, end_time integer, exercise_type integer)')
+        for i, (a, b, t, *_ ) in enumerate(SESSIONS, 1):
+            c.execute('insert into exercise_session_record_table values(?,?,?,?)', (i, ms(a), ms(b), t))
+        c.commit(); c.close()
+        return pack(db, out)
     c.executescript('''
       create table application_info_table(row_id integer primary key, package_name text, app_name text);
       create table exercise_session_record_table(row_id integer primary key, app_info_id integer, start_time integer,
@@ -43,9 +59,16 @@ def main(out):
                 c.execute('insert into heart_rate_record_series_table(parent_key,beats_per_minute,epoch_millis) values(?,?,?)',
                           (i, hr - 4 + 2 * k, s + (k + 1) * (e - s) // 6))
     c.commit(); c.close()
+    pack(db, out)
+
+
+def pack(db, out):
+    if out.endswith('.db'):
+        os.replace(db, out)
+        return
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
         z.write(db, 'health_connect_export.db')
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(*sys.argv[1:3])

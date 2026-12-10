@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Перевірка APK на справжньому Android (емулятор у GitHub Actions): python3 smoke.py <apk>.
+
+1. Застосунок встановлюється, запускається і не падає; на екрані головна сторінка.
+2. Натискання працюють: вкладка «Статистика» відкривається.
+3. Оновлення поверх старої версії не стирає дані: розпочате тренування лишається після перевстановлення.
+Знімки екрана й дерево елементів — у папці smoke/ (викладаються як артефакт).
+"""
+import os, re, subprocess, sys, time
+import xml.etree.ElementTree as ET
+
+APK, PKG, OUT = sys.argv[1], 'com.trenuvannya.app', 'smoke'
+os.makedirs(OUT, exist_ok=True)
+
+
+def adb(*a, check=True):
+    r = subprocess.run(['adb', *a], capture_output=True, text=True, timeout=180)
+    if check and r.returncode:
+        sys.exit(f'::error::adb {" ".join(a)}: {r.stdout}{r.stderr}')
+    return r.stdout
+
+
+def fail(msg, name='fail'):
+    snap(name)
+    sys.exit(f'::error::{msg} (див. артефакт smoke/{name}.png)')
+
+
+def snap(name):
+    """Знімок екрана і дерево елементів (WebView теж віддає свої елементи через спеціальні можливості)."""
+    with open(f'{OUT}/{name}.png', 'wb') as f:
+        f.write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=60).stdout)
+    for _ in range(3):
+        adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml', check=False)
+        x = adb('shell', 'cat', '/sdcard/ui.xml', check=False)
+        if x.lstrip().startswith('<?xml'):
+            open(f'{OUT}/{name}.xml', 'w').write(x)
+            return ET.fromstring(x)
+        time.sleep(2)
+    return ET.fromstring('<hierarchy/>')
+
+
+def texts(root):
+    return [n.get('text') or n.get('content-desc') or '' for n in root.iter('node')]
+
+
+def wait_for(pattern, name, sec=40):
+    """Чекає, поки на екрані з’явиться текст за шаблоном; повертає вузол."""
+    end = time.time() + sec
+    while time.time() < end:
+        root = snap(name)
+        for n in root.iter('node'):
+            if re.search(pattern, (n.get('text') or '') + ' ' + (n.get('content-desc') or '')):
+                return n
+        time.sleep(3)
+    print('Текст на екрані:', [t for t in texts(root) if t][:60])
+    fail(f'на екрані не з’явилось «{pattern}»', name)
+
+
+def tap(node):
+    x1, y1, x2, y2 = map(int, re.findall(r'\d+', node.get('bounds')))
+    adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
+
+
+def alive():
+    return adb('shell', 'pidof', PKG, check=False).strip() != ''
+
+
+def start():
+    adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/.MainActivity')
+
+
+print('Android', adb('shell', 'getprop', 'ro.build.version.release').strip(),
+      '| WebView', (re.findall(r'versionName=(\S+)', adb('shell', 'dumpsys', 'package', 'com.google.android.webview', check=False)) or ['?'])[0])
+
+# 1. встановлення і запуск
+adb('install', '-r', APK)
+adb('logcat', '-c')
+start()
+wait_for(r'Тренування', '1-zapusk')
+time.sleep(3)
+if not alive():
+    fail('застосунок закрився одразу після запуску', '1-zapusk')
+
+# 2. натискання: вкладка «Статистика»
+tap(wait_for(r'^Статистика$', '2-vkladky'))
+wait_for(r'Твій прогрес|СТАТИСТИКА', '2-statystyka')
+
+# 3. оновлення поверх себе зберігає дані
+tap(wait_for(r'^Тренування$', '3-golovna'))
+tap(wait_for(r'ПОЧАТИ', '3-golovna'))
+wait_for(r'ЗАВЕРШИТИ|Завершити', '3-trenuvannya')
+time.sleep(2)
+adb('shell', 'am', 'force-stop', PKG)
+adb('install', '-r', APK)
+start()
+wait_for(r'Продовжити незавершене|ПРОДОВЖ', '3-pislya-onovlennya')
+
+crash = adb('logcat', '-d', '-b', 'crash', check=False)
+if PKG in crash:
+    print(crash)
+    fail('у журналі є падіння застосунку', '4-kinec')
+log = adb('logcat', '-d', check=False)
+bad = [l for l in log.splitlines() if re.search(r'Uncaught|Content Security Policy', l)]
+if bad:
+    print('\n'.join(bad[:20]))
+    fail('у журналі є помилки JavaScript або блокування CSP', '4-kinec')
+snap('4-kinec')
+print('Перевірка на Android пройдена ✓')

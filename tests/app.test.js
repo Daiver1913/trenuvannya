@@ -138,3 +138,25 @@ test('вкладка «Пристрої» показує OnePlus Watch і йог
   assert.match(t, /OnePlus Watch/); assert.match(t, /Дані є/);
   await ctx.close();
 });
+
+test('Health Connect: інші версії архіву — неповна база, окремий .db, архів без бази, не той файл', { todo: 'виправлення чекає погодження (прев’ю)' }, async () => {
+  const mk = (name, variant) => { const f = path.join(tmp, name); execFileSync('python3', ['-I', path.join(ROOT, 'tests/fixtures/make_hc.py'), f, variant]); return f; };
+  const junk = path.join(tmp, 'photo.zip'); fs.writeFileSync(junk, 'це не архів');
+  const { page, errors, ctx } = await open({ hash: 'dev' });
+  const load = async f => {
+    await page.reload(); await page.waitForSelector('#hcfile', { state: 'attached' });
+    await page.locator('#hcfile').setInputFiles(f);
+    await page.waitForFunction(() => { const t = document.getElementById('app').innerText; return /Знайдено|не схоже|немає бази|Не вдалося|database|error/i.test(t) && !/Читаю|Розпаковую|Рахую/.test(t); }, null, { timeout: 20000 });
+    return page.locator('#app').innerText();
+  };
+  // стара/скорочена схема: без назв, програм, дистанції й пульсу — тренування все одно знаходяться
+  assert.match(await load(mk('bare.zip', 'bare')), /Знайдено 3 тренувань/);
+  assert.match(await load(mk('export.db', 'full')), /Знайдено 3 тренувань/, 'база без архіву');
+  assert.match(await load(mk('notrain.zip', 'notrain')), /немає таблиці тренувань/);
+  assert.match(await load(mk('nodb.zip', 'nodb')), /немає бази Health Connect/);
+  const j = await load(junk);
+  assert.match(j, /Не вдалося прочитати файл/);
+  assert.doesNotMatch(j, /database|error/i, 'технічна помилка англійською');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

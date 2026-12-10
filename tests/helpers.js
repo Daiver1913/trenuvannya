@@ -29,7 +29,7 @@ export const launch = () => chromium.launch(process.env.PW_CHROMIUM ? { executab
 /**
  * Нова сторінка застосунку: вигадана історія, фіксована дата NOW, київський час.
  * Повертає { page, errors, csp } — помилки сторінки й порушення CSP збираються.
- * init — додатковий скрипт до запуску сторінки (наприклад, імітація Capacitor).
+ * init — додатковий скрипт до запуску сторінки (наприклад, імітація Capacitor): функція або [функція, аргумент].
  */
 export async function openApp(browser, base, { file = 'index.html', hash = 'train', history = makeHistory(), profile = { name: 'Тест', bkr: 'off' }, width = 390, now = NOW, init = null } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, timezoneId: 'Europe/Kyiv', locale: 'uk-UA', serviceWorkers: 'block', colorScheme: 'dark' });
@@ -40,7 +40,7 @@ export async function openApp(browser, base, { file = 'index.html', hash = 'trai
     localStorage.setItem('gym2.hist', h);
     localStorage.setItem('gym2.prof', p);
   }, [JSON.stringify(history), JSON.stringify(profile)]);
-  if (init) await ctx.addInitScript(init);
+  if (init) await ctx.addInitScript(...(Array.isArray(init) ? init : [init]));
   const page = await ctx.newPage();
   await page.clock.setFixedTime(new Date(now));
   const errors = [], csp = [];

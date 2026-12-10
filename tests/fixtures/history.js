@@ -62,3 +62,21 @@ export function poisonedBackup() {
     ],
   };
 }
+
+// Багато років тренувань у теперішньому форматі (час кожного підходу, відпочинок): 3 силові й 2 пробіжки на тиждень.
+// hr: true — ще й пульс з годинника кожні 5 с (так його зберігатиме застосунок, коли читатиме годинник напряму).
+export function makeYears(years, { hr = false } = {}) {
+  const w = [], end = Date.parse(NOW), week = 7 * 864e5;
+  for (let k = Math.round(years * 52); k > 0; k--) {
+    const mon = end - k * week;
+    ['A', 'B', 'C'].forEach((day, i) => {
+      const fin = mon + (i * 2 * 864e5) + 18 * 3600e3, x = strength(day, new Date(fin).toISOString().slice(0, 19));
+      x.id = 'a' + fin; x.started = fin - x.dur * 1000; x.finished = fin; x.rest = 90;
+      let t = 120; x.ex.forEach(e => e.sets.forEach(s => { t += s.r * 3 + 90; s.at = t; }));
+      if (hr) { x.hr = []; for (let s = 0; s <= x.dur; s += 5) x.hr.push(s, 95 + ((s / 5) % 60)); }
+      w.push(x);
+    });
+    for (const d of [1, 5]) { const fin = mon + d * 864e5 + 8 * 3600e3; w.push({ ...run('2026-01-01T00:00:00', 8.4, 49, 150), id: 'a' + fin, started: fin - 49 * 60e3, finished: fin }); }
+  }
+  return w.sort((x, y) => y.finished - x.finished);
+}

@@ -148,7 +148,8 @@ if PKG in crash:
     print(crash)
     fail('у журналі є падіння застосунку', '4-kinec')
 log = adb('logcat', '-d', check=False)
-bad = [l for l in log.splitlines() if re.search(r'Uncaught|Content Security Policy', l)]
+# помилки сторінки (журнал WebView); системне «JavaBinder: Uncaught remote exception» — не наше
+bad = [l for l in log.splitlines() if re.search(r'Uncaught (\w*Error|\(in promise\))|Content Security Policy', l) and 'JavaBinder' not in l]
 if bad:
     print('\n'.join(bad[:20]))
     fail('у журналі є помилки JavaScript або блокування CSP', '4-kinec')

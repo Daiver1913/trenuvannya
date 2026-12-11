@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-S9XffnVf6RFE8mvLeFY8AERVPTfR/p1JSB6ThIlM7bU=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gpV//FJ6ZjHWDDe2sYwbleeKzvqwGp0alpW2iDIgnCk=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -519,13 +519,24 @@ const dayVid=d=>Object.keys(DAYS[d].x).find(e=>VID[e]);
 /* ---------- recovery ---------- */
 const ALLM=['chest','shoulders','triceps','biceps','forearms','abs','lats','traps','lowerback','glutes','quads','hamstrings','calves'];
 let REC=null;
-function recovery(){const now=Date.now(),r={};ALLM.forEach(m=>r[m]={p:100,left:0});
- hist.filter(w=>now-w.finished<5*864e5).forEach(w=>{const load={};
-  if(w.run)['quads','calves','hamstrings','glutes'].forEach(m=>load[m]=(load[m]||0)+6);
-  (w.ex||[]).forEach(x=>{const E=EX[x.id];if(!E)return;const n=(x.sets||[]).length;E.pr.forEach(m=>load[m]=(load[m]||0)+n);E.se.forEach(m=>load[m]=(load[m]||0)+n*.5)});
-  for(const m in load){if(!r[m])continue;const need=(load[m]>=12?72:load[m]>=6?60:48)*(+PROF.recov||1),h=(now-w.finished)/36e5,p=Math.max(0,Math.min(100,Math.round(h/need*100)));if(p<r[m].p)r[m]={p,left:Math.max(1,Math.round(need-h))}}});
+/* Відновлення м'язів (орієнтовно, не медична оцінка). Кожен зроблений підхід втомлює м'язи вправи поступово:
+   основні — на D_SET (≈6%), допоміжні — наполовину; більше повторів — трохи більше втоми; натренованість
+   (силові за 28 днів) зменшує втому. Втома спадає рівномірно: зі 100% до 0 — ≈48 год для верху тіла,
+   ≈72 год для ніг і попереку (огляди: верх ≤24–48 год, низ 48–72 год). Біг — за кілометрами на м'язи ніг.
+   Рахуються й підходи поточної програми — відсоток падає після кожної вправи, а не одразу в 0. */
+const LOWER=new Set(['quads','hamstrings','glutes','calves','lowerback']),RUNM=['quads','calves','hamstrings','glutes'],D_SET=.06;
+const recT=m=>(LOWER.has(m)?72:48)*(+PROF.recov||1);
+const trainF=now=>{const n=hist.filter(w=>!w.run&&w.finished<=now&&now-w.finished<28*864e5).length;return n>=8?.85:n>=4?1:1.2};
+function recovery(now){now=now||Date.now();const ev=[],tf=trainF(now),setEv=(t,E,r)=>{const d=D_SET*(.7+.03*Math.min(Math.max(+r||0,0),20))*tf;E.pr.forEach(m=>ev.push([t,m,d]));E.se.forEach(m=>ev.push([t,m,d/2]))};
+ hist.filter(w=>w.finished<=now&&now-w.finished<7*864e5).forEach(w=>{
+  if(w.run){const km=+w.run.km||0,d=1-Math.pow(.97,km>0?km:6);RUNM.forEach(m=>ev.push([w.finished,m,d]));return}
+  (w.ex||[]).forEach(x=>{const E=EX[x.id];if(!E)return;(x.sets||[]).forEach(t=>{const a=+t.at,tt=t.at!=null&&t.at!==''&&isFinite(a)&&w.started?Math.min(w.finished,w.started+a*1000):w.finished;setEv(tt,E,t.r)})})});
+ const s=S.sess;if(s&&s.ex)s.ex.forEach(x=>{const E=EX[x.id];if(E)x.sets.forEach(t=>{if(t.done&&t.at&&t.at<=now)setEv(t.at,E,t.r)})});
+ ev.sort((a,b)=>a[0]-b[0]);const F={},L={};
+ ev.forEach(([t,m,d])=>{if(!(m in F)){F[m]=0;L[m]=t}F[m]=Math.max(0,F[m]-(t-L[m])/36e5/recT(m));L[m]=t;F[m]=1-(1-F[m])*(1-d)});
+ const r={};ALLM.forEach(m=>{const f=m in F?Math.max(0,F[m]-(now-L[m])/36e5/recT(m)):0;r[m]={p:Math.max(0,Math.min(100,Math.round((1-f)*100))),left:f>0?Math.max(1,Math.ceil(f*recT(m))):0}});
  return r}
-const rec=()=>REC||(REC=recovery());
+const rec=()=>{if(!REC||Date.now()-REC.t>6e4)REC={t:Date.now(),r:recovery()};return REC.r};
 const rcls=p=>p<45?'r0':p<80?'r1':'r2',rcol=p=>p<45?'var(--hot)':p<80?'var(--amb)':'var(--neo2)';
 const dayPr=d=>d==='R'?['quads','calves','hamstrings','glutes']:[...new Set(Object.keys(DAYS[d].x).flatMap(e=>EX[e].pr))];
 const dayRead=d=>{const R=rec(),a=dayPr(d).map(m=>R[m].p);return Math.round(a.reduce((x,y)=>x+y,0)/Math.max(1,a.length))};
@@ -697,7 +708,7 @@ function renderProf(soft){const sh=$('#sheet');if(soft&&sh.contains(document.act
  </div>`;sh.scrollTop=y}
 function vSet(){return`<div class="topbar"><div><div class="eyebrow">ЗАСТОСУНОК</div><h1 style="font-size:26px;margin-top:2px">Налаштування</h1></div></div><div class="setw">
  <div class="glass pad"><h3>Тренування</h3><div class="tag">Відпочинок між підходами за замовчуванням</div><div class="seg" style="margin:8px 0 14px">${[60,90,120,150,180].map(v=>`<button data-restdef="${v}" aria-pressed="${+PROF.rest===v}">${v} с</button>`).join('')}</div>
- <div class="tag">Як швидко відновлюються м'язи (впливає на відсотки готовності)</div><div class="seg" style="margin-top:8px">${[['Швидко',.8],['Звичайно',1],['Повільно',1.25]].map(([l,v])=>`<button data-recov="${v}" aria-pressed="${+PROF.recov===v}">${l}</button>`).join('')}</div><div style="height:14px"></div><div class="tag">Екран не гасне під час силового тренування</div><div class="seg" style="margin:8px 0 14px"><button data-pset="wake|on" aria-pressed="${(PROF.wake||'on')==='on'}">Увімкнено</button><button data-pset="wake|off" aria-pressed="${(PROF.wake||'on')==='off'}">Вимкнено</button></div><div class="tag">Сигнал, коли закінчився відпочинок</div><div class="seg" style="margin:8px 0 8px"><button data-pset="sig|both" aria-pressed="${(PROF.sig||'both')==='both'}">Звук і вібрація</button><button data-pset="sig|snd" aria-pressed="${(PROF.sig||'both')==='snd'}">Звук</button><button data-pset="sig|vib" aria-pressed="${(PROF.sig||'both')==='vib'}">Вібрація</button><button data-pset="sig|off" aria-pressed="${(PROF.sig||'both')==='off'}">Без сигналу</button></div><button class="ghost" data-sigtest>▶ Перевірити сигнал</button></div>
+ <div class="tag">Як швидко відновлюються м'язи (впливає на відсотки готовності). Відсоток орієнтовний: кожен підхід втомлює м'язи вправи (допоміжні — наполовину), більше повторів — трохи більше; відновлення — ≈2 доби для верху тіла, ≈3 доби для ніг; що частіше тренуєшся, то менше втома від підходу.</div><div class="seg" style="margin-top:8px">${[['Швидко',.8],['Звичайно',1],['Повільно',1.25]].map(([l,v])=>`<button data-recov="${v}" aria-pressed="${+PROF.recov===v}">${l}</button>`).join('')}</div><div style="height:14px"></div><div class="tag">Екран не гасне під час силового тренування</div><div class="seg" style="margin:8px 0 14px"><button data-pset="wake|on" aria-pressed="${(PROF.wake||'on')==='on'}">Увімкнено</button><button data-pset="wake|off" aria-pressed="${(PROF.wake||'on')==='off'}">Вимкнено</button></div><div class="tag">Сигнал, коли закінчився відпочинок</div><div class="seg" style="margin:8px 0 8px"><button data-pset="sig|both" aria-pressed="${(PROF.sig||'both')==='both'}">Звук і вібрація</button><button data-pset="sig|snd" aria-pressed="${(PROF.sig||'both')==='snd'}">Звук</button><button data-pset="sig|vib" aria-pressed="${(PROF.sig||'both')==='vib'}">Вібрація</button><button data-pset="sig|off" aria-pressed="${(PROF.sig||'both')==='off'}">Без сигналу</button></div><button class="ghost" data-sigtest>▶ Перевірити сигнал</button></div>
  <div class="glass pad"><h3>Вигляд</h3><div class="tag">Тема</div><div class="seg" style="margin:8px 0 14px"><button data-pset="theme|auto" aria-pressed="${(PROF.theme||'auto')==='auto'}">Як у телефоні</button><button data-pset="theme|dark" aria-pressed="${(PROF.theme||'auto')==='dark'}">Темна</button><button data-pset="theme|light" aria-pressed="${(PROF.theme||'auto')==='light'}">Світла</button></div><div class="tag">Розмір тексту</div><div class="seg" style="margin:8px 0 0"><button data-pset="fs|n" aria-pressed="${(PROF.fs||'n')==='n'}">Звичайний</button><button data-pset="fs|l" aria-pressed="${(PROF.fs||'n')==='l'}">Великий</button></div></div>
  <div class="glass pad"><h3>Резервна копія</h3><div class="tag" style="margin:-4px 0 10px">Уся історія (${hist.length} тренувань) і профіль в одному файлі. Зберігай його раз на місяць.<br>Остання копія: <b>${PROF.bk?fmtD(PROF.bk):'ще не було'}</b></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap">${PLAT.files.can()?'<button class="ghost" data-backup>⤓ Зберегти копію</button>':'<span class="tag">Збереження файлу тут недоступне.</span>'}<label class="ghost" style="cursor:pointer">⤒ Відновити з файлу<input type="file" id="restore" accept=".json,application/json" hidden></label></div>
@@ -952,7 +963,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.pause!==undefined){S.open=null;$('#sheet').hidden=true;render()}
  else if(d.cancel!==undefined){if(b.dataset.armed){S.sess=null;saveSess();closeSheet()}else{b.dataset.armed=1;b.textContent='Точно скасувати?'}}
  else if(d.close!==undefined){if(S.open==='day'&&S.dayBack){S.dayBack=false;renderCal(true)}else if(S.open==='detail'&&S.back==='sess'&&s){S.open='sess';S.detail=null;renderSession()}else closeSheet()}
- else if(d.tick!==undefined){const z=s.ex[s.idx],t=z.sets[+d.tick];t.done=!t.done;if(t.done)t.at=Date.now();else delete t.at;saveSess();if(t.done)startRest(restFor(z.id),z.id);
+ else if(d.tick!==undefined){const z=s.ex[s.idx],t=z.sets[+d.tick];t.done=!t.done;if(t.done)t.at=Date.now();else delete t.at;saveSess();REC=null;if(t.done)startRest(restFor(z.id),z.id);
   const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y;if(t.done&&z.sets.every(q=>q.done)){const c=$('#sheet .exdone');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})}}
  else if(d.rp){const[i,k]=d.rp.split('|');const t=s.ex[s.idx].sets[+i];t.r=Math.max(0,(parseInt(t.r)||0)+ +k);saveSess();const inp=$('#r'+i);if(inp)inp.value=t.r;const kc=$('#k'+i);if(kc)kc.textContent='≈ '+setKcal(s.ex[s.idx].id,t.r)+' ккал'}
  else if(d.addset!==undefined){const z=s.ex[s.idx],l=z.sets[z.sets.length-1];z.sets.push({w:l.w,k:l.k,r:l.r,done:false});saveSess();renderSession()}

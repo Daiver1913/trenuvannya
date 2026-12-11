@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { startServer, launch, openApp, hist, tick } from './helpers.js';
+import { startServer, launch, openApp, hist, tick, finishSess } from './helpers.js';
 import { makeHistory, makeYears } from './fixtures/history.js';
 
 let srv, browser;
@@ -50,7 +50,7 @@ test('пам’ять заповнена: тренування не зникає
   await page.locator('.hero [data-start]').click();
   await tick(page, 0);
   await page.evaluate(() => { window.__full = true; });
-  await page.locator('#sheet [data-finish]').click();
+  await finishSess(page);
   await page.waitForTimeout(200);
   assert.match(await toastText(page), /не збережено/i, 'людина має дізнатися, що запис не збережено');
   assert.equal((await hist(page)).length, before);
@@ -60,7 +60,7 @@ test('пам’ять заповнена: тренування не зникає
   // місце звільнилося — завершуємо ще раз
   await page.evaluate(() => { window.__full = false; });
   if (!(await page.locator('#sheet [data-finish]').isVisible())) await page.locator('[data-resume], .hero [data-start]').first().click();
-  await page.locator('#sheet [data-finish]').click();
+  await finishSess(page);
   await page.waitForFunction(n => JSON.parse(localStorage.getItem('gym2.hist')).length === n + 1, before);
   await ctx.close();
 });

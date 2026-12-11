@@ -17,6 +17,7 @@ const SAN=(()=>{const T0=946684800000,txt=(v,n)=>typeof v==='string'?v.replace(/
   for(const k of ['wake','sig','theme','fs','bkr','sex','upd'])if(typeof p[k]==='string'&&/^[a-z]{1,8}$/.test(p[k]))o[k]=p[k];
   const kb=nums(p.kb,1,100,20),db=nums(p.db,0.5,100,20);if(kb)o.kb=kb;if(db)o.db=db;
   if(p.plan&&typeof p.plan==='object'){const s=num(p.plan.s,0,14,1),r=num(p.plan.r,0,14,1),km=num(p.plan.km,0,500);if(s!==null&&r!==null&&km!==null)o.plan={s,r,km}}
+  if(p.restEx&&typeof p.restEx==='object'&&!Array.isArray(p.restEx)){const r={};for(const[k,v]of Object.entries(p.restEx).slice(0,300)){const n=num(v,15,600,1);if(/^[a-z0-9_]{1,30}$/.test(k)&&n!==null)r[k]=n}if(Object.keys(r).length)o.restEx=r}
   for(const[k,a,b]of[['rest',0,900],['recov',0,10],['bk',0,Date.now()+864e5],['bkNext',0,Date.now()+400*864e5]]){const v=num(p[k],a,b,1);if(v!==null)o[k]=v}
   const bw=list(p.bw,3000,x=>{const t=ts(x.t),kg=num(x.kg,30,250);return t!==null&&kg!==null?{t,kg}:null});if(bw)o.bw=bw;
   const meas=list(p.meas,3000,x=>{const t=ts(x.t);if(t===null)return null;const m={t};let n=0;for(const f of['chest','arm','waist','thigh']){const v=num(x[f],0.1,300);if(v!==null){m[f]=v;n++}}return n?m:null});if(meas)o.meas=meas;

@@ -1,7 +1,7 @@
 // Помилки зі списку (ZAVDANNYA.md, пункти 13, 14, 15, 18) — вигадані дані.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, launch, openApp, text, hist, tick } from './helpers.js';
+import { startServer, launch, openApp, text, hist, tick, finishSess } from './helpers.js';
 import { NOW, makeHistory } from './fixtures/history.js';
 
 let srv, browser;
@@ -16,7 +16,7 @@ test('п.13: після завершення програми на головн�
   assert.match(await text(page, '.hero'), /Груди, руки/);
   await page.locator('.hero [data-start]').click();
   await tick(page, 0);
-  await page.locator('#sheet [data-finish]').click();
+  await finishSess(page);
   await page.locator('#sheet [data-close]').click();
   const h = await text(page, '.hero');
   assert.match(h, /НАСТУПНА ПРОГРАМА[\s\S]*Спина, плечі, ноги/, 'не та сама програма знову');

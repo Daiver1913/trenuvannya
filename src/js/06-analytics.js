@@ -1,5 +1,7 @@
 /* ---------- analytics ---------- */
 const strength=w=>!w.run;
+// скільки силових програм: та сама програма двічі за день (напр. випадково завершена й продовжена) — одна
+const nStr=a=>{const s=new Set();a.forEach(w=>{if(strength(w))s.add(dk(w.finished)+'|'+(w.day&&w.day!=='H'&&w.day!=='X'&&w.day!=='F'?w.day:w.id))});return s.size};
 function lastSets(e){for(const w of hist){const x=(w.ex||[]).find(z=>z.id===e);if(x&&x.sets&&x.sets.length)return x.sets.filter(s=>!s.bad)}return null}
 // Час по вправах. Відрізок між двома сусідніми позначками «підхід виконано» (перший — від старту тренування)
 // належить вправі, чий підхід його закрив: виконання + відпочинок перед ним. Сума = час до останнього підходу.

@@ -296,6 +296,9 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 .extime{margin-top:4px;display:flex;flex-wrap:wrap;gap:2px 12px}.extime .num{font-size:15px;color:var(--ink)}
 .tdone{margin-top:12px;color:var(--neo2)}.tdone .tcont{display:block;margin-top:8px;color:var(--ink)}
 
+.kplans{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin-bottom:12px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto 2.2em;gap:8px;align-items:baseline;margin-top:6px}.prow span{font-weight:600}.prow .num{font-size:26px;text-align:right}.prow small{color:var(--mute);white-space:nowrap}
+.prow em{font-style:normal;font-family:Oswald,sans-serif;font-weight:600;font-size:17px;text-align:right}.prow em.bh{color:var(--hot)}.prow em.ah{color:var(--neo2)}.prow:last-child{border-top:1px solid var(--line);padding-top:6px}
 .rmid{font-family:Oswald,sans-serif;font-size:19px;font-weight:600}.rmid.bh{fill:var(--hot)}.rmid.ah{fill:var(--neo2)}
 
 /* Пункт 12: вузькі екрани (320–380 px, або великий шрифт, де все збільшено в 1,12 раза) — те, що знайшов тест накладок */

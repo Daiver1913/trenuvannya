@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-70p9FhntVAttB4sLGxPVA4E1LZ41S8f556vKXmlIOp4=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TMcBUxlhNs5/aZ+KO0xxSGdHH3N/69I19A3pPMORDwU=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -303,7 +303,7 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 .extime{margin-top:4px;display:flex;flex-wrap:wrap;gap:2px 12px}.extime .num{font-size:15px;color:var(--ink)}
 .tdone{margin-top:12px;color:var(--neo2)}.tdone .tcont{display:block;margin-top:8px;color:var(--ink)}
 
-.sched{font-size:12px;font-weight:600;color:var(--mute);margin-top:2px;line-height:1.25}.sched.bh{color:var(--hot)}.sched.ah{color:var(--neo2)}
+.rmid{font-family:Oswald,sans-serif;font-size:19px;font-weight:600}.rmid.bh{fill:var(--hot)}.rmid.ah{fill:var(--neo2)}
 
 /* Пункт 12: вузькі екрани (320–380 px, або великий шрифт, де все збільшено в 1,12 раза) — те, що знайшов тест накладок */
 @media(max-width:380px){
@@ -318,8 +318,6 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
  .big .insm{grid-template-columns:1fr}.big .insf{width:110px;margin:0 auto}
 }
 @media(max-width:370px){
- .mrings .ring{flex-direction:column;align-items:flex-start;gap:6px}
- .insm{grid-template-columns:1fr}.insf{width:110px;margin:0 auto}
  .big .set{grid-template-columns:16px 62px minmax(0,1fr) 38px;gap:4px;padding:8px 6px}.big .set.bw{grid-template-columns:16px minmax(0,1fr) 38px}.big .tick{width:38px;height:38px}.big .sq{width:26px}.big .wbtn{font-size:15px}
  .big .rings .ring{flex-direction:column;align-items:flex-start;gap:6px}
 }
@@ -565,7 +563,7 @@ const rchips=ms=>{const R=rec();return`<div class="mchips">${ms.slice().sort((a,
 const rbar=p=>`<div class="rd"><span>готовність м'язів</span><div class="t"><i style="width:${p}%;background:${rcol(p)};box-shadow:0 0 8px ${rcol(p)}"></i></div><b style="color:${rcol(p)};font-family:Oswald,sans-serif;font-size:16px">${p}%</b></div>`;
 function exWarn(e){const R=rec(),pr=EX[e].pr.filter(m=>R[m]),low=pr.filter(m=>R[m].p<80);if(!low.length)return'';const worst=Math.min(...low.map(m=>R[m].p)),c=rcls(worst);
  return`<div class="warn ${c}">${c==='r0'?'⚠':'◔'} ${low.map(m=>`${MN[m]} — ${R[m].p}%`).join(', ')}. ${c==='r0'?'М’язи ще втомлені: зменш вагу або кількість підходів.':'М’язи ще відновлюються: слухай відчуття.'} Повне відновлення приблизно через ${Math.max(...low.map(m=>R[m].left))} год.</div>`}
-function ringSvg(v,max,col){const C=2*Math.PI*26,f=Math.min(1,v/max);return`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 4px ${col})"/>${max>0&&v>max?`<circle cx="32" cy="32" r="26" fill="none" stroke="#ffd166" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,(v-max)/max))}" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 5px #ffd166)"/>`:''}</svg>`}
+function ringSvg(v,max,col,mid=''){const C=2*Math.PI*26,f=Math.min(1,v/max);return`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 4px ${col})"/>${max>0&&v>max?`<circle cx="32" cy="32" r="26" fill="none" stroke="#ffd166" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,(v-max)/max))}" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 5px #ffd166)"/>`:''}${mid}</svg>`}
 
 /* ---------- views ---------- */
 const S={view:'train',sess:LS.get('gym2.sess',null),open:null,detail:null,back:null,pe:'row'};
@@ -581,7 +579,8 @@ function monthPlan(now){const n=new Date(now),m0=new Date(n.getFullYear(),n.getM
  const fr=cur?Math.min(1,(Math.floor((now-cur.a)/864e5)+1)/Math.max(1,Math.round((cur.b-cur.a)/864e5))):0,due=k=>past.reduce((x,g)=>x+g[k],0)+(cur?Math.floor(cur[k]*fr+1e-9):0);
  return{m0,m1,seg,ts:sum('ps'),tr:sum('pr'),s:sum('s'),r:sum('r'),km:Math.round(sum('km')*10)/10,owS:Math.max(0,past.reduce((x,g)=>x+g.ps,0)-sum('s')),owR:Math.max(0,past.reduce((x,g)=>x+g.pr,0)-sum('r')),dueS:due('ps'),dueR:due('pr'),left:Math.round((m1-new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime())/864e5)}}
 // відставання / випередження графіка на сьогодні
-const sched=d=>`<div class="sched ${d<0?'bh':d>0?'ah':''}">${d<0?'−'+(-d)+' від графіка':d>0?'+'+d+' попереду':'за графіком'}</div>`;
+// пункт 20: відставання / випередження графіка — числом усередині кільця (повний текст — у підказці для читалки екрана)
+const sched=d=>`<text class="rmid ${d<0?'bh':'ah'}" x="32" y="33" text-anchor="middle" dominant-baseline="central"><title>${d<0?'Відстаєш від графіка на '+(-d):d>0?'Випереджаєш графік на '+d:'За графіком'}</title>${d<0?'−'+(-d):d>0?'+'+d:'✓'}</text>`;
 function monthCard(){const M=monthPlan(Date.now()),mn=new Date(M.m0).toLocaleDateString('uk-UA',{month:'long'}),last=new Date(M.m1-864e5).toLocaleDateString('uk-UA',{day:'numeric',month:'long'});
  const dS=Math.max(0,M.ts-M.s),dR=Math.max(0,M.tr-M.r),closed=!dS&&!dR;
  const nS=(n)=>n+' '+pl(n,'силове','силові','силових'),nR=(n)=>n+' '+pl(n,'пробіжку','пробіжки','пробіжок');
@@ -593,7 +592,7 @@ function monthCard(){const M=monthPlan(Date.now()),mn=new Date(M.m0).toLocaleDat
  const d=t=>new Date(t).getDate(),wch=g=>{const miss=g.st==='past'&&(g.s<g.ps||g.r<g.pr),ex=Math.max(0,g.s-g.ps)+Math.max(0,g.r-g.pr),over=!miss&&ex>0&&g.s>=g.ps&&g.r>=g.pr,cls=(g.st==='past'?(miss?'miss':'ok'):g.st)+(over?' over':'');
   return`<div class="mw ${cls}"><b>${d(g.a)}–${d(g.b-864e5)}</b><span class="${g.s>g.ps?'ov':''}"><i>${IC.s}</i>${g.s}/${g.ps}</span><span class="${g.r>g.pr?'ov':''}"><i>${IC.r}</i>${g.r}/${g.pr}</span>${over?`<em class="ovm">+${ex}</em>`:''}${g.st==='past'?(miss?`<em>−${Math.max(0,g.ps-g.s)+Math.max(0,g.pr-g.r)}</em>`:over?'':'<em>✓</em>'):g.st==='cur'?'<em>зараз</em>':''}</div>`};
  return`<div class="glass pad mon"><div class="hs"><h3 style="margin:0;text-transform:capitalize">${mn}</h3><span class="tag">${M.left>1?'ще '+M.left+' '+pl(M.left,'день','дні','днів'):'останній день'}</span></div>
- <div class="mrings"><div class="ring">${ringSvg(M.s,M.ts,'var(--neo)')}<div><div class="tag">Силові за місяць</div><div class="num">${M.s}<small class="tag"> / ${M.ts}</small></div>${M.s>M.ts?`<div class="overb">+${M.s-M.ts} понад план</div>`:sched(M.s-M.dueS)}</div></div><div class="ring">${ringSvg(M.r,M.tr,'var(--neo2)')}<div><div class="tag">Пробіжки${M.km?' · '+M.km.toLocaleString('uk-UA')+' км':''}</div><div class="num">${M.r}<small class="tag"> / ${M.tr}</small></div>${M.r>M.tr?`<div class="overb">+${M.r-M.tr} понад план</div>`:sched(M.r-M.dueR)}</div></div></div>
+ <div class="mrings"><div class="ring">${ringSvg(M.s,M.ts,'var(--neo)',M.s>M.ts?'':sched(M.s-M.dueS))}<div><div class="tag">Силові за місяць</div><div class="num">${M.s}<small class="tag"> / ${M.ts}</small></div>${M.s>M.ts?`<div class="overb">+${M.s-M.ts} понад план</div>`:''}</div></div><div class="ring">${ringSvg(M.r,M.tr,'var(--neo2)',M.r>M.tr?'':sched(M.r-M.dueR))}<div><div class="tag">Пробіжки${M.km?' · '+M.km.toLocaleString('uk-UA')+' км':''}</div><div class="num">${M.r}<small class="tag"> / ${M.tr}</small></div>${M.r>M.tr?`<div class="overb">+${M.r-M.tr} понад план</div>`:''}</div></div></div>
  ${msg}<div class="mweeks">${M.seg.map(wch).join('')}</div></div>`}
 /* ---------- views: training ---------- */
 function vTrain(){const t0=new Date();t0.setHours(0,0,0,0);const tdone=hist.find(w=>strength(w)&&DAYS[w.day]&&w.finished>=t0.getTime()),recD=nextDay(),pk=LS.get('gym2.pick',null),nd=pk&&pk.d===dk(Date.now())&&(DAYS[pk.k]||pk.k==='F')?pk.k:recD,free=nd==='F',D=free?{n:'Вільна програма',x:{}}:DAYS[nd],v=free?null:dayVid(nd),sets=Object.values(D.x).reduce((a,b)=>a+b,0);

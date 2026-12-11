@@ -61,7 +61,7 @@ button{cursor:pointer;border:0;background:none}
 .hero.hasv .in{padding-top:14px}
 .hero.hnov{min-height:0}.hero.hnov .in{padding-top:28px}
 .pkf{width:auto!important;height:auto!important;font-style:normal;color:var(--neo);font-size:16px;line-height:1}
-.hexl{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:14px;color:#dbe7ee}.hexl span{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:4px}.hexl i{font-style:normal;color:#9fb3c1;white-space:nowrap}
+.hexl{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:14px;color:#dbe7ee}.hexl span{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:4px}.hexl i{font-style:normal;color:#9fb3c1;white-space:nowrap;flex:none}.hexl span>b{font-weight:inherit;min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
 .mon{margin-top:12px}.mrings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}.mrings .ring{padding:8px 0}
 .warn.mok{color:var(--neo2);border-color:color-mix(in srgb,var(--neo2) 60%,transparent);background:color-mix(in srgb,var(--neo2) 8%,transparent)}
 .mweeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:6px;margin-top:12px}
@@ -156,9 +156,12 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .set{display:grid;grid-template-columns:34px 104px minmax(0,1fr) 52px;gap:10px;align-items:center;padding:10px 12px;border-radius:18px;border:1px solid var(--line);background:var(--glass2);margin-top:8px}
 .set.bw{grid-template-columns:34px minmax(0,1fr) 52px}
 .set .reps{justify-content:center}
-.rv,.cw{display:flex;flex-direction:column;align-items:center;min-width:0}.rv small,.cw small{font-size:11px;color:var(--mute);margin-top:4px;line-height:1;white-space:nowrap}.rv small b,.cw small b{color:var(--amb);font-weight:600}.rv small.kc{color:var(--hot);margin-top:3px}
+/* пункт 22: «було 9» — під полем, але поза рядом, щоб вага, «−», число, «+» і ✓ стояли на одній лінії однакової висоти */
+.rv,.cw{display:flex;flex-direction:column;align-items:center;min-width:0;position:relative}.rv small,.cw small{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:11px;color:var(--mute);line-height:1;white-space:nowrap}.rv small b,.cw small b{color:var(--amb);font-weight:600}
+.set:has(.rv small,.cw small){padding-bottom:22px}
+.extime .kc{color:var(--neo2);font-weight:600;white-space:nowrap}
 .set select.in{padding:9px 4px;font-family:Oswald,sans-serif;font-size:18px;text-align:center;text-align-last:center;min-width:0;width:100%}
-.wbtn{background:var(--glass2);border:1px solid var(--line);border-radius:12px;padding:9px 4px;font-family:Oswald,sans-serif;font-size:18px;text-align:center;min-width:0;width:100%;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbtn{background:var(--glass2);border:1px solid var(--line);border-radius:12px;padding:9px 4px;font-family:Oswald,sans-serif;font-size:18px;text-align:center;min-width:0;width:100%;height:42px;box-sizing:border-box;padding-top:0;padding-bottom:0;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wbtn::after{content:" ▾";font-size:12px;color:var(--mute)}
 .wpbg{position:fixed;inset:0;z-index:61;background:rgba(0,0,0,.5);border:0;border-radius:0;padding:0}
 .wpanel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sa-bottom));z-index:62;width:min(540px,calc(100% - 24px));max-height:70vh;overflow:auto;padding:16px;border-radius:24px;background:var(--bg2,var(--bg));box-shadow:0 18px 60px rgba(0,0,0,.55)}
@@ -178,7 +181,7 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .set.done{border-color:color-mix(in srgb,var(--neo2) 55%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--neo2) 25%,transparent)}
 .set.done .i{color:var(--neo2)}
 .reps{display:flex;align-items:center;gap:4px}
-.reps input{width:58px;text-align:center;padding:8px 2px;border-radius:12px;border:1px solid var(--line);background:transparent;font-family:Oswald,sans-serif;font-size:24px}
+.reps input{width:58px;height:42px;box-sizing:border-box;text-align:center;padding:0 2px;border-radius:12px;border:1px solid var(--line);background:transparent;font-family:Oswald,sans-serif;font-size:22px;line-height:1}
 .sq{width:38px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--glass);font-size:20px}
 .tick{width:52px;height:52px;border-radius:16px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;font-size:22px;color:var(--mute)}
 .tick[aria-pressed=true]{background:var(--neo2);border-color:var(--neo2);color:#03140b;box-shadow:0 0 18px color-mix(in srgb,var(--neo2) 55%,transparent)}
@@ -194,9 +197,9 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .setw{max-width:760px;display:grid;gap:14px;margin-top:14px}
 .setw h3{margin-top:0}
 .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sa-bottom));z-index:20;width:min(520px,calc(100% - 24px));padding:6px;border-radius:24px}
-.tabs nav{display:grid;grid-template-columns:repeat(6,auto);justify-content:space-between;gap:0}
-.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:clamp(9px,2.6vw,11px);padding:7px 2px;white-space:nowrap;border-radius:18px;color:var(--mute)}
-.tab svg{width:22px;height:22px}
+.tabs nav{display:grid;grid-template-columns:repeat(6,minmax(0,auto));justify-content:space-between;gap:0 2px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:calc(clamp(9px,2.6vw,11px) / var(--tz,1));padding:7px 2px;white-space:nowrap;border-radius:18px;color:var(--mute)}
+.tab svg{width:22px;height:22px;flex:none}.tab{min-width:0}.tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .xl{margin-top:16px}.xl button{font:inherit;color:var(--ink);cursor:pointer}
 .xn{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.xn small{color:var(--mute);font-size:13px}
 
@@ -304,12 +307,12 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 /* Пункт 12: вузькі екрани (320–380 px, або великий шрифт, де все збільшено в 1,12 раза) — те, що знайшов тест накладок */
 @media(max-width:380px){
  .set{grid-template-columns:20px 72px minmax(0,1fr) 42px;gap:6px;padding:8px}.set.bw{grid-template-columns:20px minmax(0,1fr) 42px}.tick{width:42px;height:42px}
- .reps{gap:3px}.sq{width:30px}.reps input{width:auto;flex:1 1 0;min-width:0;max-width:48px}
+ .reps{gap:3px}.sq{width:30px}.reps .rv{flex:1 1 0;min-width:0;max-width:48px}.reps input{width:100%}
  .tabs{width:calc(100% - 12px);padding:6px 4px}.tab{padding:7px 0}
 }
 @media(max-width:430px){
  .big .set{grid-template-columns:20px 72px minmax(0,1fr) 42px;gap:6px;padding:8px}.big .set.bw{grid-template-columns:20px minmax(0,1fr) 42px}.big .tick{width:42px;height:42px}
- .big .reps{gap:3px}.big .sq{width:30px}.big .reps input{width:auto;flex:1 1 0;min-width:0;max-width:48px}
+ .big .reps{gap:3px}.big .sq{width:30px}.big .reps .rv{flex:1 1 0;min-width:0;max-width:48px}.big .reps input{width:100%}
  .big .mrings .ring{flex-direction:column;align-items:flex-start;gap:6px}
  .big .insm{grid-template-columns:1fr}.big .insf{width:110px;margin:0 auto}
 }

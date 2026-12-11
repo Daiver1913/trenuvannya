@@ -47,8 +47,11 @@ function overlaps() {
       const rg = document.createRange(); rg.selectNodeContents(n);
       // рамка рядка від шрифту (Oswald) значно вища за самі літери — беремо смугу літер: середина ± 0,4 розміру шрифту
       const fz = parseFloat(getComputedStyle(n.parentElement).fontSize);
+      // підпис, що скорочується «…» (text-overflow), обрізаний навмисно — беремо лише видиму частину
+      const ell = getComputedStyle(n.parentElement).textOverflow === 'ellipsis' ? n.parentElement.getBoundingClientRect() : null;
       for (const r of rg.getClientRects()) { const c = (r.top + r.bottom) / 2, h = Math.min(r.height / 2, fz * 0.4);
-        add(n.parentElement, new DOMRect(r.left, c - h, r.width, 2 * h), `«${t.slice(0, 24)}»`, 't'); }
+        const L = ell ? Math.max(r.left, ell.left) : r.left, R = ell ? Math.min(r.right, ell.right) : r.right;
+        add(n.parentElement, new DOMRect(L, c - h, R - L, 2 * h), `«${t.slice(0, 24)}»`, 't'); }
     }
     for (const el of root.querySelectorAll('button, input, select, img, video')) if (shown(el)) add(el, el.getBoundingClientRect(), `${nm(el)} «${(el.innerText || el.value || '').trim().slice(0, 20)}»`, 'e');
   }
@@ -77,7 +80,7 @@ async function look(page, where, problems) {
     if (k) await page.evaluate(h => { const s = document.getElementById('sheet'); const el = s && !s.hidden ? s : document.scrollingElement; el.scrollBy(0, h * 0.6); }, H);
     await page.waitForTimeout(40);
     const o = await page.evaluate(overlaps);
-    for (const x of o.slice(0, 4)) problems.add(`${where}: ${x}`);
+    for (const x of o.slice(0, 8)) problems.add(`${where}: ${x}`);
   }
   await page.evaluate(() => { const s = document.getElementById('sheet'); if (s) s.scrollTo(0, 0); scrollTo(0, 0); });
 }
@@ -90,9 +93,13 @@ async function shut(page) {
 }
 
 // тема на розкладку не впливає (лише кольори), тож на кожній ширині: звичайний шрифт — темна, великий — світла
-for (const width of [320, 360, 412]) for (const [fs, theme] of [['n', 'dark'], ['l', 'light']]) {
-  test(`накладки ${width} px, шрифт ${fs === 'l' ? 'великий' : 'звичайний'}, тема ${theme}: усі екрани й нові кнопки`, async () => {
-    const { page, errors, ctx } = await openApp(browser, srv.url, { file: 'www/index.html', width, init: [PHONE, [SA.top, SA.bottom]],
+// плюс збільшений системний шрифт Android (130 %) — на 360 і 412 px
+const CASES = [];
+for (const width of [320, 360, 412]) for (const [fs, theme] of [['n', 'dark'], ['l', 'light']]) CASES.push({ width, fs, theme });
+for (const width of [360, 412]) CASES.push({ width, fs: 'n', theme: 'dark', textZoom: 130 });
+for (const { width, fs, theme, textZoom } of CASES) {
+  test(`накладки ${width} px, шрифт ${fs === 'l' ? 'великий' : 'звичайний'}${textZoom ? `, системний шрифт Android ${textZoom} %` : ''}, тема ${theme}: усі екрани й нові кнопки`, async () => {
+    const { page, errors, ctx } = await openApp(browser, srv.url, { file: 'www/index.html', width, textZoom, init: [PHONE, [SA.top, SA.bottom]],
       profile: { name: 'Тест', bkr: 'off', theme, fs, sex: 'm', born: '1990', rest: 90, bw: [{ t: Date.parse('2026-12-01T09:00:00+02:00'), kg: 82 }] } });
     await page.setViewportSize({ width, height: H });
     const problems = new Set();
@@ -141,12 +148,34 @@ for (const width of [320, 360, 412]) for (const [fs, theme] of [['n', 'dark'], [
 test('перевірка накладок ловить зламану розкладку', async () => {
   const { page, ctx } = await openApp(browser, srv.url, { file: 'www/index.html', width: 360, profile: { name: 'Тест', bkr: 'off' } });
   await page.setViewportSize({ width: 360, height: H });
-  await page.addStyleTag({ content: '.tab{letter-spacing:8px}' });
+  await page.addStyleTag({ content: '.tab{letter-spacing:8px}.tab span{overflow:visible!important;text-overflow:clip!important}' });
   assert.ok((await page.evaluate(overlaps)).some(x => /на button\.tab/.test(x)), 'підписи вкладок одне на одному');
   await page.locator('.hero [data-start]').click();
   const nav = page.locator('#sheet .exnav [data-jump]'), nn = await nav.count();
   for (let k = 0; k < nn && !await page.locator('#sheet [data-wp]').count(); k++) await nav.nth(k).click();
-  await page.addStyleTag({ content: '#sheet .reps input{width:160px!important;max-width:none!important;flex:none!important}' });
+  await page.addStyleTag({ content: '#sheet .reps .rv{max-width:none!important;flex:none!important}#sheet .reps input{width:160px!important}' });
   assert.ok((await page.evaluate(overlaps)).some(x => /input/.test(x)), 'поле повторень на кнопках');
   await ctx.close();
 });
+
+// Пункт 22: у рядку підходу вага, «−», число повторів і «+» — однакової висоти й на одній лінії
+for (const [width, textZoom] of [[320, null], [360, null], [412, null], [412, 130]]) {
+  test(`рядок підходу ${width} px${textZoom ? `, системний шрифт ${textZoom} %` : ''}: поле повторів не вище й не ширше за свій проміжок`, async () => {
+    const { page, ctx } = await openApp(browser, srv.url, { file: 'www/index.html', width, textZoom, profile: { name: 'Тест', bkr: 'off' } });
+    await page.setViewportSize({ width, height: H });
+    await page.locator('.hero [data-start]').click();
+    const nav = page.locator('#sheet .exnav [data-jump]'), nn = await nav.count();
+    for (let k = 0; k < nn && !await page.locator('#sheet [data-wp]').count(); k++) await nav.nth(k).click();
+    const rows = await page.locator('#sheet .set:not(.bw)').evaluateAll(a => a.map(r => {
+      const b = s => r.querySelector(s).getBoundingClientRect(), w = b('.wbtn'), m = b('[data-rp$="|-1"]'), i = b('input'), p = b('[data-rp$="|1"]');
+      return { h: [w.height, m.height, i.height, p.height].map(Math.round), mid: [w, m, i, p].map(x => Math.round(x.top + x.height / 2)), gapL: Math.round(i.left - m.right), gapR: Math.round(p.left - i.right) };
+    }));
+    assert.ok(rows.length);
+    for (const r of rows) {
+      assert.ok(Math.max(...r.h) - Math.min(...r.h) <= 1, `однакова висота: ${r.h}`);
+      assert.ok(Math.max(...r.mid) - Math.min(...r.mid) <= 1, `на одній лінії: ${r.mid}`);
+      assert.ok(r.gapL >= 0 && r.gapR >= 0, `поле не налазить на «−» / «+»: ${r.gapL}, ${r.gapR}`);
+    }
+    await ctx.close();
+  });
+}

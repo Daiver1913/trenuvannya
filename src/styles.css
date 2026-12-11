@@ -276,3 +276,6 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 .nbar{position:fixed;left:0;right:0;bottom:-100px;height:calc(100px + var(--sa-bottom));background:var(--bg);z-index:50;pointer-events:none}
 .resting .nbar{height:calc(100px + var(--sa-bottom) + 64px);background:linear-gradient(to bottom,transparent,var(--bg) 18px)}
 .sbar{position:fixed;top:0;left:0;right:0;height:var(--sa-top);background:var(--bg);z-index:65;pointer-events:none}
+
+.insx b small{display:block;font-weight:400;font-size:11px;margin-top:2px}.insx .tv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.extime{margin-top:4px;display:flex;flex-wrap:wrap;gap:2px 12px}.extime .num{font-size:15px;color:var(--ink)}

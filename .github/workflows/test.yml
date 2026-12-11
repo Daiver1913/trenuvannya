@@ -140,6 +140,14 @@ jobs:
         run: |
           python3 tools/android/setup.py --play
           (cd android && ./gradlew --no-daemon bundleRelease)
+          # правила Google Play: свіжий targetSdk і жодного дозволу на встановлення пакетів
+          T=$(grep -oP 'targetSdkVersion\s*=\s*\K\d+' android/variables.gradle); echo "targetSdk $T"
+          [ "$T" -ge 36 ] || { echo "::error::targetSdk $T — Google Play вимагає 36 або новіший"; exit 1; }
+          M=$(find android/app/build/intermediates -name AndroidManifest.xml -path '*release*' | grep -i merged | head -1)
+          if [ -n "$M" ]; then
+            echo "Дозволи в пакеті для Play:"; grep -o 'android.permission.[A-Z_]*' "$M" | sort -u
+            if grep -q 'REQUEST_INSTALL_PACKAGES' "$M"; then echo "::error::у пакеті для Play дозвіл REQUEST_INSTALL_PACKAGES"; exit 1; fi
+          else echo "::warning::не знайшов зведений маніфест — дозволи не перевірено"; fi
           echo "$KS" | base64 -d > "$RUNNER_TEMP/ks.p12"
           mkdir -p play
           cp android/app/build/outputs/bundle/release/app-release.aab "play/trenuvannya-${{ github.run_number }}.aab"

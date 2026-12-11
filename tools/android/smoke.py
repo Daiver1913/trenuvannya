@@ -67,16 +67,38 @@ def texts(root):
     return [n.get('text') or n.get('content-desc') or '' for n in root.iter('node')]
 
 
-def wait_for(pattern, name, sec=40, last=False):
-    """Чекає, поки на екрані з’явиться текст за шаблоном; повертає вузол (last — останній з таких, напр. у нижній панелі)."""
+def system_anr(root):
+    """Вікно «… isn't responding» від системи емулятора (Pixel Launcher, System UI) — не наш застосунок: натискаємо «Wait».
+    Якщо не відповідає сам застосунок «Тренування» — це помилка, і вікно не закриваємо."""
+    t = ' '.join(texts(root))
+    if not re.search(r"isn.t responding|не відповідає", t) or re.search(r'Тренування', t):
+        return False
+    for n in root.iter('node'):
+        if (n.get('text') or '') in ('Wait', 'Зачекати') or n.get('resource-id') == 'android:id/aerr_wait':
+            x, y = center(n)
+            print('  системне вікно «не відповідає» емулятора — натискаю «Wait»:', [v for v in texts(root) if v])
+            adb('shell', 'input', 'tap', str(x), str(y))
+            time.sleep(2)
+            return True
+    return False
+
+
+def wait_for(pattern, name, sec=40, last=False, soft=False):
+    """Чекає, поки на екрані з’явиться текст за шаблоном; повертає вузол (last — останній з таких, напр. у нижній панелі).
+    soft — не падати, а повернути None, якщо не з’явилось."""
     end = time.time() + sec
     while time.time() < end:
         root = snap(name)
+        if system_anr(root):
+            end += 5
+            continue
         found = [n for n in root.iter('node') if re.search(pattern, (n.get('text') or '') + ' ' + (n.get('content-desc') or ''))]
         if found:
             return found[-1] if last else found[0]
         time.sleep(3)
     print('Текст на екрані:', [t for t in texts(root) if t])
+    if soft:
+        return None
     fail(f'на екрані не з’явилось «{pattern}»', name)
 
 
@@ -151,6 +173,10 @@ wait_for(r'Продовжити незавершене|ПРОДОВЖ', '3-pisly
 # 4. кнопка «Перевірити оновлення» (плагін AppUpdate, мережа до GitHub)
 tap(wait_for(r'Налаштування', '4-nalashtuvannya', last=True))
 tap(wait_for(r'Перевірити оновлення', '4-nalashtuvannya'), r'Перевірити оновлення', '4-nalashtuvannya')
+# натискання одразу після прокрутки може промахнутись (екран ще рухається) — тоді натискаємо ще раз
+if not wait_for(r'Перевіряю|остання версія|Є нова версія|Немає з’єднання', '4-onovlennya', sec=15, soft=True):
+    time.sleep(2)
+    tap(wait_for(r'Перевірити оновлення', '4-nalashtuvannya'), r'Перевірити оновлення', '4-nalashtuvannya')
 wait_for(r'остання версія|Є нова версія', '4-onovlennya')
 show('4-onovlennya')
 

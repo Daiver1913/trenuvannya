@@ -1,4 +1,5 @@
-// Пункт 17 (ZAVDANNYA.md): у кругах місяця — відставання / випередження графіка на сьогодні. Вигадані дані.
+// Пункти 17 і 20 (ZAVDANNYA.md): у кругах місяця — відставання / випередження графіка на сьогодні,
+// числом усередині кільця («−2» червоним, «+1» зеленим, «✓» за графіком). Вигадані дані.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startServer, launch, openApp } from './helpers.js';
@@ -10,6 +11,7 @@ const NOW = '2026-12-10T12:00:00+02:00';             // четвер; план 3
 const S = (d, k) => { const f = Date.parse(`2026-12-${String(d).padStart(2, '0')}T19:00:00+02:00`); return { id: 's' + d + k, title: 'x', day: k, started: f - 3e6, finished: f, dur: 3000, volume: 100, ex: [{ id: 'decline_pushup', sets: [{ w: 0, k: '0', r: 10 }] }] }; };
 const Rn = d => { const f = Date.parse(`2026-12-${String(d).padStart(2, '0')}T08:00:00+02:00`); return { id: 'r' + d, title: 'Біг', day: 'R', started: f - 36e5, finished: f, dur: 3600, volume: 0, ex: [], run: { km: 10, sec: 3600 } }; };
 const rings = async page => (await page.locator('.mon .mrings').innerText()).replace(/\s+/g, ' ');
+const mids = page => page.locator('.mon .mrings svg .rmid').evaluateAll(a => a.map(t => [t.lastChild.textContent, t.classList.contains('bh') ? 'bh' : 'ah', t.querySelector('title').textContent]));
 
 test('п.17: графік на сьогодні — минулі тижні + частина поточного', async () => {
   const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', now: NOW, history: [] });
@@ -19,21 +21,18 @@ test('п.17: графік на сьогодні — минулі тижні + ч
   await ctx.close();
 });
 
-test('п.17: відстаю — «−2 від графіка» червоним', async () => {
+test('п.17/20: відстаю — «−2» червоним усередині кільця, «✓» за графіком', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url, { now: NOW, history: [S(2, 'A'), S(4, 'B'), Rn(3), Rn(5), Rn(8)] });
   const t = await rings(page);
-  assert.match(t, /Силові за місяць 2 \/ 1[0-9] −2 від графіка/);
-  assert.match(t, /Пробіжки[^/]*3 \/ \d+ за графіком/);
-  assert.equal(await page.locator('.mon .sched.bh').count(), 1);
+  assert.match(t, /Силові за місяць 2 \/ 1[0-9]/);
+  assert.doesNotMatch(t, /від графіка|за графіком/, 'підпису під числом немає (п.20)');
+  assert.deepEqual(await mids(page), [['−2', 'bh', 'Відстаєш від графіка на 2'], ['✓', 'ah', 'За графіком']]);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
-test('п.17: випереджаю — «+2 попереду» зеленим', async () => {
+test('п.17/20: випереджаю — «+2» зеленим усередині кільця', async () => {
   const { page, ctx } = await openApp(browser, srv.url, { now: NOW, history: [S(1, 'A'), S(3, 'B'), S(5, 'C'), S(7, 'A'), S(8, 'B'), S(9, 'C'), Rn(2), Rn(4), Rn(7), Rn(9)] });
-  const t = await rings(page);
-  assert.match(t, /6 \/ \d+ \+2 попереду/);
-  assert.match(t, /4 \/ \d+ \+1 попереду/);
-  assert.equal(await page.locator('.mon .sched.ah').count(), 2);
+  assert.deepEqual((await mids(page)).map(m => m.slice(0, 2)), [['+2', 'ah'], ['+1', 'ah']]);
   await ctx.close();
 });

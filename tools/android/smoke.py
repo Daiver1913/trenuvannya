@@ -182,7 +182,7 @@ wait_for(r'Продовжити незавершене|ПРОДОВЖ', '3-pisly
 tap(wait_for(r'Налаштування', '4-nalashtuvannya', last=True))
 tap(wait_for(r'Перевірити оновлення', '4-nalashtuvannya'), r'Перевірити оновлення', '4-nalashtuvannya')
 # натискання одразу після прокрутки може промахнутись (екран ще рухається) — тоді натискаємо ще раз
-if not wait_for(r'Перевіряю|остання версія|Є нова версія|Немає з’єднання', '4-onovlennya', sec=15, soft=True):
+if not wait_for(r'Перевіряю|остання версія|Є нова версія|Немає з’єднання|Не вдалося перевірити', '4-onovlennya', sec=15, soft=True):
     time.sleep(2)
     tap(wait_for(r'Перевірити оновлення', '4-nalashtuvannya'), r'Перевірити оновлення', '4-nalashtuvannya')
 wait_for(r'остання версія|Є нова версія', '4-onovlennya')

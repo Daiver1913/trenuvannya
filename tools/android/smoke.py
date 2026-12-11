@@ -68,18 +68,30 @@ def texts(root):
     return [n.get('text') or n.get('content-desc') or '' for n in root.iter('node')]
 
 
+ANR = {'n': 0}
+
+
 def system_anr(root):
     """Вікно «… isn't responding» від системи емулятора (Pixel Launcher, System UI) — не наш застосунок: натискаємо «Wait».
-    Якщо не відповідає сам застосунок «Тренування» — це помилка, і вікно не закриваємо."""
+    Якщо після двох «Wait» вікно з’являється знову — «Close app» (система перезапустить свій екран) і знову відкриваємо
+    «Тренування» (дані зберігаються). Якщо не відповідає сам застосунок «Тренування» — це помилка, і вікно не закриваємо."""
     t = ' '.join(texts(root))
     if not re.search(r"isn.t responding|не відповідає", t) or re.search(r'Тренування', t):
         return False
+    ANR['n'] += 1
+    close = ANR['n'] > 2
     for n in root.iter('node'):
-        if (n.get('text') or '') in ('Wait', 'Зачекати') or n.get('resource-id') == 'android:id/aerr_wait':
+        txt, rid = n.get('text') or '', n.get('resource-id') or ''
+        if (close and (txt in ('Close app', 'Закрити застосунок') or rid == 'android:id/aerr_close')) or \
+           (not close and (txt in ('Wait', 'Зачекати') or rid == 'android:id/aerr_wait')):
             x, y = center(n)
-            print('  системне вікно «не відповідає» емулятора — натискаю «Wait»:', [v for v in texts(root) if v])
+            print(f'  системне вікно «не відповідає» емулятора — натискаю «{txt or rid}»:', [v for v in texts(root) if v])
             adb('shell', 'input', 'tap', str(x), str(y))
             time.sleep(2)
+            if close:
+                ANR['n'] = 0
+                time.sleep(3)
+                start()
             return True
     return False
 

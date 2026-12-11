@@ -2,6 +2,13 @@
 function setsFor(e,n){const l=lastSets(e),o=optsFor(e);return[...Array(n||(l&&l.length?l.length:3))].map((_,i)=>{const s=l&&l.length?(l[i]||l[l.length-1]):null;const m=s&&(s.k?o.find(x=>x.k===s.k):o.find(x=>x.w===s.w));return{w:s?s.w:o[0].w,k:s?(s.k||(m?m.k:String(s.w))):o[0].k,r:s?s.r:10,done:false}})}
 function newSess(d){if(d==='R')return{day:'R',started:Date.now(),run:{km:'',min:'',hr:''}};const x=d==='F'?{}:DAYS[d].x;return{day:d,started:Date.now(),idx:0,ex:Object.entries(x).map(([e,n])=>({id:e,sets:setsFor(e,n)}))}}
 const saveSess=()=>LS.set('gym2.sess',S.sess);
+// продовжити вже завершену програму (напр. випадково натиснув «Завершити»): зроблені підходи — як були, решта — за планом;
+// перерва між завершенням і продовженням у час не йде; після завершення запис замінюється, а не дублюється
+function contSess(w){const gap=Math.max(0,Date.now()-w.finished),st=w.started+gap,plan=w.day!=='F'&&DAYS[w.day]?DAYS[w.day].x:{},ids=[...Object.keys(plan)];
+ (w.ex||[]).forEach(x=>{if(!ids.includes(x.id)&&EX[x.id])ids.push(x.id)});
+ const ex=ids.filter(id=>EX[id]).map(id=>{const z=(w.ex||[]).find(x=>x.id===id),dn=(z&&z.sets||[]).map(t=>({w:+t.w||0,k:t.k||String(t.w||''),r:t.r,done:true,...(t.at!=null&&t.at!==''&&isFinite(+t.at)?{at:st+ +t.at*1000}:{})})),n=plan[id]||0;
+  return{id,sets:dn.length<n?[...dn,...setsFor(id,n).slice(dn.length)]:dn.length?dn:setsFor(id,n||3)}});
+ const i=ex.findIndex(z=>z.sets.some(t=>!t.done));return{day:w.day,started:st,idx:i<0?0:i,ex,cont:w.id,restLen:w.rest||undefined}}
 // відпочинок між підходами — свій для кожної вправи (запам’ятовується в профілі), інакше — загальний
 const restFor=id=>{const v=PROF.restEx&&+PROF.restEx[id];return v>0?v:(S.sess&&S.sess.restLen)||+PROF.rest||90};
 function setRestEx(id,v){PROF.restEx=Object.assign({},PROF.restEx,{[id]:Math.max(15,Math.min(600,Math.round(v/5)*5))});saveProf()}
@@ -39,7 +46,7 @@ function exList(s){const all=s.ex.map((z,i)=>({id:z.id,i,d:z.sets.filter(t=>t.do
  const th=o=>`<div class="xt">${VID[o.id]?`<video src="${VID[o.id]}" autoplay loop muted playsinline preload="metadata"></video>`:noVid(o.id)}</div>`;
  return`<div class="glass pad xl"><div class="hs"><h3 style="margin:0">Залишилось вправ</h3><span class="tag">ще ${it.length}</span></div>${it.map(o=>`<button class="xcard ${st(o)}" data-jump="${o.i}">${th(o)}<span class="xn"><b>${EX[o.id].n}</b><span class="xbar"><i style="width:${o.d/o.n*100}%"></i></span><small>${o.d?o.d+' з '+o.n+' підходів':o.n+' '+pl(o.n,'підхід','підходи','підходів')}</small></span></button>`).join('')}<button class="ghost" data-add style="margin-top:10px">+ Додати вправу</button></div>`}
 function picker(){const p=$('#picker'),have=new Set(S.sess.ex.map(z=>z.id));p.hidden=false;
- p.innerHTML=`<div class="glass pad" style="margin-top:16px"><div class="hs"><h2>Додати вправу</h2><button class="ghost" data-pclose>Закрити</button></div><div class="lib" style="margin-top:12px">${Object.keys(EX).filter(e=>e!=='run'&&!have.has(e)).map(e=>`<button class="glass card" data-pick="${e}"><div class="thumb" style="aspect-ratio:1.6/1">${VID[e]?`<video src="${VID[e]}" autoplay loop muted playsinline preload="metadata"></video>`:noVid(e)}</div><b>${EX[e].n}</b></button>`).join('')}</div></div>`;p.scrollIntoView({behavior:'smooth'})}
+ p.innerHTML=`<div class="glass pad" style="margin-top:16px"><div class="hs"><h2>Додати вправу</h2><button class="ghost" data-pclose>Закрити</button></div><div class="lib" style="margin-top:12px">${Object.keys(EX).filter(e=>e!=='run'&&!have.has(e)).map(e=>`<button class="glass card" data-addex="${e}"><div class="thumb" style="aspect-ratio:1.6/1">${VID[e]?`<video src="${VID[e]}" autoplay loop muted playsinline preload="metadata"></video>`:noVid(e)}</div><b>${EX[e].n}</b></button>`).join('')}</div></div>`;p.scrollIntoView({behavior:'smooth'})}
 function clock(){const c=$('#clock');if(c&&S.sess)c.textContent=fmtT((Date.now()-S.sess.started)/1000);const e=$('#exclock');if(e&&S.sess&&S.sess.ex){const v=exSecNow(S.sess,S.sess.idx);if(v!=null)e.textContent=fmtT(v)}}
 // скільки триває поточна вправа: від останнього підходу іншої вправи (або старту) до зараз; коли всі підходи виконано — застигає
 function exSecNow(s,i){const x=s.ex&&s.ex[i];if(!x)return null;const ats=x.sets.filter(t=>t.done&&t.at).map(t=>t.at).sort((a,b)=>a-b),first=ats.length?ats[0]:Infinity;
@@ -60,7 +67,7 @@ async function finish(){const s=S.sess,fin=Date.now();let w;
   w={id:'a'+f2,title:'Біг',day:'R',started:st,finished:f2,dur:Math.round(min*60),volume:0,ex:[],run:{km,sec:Math.round(min*60),hr:parseInt(s.run.hr)||null}}}
  else{let vol=0;const ex=s.ex.map(z=>({id:z.id,sets:z.sets.filter(t=>t.done).map(t=>{const r=parseInt(t.r)||0;vol+=t.w*r;const o={w:t.w,k:t.k,r};if(t.at)o.at=Math.max(0,Math.round((t.at-s.started)/1000));return o})})).filter(z=>z.sets.length);
   if(!ex.length){toast('Жоден підхід не позначено ✓');return}
-  w={id:'a'+fin,title:s.day==='F'?'Вільне тренування':DAYS[s.day].n,day:s.day,started:s.started,finished:fin,dur:Math.round((fin-s.started)/1000),volume:Math.round(vol),ex,rest:s.restLen||+PROF.rest||90}}
+  w={id:s.cont||'a'+fin,title:s.day==='F'?'Вільне тренування':DAYS[s.day].n,day:s.day,started:s.started,finished:fin,dur:Math.round((fin-s.started)/1000),volume:Math.round(vol),ex,rest:s.restLen||+PROF.rest||90}}
  const before=w.ex.map(z=>[z.id,best(z.id)]);if(!(await saveW(w)))return;
  const prs=before.filter(([e,b])=>{const z=w.ex.find(q=>q.id===e);return z.sets.some(t=>t.w>0&&(!b||t.w*1000+t.r>b.k))}).map(([e])=>EX[e].n);
  {const pk=LS.get('gym2.pick',null);if(pk&&pk.k===w.day)LS.set('gym2.pick',null)}S.sess=null;saveSess();rest=null;drawRest();S.open=null;wakeSync();const v=tn(w.volume);

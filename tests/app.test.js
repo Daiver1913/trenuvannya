@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { startServer, launch, openApp, hist, text, tick, ROOT } from './helpers.js';
+import { startServer, launch, openApp, hist, text, tick, ROOT, finishSess } from './helpers.js';
 import { makeHistory, poisonedBackup } from './fixtures/history.js';
 
 let srv, browser;
@@ -60,7 +60,7 @@ test('тренування: виконані вправи зникають зі 
     }
   }
   assert.match(await text(page, '#sheet .xl'), /усі виконано/);
-  await page.locator('#sheet [data-finish]').click();
+  await finishSess(page);
   await page.waitForFunction(n => JSON.parse(localStorage.getItem('gym2.hist')).length === n + 1, before);
   const last = (await hist(page)).sort((a, b) => b.finished - a.finished)[0];
   assert.equal(last.day, 'A'); assert.equal(last.ex.length, 5);

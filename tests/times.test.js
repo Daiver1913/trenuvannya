@@ -1,7 +1,7 @@
 // Час тренування й кожної вправи, порівняння з минулим разом (вигадані дані).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, launch, openApp, text, hist } from './helpers.js';
+import { startServer, launch, openApp, text, hist, finishSess } from './helpers.js';
 import { NOW, makeHistory } from './fixtures/history.js';
 
 let srv, browser;
@@ -58,7 +58,7 @@ test('під час тренування: таймер вправи й «мин�
   await page.clock.setFixedTime(new Date(t0 + 500_000));
   await page.locator('#sheet [data-tick="0"]').click();
   await page.clock.setFixedTime(new Date(t0 + 600_000));
-  await page.locator('#sheet [data-finish]').click();
+  await finishSess(page);
   const done = await text(page, '#sheet');
   assert.match(done, /Загальний час\s*10:00\s*минулого разу 16:40 · −6:40/);
   assert.match(done, /Час по вправах[\s\S]*Віджимання з ногами на лавці\s*4 підходи · було 6:00 \+0:40\s*6:40/);

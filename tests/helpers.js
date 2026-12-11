@@ -60,3 +60,10 @@ export async function tick(page, i) {
   const rest = page.locator('[data-rest="0"]');
   if (await rest.count() && await rest.first().isVisible()) await rest.first().click();
 }
+
+/** Завершити програму: якщо зроблено не все, кнопка перепитує — натискаємо вдруге. */
+export async function finishSess(page) {
+  const f = page.locator('#sheet [data-finish]');
+  await f.click();
+  if (await f.count() && await f.getAttribute('data-armed')) await f.click();
+}

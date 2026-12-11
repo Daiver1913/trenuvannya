@@ -1,7 +1,7 @@
 // Небезпечні дати: перехід на літній і зимовий час (Київ), Новий рік, 29 лютого.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, launch, openApp, hist, tick } from './helpers.js';
+import { startServer, launch, openApp, hist, tick, finishSess } from './helpers.js';
 
 let srv, browser, page;
 before(async () => {
@@ -59,7 +59,7 @@ for (const [now, day] of [
     for (const v of ['stats', 'hist', 'lib', 'dev', 'set', 'train']) { await page.evaluate(h => { location.hash = h; }, v); await page.waitForTimeout(60); }
     await page.locator('.hero [data-start]').click();
     await tick(page, 0);
-    await page.locator('#sheet [data-finish]').click();
+    await finishSess(page);
     await page.waitForFunction(() => !JSON.parse(localStorage.getItem('gym2.sess') || 'null'));
     const last = (await hist(page)).sort((a, b) => b.finished - a.finished)[0];
     assert.equal(new Date(last.finished).toLocaleDateString('sv-SE', { timeZone: 'Europe/Kyiv' }), day);

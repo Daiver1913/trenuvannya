@@ -41,8 +41,8 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.pause!==undefined){S.open=null;$('#sheet').hidden=true;render()}
  else if(d.cancel!==undefined){if(b.dataset.armed){S.sess=null;saveSess();closeSheet()}else{b.dataset.armed=1;b.textContent='Точно скасувати?'}}
  else if(d.close!==undefined){if(S.open==='day'&&S.dayBack){S.dayBack=false;renderCal(true)}else if(S.open==='detail'&&S.back==='sess'&&s){S.open='sess';S.detail=null;renderSession()}else closeSheet()}
- else if(d.tick!==undefined){const t=s.ex[s.idx].sets[+d.tick];t.done=!t.done;if(t.done)t.at=Date.now();else delete t.at;saveSess();if(t.done)startRest(s.restLen||PROF.rest||90);
-  const z=s.ex[s.idx];if(t.done&&z.sets.every(q=>q.done)){const k=exKcalNow(s,s.idx);toast('✓ '+EX[z.id].n+(k?' · '+Math.max(1,Math.round(k.sec/60))+' хв · ≈ '+k.kcal+' ккал':''),3500)}renderSession()}
+ else if(d.tick!==undefined){const z=s.ex[s.idx],t=z.sets[+d.tick];t.done=!t.done;if(t.done)t.at=Date.now();else delete t.at;saveSess();if(t.done)startRest(restFor(z.id),z.id);
+  const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y;if(t.done&&z.sets.every(q=>q.done)){const c=$('#sheet .exdone');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})}}
  else if(d.rp){const[i,k]=d.rp.split('|');const t=s.ex[s.idx].sets[+i];t.r=Math.max(0,(parseInt(t.r)||0)+ +k);saveSess();const inp=$('#r'+i);if(inp)inp.value=t.r}
  else if(d.addset!==undefined){const z=s.ex[s.idx],l=z.sets[z.sets.length-1];z.sets.push({w:l.w,k:l.k,r:l.r,done:false});saveSess();renderSession()}
  else if(d.rmset!==undefined){const z=s.ex[s.idx];if(z.sets.length>1)z.sets.pop();saveSess();renderSession()}
@@ -51,10 +51,12 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.pclose!==undefined)$('#picker').hidden=true;
  else if(d.pick){s.ex.push({id:d.pick,sets:setsFor(d.pick,3)});s.idx=s.ex.length-1;saveSess();renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.nav){s.idx=Math.max(0,Math.min(s.ex.length-1,s.idx+ +d.nav));saveSess();renderSession();$('#sheet').scrollTo(0,0)}
- else if(d.jump!==undefined){s.idx=+d.jump;saveSess();renderSession()}
- else if(d.restlen!==undefined){const o=[60,90,120,150,180],c=s.restLen||PROF.rest||90;s.restLen=o[(o.indexOf(c)+1)%o.length];saveSess();b.textContent='Відпочинок '+s.restLen+' с'}
- else if(d.rest){if(!rest)return;if(+d.rest===0)rest.end=0;else{rest.end+=+d.rest*1000;rest.total=Math.max(rest.total,(rest.end-Date.now())/1000)}drawRest()}
- else if(d.finish!==undefined)finish();
+ else if(d.jump!==undefined){s.idx=+d.jump;S.wp=null;saveSess();renderSession();if(d.next!==undefined)$('#sheet').scrollTo(0,0)}
+ else if(d.wp!==undefined||d.wpclose!==undefined||d.wsel){if(d.wsel){const[i,w,...k]=d.wsel.split('|'),z=s.ex[s.idx].sets[+i];z.w=+w;z.k=k.join('|');saveSess()}S.wp=d.wp!==undefined?+d.wp:null;const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y}
+ else if(d.restlen!==undefined){const id=s.ex[s.idx].id,o=[60,90,120,150,180],c=restFor(id);setRestEx(id,o.find(v=>v>c)||o[0]);b.textContent='Відпочинок '+restFor(id)+' с'}
+ else if(d.rest){if(!rest)return;if(+d.rest===0)rest.end=0;else{rest.end+=+d.rest*1000;rest.total=Math.max(rest.total,(rest.end-Date.now())/1000);if(rest.ex&&EX[rest.ex]){setRestEx(rest.ex,restFor(rest.ex)+ +d.rest);const rb=$('#sheet [data-restlen]');if(rb&&s&&s.ex&&s.ex[s.idx]&&s.ex[s.idx].id===rest.ex)rb.textContent='Відпочинок '+restFor(rest.ex)+' с'}}drawRest()}
+ else if(d.finish!==undefined){const left=s&&s.ex?s.ex.reduce((a,z)=>a+z.sets.filter(t=>!t.done).length,0):0;
+  if(left&&!b.dataset.armed){const dn=s.ex.reduce((a,z)=>a+z.sets.filter(t=>t.done).length,0);b.dataset.armed=1;b.classList.add('armed');b.textContent=`ТОЧНО ЗАВЕРШИТИ? ЗРОБЛЕНО ${dn} З ${dn+left}`;const h=b.nextElementSibling;if(h)h.textContent='Натисни ще раз — програма завершиться і збережеться. Не все? Обери вправу вище.';return}finish()}
  else if(d.del){if(b.dataset.armed){await delW(d.del)}else{b.dataset.armed=1;b.textContent='Точно видалити?'}}});
 // аналіз тренування в історії рахується лише при розгортанні
 document.addEventListener('toggle',ev=>{const d=ev.target;if(!d.open||!d.classList||!d.classList.contains('hrow'))return;const sl=d.querySelector('.insslot');if(!sl||sl.childElementCount)return;
@@ -66,7 +68,7 @@ document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='pe'){S.pe=t
  if(t.id==='restore'&&t.files&&t.files[0]){const f=t.files[0];t.value='';if(f.size>20*1024*1024){toast('Файл завеликий для копії тренувань');return}f.text().then(x=>{let j;try{j=JSON.parse(x)}catch(e){toast('Це не файл копії');return}
   const R=SAN(j);if(!R.workouts.length){toast('У файлі немає тренувань');return}
   S.restore=R;reSet()});return}
- if(t.dataset.w!==undefined&&S.sess){const[w,k]=t.value.split('|');const z=S.sess.ex[S.sess.idx].sets[+t.dataset.w];z.w=+w;z.k=k;saveSess();const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y}});
+});
 document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.pf){PROF[t.dataset.pf]=t.value.slice(0,60);saveProf();return}if(!s)return;
  if(t.dataset.r!==undefined){s.ex[s.idx].sets[+t.dataset.r].r=t.value;saveSess()}
  if(t.id==='rdt'||t.id==='rst'){s.run[t.id==='rdt'?'dt':'st']=t.value;saveSess();return}

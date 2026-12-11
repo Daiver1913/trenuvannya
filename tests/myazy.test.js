@@ -1,7 +1,7 @@
 // Пункт 8 (ZAVDANNYA.md): м'язи не на кожній вправі, а помітно в кінці програми — вигадані дані.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, launch, openApp, tick } from './helpers.js';
+import { startServer, launch, openApp, tick, finishSess } from './helpers.js';
 
 let srv, browser;
 before(async () => { srv = await startServer(); browser = await launch(); });
@@ -19,7 +19,7 @@ test('п.8: на екрані вправи немає м’язів (підка�
   assert.equal(await sh.locator('.mchips').count(), 0, 'і на іншій вправі теж');
   await sh.locator('[data-jump="0"]').first().click();
   await tick(page, 0); await tick(page, 1);
-  await page.locator('#sheet [data-finish]').click();
+  await finishSess(page);
   await page.waitForSelector('#sheet .mus');
   const cards = await sh.locator('.ins h3').allInnerTexts();
   assert.deepEqual(cards.map(s => s.trim()), ["Навантаження на м'язи", 'Аналіз тренування'], 'м’язи — окрема картка перед аналізом');

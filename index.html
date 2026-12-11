@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yfZ8IBp4vO9+RFF8exgyjc63IMHEYyXQCMzPXWnwJgg=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jMuuAC7xtIWLFCOy5BFoQIi0ViNw1PDyTvwUT/Taf0o=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -358,7 +358,10 @@ const PLAT=(()=>{
  // оновлення з GitHub: плагін AppUpdate є лише в Android-збірці з GitHub (див. tools/android/java)
  const hasUpd=()=>{try{const C=window.Capacitor;return native&&!!C&&((C.PluginHeaders||[]).some(h=>h.name==='AppUpdate')||(C.isPluginAvailable&&C.isPluginAvailable('AppUpdate')))}catch(e){return false}};
  const update={can:hasUpd,info:()=>nat('AppUpdate','info'),check:()=>nat('AppUpdate','check'),open:url=>nat('AppUpdate','open',{url})};
- return{native,os,kv,files,keepAwake,vibrate,hrm,health,update,init}})();
+ // системна кнопка «Назад» Android (плагін @capacitor/app): поки є слухач, застосунок сам вирішує, куди повертатись
+ const back={on(cb){if(!native)return false;try{window.Capacitor.nativeCallback('App','addListener',{eventName:'backButton'},()=>cb());return true}catch(e){return false}},
+  exit(){return nat('App','exitApp').catch(()=>{})}};
+ return{native,os,kv,files,keepAwake,vibrate,hrm,health,update,back,init}})();
 
 /* ---------- exercises ---------- */
 const VID={decline_pushup:'video/decline_pushup_k1.mp4'};
@@ -903,7 +906,7 @@ function closeSheet(){const sh=$('#sheet');sh.hidden=true;sh.innerHTML='';S.open
 
 /* ---------- events ---------- */
 document.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset,s=S.sess;
- if(d.tab){S.view=d.tab;location.hash=d.tab;render();scrollTo(0,0)}
+ if(d.tab){if(S.view!==d.tab){S.tabs=(S.tabs||[]).concat(S.view).slice(-20)}S.view=d.tab;location.hash=d.tab;render();scrollTo(0,0)}
  else if(d.cday)renderDay(d.cday);
  else if(d.calopen!==undefined){S.open=null;renderCal()}
  else if(d.prof!==undefined){S.open=null;$('#sheet').hidden=true;renderProf()}
@@ -980,7 +983,21 @@ document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.p
  if(t.id==='rkm'||t.id==='rmin'||t.id==='rhr'){s.run[{rkm:'km',rmin:'min',rhr:'hr'}[t.id]]=t.value;saveSess();const km=parseFloat(String(s.run.km).replace(',','.'))||0,sec=(parseFloat(String(s.run.min).replace(',','.'))||0)*60;const p=$('#rpace');if(p)p.textContent=pace(km,sec)}});
 const pro=new ResizeObserver(()=>{if(S.view==='stats')drawProg()});pro.observe(document.body);
 function route(){const h=location.hash.slice(1);if(TN[h])S.view=h}
-addEventListener('hashchange',()=>{route();render()});route();render();initStore();PLAT.init();updInit();
+addEventListener('hashchange',()=>{route();render()});route();render();initStore();PLAT.init();updInit();PLAT.back.on(goBack);
+// «Назад» на телефоні: закрити відкрите (панель ваги, вибір вправи, вікно; тренування згортається й лишається) →
+// попередня вкладка → головна → «натисни ще раз, щоб вийти»
+function goBack(){const sh=$('#sheet');
+ if(S.open==='sess'&&S.sess&&S.wp!=null){S.wp=null;renderSession();return}
+ const pk=$('#picker');if(S.open==='sess'&&pk&&!pk.hidden){pk.hidden=true;pk.innerHTML='';return}
+ if(sh&&!sh.hidden){if(S.open==='sess'){S.open=null;sh.hidden=true;render();return}
+  if(S.open==='day'&&S.dayBack){S.dayBack=false;renderCal(true);return}
+  if(S.open==='detail'&&S.back==='sess'&&S.sess){S.open='sess';S.detail=null;renderSession();return}
+  closeSheet();return}
+ const tab=v=>{S.view=v;try{history.replaceState(null,'','#'+v)}catch(e){}render();scrollTo(0,0)};
+ if(S.tabs&&S.tabs.length){const v=S.tabs.pop();if(v!==S.view&&TN[v]){tab(v);return}}
+ if(S.view!=='train'){tab('train');return}
+ if(Date.now()-(S.exitAt||0)<3000){S.exitAt=0;PLAT.back.exit();return}
+ S.exitAt=Date.now();toast('Натисни «Назад» ще раз, щоб вийти',3000)}
 /* ---------- аналіз тренування: калорії, глікоген, пульс, навантаження на м'язи ---------- */
 // Усе тут — оцінки, не вимірювання. Калорії з пульсом — формула Keytel та ін. (2005);
 // без пульсу — MET (Compendium of Physical Activities). Глікоген — частка вуглеводів за інтенсивністю.

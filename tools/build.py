@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = lambda *a: os.path.join(ROOT, *a)
 
 # функції, які тести викликають напряму (є лише в _test.html)
-TEST_API = ['BUILD', 'PLAT', 'SAN', 'insights', 'exTimes', 'prevExTime', 'exSecNow', 'keytel', 'hrAt', 'monthPlan', 'dk', 'ago', 'weekStart', 'nextDay', 'hcIsRun', 'pl']
+TEST_API = ['BUILD', 'PLAT', 'SAN', 'insights', 'exTimes', 'prevExTime', 'exSecNow', 'keytel', 'hrAt', 'monthPlan', 'dk', 'ago', 'weekStart', 'nextDay', 'hcIsRun', 'pl', 'goBack']
 
 # --- що відрізняє сайт від версії для Claude -------------------------------
 VID_RE = (r"const VID=\{decline_pushup:'[^']*'\};", "const VID={decline_pushup:'video/decline_pushup_k1.mp4'};")

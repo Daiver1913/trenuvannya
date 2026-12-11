@@ -58,7 +58,7 @@ function insMus(a,card){if(!a)return'';const mx=a.muscles.slice(0,6);if(!mx.leng
  return card?`<div class="glass pad ins mus" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Навантаження на м'язи</h3>${b}</div>`:`<h4 class="insh">Навантаження на м'язи</h4>${b}`}
 function insCard(w,a,noMus){if(!a)return'';const zt=a.zones.reduce((x,y)=>x+y,0),ex=a.perEx.filter(e=>e.sec>0),tsp=a.carbs!=null?Math.round(a.carbs/4):null;
  const kpi=(t,v,u,c,sub)=>`<div class="glass"><div class="tag">${t}</div><div class="num" style="${c?'color:'+c:''}">${v}<small>${u}</small></div>${sub?`<div class="tag" style="font-size:11px">${sub}</div>`:''}</div>`;
- return`<div class="glass pad ins"><h3 style="margin:0 0 10px">Аналіз тренування</h3>
+ return`<div class="glass pad ins"><h3 style="margin:0 0 10px">Аналіз програми</h3>
  <div class="kpi">${a.kcal!=null?kpi('Спалено',a.kcal,'ккал','var(--hot)',a.src==='hr'?'за пульсом':'за часом і вправами'):''}${a.carbs!=null?kpi('Глікоген («цукор»)',a.carbs,'г','var(--amb)','≈ '+tsp+' '+pl(tsp,'ложка','ложки','ложок')+' цукру'):''}${a.avgHr?kpi('Пульс',a.avgHr,'сер.','var(--neo)','макс '+a.maxHr):''}${kpi('Щільність',a.density.toLocaleString('uk-UA'),'кг/хв','','обсяг за хвилину')}</div>
  ${a.missing.length?`<div class="tag" style="margin-top:8px">Для калорій вкажи в профілі: ${a.missing.join(', ')}.</div>`:''}
  ${zt?`<h4 class="insh">Пульсові зони</h4><div class="zbar">${a.zones.map((s,i)=>s?`<i style="flex:${s};background:${ZN[i][2]}" title="${ZN[i][3]}"></i>`:'').join('')}</div><div class="zleg">${a.zones.map((s,i)=>s?`<span><b style="background:${ZN[i][2]}"></b>${ZN[i][3]} · ${Math.round(s/60)} хв</span>`:'').join('')}</div>`:''}

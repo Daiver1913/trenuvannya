@@ -27,6 +27,10 @@ PWA_REPS = [
      "const FIGI={f:'fig/front.webp',b:'fig/back.webp'};", 1),
     # платформа: сайт (див. src/js/00-platform.js)
     ("const BUILD='claude';", "const BUILD='@BUILD@';", 1),
+    # шрифти — з самого застосунку/сайту (fonts/), без Google Fonts
+    ('<link rel="preconnect" href="https://fonts.googleapis.com">\n', '', 1),
+    ('<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">',
+     '<link href="fonts/fonts.css" rel="stylesheet">', 1),
     # бібліотеки для імпорту Health Connect — з власного сайту, а не з CDN
     ("const LIB={zip:'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',sql:'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js',wasm:'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/'};",
      "const LIB={zip:'lib/jszip.min.js',sql:'lib/sql-wasm.js',wasm:'lib/'};", 1),
@@ -38,8 +42,8 @@ HEAD = '''<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name=
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
 '''
 
-CSP_REST = ("'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-            "font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; "
+CSP_REST = ("'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
+            "font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; "
             "worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'")
 
 
@@ -79,7 +83,7 @@ def write(path, text):
 
 
 # файли, які потрібні застосунку поруч з index.html (без sw.js: у телефонному застосунку все й так локально)
-APP_FILES = ['manifest.webmanifest', 'icons', 'fig', 'lib', 'video']
+APP_FILES = ['manifest.webmanifest', 'icons', 'fig', 'lib', 'video', 'fonts']
 
 
 def write_app(html):

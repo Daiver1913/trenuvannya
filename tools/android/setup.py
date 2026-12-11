@@ -8,6 +8,7 @@
   Без дозволу REQUEST_INSTALL_PACKAGES: з ним Google Play Захист блокує застосунок. Для Google Play не вмикати.
 
   VERSION_CODE=12 SELF_UPDATE=1 python3 tools/android/setup.py
+  python3 tools/android/setup.py --play   # після збирання APK: прибрати оновлення з GitHub для збірки в Google Play
 """
 import os, re, shutil, sys
 
@@ -25,7 +26,20 @@ def patch(path, old, new):
         f.write(re.sub(old, new, s))
 
 
+def play():
+    """Google Play: застосунок оновлює сам Play — плагін оновлення з GitHub прибирається (правила Play це забороняють)."""
+    java = os.path.join(APP, 'src', 'main', 'java', 'com', 'trenuvannya', 'app')
+    plugin = os.path.join(java, 'AppUpdatePlugin.java')
+    if os.path.exists(plugin):
+        os.remove(plugin)
+    with open(os.path.join(java, 'MainActivity.java'), 'w', encoding='utf-8') as f:
+        f.write('package com.trenuvannya.app;\n\nimport com.getcapacitor.BridgeActivity;\n\npublic class MainActivity extends BridgeActivity {}\n')
+    print('android: збірка для Google Play, без оновлення з GitHub')
+
+
 def main():
+    if '--play' in sys.argv:
+        return play()
     if not os.path.isdir(APP):
         sys.exit('setup.py: спершу npx cap add android')
     shutil.copytree(RES, os.path.join(APP, 'src', 'main', 'res'), dirs_exist_ok=True)

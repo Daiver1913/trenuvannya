@@ -185,3 +185,18 @@ test('сайт вимкнули: встановлений застосунок �
     assert.deepEqual(errors, []);
   } finally { srv.state.gone = false; await ctx.close(); }
 });
+
+test('сайт і застосунок: жодного запиту до інших серверів, шрифти вбудовані й працюють', async () => {
+  for (const file of ['index.html', 'www/index.html']) {
+    const { page, errors, csp, ctx } = await open({ file, hash: 'train' });
+    const ext = [];
+    page.on('request', r => { if (!r.url().startsWith(srv.url) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) ext.push(r.url()); });
+    for (const v of ['stats', 'hist', 'lib', 'dev', 'set', 'train']) { await page.evaluate(h => { location.hash = h; }, v); await page.waitForTimeout(80); }
+    await page.reload(); await page.waitForSelector('#app .topbar');
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(await page.evaluate(() => document.fonts.check('600 20px Oswald', 'Тренування') && document.fonts.check('400 16px Inter', 'Привіт')), `${file}: шрифти`);
+    assert.ok(await page.evaluate(() => [...document.fonts].some(f => f.family.replace(/"/g, '') === 'Oswald' && f.status === 'loaded')), `${file}: Oswald завантажено`);
+    assert.deepEqual(ext, [], file); assert.deepEqual(errors, [], file); assert.deepEqual(csp, [], file);
+    await ctx.close();
+  }
+});

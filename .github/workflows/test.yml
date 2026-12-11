@@ -50,8 +50,8 @@ jobs:
       - name: Файли сайту
         run: |
           mkdir _site
-          cp index.html sw.js manifest.webmanifest _site/
-          cp -r icons fig lib video _site/
+          cp index.html privacy.html sw.js manifest.webmanifest _site/
+          cp -r icons fig lib video fonts _site/
           touch _site/.nojekyll
       # окрема назва для кожної спроби: повторний запуск не створює дубль
       - uses: actions/upload-pages-artifact@v3
@@ -132,6 +132,33 @@ jobs:
           grep -iE "certificate (DN|SHA-256)" "$RUNNER_TEMP/verify.txt" || cat "$RUNNER_TEMP/verify.txt"
           rm -f "$RUNNER_TEMP/ks.p12"
           echo "ok=true" >> "$GITHUB_OUTPUT"
+      # Google Play: пакет .aab без оновлення з GitHub, підписаний тим самим ключем (для Play це «ключ завантаження»)
+      - name: Збирання для Google Play (AAB)
+        if: steps.sign.outputs.ok == 'true'
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          python3 tools/android/setup.py --play
+          (cd android && ./gradlew --no-daemon bundleRelease)
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/ks.p12"
+          mkdir -p play
+          cp android/app/build/outputs/bundle/release/app-release.aab "play/trenuvannya-${{ github.run_number }}.aab"
+          jarsigner -keystore "$RUNNER_TEMP/ks.p12" -storetype PKCS12 -storepass trenuvannya-test \
+            -sigalg SHA256withRSA -digestalg SHA-256 "play/trenuvannya-${{ github.run_number }}.aab" trenuvannya
+          jarsigner -verify "play/trenuvannya-${{ github.run_number }}.aab" | tail -1
+          rm -f "$RUNNER_TEMP/ks.p12"
+          # у пакеті для Play не має бути оновлення з GitHub
+          unzip -p "play/trenuvannya-${{ github.run_number }}.aab" 'base/dex/*.dex' > "$RUNNER_TEMP/dex.bin"
+          test -s "$RUNNER_TEMP/dex.bin"
+          if grep -aq AppUpdatePlugin "$RUNNER_TEMP/dex.bin"; then echo "::error::у AAB лишився плагін оновлення"; exit 1; fi
+          ls -l play/
+      - if: steps.sign.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: trenuvannya-play-${{ github.run_number }}
+          path: play/*.aab
+          retention-days: 30
+          if-no-files-found: error
       - if: steps.sign.outputs.ok == 'true'
         uses: actions/upload-artifact@v4
         with:

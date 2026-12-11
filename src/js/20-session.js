@@ -13,7 +13,7 @@ function contSess(w){const gap=Math.max(0,Date.now()-w.finished),st=w.started+ga
 const restFor=id=>{const v=PROF.restEx&&+PROF.restEx[id];return v>0?v:(S.sess&&S.sess.restLen)||+PROF.rest||90};
 function setRestEx(id,v){PROF.restEx=Object.assign({},PROF.restEx,{[id]:Math.max(15,Math.min(600,Math.round(v/5)*5))});saveProf()}
 const reSet=()=>S.open==='prof'?renderProf(true):render();
-function renderSession(){const s=S.sess,sh=$('#sheet');sh.hidden=false;wakeSync();const title=s.day==='F'?'Вільне тренування':DAYS[s.day].n;
+function renderSession(){const s=S.sess,sh=$('#sheet');sh.hidden=false;wakeSync();const title=s.day==='F'?'Вільна програма':DAYS[s.day].n;
  if(s.day==='R'){const km=parseFloat(String(s.run.km).replace(',','.'))||0,sec=(parseFloat(String(s.run.min).replace(',','.'))||0)*60;
   sh.innerHTML=`<div class="wrap" style="max-width:680px"><div class="bar"><button class="ghost" data-pause>‹ Згорнути</button><div class="grow"></div><button class="ghost" data-cancel>Скасувати</button></div><div class="eyebrow">ПРОБІЖКА</div><h1>Біг</h1><p class="sub">Перепиши з годинника після пробіжки. Якщо щойно прибіг — початок можна не вказувати.</p>
   <div class="g2" style="margin-top:14px"><label class="field">Дистанція, км<input id="rkm" inputmode="decimal" value="${esc(s.run.km)}" placeholder="10"></label><label class="field">Час, хвилин<input id="rmin" inputmode="decimal" value="${esc(s.run.min)}" placeholder="62"></label><label class="field">Дата<input id="rdt" type="date" value="${esc(s.run.dt||dk(Date.now()))}" max="${dk(Date.now())}"></label><label class="field">Початок<input id="rst" type="time" value="${esc(s.run.st||'')}"></label><label class="field">Середній пульс<input id="rhr" inputmode="numeric" value="${esc(s.run.hr)}" placeholder="—"></label><div class="glass pad"><div class="tag">Темп, хв/км</div><div class="num" style="font-size:40px;color:var(--neo2)" id="rpace">${pace(km,sec)}</div></div></div>
@@ -67,7 +67,7 @@ async function finish(){const s=S.sess,fin=Date.now();let w;
   w={id:'a'+f2,title:'Біг',day:'R',started:st,finished:f2,dur:Math.round(min*60),volume:0,ex:[],run:{km,sec:Math.round(min*60),hr:parseInt(s.run.hr)||null}}}
  else{let vol=0;const ex=s.ex.map(z=>({id:z.id,sets:z.sets.filter(t=>t.done).map(t=>{const r=parseInt(t.r)||0;vol+=t.w*r;const o={w:t.w,k:t.k,r};if(t.at)o.at=Math.max(0,Math.round((t.at-s.started)/1000));return o})})).filter(z=>z.sets.length);
   if(!ex.length){toast('Жоден підхід не позначено ✓');return}
-  w={id:s.cont||'a'+fin,title:s.day==='F'?'Вільне тренування':DAYS[s.day].n,day:s.day,started:s.started,finished:fin,dur:Math.round((fin-s.started)/1000),volume:Math.round(vol),ex,rest:s.restLen||+PROF.rest||90}}
+  w={id:s.cont||'a'+fin,title:s.day==='F'?'Вільна програма':DAYS[s.day].n,day:s.day,started:s.started,finished:fin,dur:Math.round((fin-s.started)/1000),volume:Math.round(vol),ex,rest:s.restLen||+PROF.rest||90}}
  const before=w.ex.map(z=>[z.id,best(z.id)]);if(!(await saveW(w)))return;
  const prs=before.filter(([e,b])=>{const z=w.ex.find(q=>q.id===e);return z.sets.some(t=>t.w>0&&(!b||t.w*1000+t.r>b.k))}).map(([e])=>EX[e].n);
  {const pk=LS.get('gym2.pick',null);if(pk&&pk.k===w.day)LS.set('gym2.pick',null)}S.sess=null;saveSess();rest=null;drawRest();S.open=null;wakeSync();const v=tn(w.volume);

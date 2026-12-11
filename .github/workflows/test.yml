@@ -3,7 +3,7 @@ name: Тести
 on:
   push:
     # список завдань і правила для Claude — не код: без збірки й нового релізу
-    paths-ignore: ['ZAVDANNYA.md', 'CLAUDE.md']
+    paths-ignore: ['ZAVDANNYA.md', 'CLAUDE.md', 'PROMPTY.md']
   pull_request:
   workflow_dispatch:
 

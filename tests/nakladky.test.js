@@ -1,0 +1,152 @@
+// Пункт 12 (ZAVDANNYA.md): тест сам «бачить» накладання — текст на тексті, кнопка на кнопці, текст, обрізаний
+// карткою, — на кожному екрані й після нових функцій: тренування з панеллю ваги, «Вправу завершено», «Наступна
+// вправа», перепитування «Точно завершити?», екран «Зроблено» з аналізом, історія, календар, профіль, калорії.
+// Ширини 320/360/412, звичайний і великий шрифт, темна й світла тема. Вигадані дані.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { startServer, launch, openApp, tick } from './helpers.js';
+
+let srv, browser;
+before(async () => { srv = await startServer(); browser = await launch(); });
+after(async () => { await browser?.close(); srv?.close(); });
+
+const H = 760, SA = { top: 36, bottom: 24 };
+const PHONE = ([t, b]) => addEventListener('DOMContentLoaded', () => {
+  const r = document.documentElement.style;
+  r.setProperty('--safe-area-inset-top', t + 'px'); r.setProperty('--safe-area-inset-bottom', b + 'px');
+});
+
+// Що налазить одне на одне в межах одного «шару» (звичайний потік, або та сама закріплена панель),
+// і що обрізане по ширині чи висоті карткою з overflow:hidden. Рядки тексту — кожен окремо (getClientRects).
+function overlaps() {
+  const W = innerWidth, VH = innerHeight, out = [];
+  const nm = e => e.tagName.toLowerCase() + (e.getAttribute('class') ? '.' + e.getAttribute('class').trim().split(/\s+/)[0] : '');
+  const shown = e => { const d = e.closest('details:not([open])'); if (d && !e.closest('summary')) return false;   // вміст згорнутого
+    for (let p = e; p && p !== document.body; p = p.parentElement) {
+    const s = getComputedStyle(p); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0 || p.hidden || p.getAttribute('aria-hidden') === 'true') return false; } return true; };
+  const layer = e => { for (let p = e; p && p !== document.body; p = p.parentElement) { const pos = getComputedStyle(p).position; if (pos === 'fixed' || pos === 'sticky' || pos === 'absolute') return p; } return document.body; };
+  // найближчий предок, що обрізає вміст (undefined — такого немає); null — горизонтальна смуга з прокруткою
+  const clipOf = e => {
+    for (let p = e.parentElement; p && p !== document.body && p !== document.getElementById('sheet'); p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if (s.overflowX === 'auto' || s.overflowX === 'scroll') return null;
+      if (s.overflowX !== 'visible' || s.overflowY !== 'visible') return p.getBoundingClientRect();
+    }
+  };
+  const items = [];
+  const add = (el, r, label, kind) => {
+    if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > VH) return;   // лише те, що зараз на екрані
+    items.push({ el, r, label, kind, layer: layer(el), media: /^(IMG|VIDEO)$/.test(el.tagName) });
+  };
+  const sheet = document.getElementById('sheet'), sheetOn = sheet && !sheet.hidden;   // відкрита шторка закриває головний екран
+  for (const root of [sheetOn ? null : document.getElementById('app'), document.getElementById('sheet'), document.getElementById('rest'), document.querySelector('.tabs')]) {
+    if (!root || !shown(root)) continue;
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n; (n = tw.nextNode());) {
+      const t = n.textContent.trim(); if (!t || !shown(n.parentElement) || n.parentElement.closest('svg')) continue;
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      // рамка рядка від шрифту (Oswald) значно вища за самі літери — беремо смугу літер: середина ± 0,4 розміру шрифту
+      const fz = parseFloat(getComputedStyle(n.parentElement).fontSize);
+      for (const r of rg.getClientRects()) { const c = (r.top + r.bottom) / 2, h = Math.min(r.height / 2, fz * 0.4);
+        add(n.parentElement, new DOMRect(r.left, c - h, r.width, 2 * h), `«${t.slice(0, 24)}»`, 't'); }
+    }
+    for (const el of root.querySelectorAll('button, input, select, img, video')) if (shown(el)) add(el, el.getBoundingClientRect(), `${nm(el)} «${(el.innerText || el.value || '').trim().slice(0, 20)}»`, 'e');
+  }
+  const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+  for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+    const a = items[i], b = items[j];
+    if (a.media || b.media) continue;                                  // текст поверх відео/фото — задумано (заставка)
+    if (a.layer !== b.layer || a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el)) continue;
+    if (hit(a.r, b.r)) out.push(`${a.label} на ${b.label}`);
+  }
+  for (const it of items) {
+    const c = clipOf(it.el);
+    if (c === null) continue;                                          // у смузі з прокруткою (вкладки вправ) — задумано
+    if (it.r.right > W + 1 || it.r.left < -1) { out.push(`${it.label} за краєм екрана`); continue; }
+    if (c && (it.r.right > c.right + 1 || it.r.left < c.left - 1 || it.r.bottom > c.bottom + 1 || it.r.top < c.top - 1)) out.push(`${it.label} обрізано`);
+  }
+  return [...new Set(out)];
+}
+
+async function look(page, where, problems) {
+  await page.waitForTimeout(120);
+  // прокручуємо екран (сторінку або відкриту шторку) зверху донизу, перевіряючи кожен «кадр»
+  const steps = await page.evaluate(h => { const s = document.getElementById('sheet'); const el = s && !s.hidden ? s : document.scrollingElement;
+    el.scrollTo(0, 0); return Math.max(1, Math.ceil((el.scrollHeight - el.clientHeight) / (h * 0.6)) + 1); }, H);
+  for (let k = 0; k < Math.min(steps, 8); k++) {
+    if (k) await page.evaluate(h => { const s = document.getElementById('sheet'); const el = s && !s.hidden ? s : document.scrollingElement; el.scrollBy(0, h * 0.6); }, H);
+    await page.waitForTimeout(40);
+    const o = await page.evaluate(overlaps);
+    for (const x of o.slice(0, 4)) problems.add(`${where}: ${x}`);
+  }
+  await page.evaluate(() => { const s = document.getElementById('sheet'); if (s) s.scrollTo(0, 0); scrollTo(0, 0); });
+}
+
+// закрити всі шторки «Назад» (день → календар → головна)
+async function shut(page) {
+  for (let k = 0; k < 4 && await page.locator('#sheet:not([hidden]) [data-close]').count(); k++) {
+    await page.locator('#sheet [data-close]').first().click(); await page.waitForTimeout(80);
+  }
+}
+
+// тема на розкладку не впливає (лише кольори), тож на кожній ширині: звичайний шрифт — темна, великий — світла
+for (const width of [320, 360, 412]) for (const [fs, theme] of [['n', 'dark'], ['l', 'light']]) {
+  test(`накладки ${width} px, шрифт ${fs === 'l' ? 'великий' : 'звичайний'}, тема ${theme}: усі екрани й нові кнопки`, async () => {
+    const { page, errors, ctx } = await openApp(browser, srv.url, { file: 'www/index.html', width, init: [PHONE, [SA.top, SA.bottom]],
+      profile: { name: 'Тест', bkr: 'off', theme, fs, sex: 'm', born: '1990', rest: 90, bw: [{ t: Date.parse('2026-12-01T09:00:00+02:00'), kg: 82 }] } });
+    await page.setViewportSize({ width, height: H });
+    const problems = new Set();
+    for (const v of ['train', 'stats', 'hist', 'lib', 'dev', 'set']) {
+      await page.evaluate(h => { location.hash = h; }, v);
+      if (v === 'hist') { await page.waitForTimeout(120); await page.locator('details.hrow').first().evaluate(d => { d.open = true; }); }
+      await look(page, v, problems);
+    }
+    await page.evaluate(() => { location.hash = 'train'; }); await page.waitForTimeout(120);
+    await page.locator('[data-calopen]').first().click(); await look(page, 'календар', problems);
+    const day = page.locator('#sheet [data-cday]').last();
+    if (await day.count()) { await day.click(); await look(page, 'день у календарі', problems); }
+    await shut(page);
+    await page.locator('[data-prof]').first().click(); await look(page, 'профіль', problems);
+    await shut(page);
+
+    // тренування: калорії під повтореннями, панель ваги, «Вправу завершено» + «Наступна», «Точно завершити?», «Зроблено»
+    await page.locator('.hero [data-start]').click();
+    await look(page, 'тренування', problems);
+    // панель ваги — на першій вправі з вагою (у вправ із власною вагою її немає)
+    const nav = page.locator('#sheet .exnav [data-jump]'), nn = await nav.count();
+    for (let k = 0; k < nn && !await page.locator('#sheet [data-wp]').count(); k++) await nav.nth(k).click();
+    assert.ok(await page.locator('#sheet [data-wp]').count(), 'є вправа з вагою');
+    await page.locator('#sheet [data-wp]').first().click(); await look(page, 'панель ваги', problems);
+    await page.locator('#sheet [data-wpclose]').first().click();
+    await page.locator('#sheet [data-tick="0"]').click();
+    if (await page.locator('#rest:not([hidden])').count()) await look(page, 'відпочинок', problems);
+    await page.locator('[data-rest="0"]').first().click().catch(() => {});
+    for (let i = 1; await page.locator(`#sheet [data-tick="${i}"]`).count(); i++) await tick(page, i);
+    await page.locator('#sheet .exdone').waitFor();
+    await look(page, 'вправу завершено', problems);
+    await page.locator('#sheet .fin-btn').click();
+    await page.locator('#sheet .fin-btn.armed').waitFor();
+    await look(page, 'точно завершити', problems);
+    await page.locator('#sheet .fin-btn.armed').click();
+    await page.waitForTimeout(200);
+    await look(page, 'зроблено', problems);
+
+    assert.deepEqual([...problems], []);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}
+
+// Сама перевірка «бачить» накладки: навмисно ламаємо розкладку — має знайти
+test('перевірка накладок ловить зламану розкладку', async () => {
+  const { page, ctx } = await openApp(browser, srv.url, { file: 'www/index.html', width: 360, profile: { name: 'Тест', bkr: 'off' } });
+  await page.setViewportSize({ width: 360, height: H });
+  await page.addStyleTag({ content: '.tab{letter-spacing:8px}' });
+  assert.ok((await page.evaluate(overlaps)).some(x => /на button\.tab/.test(x)), 'підписи вкладок одне на одному');
+  await page.locator('.hero [data-start]').click();
+  const nav = page.locator('#sheet .exnav [data-jump]'), nn = await nav.count();
+  for (let k = 0; k < nn && !await page.locator('#sheet [data-wp]').count(); k++) await nav.nth(k).click();
+  await page.addStyleTag({ content: '#sheet .reps input{width:160px!important;max-width:none!important;flex:none!important}' });
+  assert.ok((await page.evaluate(overlaps)).some(x => /input/.test(x)), 'поле повторень на кнопках');
+  await ctx.close();
+});

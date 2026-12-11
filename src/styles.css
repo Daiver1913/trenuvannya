@@ -297,3 +297,22 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 .tdone{margin-top:12px;color:var(--neo2)}.tdone .tcont{display:block;margin-top:8px;color:var(--ink)}
 
 .sched{font-size:12px;font-weight:600;color:var(--mute);margin-top:2px;line-height:1.25}.sched.bh{color:var(--hot)}.sched.ah{color:var(--neo2)}
+
+/* Пункт 12: вузькі екрани (320–380 px, або великий шрифт, де все збільшено в 1,12 раза) — те, що знайшов тест накладок */
+@media(max-width:380px){
+ .set{grid-template-columns:20px 72px minmax(0,1fr) 42px;gap:6px;padding:8px}.set.bw{grid-template-columns:20px minmax(0,1fr) 42px}.tick{width:42px;height:42px}
+ .reps{gap:3px}.sq{width:30px}.reps input{width:auto;flex:1 1 0;min-width:0;max-width:48px}
+ .tabs{width:calc(100% - 12px);padding:6px 4px}.tab{padding:7px 0}
+}
+@media(max-width:430px){
+ .big .set{grid-template-columns:20px 72px minmax(0,1fr) 42px;gap:6px;padding:8px}.big .set.bw{grid-template-columns:20px minmax(0,1fr) 42px}.big .tick{width:42px;height:42px}
+ .big .reps{gap:3px}.big .sq{width:30px}.big .reps input{width:auto;flex:1 1 0;min-width:0;max-width:48px}
+ .big .mrings .ring{flex-direction:column;align-items:flex-start;gap:6px}
+ .big .insm{grid-template-columns:1fr}.big .insf{width:110px;margin:0 auto}
+}
+@media(max-width:370px){
+ .mrings .ring{flex-direction:column;align-items:flex-start;gap:6px}
+ .insm{grid-template-columns:1fr}.insf{width:110px;margin:0 auto}
+ .big .set{grid-template-columns:16px 62px minmax(0,1fr) 38px;gap:4px;padding:8px 6px}.big .set.bw{grid-template-columns:16px minmax(0,1fr) 38px}.big .tick{width:38px;height:38px}.big .sq{width:26px}.big .wbtn{font-size:15px}
+ .big .rings .ring{flex-direction:column;align-items:flex-start;gap:6px}
+}

@@ -1,13 +1,24 @@
 /* ---------- recovery ---------- */
 const ALLM=['chest','shoulders','triceps','biceps','forearms','abs','lats','traps','lowerback','glutes','quads','hamstrings','calves'];
 let REC=null;
-function recovery(){const now=Date.now(),r={};ALLM.forEach(m=>r[m]={p:100,left:0});
- hist.filter(w=>now-w.finished<5*864e5).forEach(w=>{const load={};
-  if(w.run)['quads','calves','hamstrings','glutes'].forEach(m=>load[m]=(load[m]||0)+6);
-  (w.ex||[]).forEach(x=>{const E=EX[x.id];if(!E)return;const n=(x.sets||[]).length;E.pr.forEach(m=>load[m]=(load[m]||0)+n);E.se.forEach(m=>load[m]=(load[m]||0)+n*.5)});
-  for(const m in load){if(!r[m])continue;const need=(load[m]>=12?72:load[m]>=6?60:48)*(+PROF.recov||1),h=(now-w.finished)/36e5,p=Math.max(0,Math.min(100,Math.round(h/need*100)));if(p<r[m].p)r[m]={p,left:Math.max(1,Math.round(need-h))}}});
+/* Відновлення м'язів (орієнтовно, не медична оцінка). Кожен зроблений підхід втомлює м'язи вправи поступово:
+   основні — на D_SET (≈6%), допоміжні — наполовину; більше повторів — трохи більше втоми; натренованість
+   (силові за 28 днів) зменшує втому. Втома спадає рівномірно: зі 100% до 0 — ≈48 год для верху тіла,
+   ≈72 год для ніг і попереку (огляди: верх ≤24–48 год, низ 48–72 год). Біг — за кілометрами на м'язи ніг.
+   Рахуються й підходи поточної програми — відсоток падає після кожної вправи, а не одразу в 0. */
+const LOWER=new Set(['quads','hamstrings','glutes','calves','lowerback']),RUNM=['quads','calves','hamstrings','glutes'],D_SET=.06;
+const recT=m=>(LOWER.has(m)?72:48)*(+PROF.recov||1);
+const trainF=now=>{const n=hist.filter(w=>!w.run&&w.finished<=now&&now-w.finished<28*864e5).length;return n>=8?.85:n>=4?1:1.2};
+function recovery(now){now=now||Date.now();const ev=[],tf=trainF(now),setEv=(t,E,r)=>{const d=D_SET*(.7+.03*Math.min(Math.max(+r||0,0),20))*tf;E.pr.forEach(m=>ev.push([t,m,d]));E.se.forEach(m=>ev.push([t,m,d/2]))};
+ hist.filter(w=>w.finished<=now&&now-w.finished<7*864e5).forEach(w=>{
+  if(w.run){const km=+w.run.km||0,d=1-Math.pow(.97,km>0?km:6);RUNM.forEach(m=>ev.push([w.finished,m,d]));return}
+  (w.ex||[]).forEach(x=>{const E=EX[x.id];if(!E)return;(x.sets||[]).forEach(t=>{const a=+t.at,tt=t.at!=null&&t.at!==''&&isFinite(a)&&w.started?Math.min(w.finished,w.started+a*1000):w.finished;setEv(tt,E,t.r)})})});
+ const s=S.sess;if(s&&s.ex)s.ex.forEach(x=>{const E=EX[x.id];if(E)x.sets.forEach(t=>{if(t.done&&t.at&&t.at<=now)setEv(t.at,E,t.r)})});
+ ev.sort((a,b)=>a[0]-b[0]);const F={},L={};
+ ev.forEach(([t,m,d])=>{if(!(m in F)){F[m]=0;L[m]=t}F[m]=Math.max(0,F[m]-(t-L[m])/36e5/recT(m));L[m]=t;F[m]=1-(1-F[m])*(1-d)});
+ const r={};ALLM.forEach(m=>{const f=m in F?Math.max(0,F[m]-(now-L[m])/36e5/recT(m)):0;r[m]={p:Math.max(0,Math.min(100,Math.round((1-f)*100))),left:f>0?Math.max(1,Math.ceil(f*recT(m))):0}});
  return r}
-const rec=()=>REC||(REC=recovery());
+const rec=()=>{if(!REC||Date.now()-REC.t>6e4)REC={t:Date.now(),r:recovery()};return REC.r};
 const rcls=p=>p<45?'r0':p<80?'r1':'r2',rcol=p=>p<45?'var(--hot)':p<80?'var(--amb)':'var(--neo2)';
 const dayPr=d=>d==='R'?['quads','calves','hamstrings','glutes']:[...new Set(Object.keys(DAYS[d].x).flatMap(e=>EX[e].pr))];
 const dayRead=d=>{const R=rec(),a=dayPr(d).map(m=>R[m].p);return Math.round(a.reduce((x,y)=>x+y,0)/Math.max(1,a.length))};

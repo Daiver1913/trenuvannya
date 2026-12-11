@@ -74,7 +74,7 @@ button{cursor:pointer;border:0;background:none}
 .overt{color:#ffd166}.mw.over{border-color:rgba(255,209,102,.7);background:rgba(255,209,102,.08)}.mw .ov{color:#ffd166}.mw.over em.ovm{color:#ffd166;font-size:12px;font-weight:600}
 .mw.cur{border-color:var(--neo)}.mw.cur em{color:var(--neo)}.mw.fut{opacity:.55}
 .layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:960px){.layout{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.layout>.side{position:sticky;top:14px}}
+@media(min-width:960px){.layout{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.layout>.side{position:sticky;top:calc(14px + var(--sa-top))}}
 /* rings */
 .rings{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ring{display:flex;align-items:center;gap:12px;padding:14px}
@@ -221,7 +221,7 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 .cvert .cslide{padding:18px 16px 16px;margin-top:14px}.cvert .cslide:first-child{margin-top:0}
 .cvert .cg{max-width:460px;gap:6px}.cvert .cd{font-size:14px;border-radius:11px}.cvert .cd svg{width:22px;height:22px}.cvert .cd .ic.two svg{width:17px;height:17px}.cvert .cd em{font-size:10px;top:2px;right:4px;opacity:.75}
 .cvert .calh h2{font-size:24px}
-.calbar{position:sticky;top:0;z-index:3;padding:10px 0;margin:0 0 6px;background:linear-gradient(var(--bg) 75%,transparent)}
+.calbar{position:sticky;top:var(--sa-top);z-index:3;padding:10px 0;margin:0 0 6px;background:linear-gradient(var(--bg) 75%,transparent)}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 14px}
 .ava{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-family:Oswald,sans-serif;font-size:19px;color:var(--neo);background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--neo) 30%,transparent),var(--glass2));border:1.5px solid color-mix(in srgb,var(--neo) 70%,transparent);box-shadow:0 0 16px color-mix(in srgb,var(--neo) 35%,transparent)}
 .pf h3{margin:0 0 10px}.pf .glass.pad{margin-top:14px}
@@ -279,3 +279,4 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 
 .insx b small{display:block;font-weight:400;font-size:11px;margin-top:2px}.insx .tv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .extime{margin-top:4px;display:flex;flex-wrap:wrap;gap:2px 12px}.extime .num{font-size:15px;color:var(--ink)}
+.tdone{margin-top:12px;color:var(--neo2)}

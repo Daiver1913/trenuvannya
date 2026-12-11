@@ -1,7 +1,7 @@
 /* ---------- month plan ---------- */
 function monthPlan(now){const n=new Date(now),m0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),m1=new Date(n.getFullYear(),n.getMonth()+1,1).getTime(),wk=weekStart(now),pS=+PROF.plan.s||3,pR=+PROF.plan.r||2,seg=[];
  for(let a=m0;a<m1;){const e=new Date(weekStart(a));e.setDate(e.getDate()+7);const b=Math.min(e.getTime(),m1),days=Math.round((b-a)/864e5),ws=hist.filter(w=>w.finished>=a&&w.finished<b);
-  seg.push({a,b,ps:Math.round(pS*days/7),pr:Math.round(pR*days/7),s:ws.filter(strength).length,r:ws.filter(w=>w.run).length,km:ws.reduce((x,w)=>x+(w.run?+w.run.km||0:0),0),st:b<=wk?'past':a<=now?'cur':'fut'});a=b}
+  seg.push({a,b,ps:Math.round(pS*days/7),pr:Math.round(pR*days/7),s:nStr(ws),r:ws.filter(w=>w.run).length,km:ws.reduce((x,w)=>x+(w.run?+w.run.km||0:0),0),st:b<=wk?'past':a<=now?'cur':'fut'});a=b}
  const sum=k=>seg.reduce((x,g)=>x+g[k],0),past=seg.filter(g=>g.st==='past');
  return{m0,m1,seg,ts:sum('ps'),tr:sum('pr'),s:sum('s'),r:sum('r'),km:Math.round(sum('km')*10)/10,owS:Math.max(0,past.reduce((x,g)=>x+g.ps,0)-sum('s')),owR:Math.max(0,past.reduce((x,g)=>x+g.pr,0)-sum('r')),left:Math.round((m1-new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime())/864e5)}}
 function monthCard(){const M=monthPlan(Date.now()),mn=new Date(M.m0).toLocaleDateString('uk-UA',{month:'long'}),last=new Date(M.m1-864e5).toLocaleDateString('uk-UA',{day:'numeric',month:'long'});

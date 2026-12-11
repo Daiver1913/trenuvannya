@@ -74,7 +74,7 @@ const FAKE_CAPACITOR = () => {
 const calls = page => page.evaluate(() => window.__calls);
 
 // Android-збірка з GitHub: плагін оновлення. openErr — посилання не відкрилось
-const FAKE_UPDATE = ([openErr]) => {
+const FAKE_UPDATE = ([openErr, checkErr]) => {
   window.__calls = [];
   window.Capacitor = {
     getPlatform: () => 'android', PluginHeaders: [{ name: 'AppUpdate', methods: [] }],
@@ -82,6 +82,7 @@ const FAKE_UPDATE = ([openErr]) => {
       window.__calls.push({ plugin, method, options });
       if (plugin !== 'AppUpdate') return Promise.resolve({});
       if (method === 'info') return Promise.resolve({ current: 12 });
+      if (method === 'check' && checkErr) return Promise.reject(new Error(checkErr));
       if (method === 'check') return Promise.resolve({ current: 12, latest: 14, version: '0.1.14', size: 4500000,
         url: 'https://github.com/Daiver1913/trenuvannya/releases/download/v0.1.14/trenuvannya-14.apk' });
       if (method === 'open') return openErr ? Promise.reject(new Error(openErr)) : Promise.resolve({});
@@ -112,6 +113,17 @@ test('застосунок з GitHub: посилання не відкрилос
   await page.locator('[data-updgo]').click();
   await page.waitForFunction(() => /Не вдалося відкрити посилання/.test(document.getElementById('app').innerText));
   assert.equal(await page.locator('[data-updgo]').count(), 1);
+  await ctx.close();
+});
+
+test('застосунок з GitHub: перевірка не вдалась — показує причину й дає спробувати ще', async () => {
+  const { page, errors, ctx } = await open({ file: 'www/index.html', hash: 'set', init: [FAKE_UPDATE, [null, 'GitHub: API відповів 403; сторінка релізів відповіла 503']],
+    profile: { name: 'Тест', bkr: 'off', upd: 'off' } });
+  await page.locator('[data-updchk]').click();
+  await page.waitForFunction(() => /Не вдалося перевірити оновлення/.test(document.getElementById('app').innerText));
+  assert.match(await text(page, '#app'), /Причина: GitHub: API відповів 403; сторінка релізів відповіла 503/);
+  assert.equal(await page.locator('[data-updchk]').count(), 1, 'кнопка «Перевірити» лишається');
+  assert.deepEqual(errors, []);
   await ctx.close();
 });
 

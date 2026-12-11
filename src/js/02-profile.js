@@ -2,7 +2,10 @@
 const PDEF={name:'',born:'',height:'',hrmax:'',sex:'',kb:[16,24,32],db:[10],plan:{s:3,r:2,km:10},rest:90,recov:1,bw:[],meas:[],goals:[],wake:'on',sig:'both',theme:'auto',fs:'n',bkr:'on',upd:'on',bk:0,bkNext:0};
 let PROF=Object.assign({},PDEF,LSget('gym2.prof',{}));
 const HOST_THEME=document.documentElement.getAttribute('data-theme');
-function applyLook(){const r=document.documentElement,t=PROF.theme;if(t==='dark'||t==='light')r.setAttribute('data-theme',t);else if(HOST_THEME)r.setAttribute('data-theme',HOST_THEME);else r.removeAttribute('data-theme');r.classList.toggle('big',PROF.fs==='l')}
+// збільшений системний шрифт Android: WebView збільшує лише текст (textZoom), не розміри блоків. Міряємо множник,
+// щоб вузькі місця (підписи вкладок) могли його компенсувати: font-size: calc(… / var(--tz))
+let TZ=0;function textZoom(){if(TZ||!document.body)return;try{const t=document.createElement('span');t.textContent='0';t.style.cssText='position:absolute;left:-99px;top:0;font-size:20px';document.body.append(t);const z=parseFloat(getComputedStyle(t).fontSize)/20;t.remove();TZ=z>1.02&&z<4?z:1;document.documentElement.style.setProperty('--tz',TZ.toFixed(3))}catch(e){TZ=1}}
+function applyLook(){textZoom();const r=document.documentElement,t=PROF.theme;if(t==='dark'||t==='light')r.setAttribute('data-theme',t);else if(HOST_THEME)r.setAttribute('data-theme',HOST_THEME);else r.removeAttribute('data-theme');r.classList.toggle('big',PROF.fs==='l')}
 function wakeSync(){PLAT.keepAwake(PROF.wake!=='off'&&!!S.sess&&S.sess.day!=='R'&&document.visibilityState==='visible')}
 document.addEventListener('visibilitychange',()=>wakeSync());
 let AC=null,AU=null,AUok=false;

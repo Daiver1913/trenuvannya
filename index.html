@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/FO+xn+5hTN7Ay6lEtXH/+t+j0AGFy73sQN3j7p6joI=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SBhPEYjTO4LOVHS66Tge5+4GTl9fAWTg5MxMR1C2/V8=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -68,7 +68,7 @@ button{cursor:pointer;border:0;background:none}
 .hero.hasv .in{padding-top:14px}
 .hero.hnov{min-height:0}.hero.hnov .in{padding-top:28px}
 .pkf{width:auto!important;height:auto!important;font-style:normal;color:var(--neo);font-size:16px;line-height:1}
-.hexl{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:14px;color:#dbe7ee}.hexl span{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:4px}.hexl i{font-style:normal;color:#9fb3c1;white-space:nowrap}
+.hexl{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:14px;color:#dbe7ee}.hexl span{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:4px}.hexl i{font-style:normal;color:#9fb3c1;white-space:nowrap;flex:none}.hexl span>b{font-weight:inherit;min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
 .mon{margin-top:12px}.mrings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}.mrings .ring{padding:8px 0}
 .warn.mok{color:var(--neo2);border-color:color-mix(in srgb,var(--neo2) 60%,transparent);background:color-mix(in srgb,var(--neo2) 8%,transparent)}
 .mweeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:6px;margin-top:12px}
@@ -163,9 +163,12 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .set{display:grid;grid-template-columns:34px 104px minmax(0,1fr) 52px;gap:10px;align-items:center;padding:10px 12px;border-radius:18px;border:1px solid var(--line);background:var(--glass2);margin-top:8px}
 .set.bw{grid-template-columns:34px minmax(0,1fr) 52px}
 .set .reps{justify-content:center}
-.rv,.cw{display:flex;flex-direction:column;align-items:center;min-width:0}.rv small,.cw small{font-size:11px;color:var(--mute);margin-top:4px;line-height:1;white-space:nowrap}.rv small b,.cw small b{color:var(--amb);font-weight:600}.rv small.kc{color:var(--hot);margin-top:3px}
+/* пункт 22: «було 9» — під полем, але поза рядом, щоб вага, «−», число, «+» і ✓ стояли на одній лінії однакової висоти */
+.rv,.cw{display:flex;flex-direction:column;align-items:center;min-width:0;position:relative}.rv small,.cw small{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:11px;color:var(--mute);line-height:1;white-space:nowrap}.rv small b,.cw small b{color:var(--amb);font-weight:600}
+.set:has(.rv small,.cw small){padding-bottom:22px}
+.extime .kc{color:var(--neo2);font-weight:600;white-space:nowrap}
 .set select.in{padding:9px 4px;font-family:Oswald,sans-serif;font-size:18px;text-align:center;text-align-last:center;min-width:0;width:100%}
-.wbtn{background:var(--glass2);border:1px solid var(--line);border-radius:12px;padding:9px 4px;font-family:Oswald,sans-serif;font-size:18px;text-align:center;min-width:0;width:100%;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbtn{background:var(--glass2);border:1px solid var(--line);border-radius:12px;padding:9px 4px;font-family:Oswald,sans-serif;font-size:18px;text-align:center;min-width:0;width:100%;height:42px;box-sizing:border-box;padding-top:0;padding-bottom:0;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wbtn::after{content:" ▾";font-size:12px;color:var(--mute)}
 .wpbg{position:fixed;inset:0;z-index:61;background:rgba(0,0,0,.5);border:0;border-radius:0;padding:0}
 .wpanel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sa-bottom));z-index:62;width:min(540px,calc(100% - 24px));max-height:70vh;overflow:auto;padding:16px;border-radius:24px;background:var(--bg2,var(--bg));box-shadow:0 18px 60px rgba(0,0,0,.55)}
@@ -185,7 +188,7 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .set.done{border-color:color-mix(in srgb,var(--neo2) 55%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--neo2) 25%,transparent)}
 .set.done .i{color:var(--neo2)}
 .reps{display:flex;align-items:center;gap:4px}
-.reps input{width:58px;text-align:center;padding:8px 2px;border-radius:12px;border:1px solid var(--line);background:transparent;font-family:Oswald,sans-serif;font-size:24px}
+.reps input{width:58px;height:42px;box-sizing:border-box;text-align:center;padding:0 2px;border-radius:12px;border:1px solid var(--line);background:transparent;font-family:Oswald,sans-serif;font-size:22px;line-height:1}
 .sq{width:38px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--glass);font-size:20px}
 .tick{width:52px;height:52px;border-radius:16px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;font-size:22px;color:var(--mute)}
 .tick[aria-pressed=true]{background:var(--neo2);border-color:var(--neo2);color:#03140b;box-shadow:0 0 18px color-mix(in srgb,var(--neo2) 55%,transparent)}
@@ -201,9 +204,9 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .setw{max-width:760px;display:grid;gap:14px;margin-top:14px}
 .setw h3{margin-top:0}
 .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sa-bottom));z-index:20;width:min(520px,calc(100% - 24px));padding:6px;border-radius:24px}
-.tabs nav{display:grid;grid-template-columns:repeat(6,auto);justify-content:space-between;gap:0}
-.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:clamp(9px,2.6vw,11px);padding:7px 2px;white-space:nowrap;border-radius:18px;color:var(--mute)}
-.tab svg{width:22px;height:22px}
+.tabs nav{display:grid;grid-template-columns:repeat(6,minmax(0,auto));justify-content:space-between;gap:0 2px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:calc(clamp(9px,2.6vw,11px) / var(--tz,1));padding:7px 2px;white-space:nowrap;border-radius:18px;color:var(--mute)}
+.tab svg{width:22px;height:22px;flex:none}.tab{min-width:0}.tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .xl{margin-top:16px}.xl button{font:inherit;color:var(--ink);cursor:pointer}
 .xn{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.xn small{color:var(--mute);font-size:13px}
 
@@ -311,12 +314,12 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 /* Пункт 12: вузькі екрани (320–380 px, або великий шрифт, де все збільшено в 1,12 раза) — те, що знайшов тест накладок */
 @media(max-width:380px){
  .set{grid-template-columns:20px 72px minmax(0,1fr) 42px;gap:6px;padding:8px}.set.bw{grid-template-columns:20px minmax(0,1fr) 42px}.tick{width:42px;height:42px}
- .reps{gap:3px}.sq{width:30px}.reps input{width:auto;flex:1 1 0;min-width:0;max-width:48px}
+ .reps{gap:3px}.sq{width:30px}.reps .rv{flex:1 1 0;min-width:0;max-width:48px}.reps input{width:100%}
  .tabs{width:calc(100% - 12px);padding:6px 4px}.tab{padding:7px 0}
 }
 @media(max-width:430px){
  .big .set{grid-template-columns:20px 72px minmax(0,1fr) 42px;gap:6px;padding:8px}.big .set.bw{grid-template-columns:20px minmax(0,1fr) 42px}.big .tick{width:42px;height:42px}
- .big .reps{gap:3px}.big .sq{width:30px}.big .reps input{width:auto;flex:1 1 0;min-width:0;max-width:48px}
+ .big .reps{gap:3px}.big .sq{width:30px}.big .reps .rv{flex:1 1 0;min-width:0;max-width:48px}.big .reps input{width:100%}
  .big .mrings .ring{flex-direction:column;align-items:flex-start;gap:6px}
  .big .insm{grid-template-columns:1fr}.big .insf{width:110px;margin:0 auto}
 }
@@ -431,7 +434,10 @@ R:{n:'Біг',x:{}}};
 const PDEF={name:'',born:'',height:'',hrmax:'',sex:'',kb:[16,24,32],db:[10],plan:{s:3,r:2,km:10},rest:90,recov:1,bw:[],meas:[],goals:[],wake:'on',sig:'both',theme:'auto',fs:'n',bkr:'on',upd:'on',bk:0,bkNext:0};
 let PROF=Object.assign({},PDEF,LSget('gym2.prof',{}));
 const HOST_THEME=document.documentElement.getAttribute('data-theme');
-function applyLook(){const r=document.documentElement,t=PROF.theme;if(t==='dark'||t==='light')r.setAttribute('data-theme',t);else if(HOST_THEME)r.setAttribute('data-theme',HOST_THEME);else r.removeAttribute('data-theme');r.classList.toggle('big',PROF.fs==='l')}
+// збільшений системний шрифт Android: WebView збільшує лише текст (textZoom), не розміри блоків. Міряємо множник,
+// щоб вузькі місця (підписи вкладок) могли його компенсувати: font-size: calc(… / var(--tz))
+let TZ=0;function textZoom(){if(TZ||!document.body)return;try{const t=document.createElement('span');t.textContent='0';t.style.cssText='position:absolute;left:-99px;top:0;font-size:20px';document.body.append(t);const z=parseFloat(getComputedStyle(t).fontSize)/20;t.remove();TZ=z>1.02&&z<4?z:1;document.documentElement.style.setProperty('--tz',TZ.toFixed(3))}catch(e){TZ=1}}
+function applyLook(){textZoom();const r=document.documentElement,t=PROF.theme;if(t==='dark'||t==='light')r.setAttribute('data-theme',t);else if(HOST_THEME)r.setAttribute('data-theme',HOST_THEME);else r.removeAttribute('data-theme');r.classList.toggle('big',PROF.fs==='l')}
 function wakeSync(){PLAT.keepAwake(PROF.wake!=='off'&&!!S.sess&&S.sess.day!=='R'&&document.visibilityState==='visible')}
 document.addEventListener('visibilitychange',()=>wakeSync());
 let AC=null,AU=null,AUok=false;
@@ -572,7 +578,7 @@ function ringSvg(v,max,col,mid=''){const C=2*Math.PI*26,f=Math.min(1,v/max);retu
 const S={view:'train',sess:LS.get('gym2.sess',null),open:null,detail:null,back:null,pe:'row'};
 const ICON={dev:'<rect x="6.5" y="6" width="11" height="12" rx="3.2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9 6l.8-3h4.4l.8 3M9 18l.8 3h4.4l.8-3M12 9.5V12l1.6 1.2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',train:'<path d="M9 7a3 3 0 0 1 6 0M6.5 10h11l1.2 10H5.3z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',stats:'<path d="M4 20V12M10 20V5M16 20v-8M22 20H2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',hist:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>',lib:'<circle cx="12" cy="5" r="2.5" fill="currentColor"/><path d="M12 8v6m0 0-3 7m3-7 3 7M7 10l5 1 5-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>',set:'<circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="6.6" stroke="currentColor" stroke-width="2" fill="none"/>'};
 const TN={train:'Тренування',stats:'Статистика',hist:'Історія',lib:'Вправи',dev:'Пристрої',set:'Налаштування'};
-function tabs(){$('#tabs').innerHTML=Object.keys(TN).map(k=>`<button class="tab" data-tab="${k}" aria-current="${S.view===k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${TN[k]}</button>`).join('')}
+function tabs(){$('#tabs').innerHTML=Object.keys(TN).map(k=>`<button class="tab" data-tab="${k}" aria-current="${S.view===k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg><span>${TN[k]}</span></button>`).join('')}
 /* ---------- month plan ---------- */
 function monthPlan(now){const n=new Date(now),m0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),m1=new Date(n.getFullYear(),n.getMonth()+1,1).getTime(),wk=weekStart(now),pS=+PROF.plan.s||3,pR=+PROF.plan.r||2,seg=[];
  for(let a=m0;a<m1;){const e=new Date(weekStart(a));e.setDate(e.getDate()+7);const b=Math.min(e.getTime(),m1),days=Math.round((b-a)/864e5),ws=hist.filter(w=>w.finished>=a&&w.finished<b);
@@ -617,7 +623,7 @@ function vTrain(){const t0=new Date();t0.setHours(0,0,0,0);const tdone=hist.find
 <div class="hero ${v?'hasv':'hnov'}">${v&&nd!=='R'?`<div class="hv"><video class="hvb" src="${VID[v]}" autoplay loop muted playsinline aria-hidden="true"></video><video class="hvf" src="${VID[v]}" autoplay loop muted playsinline></video><div class="ht"><div class="eyebrow">${nd!==recD?'ТВІЙ ВИБІР НА СЬОГОДНІ':tdone?'НАСТУПНА ПРОГРАМА':'РАДИМО СЬОГОДНІ'}</div><h1>${D.n}</h1></div><div class="hb"><div class="meta"><span><b>${Object.keys(D.x).length}</b>вправ</span><span><b>${sets}</b>підходів</span><span>востаннє <b style="font-size:18px">${lastDay(nd)?ago(lastDay(nd)):'—'}</b></span></div>${rchips(dayPr(nd))}${rbar(dayRead(nd))}</div></div>`:`<div class="art"></div>`}<div class="in">${v&&nd!=='R'?'':`<div class="eyebrow">${nd!==recD?'ТВІЙ ВИБІР НА СЬОГОДНІ':tdone?'НАСТУПНА ПРОГРАМА':'РАДИМО СЬОГОДНІ'}</div><h1>${D.n}</h1>`}
 ${free?`<div class="meta"><span>Сам додаєш вправи під час тренування</span></div>`
 :nd==='R'?`<div class="meta"><span>≈<b>${+PROF.plan.km||10}</b>км</span><span>востаннє <b style="font-size:18px">${lastDay('R')?ago(lastDay('R')):'—'}</b></span></div><div class="tag" style="color:#b9cad6;margin-bottom:6px">Дистанція, час і пульс — з годинника</div>${rchips(dayPr('R'))}${rbar(dayRead('R'))}`
-:v?`<div class="hexl">${Object.entries(D.x).map(([e,n])=>`<span>${EX[e].n}<i>${n} підх.</i></span>`).join('')}</div>`:`<div class="meta"><span><b>${Object.keys(D.x).length}</b>вправ</span><span><b>${sets}</b>підходів</span><span>востаннє <b style="font-size:18px">${lastDay(nd)?ago(lastDay(nd)):'—'}</b></span></div><div class="hexl">${Object.entries(D.x).map(([e,n])=>`<span>${EX[e].n}<i>${n} підх.</i></span>`).join('')}</div>${rchips(dayPr(nd))}${rbar(dayRead(nd))}`}
+:v?`<div class="hexl">${Object.entries(D.x).map(([e,n])=>`<span><b>${EX[e].n}</b><i>${n} підх.</i></span>`).join('')}</div>`:`<div class="meta"><span><b>${Object.keys(D.x).length}</b>вправ</span><span><b>${sets}</b>підходів</span><span>востаннє <b style="font-size:18px">${lastDay(nd)?ago(lastDay(nd)):'—'}</b></span></div><div class="hexl">${Object.entries(D.x).map(([e,n])=>`<span><b>${EX[e].n}</b><i>${n} підх.</i></span>`).join('')}</div>${rchips(dayPr(nd))}${rbar(dayRead(nd))}`}
 ${tdone&&nd===recD&&!(S.sess&&S.sess.day===nd)?`<div class="tag tdone">✓ Сьогодні вже виконано «${esc(DAYS[tdone.day].n)}». Можна відпочити або обрати іншу програму нижче.${S.sess?'':`<button class="ghost tcont" data-cont="${esc(tdone.id)}">↺ Завершив випадково? Продовжити «${esc(DAYS[tdone.day].n)}»</button>`}</div>`:''}<div style="margin-top:16px"><button class="neo-btn" data-start="${nd}">${S.sess&&S.sess.day===nd?'ПРОДОВЖИТИ':'ПОЧАТИ'} ›</button></div></div></div>
  <div class="rings" style="margin-top:14px"><div class="glass ring">${ringSvg(s,pS,'var(--neo)')}<div><div class="tag">Силові цього тижня</div><div class="num">${s}<small class="tag"> / ${pS}</small></div>${s>pS?`<div class="overb">+${s-pS} понад план</div>`:''}</div></div><div class="glass ring">${ringSvg(r,pR,'var(--neo2)')}<div><div class="tag">Пробіжки${km?' · '+km.toLocaleString('uk-UA')+' км':''}</div><div class="num">${r}<small class="tag"> / ${pR}</small></div>${r>pR?`<div class="overb">+${r-pR} понад план</div>`:''}</div></div></div>${monthCard()}</div>
  <div class="side">${S.sess&&S.sess.day!==nd?`<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="ghost" data-resume>Продовжити незавершену програму: ${esc(S.sess.day==='F'?'Вільна':DAYS[S.sess.day]?DAYS[S.sess.day].n:'')}</button></div>`:''}
@@ -889,6 +895,8 @@ const restFor=id=>{const v=PROF.restEx&&+PROF.restEx[id];return v>0?v:(S.sess&&S
 // калорії підходу (оцінка): повтори × темп з MET роботи з гирею + відпочинок після підходу з MET відпочинку, × вага тіла.
 // Пульсу наживо немає — точніше рахує «Аналіз програми» після тренування, якщо годинник передав пульс.
 function setKcal(id,r){const kg=insKg();if(!kg)return null;return Math.max(1,Math.round((MET_WORK*(parseInt(r)||0)*TEMPO+MET_REST*restFor(id))*kg/3600))}
+// пункт 21: калорії всієї вправи — сума оцінок усіх її підходів (за поточними повтореннями)
+const exKcal=x=>x.sets.reduce((a,t)=>a+(setKcal(x.id,t.r)||0),0);
 function setRestEx(id,v){PROF.restEx=Object.assign({},PROF.restEx,{[id]:Math.max(15,Math.min(600,Math.round(v/5)*5))});saveProf()}
 const reSet=()=>S.open==='prof'?renderProf(true):render();
 function renderSession(){const s=S.sess,sh=$('#sheet');sh.hidden=false;wakeSync();const title=s.day==='F'?'Вільна програма':DAYS[s.day].n;
@@ -901,8 +909,8 @@ function renderSession(){const s=S.sess,sh=$('#sheet');sh.hidden=false;wakeSync(
  <div class="hs"><div><div class="eyebrow">${title.toUpperCase()}</div><div class="tag">${done} з ${all} підходів</div></div><button class="ghost" data-add>+ Вправа</button></div>
  <div class="exnav">${s.ex.map((z,i)=>`<button data-jump="${i}" aria-current="${i===s.idx}"${z.sets.every(t=>t.done)?' class="ok"':''}>${EX[z.id].n}<span class="c">${z.sets.filter(t=>t.done).length}/${z.sets.length}${z.sets.every(t=>t.done)?' · '+fmtT(exSecNow(s,i)||0):''}</span></button>`).join('')}</div>
  ${x?`<div class="layout"><div>${media(x.id)}${EX[x.id].h?`<div class="glass pad" style="margin-top:12px"><p class="tag" style="margin:0"><b style="color:var(--ink)">Початок:</b> ${EX[x.id].h[0]}<br><b style="color:var(--ink)">Кінець:</b> ${EX[x.id].h[1]}</p></div>`:''}</div>
- <div><div class="hs" style="align-items:flex-start"><div style="min-width:0">${eqb(x.id)}<h2 style="font-size:26px">${EX[x.id].n}</h2>${(()=>{const p=prevExTime(x.id,s.started);return`<div class="tag extime"><span>Час вправи <b class="num" id="exclock">${fmtT(exSecNow(s,s.idx)||0)}</b></span>${p?`<span>минулого разу <b>${fmtT(p.sec)}</b> · ${p.n} ${pl(p.n,'підхід','підходи','підходів')}</span>`:''}</div>`})()}</div><button class="ghost" style="flex:none" data-rmex>Прибрати</button></div>${exWarn(x.id)}${insKg()?'':'<div class="tag" style="margin-top:6px">Щоб бачити калорії кожного підходу — вкажи вагу тіла в профілі.</div>'}
- ${x.sets.map((t,i)=>`<div class="set ${bw?'bw':''} ${t.done?'done':''}"><div class="i">${i+1}</div>${bw?'':`<div class="cw"><button class="in wbtn" data-wp="${i}" aria-label="Вага, підхід ${i+1}: ${esc(wtxt(t))}">${esc(wtxt(t))}</button>${prev[i]&&prev[i].w!==t.w?`<small>було <b>${esc(wlabel(prev[i]))}</b></small>`:''}</div>`}<div class="reps"><button class="sq" data-rp="${i}|-1" aria-label="Менше">−</button><div class="rv"><input id="r${i}" inputmode="numeric" value="${esc(t.r)}" data-r="${i}" aria-label="Повтори">${prev[i]?`<small>було <b>${esc(prev[i].r)}</b></small>`:''}${insKg()?`<small class="kc" id="k${i}" title="оцінка: робота + відпочинок після підходу">≈ ${setKcal(x.id,t.r)} ккал</small>`:''}</div><button class="sq" data-rp="${i}|1" aria-label="Більше">+</button></div><button class="tick" data-tick="${i}" aria-pressed="${t.done}" aria-label="Підхід виконано">✓</button></div>`).join('')}
+ <div><div class="hs" style="align-items:flex-start"><div style="min-width:0">${eqb(x.id)}<h2 style="font-size:26px">${EX[x.id].n}</h2>${(()=>{const p=prevExTime(x.id,s.started);return`<div class="tag extime"><span>Час вправи <b class="num" id="exclock">${fmtT(exSecNow(s,s.idx)||0)}</b>${insKg()?` · <b class="kc" id="exkc" title="оцінка за всі підходи вправи: робота + відпочинок">≈ ${exKcal(x)} ккал</b>`:''}</span>${p?`<span>минулого разу <b>${fmtT(p.sec)}</b> · ${p.n} ${pl(p.n,'підхід','підходи','підходів')}</span>`:''}</div>`})()}</div><button class="ghost" style="flex:none" data-rmex>Прибрати</button></div>${exWarn(x.id)}${insKg()?'':'<div class="tag" style="margin-top:6px">Щоб бачити калорії вправи — вкажи вагу тіла в профілі.</div>'}
+ ${x.sets.map((t,i)=>`<div class="set ${bw?'bw':''} ${t.done?'done':''}"><div class="i">${i+1}</div>${bw?'':`<div class="cw"><button class="in wbtn" data-wp="${i}" aria-label="Вага, підхід ${i+1}: ${esc(wtxt(t))}">${esc(wtxt(t))}</button>${prev[i]&&prev[i].w!==t.w?`<small>було <b>${esc(wlabel(prev[i]))}</b></small>`:''}</div>`}<div class="reps"><button class="sq" data-rp="${i}|-1" aria-label="Менше">−</button><div class="rv"><input id="r${i}" inputmode="numeric" value="${esc(t.r)}" data-r="${i}" aria-label="Повтори">${prev[i]?`<small>було <b>${esc(prev[i].r)}</b></small>`:''}</div><button class="sq" data-rp="${i}|1" aria-label="Більше">+</button></div><button class="tick" data-tick="${i}" aria-pressed="${t.done}" aria-label="Підхід виконано">✓</button></div>`).join('')}
  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="ghost" data-addset>+ Підхід</button><button class="ghost" data-rmset ${x.sets.length>1?'':'disabled'}>− Підхід</button><button class="ghost" data-restlen>Відпочинок ${restFor(x.id)} с</button></div>
  ${exDone(s)}${(()=>{const nx=nextEx(s);return done===all?`<div style="margin-top:16px"><button class="neo-btn" data-finish>ЗАВЕРШИТИ ПРОГРАМУ</button></div>`:nx!=null?`<div style="margin-top:16px"><button class="neo-btn" data-jump="${nx}" data-next>НАСТУПНА ВПРАВА ›</button></div>`:''})()}${exList(s)}${done<all?`<div style="margin-top:16px"><button class="fin-btn" data-finish>ЗАВЕРШИТИ ПРОГРАМУ · ${done}/${all}</button><div class="tag" style="margin-top:6px;text-align:center">Завершує всю програму на сьогодні</div></div>`:''}</div></div>`:`<div class="glass empty">Додай вправу кнопкою «+ Вправа».</div>`}
  <div id="picker" hidden></div>${x&&S.wp!=null&&x.sets[S.wp]?wpick(x,S.wp,prev):''}</div>`;clock()}
@@ -952,6 +960,7 @@ async function finish(){const s=S.sess,fin=Date.now();let w;
  const sh=$('#sheet');sh.innerHTML=`<div class="wrap" style="max-width:680px"><div class="glass pad" style="margin-top:24px;text-align:center"><div class="eyebrow">${esc(w.title).toUpperCase()} · ${fmtD(w.finished)}</div><h1 style="margin-top:8px">Зроблено</h1><div class="kpi" style="margin-top:18px;text-align:left">${w.run?`<div class="glass"><div class="tag">Дистанція</div><div class="num" style="color:var(--neo2)">${w.run.km}<small>км</small></div></div><div class="glass"><div class="tag">Темп</div><div class="num">${pace(w.run.km,w.run.sec)}<small>/км</small></div></div>`:`<div class="glass"><div class="tag">Загальний час</div><div class="num">${fmtT(w.dur)}</div>${(()=>{const p=prevSame(w);return p&&p.dur?`<div class="tag" style="font-size:11px">минулого разу ${fmtT(p.dur)} · <b style="color:${w.dur<p.dur?'var(--neo2)':'var(--mute)'}">${sgnT(w.dur-p.dur)}</b></div>`:''})()}</div><div class="glass"><div class="tag">Обсяг</div><div class="num" style="color:var(--neo)">${v[0]}<small>${v[1]}</small></div></div>`}</div>${prs.length?`<p style="margin-top:16px"><b style="color:var(--hot)">Новий рекорд:</b> ${prs.join(', ')}</p>`:''}</div>${w.run?'':(()=>{const a=insights(w,null,prevSame(w));return`<div style="margin-top:14px;text-align:left">${insMus(a,true)}${insCard(w,a,true)}</div>`})()}<div style="margin-top:14px"><button class="neo-btn" data-close>ГОТОВО</button></div></div>`}
 function closeSheet(){const sh=$('#sheet');sh.hidden=true;sh.innerHTML='';S.open=null;S.detail=null;render()}
 
+const exKc=s=>{const kc=$('#exkc');if(kc)kc.textContent='≈ '+exKcal(s.ex[s.idx])+' ккал'};
 /* ---------- events ---------- */
 document.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset,s=S.sess;
  if(d.tab){if(S.view!==d.tab){S.tabs=(S.tabs||[]).concat(S.view).slice(-20)}S.view=d.tab;location.hash=d.tab;render();scrollTo(0,0)}
@@ -999,7 +1008,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.close!==undefined){if(S.open==='day'&&S.dayBack){S.dayBack=false;renderCal(true)}else if(S.open==='detail'&&S.back==='sess'&&s){S.open='sess';S.detail=null;renderSession()}else closeSheet()}
  else if(d.tick!==undefined){const z=s.ex[s.idx],t=z.sets[+d.tick];t.done=!t.done;if(t.done)t.at=Date.now();else delete t.at;saveSess();REC=null;if(t.done)startRest(restFor(z.id),z.id);
   const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y;if(t.done&&z.sets.every(q=>q.done)){const c=$('#sheet .exdone');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})}}
- else if(d.rp){const[i,k]=d.rp.split('|');const t=s.ex[s.idx].sets[+i];t.r=Math.max(0,(parseInt(t.r)||0)+ +k);saveSess();const inp=$('#r'+i);if(inp)inp.value=t.r;const kc=$('#k'+i);if(kc)kc.textContent='≈ '+setKcal(s.ex[s.idx].id,t.r)+' ккал'}
+ else if(d.rp){const[i,k]=d.rp.split('|');const t=s.ex[s.idx].sets[+i];t.r=Math.max(0,(parseInt(t.r)||0)+ +k);saveSess();const inp=$('#r'+i);if(inp)inp.value=t.r;exKc(s)}
  else if(d.addset!==undefined){const z=s.ex[s.idx],l=z.sets[z.sets.length-1];z.sets.push({w:l.w,k:l.k,r:l.r,done:false});saveSess();renderSession()}
  else if(d.rmset!==undefined){const z=s.ex[s.idx];if(z.sets.length>1)z.sets.pop();saveSess();renderSession()}
  else if(d.rmex!==undefined){s.ex.splice(s.idx,1);s.idx=Math.max(0,Math.min(s.idx,s.ex.length-1));saveSess();renderSession()}
@@ -1026,7 +1035,7 @@ document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='pe'){S.pe=t
   S.restore=R;reSet()});return}
 });
 document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.pf){PROF[t.dataset.pf]=t.value.slice(0,60);saveProf();return}if(!s)return;
- if(t.dataset.r!==undefined){s.ex[s.idx].sets[+t.dataset.r].r=t.value;saveSess();const kc=$('#k'+t.dataset.r);if(kc)kc.textContent='≈ '+setKcal(s.ex[s.idx].id,t.value)+' ккал'}
+ if(t.dataset.r!==undefined){s.ex[s.idx].sets[+t.dataset.r].r=t.value;saveSess();exKc(s)}
  if(t.id==='rdt'||t.id==='rst'){s.run[t.id==='rdt'?'dt':'st']=t.value;saveSess();return}
  if(t.id==='rkm'||t.id==='rmin'||t.id==='rhr'){s.run[{rkm:'km',rmin:'min',rhr:'hr'}[t.id]]=t.value;saveSess();const km=parseFloat(String(s.run.km).replace(',','.'))||0,sec=(parseFloat(String(s.run.min).replace(',','.'))||0)*60;const p=$('#rpace');if(p)p.textContent=pace(km,sec)}});
 const pro=new ResizeObserver(()=>{if(S.view==='stats')drawProg()});pro.observe(document.body);

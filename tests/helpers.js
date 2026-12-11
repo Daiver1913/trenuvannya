@@ -31,8 +31,16 @@ export const launch = () => chromium.launch(process.env.PW_CHROMIUM ? { executab
  * Повертає { page, errors, csp } — помилки сторінки й порушення CSP збираються.
  * init — додатковий скрипт до запуску сторінки (наприклад, імітація Capacitor): функція або [функція, аргумент].
  */
-export async function openApp(browser, base, { file = 'index.html', hash = 'train', history = makeHistory(), profile = { name: 'Тест', bkr: 'off' }, width = 390, now = NOW, init = null } = {}) {
-  const ctx = await browser.newContext({ viewport: { width, height: 900 }, timezoneId: 'Europe/Kyiv', locale: 'uk-UA', serviceWorkers: 'block', colorScheme: 'dark' });
+// textZoom — збільшений системний шрифт Android (Налаштування → Розмір шрифту): WebView збільшує лише текст, не розміри блоків;
+// у Chromium те саме дає мобільний режим + text-size-adjust (напр. 130 — шрифт 130 %)
+export async function openApp(browser, base, { file = 'index.html', hash = 'train', history = makeHistory(), profile = { name: 'Тест', bkr: 'off' }, width = 390, now = NOW, init = null, textZoom = null } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, timezoneId: 'Europe/Kyiv', locale: 'uk-UA', serviceWorkers: 'block', colorScheme: 'dark',
+    ...(textZoom ? { isMobile: true, hasTouch: true } : {}) });
+  if (textZoom) await ctx.addInitScript(z => {                     // з самого початку, як на телефоні — до першого малювання
+    const add = () => { if (!document.head) return false; const st = document.createElement('style');
+      st.textContent = `html{-webkit-text-size-adjust:${z}%!important;text-size-adjust:${z}%!important}`; document.head.append(st); return true; };
+    if (!add()) { const mo = new MutationObserver(() => { if (add()) mo.disconnect(); }); mo.observe(document, { childList: true, subtree: true }); }
+  }, textZoom);
   await ctx.addInitScript(([h, p]) => {
     if (sessionStorage.getItem('__seeded')) return;
     sessionStorage.setItem('__seeded', '1');

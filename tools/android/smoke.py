@@ -159,7 +159,10 @@ wait_for(r'ПОЧАТИ|ПРОДОВЖ', '1d-perezapusk')
 
 # 2. натискання: вкладка «Статистика»
 tap(wait_for(r'Статистика', '2-vkladky', last=True))
-wait_for(r'Твій прогрес|СТАТИСТИКА', '2-statystyka')
+# натискання могло прийти, поки WebView ще зайнятий або поверх системного вікна «не відповідає» — тоді ще раз
+if not wait_for(r'Твій прогрес|СТАТИСТИКА', '2-statystyka', sec=15, soft=True):
+    tap(wait_for(r'Статистика', '2-vkladky', last=True))
+    wait_for(r'Твій прогрес|СТАТИСТИКА', '2-statystyka')
 
 # 2б. системна кнопка «Назад» (плагін @capacitor/app): зі «Статистики» — на головну, застосунок не закривається
 adb('shell', 'input', 'keyevent', '4')

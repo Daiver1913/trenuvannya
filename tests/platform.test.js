@@ -127,13 +127,47 @@ test('застосунок з GitHub: перевірка не вдалась —
   await ctx.close();
 });
 
-test('застосунок з GitHub: раз на день сам перевіряє і підказує про нову версію', async () => {
-  const { page, ctx } = await open({ file: 'www/index.html', init: [FAKE_UPDATE, [null]] });
-  await page.waitForFunction(() => /Є нова версія застосунку/.test(document.getElementById('toast').textContent));
+test('п.27: застосунок з GitHub при запуску сам перевіряє і показує зверху смужку «Є нова версія»; дотик — завантаження', async () => {
+  const { page, errors, ctx } = await open({ file: 'www/index.html', init: [FAKE_UPDATE, [null]] });
+  await page.waitForSelector('#app .updban');
+  assert.match(await text(page, '#app .updban'), /Є нова версія 0\.1\.14[\s\S]*Оновити/);
+  const ban = await page.locator('#app .updban').boundingBox(), pick = await page.locator('#app .pick').boundingBox();
+  assert.ok(ban.y < pick.y, 'смужка — зверху, над вибором програми');
   assert.equal((await calls(page)).filter(c => c.method === 'check').length, 1);
-  await page.reload(); await page.waitForTimeout(500);
-  assert.equal((await calls(page)).filter(c => c.method === 'check').length, 0, 'вдруге за день не перевіряє');
+  await page.locator('#app .updban').click();
+  await page.waitForFunction(() => /Завантажується в браузері[\s\S]*trenuvannya-14\.apk/.test(document.querySelector('#app .updban').innerText));
+  assert.equal((await calls(page)).find(c => c.method === 'open').options.url, 'https://github.com/Daiver1913/trenuvannya/releases/download/v0.1.14/trenuvannya-14.apk');
+  await page.reload(); await page.waitForSelector('#app .updban');
+  assert.equal((await calls(page)).filter(c => c.method === 'check').length, 0, 'за годину вдруге не перевіряє — але смужка лишається');
+  assert.match(await text(page, '#app .updban'), /Є нова версія 0\.1\.14/);
+  assert.deepEqual(errors, []);
   await ctx.close();
+});
+
+test('п.27: оновлення немає — смужки немає; після встановлення нової версії смужка зникає; перевірку можна вимкнути', async () => {
+  const SAME = () => { window.__calls = []; window.Capacitor = { getPlatform: () => 'android', PluginHeaders: [{ name: 'AppUpdate', methods: [] }],
+    nativePromise: (plugin, method, options) => { window.__calls.push({ plugin, method, options });
+      if (method === 'info') return Promise.resolve({ current: 14 });
+      if (method === 'check') return Promise.resolve({ current: 14, latest: 14, version: '0.1.14', url: 'https://x/14.apk' });
+      return Promise.resolve({}); } }; };
+  const a = await open({ file: 'www/index.html', init: [SAME] });
+  await a.page.waitForFunction(() => window.__calls.some(c => c.method === 'check')); await a.page.waitForTimeout(300);
+  assert.equal(await a.page.locator('.updban').count(), 0, 'немає оновлення — нічого не показує');
+  await a.ctx.close();
+  // знайдена раніше 0.1.14 (пам’ять смужки), а встановлена вже 14 — смужки немає, навіть без нової перевірки
+  const b = await open({ file: 'www/index.html', init: () => {
+    localStorage.setItem('gym2.updNew', JSON.stringify({ latest: 14, v: '0.1.14', url: 'https://x/14.apk' })); localStorage.setItem('gym2.updAt', String(Date.now()));
+    window.__calls = []; window.Capacitor = { getPlatform: () => 'android', PluginHeaders: [{ name: 'AppUpdate', methods: [] }],
+      nativePromise: (plugin, method, options) => { window.__calls.push({ plugin, method, options }); return Promise.resolve(method === 'info' ? { current: 14 } : {}); } }; } });
+  await b.page.waitForFunction(() => window.__calls.some(c => c.method === 'info')); await b.page.waitForTimeout(300);
+  assert.equal(await b.page.locator('.updban').count(), 0, 'нову версію встановлено — смужка зникла');
+  assert.equal(await b.page.evaluate(() => localStorage.getItem('gym2.updNew')), 'null', 'пам’ять смужки очищено');
+  await b.ctx.close();
+  const c = await open({ file: 'www/index.html', init: [FAKE_UPDATE, [null]], profile: { name: 'Тест', bkr: 'off', upd: 'off' } });
+  await c.page.waitForTimeout(500);
+  assert.equal((await calls(c.page)).filter(x => x.method === 'check').length, 0, 'вимкнено — не перевіряє');
+  assert.equal(await c.page.locator('.updban').count(), 0);
+  await c.ctx.close();
 });
 
 test('оновлення з GitHub немає на сайті, в Claude і в збірці без плагіна', async () => {

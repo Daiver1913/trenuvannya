@@ -13,9 +13,9 @@ let REC=null;
    км більші, якщо біг швидший за твій звичний темп (медіана попередніх пробіжок, до ±30 %), з додатковою вагою
    (рюкзак/жилет) і якщо бігаєш мало (менше 10 км на тиждень за 4 тижні), менші — якщо бігаєш багато (25+ км).
    Рахуються й підходи поточної програми — відсоток падає після кожної вправи.
-   Готовність програми — за найвтомленішим основним м'язом. Пороги для всього застосунку: 85 % і вище — можна важко,
+   Готовність програми — за найвтомленішим головним м'язом (≥ чверті підходів програми; крок 2). Пороги для всього застосунку: 85 % і вище — можна важко,
    65–84 % — помірно, нижче 65 % — краще інші м'язи. */
-const LOWER=new Set(['quads','hamstrings','glutes','calves','lowerback']),RUNM=['quads','calves','hamstrings','glutes'],D_SET=.1;
+const LOWER=new Set(['quads','hamstrings','glutes','calves','lowerback']),D_SET=.1;
 const recT=m=>(LOWER.has(m)?132:88)*(+PROF.recov||1),FAST=.25,FAST_HL=1.5;  // частка швидкої втоми (у лог-шкалі) і її період напіврозпаду, год
 // біг: ефективні км з урахуванням темпу, додаткової ваги й натренованості (кілометраж за 4 тижні до пробіжки)
 const runKm=r=>+r.km>0?+r.km:+r.sec>0?r.sec/360:6;  // без дистанції (імпорт без км) — за часом, ≈6 хв/км
@@ -28,7 +28,7 @@ const runFat=ekm=>1-Math.exp(-Math.pow(Math.max(0,ekm)/9.7,1.5));
 const trainF=now=>{const n=hist.filter(w=>!w.run&&w.finished<=now&&now-w.finished<28*864e5).length;return n>=8?.85:n>=4?1:1.2};
 function recovery(now){now=now||Date.now();const ev=[],tf=trainF(now),setEv=(t,E,r)=>{const d=D_SET*(.7+.03*Math.min(Math.max(+r||0,0),20))*tf;E.pr.forEach(m=>ev.push([t,m,d]));E.se.forEach(m=>ev.push([t,m,d/2]))};
  hist.filter(w=>w.finished<=now&&now-w.finished<7*864e5).forEach(w=>{
-  if(w.run){const d=runFat(runLoad(w));RUNM.forEach(m=>ev.push([w.finished,m,d]));return}
+  if(w.run){const d=runFat(runLoad(w)),E=EX.run;E.pr.forEach(m=>ev.push([w.finished,m,d]));E.se.forEach(m=>ev.push([w.finished,m,1-Math.sqrt(1-d)]));return}  // біг: основні — квадрицепс і литки, сідниці й задня поверхня — наполовину
   (w.ex||[]).forEach(x=>{const E=EX[x.id];if(!E)return;(x.sets||[]).forEach(t=>{const a=+t.at,tt=t.at!=null&&t.at!==''&&isFinite(a)&&w.started?Math.min(w.finished,w.started+a*1000):w.finished;setEv(tt,E,t.r)})})});
  const s=S.sess;if(s&&s.ex)s.ex.forEach(x=>{const E=EX[x.id];if(E)x.sets.forEach(t=>{if(t.done&&t.at&&t.at<=now)setEv(t.at,E,t.r)})});
  ev.sort((a,b)=>a[0]-b[0]);const Fs={},Ff={},L={};
@@ -43,9 +43,24 @@ const rec=()=>{if(!REC||Date.now()-REC.t>6e4)REC={t:Date.now(),r:recovery()};ret
 const RD_HEAVY=85,RD_MOD=65;  // пороги: 85+ — можна важко, 65–84 — помірно, нижче 65 — краще інші м'язи
 const rcls=p=>p<RD_MOD?'r0':p<RD_HEAVY?'r1':'r2',rcol=p=>p<RD_MOD?'var(--hot)':p<RD_HEAVY?'var(--amb)':'var(--neo2)';
 const dayPr=d=>d==='R'?['quads','calves','hamstrings','glutes']:[...new Set(Object.keys(DAYS[d].x).flatMap(e=>EX[e].pr))];
-// найвтомленіший основний м'яз програми: його відсоток — готовність програми
-const dayWeak=d=>{const R=rec();return dayPr(d).reduce((a,m)=>R[m].p<R[a].p?m:a)};
+// головні м'язи програми — ті, на які припадає хоча б чверть підходів (крок 2, 12.12.2026); для бігу — квадрицепс і литки.
+// Готовність програми — за найвтомленішим головним м'язом; втомлені другорядні (напр. сідниці в «Груди, руки») —
+// попередженням у самій вправі. Інакше м'язи, що є в кожній програмі, роблять усі програми однаково «червоними».
+const dayMain=d=>{if(d==='R')return EX.run.pr;const c={},x=DAYS[d].x,n=Object.values(x).reduce((a,b)=>a+b,0);
+ Object.entries(x).forEach(([e,k])=>EX[e].pr.forEach(m=>c[m]=(c[m]||0)+k));const M=Object.keys(c).filter(m=>c[m]>=n/4);return M.length?M:dayPr(d)};
+// найвтомленіший головний м'яз програми: його відсоток — готовність програми
+const dayWeak=d=>{const R=rec();return dayMain(d).reduce((a,m)=>R[m].p<R[a].p?m:a)};
 const dayRead=d=>rec()[dayWeak(d)].p;
+// Крок 2 (12.12.2026): порада програми — за чергою (що давно не робив), але лише якщо м'язи готові. Перша за чергою
+// з 85 %+ («можна важко»); якщо такої немає — перша з 65 %+ («помірно»); якщо всі нижче 65 % — найготовіша й порада
+// відпочити. why: 'order' — як за чергою; 'skip' — пропущено неготові; 'rest' — усі ще відновлюються.
+function recDay(){const q=['A','B','C'].sort((a,b)=>lastDay(a)-lastDay(b)),p=Object.fromEntries(q.map(k=>[k,dayRead(k)]));
+ const k=q.find(k=>p[k]>=RD_HEAVY)||q.find(k=>p[k]>=RD_MOD);
+ if(k)return{k,why:k===q[0]?'order':'skip',first:q[0],p};
+ return{k:q.slice().sort((a,b)=>p[b]-p[a])[0],why:'rest',first:q[0],p}}
+function recNote(r){if(!r||r.why==='order')return'';const f=r.first,m=dayWeak(f);
+ return r.why==='skip'?`<div class="tag recwhy">За чергою — «${esc(DAYS[f].n)}», але м’язи ще не готові: ${esc(MN[m])} — ${r.p[f]} %. Тому радимо «${esc(DAYS[r.k].n)}» — ${r.p[r.k]} %.</div>`
+  :`<div class="tag recwhy r0">Усі програми ще відновлюються (нижче 65 %). Краще відпочити або зробити легше: менше підходів чи легша гиря. Найготовіша — «${esc(DAYS[r.k].n)}», ${r.p[r.k]} %.</div>`}
 const rchips=ms=>{const R=rec();return`<div class="mchips">${ms.slice().sort((a,b)=>R[a].p-R[b].p).map(m=>`<span class="mc ${rcls(R[m].p)}">${MN[m]} ${R[m].p}%</span>`).join('')}</div>`};
 const rbar=(p,m)=>`<div class="rd"><span>готовність м'язів${m&&p<100?` · <b>${MN[m]}</b>`:''}</span><div class="t"><i style="width:${p}%;background:${rcol(p)};box-shadow:0 0 8px ${rcol(p)}"></i></div><b style="color:${rcol(p)};font-family:Oswald,sans-serif;font-size:16px">${p}%</b></div>`;
 function exWarn(e){const R=rec(),pr=EX[e].pr.filter(m=>R[m]),low=pr.filter(m=>R[m].p<RD_HEAVY);if(!low.length)return'';const worst=Math.min(...low.map(m=>R[m].p)),c=rcls(worst);

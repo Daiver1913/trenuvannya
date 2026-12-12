@@ -37,13 +37,53 @@ test('п.16: більше підходів — більше втоми; ноги
   await ctx.close();
 });
 
-test('п.16: присідання + біг 10 км — ноги не «5%», а помірна втома', async () => {
-  const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [
-    W('s', 3, [{ id: 'goblet_mob', sets: sets(4) }]),
-    { id: 'r', title: 'Біг', day: 'R', started: T - 2 * H, finished: T - 1 * H, dur: 3600, volume: 0, ex: [], run: { km: 10, sec: 3600 } }] });
+// Біг (пункт 25, 12.12.2026): 10 км — це не «74 %». Звичний бігун: 2 пробіжки по 10–11 км на тиждень, ≈6:10/км.
+const RUN = (id, agoH, km, sec, extra = {}) => ({ id, title: 'Біг', day: 'R', started: T - agoH * H - sec * 1000, finished: T - agoH * H, dur: sec, volume: 0, ex: [], run: { km, sec, ...extra } });
+const usual = () => [3, 7, 10, 14, 17, 21, 24].map((d, i) => RUN('u' + i, d * 24, i % 2 ? 11 : 10, i % 2 ? 4070 : 3700));
+const quads = (page, h = 0) => page.evaluate(t => window.__T.recovery(t).quads.p, T + h * H);
+
+test('п.25: біг звичного бігуна — 3/5/10/21 км: втома росте швидше за дистанцію', async () => {
+  const got = {};
+  for (const [km, sec] of [[3, 1110], [5, 1850], [10, 3700], [21.1, 7800]]) {
+    const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [...usual(), RUN('r', 0, km, sec)] });
+    got[km] = [await quads(page), await quads(page, 24), await quads(page, 48), await quads(page, 72)];
+    await ctx.close();
+  }
+  assert.ok(got[3][0] >= 78 && got[3][0] <= 90, `3 км — невелика втома: ${got[3][0]}%`);
+  assert.equal(got[3][1], 100, '3 км — за добу відновився');
+  assert.ok(got[5][0] >= 60 && got[5][0] <= 75, `5 км: ${got[5][0]}%`);
+  assert.ok(got[10][0] >= 30 && got[10][0] <= 40, `10 км одразу — 30–40 %, не 74 %: ${got[10][0]}%`);
+  assert.ok(got[10][1] >= 50 && got[10][1] <= 65, `10 км через добу: ${got[10][1]}%`);
+  assert.ok(got[10][2] < 100 && got[10][3] === 100, `10 км — повністю через ≈3 доби: ${got[10]}`);
+  assert.ok(got[21.1][0] <= 10, `напівмарафон — майже до нуля: ${got[21.1][0]}%`);
+});
+
+test('п.25: швидше за звичний темп, з додатковою вагою чи після перерви — втома більша', async () => {
+  const at = async (hist, prof) => { const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: hist, profile: prof }); const q = await quads(page); await ctx.close(); return q; };
+  const base = await at([...usual(), RUN('r', 0, 10, 3700)]);
+  const fast = await at([...usual(), RUN('r', 0, 10, 3200)]);
+  const heavy = await at([...usual(), RUN('r', 0, 10, 3700, { kg: 8 })], { bw: [{ t: T - 864e5, kg: 80 }] });
+  const rare = await at([RUN('r', 0, 10, 3700)]);
+  assert.ok(fast < base, `темп 5:20 замість 6:10: ${fast}% < ${base}%`);
+  assert.ok(heavy < base, `з рюкзаком 8 кг: ${heavy}% < ${base}%`);
+  assert.ok(rare < base, `перша пробіжка за місяць: ${rare}% < ${base}%`);
+  const noKm = await at([...usual(), RUN('r', 0, 0, 3700)]);
+  assert.ok(Math.abs(noKm - base) <= 5, `без дистанції — оцінка за часом: ${noKm}% ≈ ${base}%`);
+});
+
+test('п.25: після 10 км програми з ногами й картка бігу показують ту саму втому ніг; стара програма не тягне вниз', async () => {
+  const hist = [...usual(), RUN('r', 1, 10, 3700),
+    W('old', 11 * 24, [{ id: 'goblet_mob', sets: sets(10) }], { day: 'B', title: 'Спина, плечі, ноги' })];
+  const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: hist });
   const r = await R(page);
-  assert.ok(r.quads.p >= 40 && r.quads.p <= 80, `квадрицепс після присідань і бігу: ${r.quads.p}%`);
-  assert.ok(r.chest.p === 100);
+  const run = Math.min(r.quads.p, r.calves.p, r.hamstrings.p, r.glutes.p);
+  assert.ok(run >= 30 && run <= 45, `ноги після 10 км: ${run}%`);
+  const days = await page.evaluate(() => Object.keys(window.__T.DAYS || {}));
+  const legDays = await page.evaluate(() => { const D = window.__T.DAYS, E = window.__T.EX, R = window.__T.recovery(); const L = ['quads', 'calves', 'hamstrings', 'glutes'];
+    return Object.keys(D).filter(d => Object.keys(D[d].x).some(e => E[e].pr.some(m => L.includes(m)))).map(d => [d, Math.min(...[...new Set(Object.keys(D[d].x).flatMap(e => E[e].pr))].map(m => R[m].p))]); });
+  assert.ok(legDays.length >= 1, `є програми з ногами: ${days}`);
+  for (const [d, p] of legDays) assert.ok(p <= run + 1, `програма ${d} з ногами: ${p}% — не вище за ноги після бігу (${run}%)`);
+  assert.equal(r.chest.p, 100, 'груди бігом не втомлюються');
   await ctx.close();
 });
 

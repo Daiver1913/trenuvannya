@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-A+IDA+rDbF46vMqQd+uILcDU0PG49H0cRQKlwNFb2mc=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GJ0omEpbz+TlrRqrv1CA0q9XrYz2XIUAXvMmbkcqIFw=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -201,6 +201,13 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .big #app,.big #sheet{zoom:1.12}
 .bkban{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 14px;border-color:color-mix(in srgb,var(--amb) 55%,transparent)}
 .bkban b{color:var(--amb)}
+.updban{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:12px 14px;border-radius:16px;text-align:left;cursor:pointer;color:var(--ink);font:inherit;
+ background:linear-gradient(135deg,color-mix(in srgb,var(--neo2) 16%,var(--bg2)),color-mix(in srgb,var(--neo) 10%,var(--bg2)));border:1px solid color-mix(in srgb,var(--neo2) 60%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--neo2) 25%,transparent)}
+.updban .ui{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--neo2);color:#04130d;font-size:20px;font-weight:700}
+.updban .ut{flex:1 1 auto;min-width:0;display:grid;gap:2px}
+.updban .ut b{color:var(--neo2);font-size:15px}
+.updban .ut small{color:var(--mute);font-size:12px;overflow-wrap:anywhere}
+.updban .ug{flex:none;font-family:Oswald,sans-serif;font-size:15px;letter-spacing:.04em;color:var(--neo2);white-space:nowrap}
 .setw{max-width:760px;display:grid;gap:14px;margin-top:14px}
 .setw h3{margin-top:0}
 .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sa-bottom));z-index:20;width:min(520px,calc(100% - 24px));padding:6px;border-radius:24px}
@@ -644,7 +651,7 @@ function vTrain(){const t0=new Date();t0.setHours(0,0,0,0);const tdone=hist.find
  const bkDue=PROF.bkr!=='off'&&hist.length>0&&Date.now()>(PROF.bkNext||(PROF.bk?PROF.bk+30*864e5:0)),bkDays=PROF.bk?Math.floor((Date.now()-PROF.bk)/864e5):0;
  const bkBan=bkDue&&PLAT.files.can()?`<div class="glass pad bkban"><div><b>Час зробити резервну копію</b><div class="tag">${PROF.bk?'Остання копія '+bkDays+' дн. тому.':'Копії ще не було.'} ${hist.length} тренувань зараз лише тут.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" data-backup>⤓ Зберегти копію</button><button class="ghost" data-bklater>Пізніше</button></div></div>`:'';
  const ini=(PROF.name||'').trim().split(/\s+/).filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase()||'Я',pS=+PROF.plan.s||3,pR=+PROF.plan.r||2;
- return`<div class="topbar"><div><div class="eyebrow">ТРЕНУВАННЯ</div><h1 style="font-size:26px;margin-top:2px">${PROF.name?'Привіт, '+esc(PROF.name.trim().split(/\s+/)[0]):'Привіт!'}</h1></div><div style="display:flex;gap:10px"><button class="ava calb" data-calopen aria-label="Календар тренувань"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><text x="12" y="18.2" text-anchor="middle" font-family="Oswald,sans-serif" font-size="7.5" fill="currentColor" stroke="none">${new Date().getDate()}</text></svg></button><button class="ava" data-prof aria-label="Мій профіль">${esc(ini)}</button></div></div>${bkBan}<div class="layout"><div><div class="eyebrow" style="margin:4px 2px 10px">ОБЕРИ ПРОГРАМУ НА СЬОГОДНІ</div><div class="pick">${['A','B','C','R','F'].map(pchip).join('')}</div>
+ return`<div class="topbar"><div><div class="eyebrow">ТРЕНУВАННЯ</div><h1 style="font-size:26px;margin-top:2px">${PROF.name?'Привіт, '+esc(PROF.name.trim().split(/\s+/)[0]):'Привіт!'}</h1></div><div style="display:flex;gap:10px"><button class="ava calb" data-calopen aria-label="Календар тренувань"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><text x="12" y="18.2" text-anchor="middle" font-family="Oswald,sans-serif" font-size="7.5" fill="currentColor" stroke="none">${new Date().getDate()}</text></svg></button><button class="ava" data-prof aria-label="Мій профіль">${esc(ini)}</button></div></div>${updBan()}${bkBan}<div class="layout"><div><div class="eyebrow" style="margin:4px 2px 10px">ОБЕРИ ПРОГРАМУ НА СЬОГОДНІ</div><div class="pick">${['A','B','C','R','F'].map(pchip).join('')}</div>
 <div class="hero ${v?'hasv':'hnov'}">${v&&nd!=='R'?`<div class="hv"><video class="hvb" src="${VID[v]}" autoplay loop muted playsinline aria-hidden="true"></video><video class="hvf" src="${VID[v]}" autoplay loop muted playsinline></video><div class="ht"><div class="eyebrow">${nd!==recD?'ТВІЙ ВИБІР НА СЬОГОДНІ':tdone?'НАСТУПНА ПРОГРАМА':'РАДИМО СЬОГОДНІ'}</div><h1>${D.n}</h1></div><div class="hb"><div class="meta"><span><b>${Object.keys(D.x).length}</b>вправ</span><span><b>${sets}</b>підходів</span><span>востаннє <b style="font-size:18px">${lastDay(nd)?ago(lastDay(nd)):'—'}</b></span></div>${rchips(dayPr(nd))}${rbar(dayRead(nd),dayWeak(nd))}</div></div>`:`<div class="art"></div>`}<div class="in">${v&&nd!=='R'?'':`<div class="eyebrow">${nd!==recD?'ТВІЙ ВИБІР НА СЬОГОДНІ':tdone?'НАСТУПНА ПРОГРАМА':'РАДИМО СЬОГОДНІ'}</div><h1>${D.n}</h1>`}
 ${free?`<div class="meta"><span>Сам додаєш вправи під час тренування</span></div>`
 :nd==='R'?`<div class="meta"><span>≈<b>${+PROF.plan.km||10}</b>км</span><span>востаннє <b style="font-size:18px">${lastDay('R')?ago(lastDay('R')):'—'}</b></span></div><div class="tag" style="color:#b9cad6;margin-bottom:6px">Дистанція, час і пульс — з годинника</div>${rchips(dayPr('R'))}${rbar(dayRead('R'),dayWeak('R'))}`
@@ -1165,12 +1172,15 @@ function insCard(w,a,noMus){if(!a)return'';const zt=a.zones.reduce((x,y)=>x+y,0)
 // Перевіряє останню версію на GitHub Releases і відкриває посилання на неї в браузері.
 // Android сам перевіряє, що нова версія підписана тим самим ключем; дані тренувань зберігаються.
 var UPD;  // var, а не let: картка малюється ще до того, як виконається цей модуль
-async function updInit(){if(!PLAT.update.can())return;try{const i=await PLAT.update.info();UPD={ok:true,cur:+i.current||0};if(S.view==='set')reSet();
-  if(PROF.upd!=='off'&&Date.now()-(+LS.get('gym2.updAt',0))>20*36e5)updCheck(true)}catch(e){}}
+// Пункт 27 (12.12.2026): перевірка при кожному запуску (не частіше разу на годину) і постійна смужка зверху головного
+// екрана, поки нову версію не встановлено; знайдена версія пам’ятається (gym2.updNew), тож смужка є й без нової перевірки
+async function updInit(){if(!PLAT.update.can())return;try{const i=await PLAT.update.info();UPD={ok:true,cur:+i.current||0};
+  const n=LS.get('gym2.updNew',null);if(n&&+n.latest>UPD.cur&&n.url&&!S.upd)S.upd={st:'new',v:String(n.v||''),url:n.url,size:+n.size||0};else if(n&&!(+n.latest>UPD.cur))LS.set('gym2.updNew',null);
+  reSet();if(PROF.upd!=='off'&&Date.now()-(+LS.get('gym2.updAt',0))>36e5)updCheck(true)}catch(e){}}
 async function updCheck(quiet){if(!quiet){S.upd={st:'chk'};reSet()}
  try{const r=await PLAT.update.check();LS.set('gym2.updAt',Date.now());if(+r.current)UPD.cur=+r.current;
-  const nw=+r.latest>UPD.cur&&r.url;S.upd=nw?{st:'new',v:String(r.version||''),url:r.url,size:+r.size||0}:quiet?S.upd:{st:'same'};
-  if(quiet&&nw)toast('Є нова версія застосунку — Налаштування → Оновлення',5000)}
+  const nw=+r.latest>UPD.cur&&r.url;LS.set('gym2.updNew',nw?{latest:+r.latest,v:String(r.version||''),url:r.url,size:+r.size||0}:null);
+  S.upd=nw?(S.upd&&S.upd.st==='opened'&&S.upd.url===r.url?S.upd:{st:'new',v:String(r.version||''),url:r.url,size:+r.size||0}):quiet?(S.upd&&(S.upd.st==='new'||S.upd.st==='opened')?null:S.upd):{st:'same'}}
  catch(e){if(!quiet)S.upd={st:'err',msg:'Не вдалося перевірити оновлення. Перевір інтернет і спробуй ще раз.',why:String(e&&e.message||e||'').slice(0,160)}}
  reSet()}
 // Нову версію завантажує браузер, встановлює Android (застосунок сам APK не встановлює — інакше Play Захист його блокує)
@@ -1178,6 +1188,9 @@ async function updGo(){const u=S.upd;if(!u||!u.url)return;
  try{await PLAT.update.open(u.url);S.upd=Object.assign({},u,{st:'opened'})}
  catch(e){S.upd=Object.assign({},u,{st:'err',msg:'Не вдалося відкрити посилання. Спробуй ще раз.'})}
  reSet()}
+// смужка зверху головного екрана: лише коли є нова версія (у збірці з GitHub); дотик — завантаження в браузері
+function updBan(){const u=S.upd;if(!(UPD&&UPD.ok)||!u||!u.url||(u.st!=='new'&&u.st!=='opened'))return'';
+ return`<button class="updban" data-updgo><span class="ui">⤓</span><span class="ut">${u.st==='opened'?`<b>Завантажується в браузері</b><small>Відкрий сповіщення «${esc('trenuvannya-'+(u.v||'').split('.').pop()+'.apk')}» і натисни «Оновити»</small>`:`<b>Є нова версія ${esc(u.v)}</b><small>Історія й налаштування збережуться</small>`}</span><span class="ug">${u.st==='opened'?'Ще раз':'Оновити ›'}</span></button>`}
 function updCard(){if(!(UPD&&UPD.ok))return'';const u=S.upd||{},mb=n=>(n/1048576).toFixed(1).replace('.',',')+' МБ',go='<button class="ghost" data-updgo>⤓ Оновити</button>',chk='<button class="ghost" data-updchk>↻ Перевірити оновлення</button>';
  const body=u.st==='chk'?'<div class="tag">Перевіряю…</div>'
   :u.st==='same'?`<div class="warn mok" style="margin:0 0 10px">✓ У тебе остання версія.</div>${chk}`
@@ -1185,7 +1198,7 @@ function updCard(){if(!(UPD&&UPD.ok))return'';const u=S.upd||{},mb=n=>(n/1048576
   :u.st==='opened'?`<div class="warn mok" style="margin:0 0 10px">Файл завантажується в браузері. Коли завершиться — натисни на сповіщення «${esc('trenuvannya-'+(u.v||'').split('.').pop()+'.apk')}» і в ньому «Оновити». Історія й налаштування збережуться.</div>${go}`
   :u.st==='err'?`<div class="warn r0" style="margin:0 0 10px">${esc(u.msg)}${u.why?`<div class="tag" style="margin-top:6px">Причина: ${esc(u.why)}</div>`:''}</div>${u.url?go:chk}`:chk;
  return`<div class="glass pad"><h3>Оновлення застосунку</h3><div class="tag" style="margin:-4px 0 10px">Версія <b>0.1.${UPD.cur}</b>. Нова версія з’являється на GitHub після того, як пройде всі тести.</div>${body}
- <div class="tag" style="margin-top:14px">Перевіряти раз на день при запуску</div><div class="seg" style="margin:8px 0 0"><button data-pset="upd|on" aria-pressed="${(PROF.upd||'on')==='on'}">Увімкнено</button><button data-pset="upd|off" aria-pressed="${PROF.upd==='off'}">Вимкнено</button></div></div>`}
+ <div class="tag" style="margin-top:14px">Перевіряти при запуску застосунку</div><div class="seg" style="margin:8px 0 0"><button data-pset="upd|on" aria-pressed="${(PROF.upd||'on')==='on'}">Увімкнено</button><button data-pset="upd|off" aria-pressed="${PROF.upd==='off'}">Вимкнено</button></div></div>`}
 }
 </script>
 

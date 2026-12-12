@@ -6,14 +6,26 @@ let REC=null;
    (силові за 28 днів) зменшує втому. Втома спадає рівномірно: повна (100%) — за ≈72 год для верху тіла,
    ≈108 год для ніг і попереку. Тож повна програма на м'яз (8–10 підходів, втома ≈65%) — одразу ≈35%,
    через добу ≈65–70%, повністю — через ≈2 доби (верх) / ≈3 доби (ноги): огляди — верх 48 год, низ 48–72 год.
-   Біг — за кілометрами на м'язи ніг. Рахуються й підходи поточної програми — відсоток падає після кожної вправи.
+   Біг (уточнення 12.12.2026): втома ніг = 1 − e^(−(км/9,7)^1,5) — росте швидше за лінію: 3 км ≈16 %, 5 км ≈30 %,
+   10 км ≈65 % (одразу ≈35 %, повністю — через ≈3 доби), 15 км ≈85 %, напівмарафон ≈95 %. Ефективні км більші,
+   якщо біг швидший за твій звичайний темп (медіана попередніх пробіжок, до ±30 %), з додатковою вагою
+   (рюкзак/жилет) і якщо бігаєш мало (менше 10 км на тиждень за 4 тижні), менші — якщо бігаєш багато (25+ км).
+   Рахуються й підходи поточної програми — відсоток падає після кожної вправи.
    Готовність програми — за найвтомленішим основним м'язом (а не середнє: середнє ховало втомлені груди за литками). */
 const LOWER=new Set(['quads','hamstrings','glutes','calves','lowerback']),RUNM=['quads','calves','hamstrings','glutes'],D_SET=.1;
 const recT=m=>(LOWER.has(m)?108:72)*(+PROF.recov||1);
+// біг: ефективні км з урахуванням темпу, додаткової ваги й натренованості (кілометраж за 4 тижні до пробіжки)
+const runKm=r=>+r.km>0?+r.km:+r.sec>0?r.sec/360:6;  // без дистанції (імпорт без км) — за часом, ≈6 хв/км
+function runLoad(w){const r=w.run,km0=+r.km||0,km=runKm(r),t=w.finished,
+  prev=hist.filter(h=>h.run&&h.id!==w.id&&h.finished<t&&t-h.finished<28*864e5),wk=prev.reduce((a,h)=>a+runKm(h.run),0)/4,
+  tf=wk<10?1.15:wk<25?1:wk<40?.9:.8,pc=prev.filter(h=>+h.run.km>0&&+h.run.sec>0).map(h=>h.run.sec/h.run.km).sort((a,b)=>a-b),
+  base=pc.length?pc[pc.length>>1]:0,pace=km0>0&&+r.sec>0?r.sec/km0:0,pf=base&&pace?Math.min(1.3,Math.max(.8,(base/pace)**2)):1,
+  bw=+((PROF.bw||[]).slice(-1)[0]||{}).kg||0,kg=+r.kg||0,wf=kg>0?1+1.5*kg/(bw||80):1;return km*tf*pf*wf}
+const runFat=ekm=>1-Math.exp(-Math.pow(Math.max(0,ekm)/9.7,1.5));
 const trainF=now=>{const n=hist.filter(w=>!w.run&&w.finished<=now&&now-w.finished<28*864e5).length;return n>=8?.85:n>=4?1:1.2};
 function recovery(now){now=now||Date.now();const ev=[],tf=trainF(now),setEv=(t,E,r)=>{const d=D_SET*(.7+.03*Math.min(Math.max(+r||0,0),20))*tf;E.pr.forEach(m=>ev.push([t,m,d]));E.se.forEach(m=>ev.push([t,m,d/2]))};
  hist.filter(w=>w.finished<=now&&now-w.finished<7*864e5).forEach(w=>{
-  if(w.run){const km=+w.run.km||0,d=1-Math.pow(.97,km>0?km:6);RUNM.forEach(m=>ev.push([w.finished,m,d]));return}
+  if(w.run){const d=runFat(runLoad(w));RUNM.forEach(m=>ev.push([w.finished,m,d]));return}
   (w.ex||[]).forEach(x=>{const E=EX[x.id];if(!E)return;(x.sets||[]).forEach(t=>{const a=+t.at,tt=t.at!=null&&t.at!==''&&isFinite(a)&&w.started?Math.min(w.finished,w.started+a*1000):w.finished;setEv(tt,E,t.r)})})});
  const s=S.sess;if(s&&s.ex)s.ex.forEach(x=>{const E=EX[x.id];if(E)x.sets.forEach(t=>{if(t.done&&t.at&&t.at<=now)setEv(t.at,E,t.r)})});
  ev.sort((a,b)=>a[0]-b[0]);const F={},L={};

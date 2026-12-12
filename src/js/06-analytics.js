@@ -18,3 +18,11 @@ function lastDay(d){const w=hist.find(x=>x.day===d);return w?w.finished:0}
 function nextDay(){return['A','B','C'].sort((a,b)=>lastDay(a)-lastDay(b))[0]}
 function exVol(x){return(x.sets||[]).reduce((a,s)=>a+(s.bad?0:s.w*s.r),0)}
 const dayVid=d=>Object.keys(DAYS[d].x).find(e=>VID[e]);
+// біг (пункт 23): попередня пробіжка й різниця з нею — загальний час і темп (зелене — швидше).
+// Оголошення функцій, а не const: Історія малюється ще до того, як виконаються пізніші модулі
+function prevRun(w){return hist.filter(x=>x.id!==w.id&&x.run&&x.finished<w.finished).sort((a,b)=>b.finished-a.finished)[0]||null}
+function dCol(d){return d<0?'var(--neo2)':'var(--mute)'}
+function runCmp(w){const p=prevRun(w);if(!p)return null;const r=w.run,q=p.run,o={p};
+ if(+q.sec>0&&+r.sec>0)o.t=`минулого разу ${fmtT(q.sec)}${+q.km>0?` (${q.km} км)`:''} · <b style="color:${dCol(r.sec-q.sec)}">${sgnT(r.sec-q.sec)}</b>`;
+ if(+q.km>0&&+r.km>0&&+q.sec>0&&+r.sec>0){const d=Math.round(r.sec/r.km)-Math.round(q.sec/q.km);o.pc=`минулого разу ${pace(q.km,q.sec)} · <b style="color:${dCol(d)}">${sgnT(d)}</b>`}
+ return o}

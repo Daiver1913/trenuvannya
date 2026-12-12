@@ -39,6 +39,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.start){if(!s||s.day!==d.start){if(s&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершена програма. Натисни ще раз, щоб почати нову');return}S.sess=newSess(d.start);saveSess()}S.open='sess';renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.cont){const w=hist.find(x=>x.id===d.cont);if(!w)return;if(s&&s.cont!==w.id&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершена програма. Натисни ще раз, щоб замість неї продовжити цю');return}
   if(!s||s.cont!==w.id){S.sess=contSess(w);saveSess()}S.open='sess';renderSession();$('#sheet').scrollTo(0,0)}
+ else if(d.feel){const[k,v]=d.feel.split('|');feelSet(k,+v);LS.set('gym2.pick',{d:dk(Date.now()),k});render()}  // лишаємось на оціненій програмі; порада (★) може перейти на іншу
  else if(d.pick){LS.set('gym2.pick',{d:dk(Date.now()),k:d.pick});render()}
  else if(d.resume!==undefined){S.open='sess';renderSession()}
  else if(d.backsess!==undefined){if(S.lastSess&&!S.sess){S.sess=S.lastSess;S.lastSess=null;saveSess();S.open='sess';renderSession();$('#sheet').scrollTo(0,0)}else closeSheet()}

@@ -1,19 +1,22 @@
 /* ---------- recovery ---------- */
 const ALLM=['chest','shoulders','triceps','biceps','forearms','abs','lats','traps','lowerback','glutes','quads','hamstrings','calves'];
 let REC=null;
-/* Відновлення м'язів (орієнтовно, не медична оцінка). Кожен зроблений підхід втомлює м'язи вправи поступово:
-   основні — на D_SET (≈10%), допоміжні — наполовину; більше повторів — трохи більше втоми; натренованість
-   (силові за 28 днів) зменшує втому. Втома спадає рівномірно: повна (100%) — за ≈72 год для верху тіла,
-   ≈108 год для ніг і попереку. Тож повна програма на м'яз (8–10 підходів, втома ≈65%) — одразу ≈35%,
-   через добу ≈65–70%, повністю — через ≈2 доби (верх) / ≈3 доби (ноги): огляди — верх 48 год, низ 48–72 год.
-   Біг (уточнення 12.12.2026): втома ніг = 1 − e^(−(км/9,7)^1,5) — росте швидше за лінію: 3 км ≈16 %, 5 км ≈30 %,
-   10 км ≈65 % (одразу ≈35 %, повністю — через ≈3 доби), 15 км ≈85 %, напівмарафон ≈95 %. Ефективні км більші,
-   якщо біг швидший за твій звичайний темп (медіана попередніх пробіжок, до ±30 %), з додатковою вагою
+/* Відновлення м'язів — наш алгоритм (орієнтовно, не медична оцінка; крок 1 — 12.12.2026).
+   Кожен зроблений підхід втомлює м'язи вправи: основні — на D_SET (≈10%), допоміжні — наполовину; більше повторів —
+   трохи більше втоми; натренованість (силові за 28 днів) зменшує втому. Біг — за ефективними кілометрами (див. runLoad).
+   Втома з двох частин (крок 1): ШВИДКА — ≈четверть втоми (закислення, виснаження), минає за 1–3 год (половина — за
+   FAST_HL год); ПОВІЛЬНА — решта (мікропошкодження), спадає рівномірно: уся — за recT год (≈88 год верх, ≈132 год ноги
+   й поперек; повна програма на м'яз — повністю за ≈2 доби верх / ≈3 доби ноги). Частини розділені так, що одразу після
+   тренування відсоток той самий, а за перші години він помітно росте — як і самопочуття.
+   Повна програма на верх: одразу ≈35 %, через 2 год ≈44 %, через 6 год ≈52 %, через добу ≈73 %, через 2 доби — 100 %.
+   Біг (12.12.2026): втома ніг = 1 − e^(−(км/9,7)^1,5): 3 км ≈16 %, 5 км ≈30 %, 10 км ≈65 %, напівмарафон ≈95 %; ефективні
+   км більші, якщо біг швидший за твій звичний темп (медіана попередніх пробіжок, до ±30 %), з додатковою вагою
    (рюкзак/жилет) і якщо бігаєш мало (менше 10 км на тиждень за 4 тижні), менші — якщо бігаєш багато (25+ км).
    Рахуються й підходи поточної програми — відсоток падає після кожної вправи.
-   Готовність програми — за найвтомленішим основним м'язом (а не середнє: середнє ховало втомлені груди за литками). */
+   Готовність програми — за найвтомленішим основним м'язом. Пороги для всього застосунку: 85 % і вище — можна важко,
+   65–84 % — помірно, нижче 65 % — краще інші м'язи. */
 const LOWER=new Set(['quads','hamstrings','glutes','calves','lowerback']),RUNM=['quads','calves','hamstrings','glutes'],D_SET=.1;
-const recT=m=>(LOWER.has(m)?108:72)*(+PROF.recov||1);
+const recT=m=>(LOWER.has(m)?132:88)*(+PROF.recov||1),FAST=.25,FAST_HL=1.5;  // частка швидкої втоми (у лог-шкалі) і її період напіврозпаду, год
 // біг: ефективні км з урахуванням темпу, додаткової ваги й натренованості (кілометраж за 4 тижні до пробіжки)
 const runKm=r=>+r.km>0?+r.km:+r.sec>0?r.sec/360:6;  // без дистанції (імпорт без км) — за часом, ≈6 хв/км
 function runLoad(w){const r=w.run,km0=+r.km||0,km=runKm(r),t=w.finished,
@@ -28,19 +31,24 @@ function recovery(now){now=now||Date.now();const ev=[],tf=trainF(now),setEv=(t,E
   if(w.run){const d=runFat(runLoad(w));RUNM.forEach(m=>ev.push([w.finished,m,d]));return}
   (w.ex||[]).forEach(x=>{const E=EX[x.id];if(!E)return;(x.sets||[]).forEach(t=>{const a=+t.at,tt=t.at!=null&&t.at!==''&&isFinite(a)&&w.started?Math.min(w.finished,w.started+a*1000):w.finished;setEv(tt,E,t.r)})})});
  const s=S.sess;if(s&&s.ex)s.ex.forEach(x=>{const E=EX[x.id];if(E)x.sets.forEach(t=>{if(t.done&&t.at&&t.at<=now)setEv(t.at,E,t.r)})});
- ev.sort((a,b)=>a[0]-b[0]);const F={},L={};
- ev.forEach(([t,m,d])=>{if(!(m in F)){F[m]=0;L[m]=t}F[m]=Math.max(0,F[m]-(t-L[m])/36e5/recT(m));L[m]=t;F[m]=1-(1-F[m])*(1-d)});
- const r={};ALLM.forEach(m=>{const f=m in F?Math.max(0,F[m]-(now-L[m])/36e5/recT(m)):0;r[m]={p:Math.max(0,Math.min(100,Math.round((1-f)*100))),left:f>0?Math.max(1,Math.ceil(f*recT(m))):0}});
+ ev.sort((a,b)=>a[0]-b[0]);const Fs={},Ff={},L={};
+ // стан м'яза на момент t: повільна частина спадає рівномірно, швидка — експоненційно
+ const at=(m,t)=>{const h=(t-L[m])/36e5;return[Math.max(0,Fs[m]-h/recT(m)),Ff[m]*Math.pow(.5,h/FAST_HL)]};
+ ev.forEach(([t,m,d])=>{if(!(m in Fs)){Fs[m]=0;Ff[m]=0;L[m]=t}[Fs[m],Ff[m]]=at(m,t);L[m]=t;const k=1-Math.min(Math.max(d,0),.999);
+  Fs[m]=1-(1-Fs[m])*Math.pow(k,1-FAST);Ff[m]=1-(1-Ff[m])*Math.pow(k,FAST)});
+ const r={};ALLM.forEach(m=>{const[s,f]=m in Fs?at(m,now):[0,0],tot=1-(1-s)*(1-f);
+  r[m]={p:Math.max(0,Math.min(100,Math.round((1-tot)*100))),left:tot>.005?Math.max(1,Math.ceil(Math.max(s*recT(m),f>.005?FAST_HL*Math.log2(f/.005):0))):0}});
  return r}
 const rec=()=>{if(!REC||Date.now()-REC.t>6e4)REC={t:Date.now(),r:recovery()};return REC.r};
-const rcls=p=>p<45?'r0':p<80?'r1':'r2',rcol=p=>p<45?'var(--hot)':p<80?'var(--amb)':'var(--neo2)';
+const RD_HEAVY=85,RD_MOD=65;  // пороги: 85+ — можна важко, 65–84 — помірно, нижче 65 — краще інші м'язи
+const rcls=p=>p<RD_MOD?'r0':p<RD_HEAVY?'r1':'r2',rcol=p=>p<RD_MOD?'var(--hot)':p<RD_HEAVY?'var(--amb)':'var(--neo2)';
 const dayPr=d=>d==='R'?['quads','calves','hamstrings','glutes']:[...new Set(Object.keys(DAYS[d].x).flatMap(e=>EX[e].pr))];
 // найвтомленіший основний м'яз програми: його відсоток — готовність програми
 const dayWeak=d=>{const R=rec();return dayPr(d).reduce((a,m)=>R[m].p<R[a].p?m:a)};
 const dayRead=d=>rec()[dayWeak(d)].p;
 const rchips=ms=>{const R=rec();return`<div class="mchips">${ms.slice().sort((a,b)=>R[a].p-R[b].p).map(m=>`<span class="mc ${rcls(R[m].p)}">${MN[m]} ${R[m].p}%</span>`).join('')}</div>`};
 const rbar=(p,m)=>`<div class="rd"><span>готовність м'язів${m&&p<100?` · <b>${MN[m]}</b>`:''}</span><div class="t"><i style="width:${p}%;background:${rcol(p)};box-shadow:0 0 8px ${rcol(p)}"></i></div><b style="color:${rcol(p)};font-family:Oswald,sans-serif;font-size:16px">${p}%</b></div>`;
-function exWarn(e){const R=rec(),pr=EX[e].pr.filter(m=>R[m]),low=pr.filter(m=>R[m].p<80);if(!low.length)return'';const worst=Math.min(...low.map(m=>R[m].p)),c=rcls(worst);
- return`<div class="warn ${c}">${c==='r0'?'⚠':'◔'} ${low.map(m=>`${MN[m]} — ${R[m].p}%`).join(', ')}. ${c==='r0'?'М’язи ще втомлені: зменш вагу або кількість підходів.':'М’язи ще відновлюються: слухай відчуття.'} Повне відновлення приблизно через ${Math.max(...low.map(m=>R[m].left))} год.</div>`}
+function exWarn(e){const R=rec(),pr=EX[e].pr.filter(m=>R[m]),low=pr.filter(m=>R[m].p<RD_HEAVY);if(!low.length)return'';const worst=Math.min(...low.map(m=>R[m].p)),c=rcls(worst);
+ return`<div class="warn ${c}">${c==='r0'?'⚠':'◔'} ${low.map(m=>`${MN[m]} — ${R[m].p}%`).join(', ')}. ${c==='r0'?'М’язи ще втомлені (нижче 65 %): краще інші м’язи, або зменш вагу й кількість підходів.':'Помірно (65–84 %): можна, але без рекордів — слухай відчуття.'} Повне відновлення приблизно через ${Math.max(...low.map(m=>R[m].left))} год.</div>`}
 function ringSvg(v,max,col,mid=''){const C=2*Math.PI*26,f=Math.min(1,v/max);return`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 4px ${col})"/>${max>0&&v>max?`<circle cx="32" cy="32" r="26" fill="none" stroke="#ffd166" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,(v-max)/max))}" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 5px #ffd166)"/>`:''}${mid}</svg>`}
 

@@ -65,6 +65,7 @@ test('п.2 і п.6: вправу завершено — картка заміс�
 
 test('п.10: відпочинок свій для кожної вправи, запам’ятовується (і кнопкою, і ±15 під час відпочинку)', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url);
+  await page.locator('[data-pick="A"]').click();   // «Груди, руки» (порада тепер залежить від готовності м’язів)
   await page.locator('.hero [data-start]').click();
   const rl = page.locator('#sheet [data-restlen]');
   assert.equal(await rl.innerText(), 'Відпочинок 90 с');

@@ -50,3 +50,51 @@ test('крок 1: одні пороги — 85+ зелений, 65–84 жовт
   assert.deepEqual(cls, ['r2', 'r2', 'r1', 'r1', 'r0', 'r0']);
   await ctx.close();
 });
+
+// Крок 2: порада програми — за чергою, але лише готова; готовність програми — за її головними м’язами
+const P = (id, day, agoH, x) => ({ id, title: day, day, started: T - agoH * H - 2700e3, finished: T - agoH * H, dur: 2700, volume: 0, ex: Object.entries(x).map(([e, n]) => ({ id: e, sets: sets(n) })) });
+const dbl = x => Object.fromEntries(Object.entries(x).map(([e, n]) => [e, n * 2]));
+const dayX = async () => { const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [] }); const D = await page.evaluate(() => Object.fromEntries(Object.keys(window.__T.DAYS).map(k => [k, window.__T.DAYS[k].x]))); await ctx.close(); return D; };
+
+test('крок 2: усе готове — радить за чергою (що давно не робив), без пояснень', async () => {
+  const D = await dayX();
+  const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [P('b', 'B', 20 * 24, D.B), P('a', 'A', 6 * 24, D.A), P('c', 'C', 4 * 24, D.C)] });
+  const r = await page.evaluate(() => window.__T.recDay());
+  assert.deepEqual([r.k, r.why], ['B', 'order']);
+  assert.equal(await page.locator('.recwhy').count(), 0);
+  assert.match(await page.locator('.pick [data-pick="B"]').innerText(), /радимо/i);
+  await ctx.close();
+});
+
+test('крок 2: перша за чергою не готова — радить наступну готову й пояснює чому', async () => {
+  const D = await dayX();
+  // «Спина, плечі, ноги» найдавніше, але 2 год тому — 10 підходів тяги (найширші втомлені)
+  const hist = [P('b', 'B', 20 * 24, D.B), P('a', 'A', 6 * 24, D.A), P('c', 'C', 4 * 24, D.C), P('f', 'F', 2, { row: 10 })];
+  hist[3].title = 'Вільна програма';
+  const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: hist });
+  const r = await page.evaluate(() => window.__T.recDay());
+  assert.equal(r.why, 'skip'); assert.notEqual(r.k, 'B'); assert.ok(r.p[r.k] >= 85, `радить готову: ${r.k} ${r.p[r.k]}%`);
+  const note = await page.locator('#app .recwhy').innerText();
+  assert.match(note, /За чергою — «Спина, плечі, ноги», але м’язи ще не готові: найширші — \d+ %\. Тому радимо «[^»]+» — \d+ %/, note);
+  assert.match(await page.locator(`.pick [data-pick="${r.k}"]`).innerText(), /радимо/i);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('крок 2: усі програми нижче 65 % — найготовіша й порада відпочити або зробити легше', async () => {
+  const D = await dayX();
+  const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [P('a', 'A', 13, dbl(D.A)), P('b', 'B', 14, dbl(D.B)), P('c', 'C', 15, dbl(D.C))] });  // учора ввечері — подвійний обсяг усіх програм
+  const r = await page.evaluate(() => window.__T.recDay());
+  assert.equal(r.why, 'rest');
+  assert.match(await page.locator('#app .recwhy').innerText(), /Усі програми ще відновлюються[\s\S]*Найготовіша — «[^»]+», \d+ %/);
+  await ctx.close();
+});
+
+test('крок 2: після 10 км «Груди, руки» не стає червоною через сідниці; біг — основні квадрицепс і литки', async () => {
+  const D = await dayX();
+  const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [P('a', 'A', 5 * 24, D.A), RUN('r', 1, 10, 3700)] });
+  const v = await page.evaluate(() => { const R = window.__T.recovery(); return { A: window.__T.dayRead('A'), q: R.quads.p, g: R.glutes.p, c: R.calves.p }; });
+  assert.equal(v.A, 100, `«Груди, руки» (груди, трицепс): ${v.A}%`);
+  assert.ok(v.g > v.q, `сідниці від бігу втомлені менше за квадрицепс: ${v.g} > ${v.q}`);
+  await ctx.close();
+});

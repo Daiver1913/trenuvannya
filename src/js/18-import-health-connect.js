@@ -9,8 +9,10 @@ async function hcLoad(file){S.hc={st:'load',msg:'Читаю файл…'};reSet(
  try{const{ses,apps}=await hcReadFile(file,step);hcPreview(ses,apps)}
  catch(e){const m=(e&&e.message)||'';S.hc={st:'err',msg:/[а-яіїєґ]/i.test(m)?m:'Не вдалося прочитати файл. Обери архів експорту Health Connect (.zip або .db).'}}reSet()}
 // Файл експорту Health Connect (zip або .db) → тренування {s,e,t,title,app,km?,hr?} і назви програм
-async function hcReadFile(file,step){let bytes=new Uint8Array(await file.arrayBuffer());
-  if(bytes[0]===0x50&&bytes[1]===0x4b){await step('Розпаковую архів…');await need(LIB.zip);let z=await JSZip.loadAsync(bytes);bytes=null;const f=Object.values(z.files).filter(f=>!f.dir&&/\.db$/i.test(f.name)).sort((a,b)=>(b._data&&b._data.uncompressedSize||0)-(a._data&&a._data.uncompressedSize||0))[0];if(!f)throw Error('У архіві немає бази Health Connect (файлу .db).');bytes=await f.async('uint8array');z=null}
+// межі розміру: увесь файл і розпакована база читаються в пам'ять WebView — завеликий експорт міг би покласти застосунок
+const HC_MAX=200*1048576,HC_DBMAX=400*1048576,HC_BIG='Файл експорту завеликий для телефона (понад 200 МБ архіву або 400 МБ бази). Зроби в Health Connect новий експорт за коротший період.';
+async function hcReadFile(file,step){if(+file.size>HC_MAX)throw Error(HC_BIG);let bytes=new Uint8Array(await file.arrayBuffer());
+  if(bytes[0]===0x50&&bytes[1]===0x4b){await step('Розпаковую архів…');await need(LIB.zip);let z=await JSZip.loadAsync(bytes);bytes=null;const f=Object.values(z.files).filter(f=>!f.dir&&/\.db$/i.test(f.name)).sort((a,b)=>(b._data&&b._data.uncompressedSize||0)-(a._data&&a._data.uncompressedSize||0))[0];if(!f)throw Error('У архіві немає бази Health Connect (файлу .db).');if((f._data&&f._data.uncompressedSize||0)>HC_DBMAX)throw Error(HC_BIG);bytes=await f.async('uint8array');z=null}
   await step('Читаю базу…');await need(LIB.sql);const SQL=await initSqlJs({locateFile:f=>LIB.wasm+f});const db=new SQL.Database(bytes);bytes=null;
   try{const q=(sql,p)=>{const r=[],st=db.prepare(sql);if(p)st.bind(p);while(st.step())r.push(st.getAsObject());st.free();return r};
    const T=new Set(q("select name from sqlite_master where type='table'").map(r=>r.name)),cols=t=>new Set(q('pragma table_info('+t+')').map(r=>r.name));
@@ -62,4 +64,4 @@ function cleanCard(){const P=cleanPlan();if(!P.length)return'';const go=P.filter
  <details style="margin-top:8px"><summary class="tag" style="cursor:pointer">▸ Показати список. Натисни рядок, якщо хочеш його залишити</summary><div style="margin-top:6px">${P.map(x=>`<button class="ghost" data-clk="${esc(x.w.id)}" style="display:block;width:100%;text-align:left;margin-top:6px;${x.keep?'opacity:.55':''}">${x.keep?'✓ залишиться':'✕ буде прибрано'} · ${fmtD(x.w.finished)} — ${esc(x.w.title||'')}${x.w.run&&x.w.run.km?' '+x.w.run.km+' км':''} <small class="tag">(${x.why})</small></button>`).join('')}</div></details>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="ghost" data-clgo ${go.length?'':'disabled'} style="border-color:var(--amb);color:var(--amb)">Прибрати ${go.length}</button></div></div>`}
 async function delMany(ids){const set=new Set(ids);if(store==='db'&&col){for(const id of ids){try{await col.doc(id).delete()}catch(e){}}return}
- const a=LS.get('gym2.hist',[]).filter(x=>!set.has(x.id));LS.set('gym2.hist',a);setHist(a)}
+ const h0=histLS();if(h0===null){toast(HBAD,8000);return}const a=h0.filter(x=>!set.has(x.id));if(!LS.set('gym2.hist',a)){toast(FULL,7000);return}setHist(a)}

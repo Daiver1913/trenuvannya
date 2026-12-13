@@ -39,7 +39,19 @@ function recovery(now){now=now||Date.now();const ev=[],tf=trainF(now),setEv=(t,E
  const r={};ALLM.forEach(m=>{const[s,f]=m in Fs?at(m,now):[0,0],tot=1-(1-s)*(1-f);
   r[m]={p:Math.max(0,Math.min(100,Math.round((1-tot)*100))),left:tot>.005?Math.max(1,Math.ceil(Math.max(s*recT(m),f>.005?FAST_HL*Math.log2(f/.005):0))):0}});
  return r}
-const rec=()=>{if(!REC||Date.now()-REC.t>6e4)REC={t:Date.now(),r:recovery()};return REC.r};
+/* Крок 3 (12.12.2026): «Як м'язи?» — твоя оцінка 0–10 перед програмою (шкала відновлення PRS: 0 — втомлені, болять,
+   10 — повністю свіжі) для головних м'язів програми. Діє сьогодні, доки не почнеш чи не збережеш тренування.
+   Відсоток м'яза = половина оцінки застосунку + половина твоєї (оцінка × 10). Відповіді зберігаються лише на телефоні
+   (gym2.feelLog) — для самоналаштування (крок 4). */
+function feelGet(){const f=LS.get('gym2.feel',null);if(!f||f.d!==dk(Date.now())||!f.m)return null;
+ if(hist.some(w=>w.finished>f.t)||(S.sess&&S.sess.started>f.t))return null;return f}
+function feelSet(k,v){const now=Date.now(),M=dayMain(k),R0=recovery(now),f=feelGet()||{d:dk(now),m:{},ks:{}};
+ M.forEach(m=>f.m[m]=v);f.ks[k]=v;f.t=now;LS.set('gym2.feel',f);
+ const L=LS.get('gym2.feelLog',[])||[];L.push({t:now,k,v,m:Object.fromEntries(M.map(m=>[m,R0[m].p]))});LS.set('gym2.feelLog',L.slice(-300));REC=null}
+const rec=()=>{const f=feelGet(),fk=f?f.t:0;if(!REC||Date.now()-REC.t>6e4||REC.fk!==fk){const r=recovery();
+  if(f)Object.entries(f.m).forEach(([m,v])=>{if(r[m])r[m]=Object.assign({},r[m],{model:r[m].p,p:Math.round((r[m].p+v*10)/2),felt:v})});REC={t:Date.now(),r,fk}}return REC.r};  // fk: оцінка змінилась чи перестала діяти — перерахувати одразу
+function feelRow(k){if(!DAYS[k])return'';const M=dayMain(k),f=feelGet(),v=f&&f.ks&&f.ks[k]!=null?f.ks[k]:null;
+ return`<div class="feel"><div class="tag">Як почуваються м’язи — <b>${M.map(m=>esc(MN[m])).join(', ')}</b>?${v!=null?` <span class="fv">Твоя оцінка ${v}/10 — враховано</span>`:' <span class="fo">(необов’язково)</span>'}</div><div class="fsc">${[...Array(11).keys()].map(i=>`<button data-feel="${k}|${i}" aria-pressed="${v===i}" aria-label="${i} з 10">${i}</button>`).join('')}</div><div class="fends"><span>втомлені, болять</span><span>повністю свіжі</span></div></div>`}
 const RD_HEAVY=85,RD_MOD=65;  // пороги: 85+ — можна важко, 65–84 — помірно, нижче 65 — краще інші м'язи
 const rcls=p=>p<RD_MOD?'r0':p<RD_HEAVY?'r1':'r2',rcol=p=>p<RD_MOD?'var(--hot)':p<RD_HEAVY?'var(--amb)':'var(--neo2)';
 const dayPr=d=>d==='R'?['quads','calves','hamstrings','glutes']:[...new Set(Object.keys(DAYS[d].x).flatMap(e=>EX[e].pr))];
@@ -62,7 +74,7 @@ function recNote(r){if(!r||r.why==='order')return'';const f=r.first,m=dayWeak(f)
  return r.why==='skip'?`<div class="tag recwhy">За чергою — «${esc(DAYS[f].n)}», але м’язи ще не готові: ${esc(MN[m])} — ${r.p[f]} %. Тому радимо «${esc(DAYS[r.k].n)}» — ${r.p[r.k]} %.</div>`
   :`<div class="tag recwhy r0">Усі програми ще відновлюються (нижче 65 %). Краще відпочити або зробити легше: менше підходів чи легша гиря. Найготовіша — «${esc(DAYS[r.k].n)}», ${r.p[r.k]} %.</div>`}
 const rchips=ms=>{const R=rec();return`<div class="mchips">${ms.slice().sort((a,b)=>R[a].p-R[b].p).map(m=>`<span class="mc ${rcls(R[m].p)}">${MN[m]} ${R[m].p}%</span>`).join('')}</div>`};
-const rbar=(p,m)=>`<div class="rd"><span>готовність м'язів${m&&p<100?` · <b>${MN[m]}</b>`:''}</span><div class="t"><i style="width:${p}%;background:${rcol(p)};box-shadow:0 0 8px ${rcol(p)}"></i></div><b style="color:${rcol(p)};font-family:Oswald,sans-serif;font-size:16px">${p}%</b></div>`;
+const rbar=(p,m)=>`<div class="rd"><span>готовність м'язів${m&&p<100?` · <b>${MN[m]}</b>`:''}${m&&rec()[m]&&rec()[m].felt!=null?' · з твоєю оцінкою':''}</span><div class="t"><i style="width:${p}%;background:${rcol(p)};box-shadow:0 0 8px ${rcol(p)}"></i></div><b style="color:${rcol(p)};font-family:Oswald,sans-serif;font-size:16px">${p}%</b></div>`;
 function exWarn(e){const R=rec(),pr=EX[e].pr.filter(m=>R[m]),low=pr.filter(m=>R[m].p<RD_HEAVY);if(!low.length)return'';const worst=Math.min(...low.map(m=>R[m].p)),c=rcls(worst);
  return`<div class="warn ${c}">${c==='r0'?'⚠':'◔'} ${low.map(m=>`${MN[m]} — ${R[m].p}%`).join(', ')}. ${c==='r0'?'М’язи ще втомлені (нижче 65 %): краще інші м’язи, або зменш вагу й кількість підходів.':'Помірно (65–84 %): можна, але без рекордів — слухай відчуття.'} Повне відновлення приблизно через ${Math.max(...low.map(m=>R[m].left))} год.</div>`}
 function ringSvg(v,max,col,mid=''){const C=2*Math.PI*26,f=Math.min(1,v/max);return`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 4px ${col})"/>${max>0&&v>max?`<circle cx="32" cy="32" r="26" fill="none" stroke="#ffd166" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,(v-max)/max))}" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 5px #ffd166)"/>`:''}${mid}</svg>`}

@@ -102,6 +102,21 @@ jobs:
         run: npm ci
       - name: Збирання застосунку (www)
         run: python3 tools/build.py
+      # versionCode = номер запуску. Якщо лічильник колись скинеться (новий workflow чи репозиторій), Android і Google Play
+      # не приймуть «молодшу» версію поверх старої — тоді краще зупинитись тут, ніж випустити пакет, що не встановиться
+      - name: Номер версії не менший за вже випущений
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          N: ${{ github.run_number }}
+        run: |
+          last=$(gh api "repos/$REPO/releases?per_page=100" --jq '.[].tag_name' | grep -oE '^v0\.1\.[0-9]+$' | sed 's/^v0\.1\.//' | sort -n | tail -1)
+          last=${last:-0}
+          echo "останній випуск 0.1.$last, ця збірка 0.1.$N"
+          if [ "$N" -lt "$last" ]; then
+            echo "::error::номер версії $N менший за вже випущений $last — оновлення не встановиться. Додай до VERSION_CODE сталу основу."
+            exit 1
+          fi
       - name: Android-проєкт
         env:
           VERSION_CODE: ${{ github.run_number }}

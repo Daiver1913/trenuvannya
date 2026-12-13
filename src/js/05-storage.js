@@ -1,7 +1,11 @@
 /* ---------- storage ---------- */
 let hist=[],store='local',col=null,loadNote='',pdoc=null;
 function setHist(a){hist=a.slice().sort((x,y)=>y.finished-x.finished);REC=null;render()}
-function useLocal(){store='local';const h=LS.get('gym2.hist',[]);if(!h.length&&BUILD!=='claude')loadNote='Історії ще немає. Щоб перенести її: меню ☰ зверху зліва → «Налаштування» → Резервна копія → «Відновити з файлу».';setHist(h)}
+// історія з пам'яті телефону: [] — ще немає; null — запис є, але не читається (пошкоджений). Тоді НІЧОГО не перезаписуємо,
+// інакше одне нове тренування стерло б усю історію
+function histLS(){let v;try{v=localStorage.getItem('gym2.hist')}catch(e){return null}if(v==null)return[];try{const a=JSON.parse(v);return Array.isArray(a)?a:null}catch(e){return null}}
+const HBAD='Історію на телефоні не вдалося прочитати — щоб її не стерти, зараз нічого не записується. Закрий і відкрий застосунок; якщо не допоможе — «Відновити з файлу» в Налаштуваннях.';
+function useLocal(){store='local';const h0=histLS();if(h0===null){loadNote=HBAD;setHist([]);return}const h=h0;if(!h.length&&BUILD!=='claude')loadNote='Історії ще немає. Щоб перенести її: меню ☰ зверху зліва → «Налаштування» → Резервна копія → «Відновити з файлу».';setHist(h)}
 const storeNote=()=>store==='db'?'Історія зберігається у твоєму акаунті Claude.':BUILD==='claude'?'Історія зберігається лише в цьому браузері.':'Історія зберігається на цьому телефоні. Раз на місяць роби резервну копію в Налаштуваннях.';
 async function initStore(){try{const use=window.claude&&window.claude.use;if(!use)return useLocal();
  use('downloads').then(x=>{if(x)PLAT.files.useClaude(x)}).catch(()=>{});
@@ -11,9 +15,9 @@ async function initStore(){try{const use=window.claude&&window.claude.use;if(!us
  col.onSnapshot(s=>{clearTimeout(tm);loadNote='';setHist(s.docs.map(d=>({id:d.id,...d.data()})))},err=>{clearTimeout(tm);loadNote='Не вдалося завантажити історію.';render()})}catch(e){useLocal()}}
 const FULL='Пам’ять застосунку заповнена — НЕ збережено. Зроби резервну копію в Налаштуваннях і звільни місце на телефоні.';
 async function saveW(w){if(store==='db'&&col){try{await col.doc(w.id).set(w);return true}catch(e){toast('Не вдалося зберегти: '+(e&&e.code||'помилка'));return false}}
- const a=LS.get('gym2.hist',[]).filter(x=>x.id!==w.id);a.push(w);if(!LS.set('gym2.hist',a)){toast(FULL,7000);return false}setHist(a);return true}
+ const h0=histLS();if(h0===null){toast(HBAD,8000);return false}const a=h0.filter(x=>x.id!==w.id);a.push(w);if(!LS.set('gym2.hist',a)){toast(FULL,7000);return false}setHist(a);return true}
 let pT=null;
 function saveProf(now){LS.set('gym2.prof',PROF);REC=null;clearTimeout(pT);const go=async()=>{if(pdoc){try{await pdoc.set(JSON.parse(JSON.stringify(PROF)))}catch(e){toast('Профіль не збережено: '+(e&&e.code||'помилка'))}}};if(now)go();else pT=setTimeout(go,700)}
 async function delW(id){if(store==='db'&&col){try{await col.doc(id).delete()}catch(e){toast('Не вдалося видалити')}return}
- const a=LS.get('gym2.hist',[]).filter(x=>x.id!==id);LS.set('gym2.hist',a);setHist(a)}
+ const h0=histLS();if(h0===null){toast(HBAD,8000);return}const a=h0.filter(x=>x.id!==id);if(!LS.set('gym2.hist',a)){toast(FULL,7000);return}setHist(a)}
 

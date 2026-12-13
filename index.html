@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vQf3z3yOiMGaT/xt+EJOrsAaagFH1ZpNJkIZWhME0bw=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gE4YHxVA5Z5VdiAHTDLfINV3NUH+q+mwiYe2gaRvXn0=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -682,7 +682,11 @@ function toast(m,ms){const t=$('#toast');t.textContent=m;t.hidden=false;clearTim
 /* ---------- storage ---------- */
 let hist=[],store='local',col=null,loadNote='',pdoc=null;
 function setHist(a){hist=a.slice().sort((x,y)=>y.finished-x.finished);REC=null;render()}
-function useLocal(){store='local';const h=LS.get('gym2.hist',[]);if(!h.length&&BUILD!=='claude')loadNote='Історії ще немає. Щоб перенести її: меню ☰ зверху зліва → «Налаштування» → Резервна копія → «Відновити з файлу».';setHist(h)}
+// історія з пам'яті телефону: [] — ще немає; null — запис є, але не читається (пошкоджений). Тоді НІЧОГО не перезаписуємо,
+// інакше одне нове тренування стерло б усю історію
+function histLS(){let v;try{v=localStorage.getItem('gym2.hist')}catch(e){return null}if(v==null)return[];try{const a=JSON.parse(v);return Array.isArray(a)?a:null}catch(e){return null}}
+const HBAD='Історію на телефоні не вдалося прочитати — щоб її не стерти, зараз нічого не записується. Закрий і відкрий застосунок; якщо не допоможе — «Відновити з файлу» в Налаштуваннях.';
+function useLocal(){store='local';const h0=histLS();if(h0===null){loadNote=HBAD;setHist([]);return}const h=h0;if(!h.length&&BUILD!=='claude')loadNote='Історії ще немає. Щоб перенести її: меню ☰ зверху зліва → «Налаштування» → Резервна копія → «Відновити з файлу».';setHist(h)}
 const storeNote=()=>store==='db'?'Історія зберігається у твоєму акаунті Claude.':BUILD==='claude'?'Історія зберігається лише в цьому браузері.':'Історія зберігається на цьому телефоні. Раз на місяць роби резервну копію в Налаштуваннях.';
 async function initStore(){try{const use=window.claude&&window.claude.use;if(!use)return useLocal();
  use('downloads').then(x=>{if(x)PLAT.files.useClaude(x)}).catch(()=>{});
@@ -692,11 +696,11 @@ async function initStore(){try{const use=window.claude&&window.claude.use;if(!us
  col.onSnapshot(s=>{clearTimeout(tm);loadNote='';setHist(s.docs.map(d=>({id:d.id,...d.data()})))},err=>{clearTimeout(tm);loadNote='Не вдалося завантажити історію.';render()})}catch(e){useLocal()}}
 const FULL='Пам’ять застосунку заповнена — НЕ збережено. Зроби резервну копію в Налаштуваннях і звільни місце на телефоні.';
 async function saveW(w){if(store==='db'&&col){try{await col.doc(w.id).set(w);return true}catch(e){toast('Не вдалося зберегти: '+(e&&e.code||'помилка'));return false}}
- const a=LS.get('gym2.hist',[]).filter(x=>x.id!==w.id);a.push(w);if(!LS.set('gym2.hist',a)){toast(FULL,7000);return false}setHist(a);return true}
+ const h0=histLS();if(h0===null){toast(HBAD,8000);return false}const a=h0.filter(x=>x.id!==w.id);a.push(w);if(!LS.set('gym2.hist',a)){toast(FULL,7000);return false}setHist(a);return true}
 let pT=null;
 function saveProf(now){LS.set('gym2.prof',PROF);REC=null;clearTimeout(pT);const go=async()=>{if(pdoc){try{await pdoc.set(JSON.parse(JSON.stringify(PROF)))}catch(e){toast('Профіль не збережено: '+(e&&e.code||'помилка'))}}};if(now)go();else pT=setTimeout(go,700)}
 async function delW(id){if(store==='db'&&col){try{await col.doc(id).delete()}catch(e){toast('Не вдалося видалити')}return}
- const a=LS.get('gym2.hist',[]).filter(x=>x.id!==id);LS.set('gym2.hist',a);setHist(a)}
+ const h0=histLS();if(h0===null){toast(HBAD,8000);return}const a=h0.filter(x=>x.id!==id);if(!LS.set('gym2.hist',a)){toast(FULL,7000);return}setHist(a)}
 
 /* ---------- analytics ---------- */
 const strength=w=>!w.run;
@@ -865,7 +869,13 @@ function exWarn(e){const R=rec(),pr=EX[e].pr.filter(m=>R[m]),low=pr.filter(m=>R[
 function ringSvg(v,max,col,mid=''){const C=2*Math.PI*26,f=Math.min(1,v/max);return`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 4px ${col})"/>${max>0&&v>max?`<circle cx="32" cy="32" r="26" fill="none" stroke="#ffd166" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,(v-max)/max))}" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 5px #ffd166)"/>`:''}${mid}</svg>`}
 
 /* ---------- views ---------- */
-const S={view:'train',sess:LS.get('gym2.sess',null),open:null,detail:null,back:null,pe:'row'};
+// незавершене тренування з пам'яті: після оновлення вправи чи програми може вже не бути — такі місця прибираємо,
+// а зовсім непридатну сесію відкидаємо (інакше «Продовжити» дає чорний екран, який не можна ні завершити, ні скинути)
+function sessFix(s){try{if(!s||typeof s!=='object'||Array.isArray(s)||!(s.day==='F'||s.day==='R'||Object.hasOwn(DAYS,s.day)))return null;
+ if(s.day==='R'){if(!s.run||typeof s.run!=='object'||Array.isArray(s.run))s.run={};return s}
+ s.ex=(Array.isArray(s.ex)?s.ex:[]).filter(z=>z&&typeof z==='object'&&Object.hasOwn(EX,z.id)&&Array.isArray(z.sets));if(!s.ex.length&&s.day!=='F')return null;
+ s.idx=Math.min(Math.max(0,parseInt(s.idx)||0),Math.max(0,s.ex.length-1));return s}catch(e){return null}}
+const S={view:'train',sess:sessFix(LS.get('gym2.sess',null)),open:null,detail:null,back:null,pe:'row'};
 const ICON={dev:'<rect x="6.5" y="6" width="11" height="12" rx="3.2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9 6l.8-3h4.4l.8 3M9 18l.8 3h4.4l.8-3M12 9.5V12l1.6 1.2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',train:'<path d="M9 7a3 3 0 0 1 6 0M6.5 10h11l1.2 10H5.3z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',stats:'<path d="M4 20V12M10 20V5M16 20v-8M22 20H2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',hist:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>',lib:'<circle cx="12" cy="5" r="2.5" fill="currentColor"/><path d="M12 8v6m0 0-3 7m3-7 3 7M7 10l5 1 5-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>',set:'<circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="6.6" stroke="currentColor" stroke-width="2" fill="none"/>'};
 const TN={train:'Головна',stats:'Статистика',hist:'Історія',lib:'Вправи',dev:'Пристрої',set:'Налаштування'};
 // Пункт 30: унизу — лише чотири вкладки; «Історія» й «Налаштування» — у меню ☰ (зверху зліва на кожному головному екрані)
@@ -1263,8 +1273,10 @@ async function hcLoad(file){S.hc={st:'load',msg:'Читаю файл…'};reSet(
  try{const{ses,apps}=await hcReadFile(file,step);hcPreview(ses,apps)}
  catch(e){const m=(e&&e.message)||'';S.hc={st:'err',msg:/[а-яіїєґ]/i.test(m)?m:'Не вдалося прочитати файл. Обери архів експорту Health Connect (.zip або .db).'}}reSet()}
 // Файл експорту Health Connect (zip або .db) → тренування {s,e,t,title,app,km?,hr?} і назви програм
-async function hcReadFile(file,step){let bytes=new Uint8Array(await file.arrayBuffer());
-  if(bytes[0]===0x50&&bytes[1]===0x4b){await step('Розпаковую архів…');await need(LIB.zip);let z=await JSZip.loadAsync(bytes);bytes=null;const f=Object.values(z.files).filter(f=>!f.dir&&/\.db$/i.test(f.name)).sort((a,b)=>(b._data&&b._data.uncompressedSize||0)-(a._data&&a._data.uncompressedSize||0))[0];if(!f)throw Error('У архіві немає бази Health Connect (файлу .db).');bytes=await f.async('uint8array');z=null}
+// межі розміру: увесь файл і розпакована база читаються в пам'ять WebView — завеликий експорт міг би покласти застосунок
+const HC_MAX=200*1048576,HC_DBMAX=400*1048576,HC_BIG='Файл експорту завеликий для телефона (понад 200 МБ архіву або 400 МБ бази). Зроби в Health Connect новий експорт за коротший період.';
+async function hcReadFile(file,step){if(+file.size>HC_MAX)throw Error(HC_BIG);let bytes=new Uint8Array(await file.arrayBuffer());
+  if(bytes[0]===0x50&&bytes[1]===0x4b){await step('Розпаковую архів…');await need(LIB.zip);let z=await JSZip.loadAsync(bytes);bytes=null;const f=Object.values(z.files).filter(f=>!f.dir&&/\.db$/i.test(f.name)).sort((a,b)=>(b._data&&b._data.uncompressedSize||0)-(a._data&&a._data.uncompressedSize||0))[0];if(!f)throw Error('У архіві немає бази Health Connect (файлу .db).');if((f._data&&f._data.uncompressedSize||0)>HC_DBMAX)throw Error(HC_BIG);bytes=await f.async('uint8array');z=null}
   await step('Читаю базу…');await need(LIB.sql);const SQL=await initSqlJs({locateFile:f=>LIB.wasm+f});const db=new SQL.Database(bytes);bytes=null;
   try{const q=(sql,p)=>{const r=[],st=db.prepare(sql);if(p)st.bind(p);while(st.step())r.push(st.getAsObject());st.free();return r};
    const T=new Set(q("select name from sqlite_master where type='table'").map(r=>r.name)),cols=t=>new Set(q('pragma table_info('+t+')').map(r=>r.name));
@@ -1316,7 +1328,7 @@ function cleanCard(){const P=cleanPlan();if(!P.length)return'';const go=P.filter
  <details style="margin-top:8px"><summary class="tag" style="cursor:pointer">▸ Показати список. Натисни рядок, якщо хочеш його залишити</summary><div style="margin-top:6px">${P.map(x=>`<button class="ghost" data-clk="${esc(x.w.id)}" style="display:block;width:100%;text-align:left;margin-top:6px;${x.keep?'opacity:.55':''}">${x.keep?'✓ залишиться':'✕ буде прибрано'} · ${fmtD(x.w.finished)} — ${esc(x.w.title||'')}${x.w.run&&x.w.run.km?' '+x.w.run.km+' км':''} <small class="tag">(${x.why})</small></button>`).join('')}</div></details>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="ghost" data-clgo ${go.length?'':'disabled'} style="border-color:var(--amb);color:var(--amb)">Прибрати ${go.length}</button></div></div>`}
 async function delMany(ids){const set=new Set(ids);if(store==='db'&&col){for(const id of ids){try{await col.doc(id).delete()}catch(e){}}return}
- const a=LS.get('gym2.hist',[]).filter(x=>!set.has(x.id));LS.set('gym2.hist',a);setHist(a)}
+ const h0=histLS();if(h0===null){toast(HBAD,8000);return}const a=h0.filter(x=>!set.has(x.id));if(!LS.set('gym2.hist',a)){toast(FULL,7000);return}setHist(a)}
 /* ---------- backup file: strict cleaning ---------- */
 const SAN=(()=>{const T0=946684800000,txt=(v,n)=>typeof v==='string'?v.replace(/[<>`\u0000-\u001f\u007f\u2028\u2029]/g,'').trim().slice(0,n):'';
  const num=(v,a,b,int)=>{if(typeof v==='string'&&v.trim()!=='')v=+v;if(typeof v!=='number'||!isFinite(v)||v<a||v>b)return null;return int?Math.round(v):v};
@@ -1348,7 +1360,8 @@ const SAN=(()=>{const T0=946684800000,txt=(v,n)=>typeof v==='string'?v.replace(/
  return function(j){const raw=Array.isArray(j)?j:j&&typeof j==='object'&&Array.isArray(j.workouts)?j.workouts:[];const seen=new Set(),ws=[];
   for(const w of raw.slice(0,20000)){const c=workout(w);if(c&&!seen.has(c.id)){seen.add(c.id);ws.push(c)}}
   return{workouts:ws,profile:Array.isArray(j)?null:profile(j&&j.profile),dropped:raw.length-ws.length}}})();
-async function addMany(ws,prog){if(store==='local'){const m=new Map(LS.get('gym2.hist',[]).map(w=>[w.id,w]));ws.forEach(w=>m.set(w.id,w));const a=[...m.values()];if(!LS.set('gym2.hist',a)){toast(FULL,7000);return null}loadNote='';setHist(a);return ws.length}let ok=0;for(const w of ws){if(await saveW(w))ok++;if(prog&&ok%25===0)prog(ok)}return ok}
+// відновлення з файлу — спосіб полагодити пошкоджену історію: старий нечитабельний запис спершу відкладаємо в gym2.hist.bad (якщо вистачає місця)
+async function addMany(ws,prog){if(store==='local'){let h0=histLS();if(h0===null){let v;try{v=localStorage.getItem('gym2.hist')}catch(e){toast(HBAD,8000);return null}try{localStorage.setItem('gym2.hist.bad',v||'')}catch(e){}h0=[]}const m=new Map(h0.map(w=>[w.id,w]));ws.forEach(w=>m.set(w.id,w));const a=[...m.values()];if(!LS.set('gym2.hist',a)){toast(FULL,7000);return null}loadNote='';setHist(a);return ws.length}let ok=0;for(const w of ws){if(await saveW(w))ok++;if(prog&&ok%25===0)prog(ok)}return ok}
 /* ---------- session ---------- */
 function setsFor(e,n){const l=lastSets(e),o=optsFor(e);return[...Array(n||(l&&l.length?l.length:3))].map((_,i)=>{const s=l&&l.length?(l[i]||l[l.length-1]):null;const m=s&&(s.k?o.find(x=>x.k===s.k):o.find(x=>x.w===s.w));return{w:s?s.w:o[0].w,k:s?(s.k||(m?m.k:String(s.w))):o[0].k,r:s?s.r:10,done:false}})}
 function newSess(d){if(d==='R'){S.rkgx=false;return{day:'R',started:Date.now(),run:{km:'',min:'',hr:'',kg:lastRunKg()}}}const x=d==='F'?{}:DAYS[d].x;return{day:d,started:Date.now(),idx:0,ex:Object.entries(x).map(([e,n])=>({id:e,sets:setsFor(e,n)}))}}
@@ -1369,7 +1382,9 @@ function setKcal(id,r){const kg=insKg();if(!kg)return null;return Math.max(1,Mat
 const exKcal=x=>x.sets.reduce((a,t)=>a+(setKcal(x.id,t.r)||0),0);
 function setRestEx(id,v){PROF.restEx=Object.assign({},PROF.restEx,{[id]:Math.max(15,Math.min(600,Math.round(v/5)*5))});saveProf()}
 const reSet=()=>S.open==='prof'?renderProf(true):render();
-function renderSession(){const s=S.sess,sh=$('#sheet');sh.hidden=false;wakeSync();const title=s.day==='F'?'Вільна програма':DAYS[s.day].n;
+// захист: якщо екран тренування не вдалося показати — не чорний екран, а пояснення й кнопки «Згорнути» / «Скинути»
+function renderSession(){try{renderSess0()}catch(e){const sh=$('#sheet');sh.hidden=false;sh.innerHTML=`<div class="wrap" style="max-width:680px"><div class="glass pad" style="margin-top:24px"><h2 style="margin-top:0">Не вдалося відкрити тренування</h2><p class="tag">Можливо, після оновлення змінилась програма чи вправа. Можна згорнути й спробувати ще раз або скинути незавершене тренування.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="ghost" data-pause>‹ Згорнути</button><button class="ghost" data-cancel>Скинути тренування</button></div></div></div>`}}
+function renderSess0(){const s=S.sess,sh=$('#sheet');sh.hidden=false;wakeSync();const title=s.day==='F'?'Вільна програма':DAYS[s.day].n;
  if(s.day==='R'){renderRun(s,sh);return}
  const x=s.ex[s.idx];const done=s.ex.reduce((a,z)=>a+z.sets.filter(t=>t.done).length,0),all=Math.max(1,s.ex.reduce((a,z)=>a+z.sets.length,0));const bw=x&&EX[x.id].eq==='bw',prev=x?lastSets(x.id)||[]:[];
  sh.innerHTML=`<div class="wrap"><div class="bar"><button class="ghost" data-pause>‹ Згорнути</button><div class="grow"><div class="prog"><i style="width:${done/all*100}%"></i></div></div>${btChip()}<span class="num" style="font-size:20px" id="clock"></span></div>

@@ -182,12 +182,50 @@ jobs:
           test -s "$RUNNER_TEMP/dex.bin"
           if grep -aq AppUpdatePlugin "$RUNNER_TEMP/dex.bin"; then echo "::error::у AAB лишився плагін оновлення"; exit 1; fi
           ls -l play/
+      # Перевірка саме того, що піде в Google Play: з AAB — універсальний APK (bundletool), підписаний тим самим ключем.
+      # bundletool — офіційний випуск google/bundletool, конкретна версія; sha256 звіряється перед запуском
+      - name: Пакет для Play → універсальний APK (bundletool)
+        if: steps.sign.outputs.ok == 'true'
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE }}
+          KS_PASS: trenuvannya-test
+          KS_ALIAS: trenuvannya
+          BUNDLETOOL: '1.18.3'
+          BUNDLETOOL_SHA256: a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29
+          N: ${{ github.run_number }}
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/bundletool.jar" \
+            "https://github.com/google/bundletool/releases/download/$BUNDLETOOL/bundletool-all-$BUNDLETOOL.jar"
+          echo "$BUNDLETOOL_SHA256  $RUNNER_TEMP/bundletool.jar" | sha256sum -c -
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/ks.p12"
+          java -jar "$RUNNER_TEMP/bundletool.jar" build-apks --mode=universal \
+            --bundle="play/trenuvannya-$N.aab" --output="$RUNNER_TEMP/play.apks" \
+            --ks="$RUNNER_TEMP/ks.p12" --ks-pass="pass:$KS_PASS" --ks-key-alias="$KS_ALIAS" --key-pass="pass:$KS_PASS"
+          rm -f "$RUNNER_TEMP/ks.p12"
+          mkdir -p play-apk
+          unzip -p "$RUNNER_TEMP/play.apks" universal.apk > "play-apk/trenuvannya-play-$N.apk"
+          test -s "play-apk/trenuvannya-play-$N.apk"
+          # той самий ключ, що й у пакета з GitHub; оновлення з GitHub у ньому немає
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BT/apksigner" verify --print-certs "play-apk/trenuvannya-play-$N.apk" > "$RUNNER_TEMP/verify-play.txt"
+          grep -iE "certificate SHA-256" "$RUNNER_TEMP/verify-play.txt"
+          unzip -p "play-apk/trenuvannya-play-$N.apk" 'classes*.dex' > "$RUNNER_TEMP/dex-play.bin"
+          test -s "$RUNNER_TEMP/dex-play.bin"
+          if grep -aq AppUpdatePlugin "$RUNNER_TEMP/dex-play.bin"; then echo "::error::в APK з AAB лишився плагін оновлення"; exit 1; fi
+          ls -l play-apk/
       - if: steps.sign.outputs.ok == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: trenuvannya-play-${{ github.run_number }}
           path: play/*.aab
           retention-days: 30
+          if-no-files-found: error
+      - if: steps.sign.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: trenuvannya-play-apk-${{ github.run_number }}
+          path: play-apk/*.apk
+          retention-days: 7
           if-no-files-found: error
       - if: steps.sign.outputs.ok == 'true'
         uses: actions/upload-artifact@v4
@@ -234,9 +272,47 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # Нова версія для кнопки «Оновити» в застосунку: лише з main і лише після перевірки на емуляторі.
+  # Те саме для пакета Google Play (універсальний APK з AAB): чиста установка, запуск, головна, меню, пристрої,
+  # у Налаштуваннях немає оновлення з GitHub.
+  android-smoke-play:
+    needs: android
+    if: needs.android.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: trenuvannya-play-apk-${{ github.run_number }}
+          path: out
+      - name: Pillow для знімків у журналі
+        run: pip install --quiet pillow
+      - name: Апаратне прискорення емулятора
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Емулятор і перевірка пакета для Play
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: python3 tools/android/smoke.py out/trenuvannya-play-${{ github.run_number }}.apk --play
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-smoke-play-${{ github.run_number }}
+          path: smoke-play
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # Нова версія для кнопки «Оновити» в застосунку: лише з main і лише після перевірки на емуляторі (обидва пакети).
   release:
-    needs: android-smoke
+    needs: [android-smoke, android-smoke-play]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
-"""Перевірка APK на справжньому Android (емулятор у GitHub Actions): python3 smoke.py <apk>.
+"""Перевірка APK на справжньому Android (емулятор у GitHub Actions): python3 smoke.py <apk> [--play].
 
 1. Застосунок встановлюється, запускається і не падає; на екрані головна сторінка.
 2. Натискання працюють: вкладка «Статистика» відкривається.
 3. Оновлення поверх старої версії не стирає дані: розпочате тренування лишається після перевстановлення.
-4. Кнопка «Перевірити оновлення» доходить до GitHub і показує результат.
+4. Кнопка «Перевірити оновлення» доходить до GitHub і показує результат (без мережі в емуляторі — лише попередження).
 2б. Системна кнопка «Назад» повертає на головну, а не закриває застосунок.
 2в. «Пристрої» → «＋ Додати пристрій»: є вибір типу; нативні плагіни Health і BluetoothLe є в APK (без системних запитів);
     екран пояснення дозволів Health Connect відкривається (вбудована політика конфіденційності).
-Знімки екрана й дерево елементів — у папці smoke/ (викладаються як артефакт).
+--play — пакет для Google Play (універсальний APK, зроблений з AAB): чиста установка, кроки 1, 2, 2б, 2в, а замість 3 і 4 —
+перевірка, що в Налаштуваннях НЕМАЄ оновлення з GitHub (у Play-збірці його бути не може).
+Знімки екрана й дерево елементів — у папці smoke/ (або smoke-play/; викладаються як артефакт).
 """
 import os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
-APK, PKG, OUT = sys.argv[1], 'com.trenuvannya.app', 'smoke'
+PLAY = '--play' in sys.argv[1:]
+APK, PKG, OUT = [a for a in sys.argv[1:] if not a.startswith('--')][0], 'com.trenuvannya.app', 'smoke-play' if PLAY else 'smoke'
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -26,7 +29,7 @@ def adb(*a, check=True):
 
 def fail(msg, name='fail'):
     snap(name)
-    sys.exit(f'::error::{msg} (див. артефакт smoke/{name}.png)')
+    sys.exit(f'::error::{msg} (див. артефакт {OUT}/{name}.png)')
 
 
 def snap(name):
@@ -150,8 +153,12 @@ def start():
 print('Android', adb('shell', 'getprop', 'ro.build.version.release').strip(),
       '| WebView', (re.findall(r'versionName=(\S+)', adb('shell', 'dumpsys', 'package', 'com.google.android.webview', check=False)) or ['?'])[0])
 
-# 1. встановлення і запуск
-adb('install', '-r', APK)
+# 1. встановлення і запуск (пакет для Play — чиста установка: інший набір плагінів, ніж у пакета з GitHub)
+if PLAY:
+    adb('uninstall', PKG, check=False)
+    adb('install', APK)
+else:
+    adb('install', '-r', APK)
 adb('logcat', '-c')
 start()
 wait_for(r'Головна|Тренування', '1-zapusk')
@@ -202,14 +209,14 @@ wait_for(r'Що підключаємо', '2v-typ')
 wait_for(r'Нагрудний пульсометр', '2v-typ')
 tap(wait_for(r'Годинник або браслет', '2v-typ'), r'Годинник або браслет', '2v-typ')
 # Health Connect в емуляторі (Android 14+) вбудований: «ok» → наше пояснення; на старших — «не встановлено»
-hc = wait_for(r'Дані з годинника|Health Connect не встановлено|Health Connect треба оновити|ще немає модуля Health Connect', '2v-health')
-if 'ще немає модуля' in (hc.get('text') or ''):
+hc = wait_for(r'Дані з годинника|Health Connect не встановлено|Health Connect треба оновити|Health Connect у цій збірці застосунку недоступний', '2v-health')
+if 'збірці застосунку недоступний' in (hc.get('text') or ''):
     fail('у застосунку немає плагіна Health (Health Connect)', '2v-health')
 show('2v-health')
 tap(wait_for(r'Назад', '2v-health'))
 tap(wait_for(r'Нагрудний пульсометр', '2v-typ'), r'Нагрудний пульсометр', '2v-typ')
-bt = wait_for(r'Пульс наживо по Bluetooth|з’явиться разом із плагіном Bluetooth', '2v-bluetooth')
-if 'плагіном' in (bt.get('text') or ''):
+bt = wait_for(r'Пульс наживо по Bluetooth|пульсометр у цій збірці застосунку недоступний', '2v-bluetooth')
+if 'збірці застосунку недоступний' in (bt.get('text') or ''):
     fail('у застосунку немає плагіна Bluetooth', '2v-bluetooth')
 tap(wait_for(r'Не зараз', '2v-bluetooth'), r'Не зараз', '2v-bluetooth')
 # екран пояснення дозволів, який відкриває Health Connect (Android 13 і нижче — ця дія; 14+ — лише системою)
@@ -224,6 +231,51 @@ if not wait_for(r'Підключені пристрої', '2v-povernennya', sec=
     wait_for(r'Підключені пристрої', '2v-povernennya')
 adb('shell', 'input', 'keyevent', '4')
 wait_for(r'ПОЧАТИ|ПРОДОВЖ', '2v-holovna')
+
+def no_update():
+    """Пакет для Play: у Налаштуваннях немає оновлення з GitHub. Гортаємо до кінця (політика конфіденційності),
+    збираючи всі тексти, — ні кнопки «Перевірити оновлення», ні картки «Оновлення застосунку»."""
+    menu('4p-menyu')
+    tap(wait_for(r'^Налаштування(\s|$)', '4p-nalashtuvannya'))
+    wait_for(r'Тренування|Вигляд|Резервна копія', '4p-nalashtuvannya')
+    W, H = map(int, re.findall(r'(\d+)x(\d+)', adb('shell', 'wm', 'size'))[-1])
+    seen = []
+    for k in range(14):
+        root = snap(f'4p-nalashtuvannya-{k}')
+        seen += [t for t in texts(root) if t]
+        if any(re.search(r'Політика конфіденційності|не є медичним виробом', t) for t in seen):
+            break
+        adb('shell', 'input', 'swipe', str(W // 2), str(int(H * .75)), str(W // 2), str(int(H * .3)), '400')
+        time.sleep(1.5)
+    else:
+        fail('не догорнув Налаштування до політики конфіденційності', f'4p-nalashtuvannya-{k}')
+    bad = [t for t in seen if re.search(r'Перевірити оновлення|Оновлення застосунку', t)]
+    if bad:
+        fail(f'у пакеті для Google Play є оновлення з GitHub: {bad[:3]}', f'4p-nalashtuvannya-{k}')
+    show(f'4p-nalashtuvannya-{k}')
+    print('Пакет для Google Play: оновлення з GitHub немає ✓')
+
+
+def logs_ok():
+    crash = adb('logcat', '-d', '-b', 'crash', check=False)
+    if PKG in crash:
+        print(crash)
+        fail('у журналі є падіння застосунку', '5-kinec')
+    log = adb('logcat', '-d', check=False)
+    # помилки сторінки (журнал WebView); системне «JavaBinder: Uncaught remote exception» — не наше
+    bad = [l for l in log.splitlines() if re.search(r'Uncaught (\w*Error|\(in promise\))|Content Security Policy', l) and 'JavaBinder' not in l]
+    if bad:
+        print('\n'.join(bad[:20]))
+        fail('у журналі є помилки JavaScript або блокування CSP', '5-kinec')
+    snap('5-kinec')
+
+
+if PLAY:
+    # 3 (оновлення поверх) і 4 (оновлення з GitHub) — не для пакета з Play: оновлює сам Play
+    no_update()
+    logs_ok()
+    print('Перевірка пакета для Google Play на Android пройдена ✓')
+    sys.exit(0)
 
 # 3. оновлення поверх себе зберігає дані
 tap(wait_for(r'Головна', '3-golovna', last=True))   # п.30: перша вкладка тепер «Головна»
@@ -246,18 +298,15 @@ tap(wait_for(r'Перевірити оновлення', '4-nalashtuvannya'), r'
 if not wait_for(r'Перевіряю|остання версія|Є нова версія|Немає з’єднання|Не вдалося перевірити', '4-onovlennya', sec=15, soft=True):
     time.sleep(2)
     tap(wait_for(r'Перевірити оновлення', '4-nalashtuvannya'), r'Перевірити оновлення', '4-nalashtuvannya')
-wait_for(r'остання версія|Є нова версія', '4-onovlennya')
+# результат залежить від мережі емулятора до GitHub: без неї — попередження, а не падіння. Кнопка й сама перевірка мусять
+# працювати: якщо немає ні результату, ні повідомлення про мережу — це помилка
+if not wait_for(r'остання версія|Є нова версія', '4-onovlennya', sec=40, soft=True):
+    t = ' '.join(texts(snap('4-onovlennya')))
+    m = re.search(r'Немає з’єднання[^.]*|Не вдалося перевірити[^.]*', t)
+    if not m:
+        fail('після «Перевірити оновлення» немає ні результату, ні повідомлення про мережу', '4-onovlennya')
+    print(f'::warning::Перевірка оновлення не дійшла до GitHub (мережа емулятора): «{m.group(0)}». Крок 4 пропущено.')
 show('4-onovlennya')
 
-crash = adb('logcat', '-d', '-b', 'crash', check=False)
-if PKG in crash:
-    print(crash)
-    fail('у журналі є падіння застосунку', '5-kinec')
-log = adb('logcat', '-d', check=False)
-# помилки сторінки (журнал WebView); системне «JavaBinder: Uncaught remote exception» — не наше
-bad = [l for l in log.splitlines() if re.search(r'Uncaught (\w*Error|\(in promise\))|Content Security Policy', l) and 'JavaBinder' not in l]
-if bad:
-    print('\n'.join(bad[:20]))
-    fail('у журналі є помилки JavaScript або блокування CSP', '5-kinec')
-snap('5-kinec')
+logs_ok()
 print('Перевірка на Android пройдена ✓')

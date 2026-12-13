@@ -39,11 +39,11 @@ function insights(w,p,prev){if(!w||w.run||!(w.ex||[]).length)return null;p=p||in
   const pk=Math.max(...P.filter(q=>q[0]>=s.at-20&&q[0]<=s.at+10).map(q=>q[1]),0),h60=hrAt(P,s.at+60);if(pk&&h60)drops.push(pk-h60)});
  // фактичний відпочинок між підходами однієї вправи
  const rests=[];timed.forEach((s,i)=>{const nx=timed[i+1];if(nx&&nx.id===s.id){const r=nx.at-nx.r*TEMPO-s.at;if(r>0&&r<900)rests.push(r)}});
- const vol=w.volume||0,o={dur,kcal:p.kg?Math.round(kcal):null,src:useHr?'hr':p.kg?'met':null,carbs:p.kg?Math.round(carb):null,
+ const vol=w.volume||0,wk=+w.wkcal>0?Math.round(+w.wkcal):null,o={dur,kcal:wk??(p.kg?Math.round(kcal):null),src:wk?'watch':useHr?'hr':p.kg?'met':null,carbs:p.kg?Math.round(carb):null,
   avgHr:hn?Math.round(hs/hn):null,maxHr:hmax?Math.round(hmax):null,zones:zones.map(Math.round),perEx,muscles,
   hrRec:drops.length?Math.round(drops.reduce((a,b)=>a+b,0)/drops.length):null,restAvg:rests.length?Math.round(rests.reduce((a,b)=>a+b,0)/rests.length):null,
   restPlan:+w.rest||p.rest,density:Math.round(vol/(dur/60)),missing:[!p.kg&&'вагу',!p.age&&'рік народження',!p.sex&&'стать'].filter(Boolean)};
- if(prev){const q=insights(prev,p,null);if(q)o.cmp={title:prev.title,t:prev.finished,dVol:vol-(prev.volume||0),dDur:dur-q.dur,dDensity:o.density-q.density,dKcal:o.src==='hr'&&q.src==='hr'?o.kcal-q.kcal:null}}
+ if(prev){const q=insights(prev,p,null);if(q)o.cmp={title:prev.title,t:prev.finished,dVol:vol-(prev.volume||0),dDur:dur-q.dur,dDensity:o.density-q.density,dKcal:(o.src==='hr'||o.src==='watch')&&o.src===q.src?o.kcal-q.kcal:null}}
  return o}
 const prevSame=w=>hist.filter(x=>x.id!==w.id&&x.day===w.day&&!x.run&&x.finished<w.finished).sort((a,b)=>b.finished-a.finished)[0]||null;
 // оцінка ккал для щойно завершеної вправи під час тренування (пульсу наживо немає — за часом)
@@ -59,12 +59,12 @@ function insMus(a,card){if(!a)return'';const mx=a.muscles.slice(0,6);if(!mx.leng
 function insCard(w,a,noMus){if(!a)return'';const zt=a.zones.reduce((x,y)=>x+y,0),ex=a.perEx.filter(e=>e.sec>0),tsp=a.carbs!=null?Math.round(a.carbs/4):null;
  const kpi=(t,v,u,c,sub)=>`<div class="glass"><div class="tag">${t}</div><div class="num" style="${c?'color:'+c:''}">${v}<small>${u}</small></div>${sub?`<div class="tag" style="font-size:11px">${sub}</div>`:''}</div>`;
  return`<div class="glass pad ins"><h3 style="margin:0 0 10px">Аналіз програми</h3>
- <div class="kpi">${a.kcal!=null?kpi('Спалено',a.kcal,'ккал','var(--hot)',a.src==='hr'?'за пульсом':'за часом і вправами'):''}${a.carbs!=null?kpi('Глікоген («цукор»)',a.carbs,'г','var(--amb)','≈ '+tsp+' '+pl(tsp,'ложка','ложки','ложок')+' цукру'):''}${a.avgHr?kpi('Пульс',a.avgHr,'сер.','var(--neo)','макс '+a.maxHr):''}${kpi('Щільність',a.density.toLocaleString('uk-UA'),'кг/хв','','обсяг за хвилину')}</div>
+ <div class="kpi">${a.kcal!=null?kpi('Спалено',a.kcal,'ккал','var(--hot)',a.src==='watch'?'з годинника':a.src==='hr'?'за пульсом':'за часом і вправами'):''}${a.carbs!=null?kpi('Глікоген («цукор»)',a.carbs,'г','var(--amb)','≈ '+tsp+' '+pl(tsp,'ложка','ложки','ложок')+' цукру'):''}${a.avgHr?kpi('Пульс',a.avgHr,'сер.','var(--neo)','макс '+a.maxHr):''}${kpi('Щільність',a.density.toLocaleString('uk-UA'),'кг/хв','','обсяг за хвилину')}</div>
  ${a.missing.length?`<div class="tag" style="margin-top:8px">Для калорій вкажи в профілі: ${a.missing.join(', ')}.</div>`:''}
  ${zt?`<h4 class="insh">Пульсові зони</h4><div class="zbar">${a.zones.map((s,i)=>s?`<i style="flex:${s};background:${ZN[i][2]}" title="${ZN[i][3]}"></i>`:'').join('')}</div><div class="zleg">${a.zones.map((s,i)=>s?`<span><b style="background:${ZN[i][2]}"></b>${ZN[i][3]} · ${Math.round(s/60)} хв</span>`:'').join('')}</div>`:''}
  ${ex.length?`<h4 class="insh">Час по вправах</h4><div class="insx">${ex.map(e=>`<div><b>${esc(EX[e.id]?EX[e.id].n:e.id)}<small class="tag">${e.n} ${pl(e.n,'підхід','підходи','підходів')}${cmpT(e.sec,e.n,prevExTime(e.id,w.finished))}</small></b><span class="tv">${fmtT(e.sec)}</span><span style="color:var(--hot)">${e.kcal!=null?e.kcal+' ккал':''}</span><span style="color:var(--neo)">${e.avgHr?'♥ '+e.avgHr+(e.maxHr?' / '+e.maxHr:''):''}</span></div>`).join('')}</div>`:''}
  ${noMus?'':insMus(a)}
  ${a.hrRec!=null||a.restAvg!=null?`<h4 class="insh">Відновлення</h4><div class="tag">${a.hrRec!=null?`Пульс за хвилину після підходу падає на <b style="color:var(--neo2)">${a.hrRec}</b> уд/хв — ${a.hrRec>=20?'дуже добре':a.hrRec>=12?'нормально':'повільно, можна відпочивати довше'}. `:''}${a.restAvg!=null?`Відпочинок між підходами: <b>${fmtT(a.restAvg)}</b> (план ${fmtT(a.restPlan)}).`:''}</div>`:''}
  ${a.cmp?`<h4 class="insh">Порівняно з ${fmtD(a.cmp.t)}</h4><div class="cmp"><span>Обсяг <b style="color:${a.cmp.dVol>=0?'var(--neo2)':'var(--hot)'}">${sgn(a.cmp.dVol)} кг</b></span><span>Час <b style="color:${a.cmp.dDur<0?'var(--neo2)':'var(--ink)'}">${sgnT(a.cmp.dDur)}</b></span><span>Щільність <b style="color:${a.cmp.dDensity>=0?'var(--neo2)':'var(--hot)'}">${sgn(a.cmp.dDensity)} кг/хв</b></span>${a.cmp.dKcal!=null?`<span>Калорії <b>${sgn(a.cmp.dKcal)}</b></span>`:''}</div>`:''}
- ${a.src!=='hr'?`<div class="tag" style="margin-top:10px;opacity:.85">Точніше — за пульсом: запускай на годиннику «Силове тренування», і після тренування застосунок підтягне пульс з Health Connect.</div>`:''}
+ ${a.src!=='hr'&&a.src!=='watch'?`<div class="tag" style="margin-top:10px;opacity:.85">Точніше — за пульсом: запускай на годиннику «Силове тренування», і після тренування застосунок підтягне пульс з Health Connect.</div>`:''}
  <div class="tag" style="margin-top:8px;opacity:.7">Усі цифри — оцінки за формулами, не медичні вимірювання.</div></div>`}

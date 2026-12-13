@@ -330,3 +330,48 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
  .big .set{grid-template-columns:16px 62px minmax(0,1fr) 38px;gap:4px;padding:8px 6px}.big .set.bw{grid-template-columns:16px minmax(0,1fr) 38px}.big .tick{width:38px;height:38px}.big .sq{width:26px}.big .wbtn{font-size:15px}
  .big .rings .ring{flex-direction:column;align-items:flex-start;gap:6px}
 }
+/* пункт 26: пристрої — годинник (Health Connect), пульсометр (Bluetooth), майстер «Додати пристрій» */
+.dvlist{display:grid;gap:8px;margin:10px 0 12px}
+.dvrow{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:16px;text-align:left;width:100%;background:var(--glass2)}
+.dvrow>div{flex:1;min-width:0}.dvrow>div>b{display:block}.dvrow .devi{width:38px;height:38px;border-radius:12px}.dvrow .devi svg{width:22px;height:22px}
+.dvadd{font-size:17px;padding:13px 16px}
+.dvsws{display:grid;gap:6px}
+.dvsw{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 10px;border:1px solid var(--line);border-radius:14px;background:var(--glass2)}
+.dvsw>span{flex:1;min-width:0}.dvsw b{display:block;font-size:14px}.dvsw small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
+.dvsw i{flex:none;width:42px;height:24px;border-radius:999px;background:var(--line);position:relative;transition:background .2s}
+.dvsw i::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--mute);transition:transform .2s,background .2s}
+.dvsw[aria-pressed="true"] i{background:color-mix(in srgb,var(--neo2) 40%,transparent)}.dvsw[aria-pressed="true"] i::after{transform:translateX(18px);background:var(--neo2)}
+.dvbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.dvfile summary{cursor:pointer;list-style:none}.dvfile summary::before{content:'▸ ';color:var(--mute)}.dvfile[open] summary::before{content:'▾ '}
+.dvnight{display:flex;gap:12px;align-items:center;padding:10px 14px;margin:0 0 12px;border-radius:18px;font-size:15px}
+.dvnight b{font-family:Oswald,sans-serif;font-size:18px;font-weight:600}.dvmoon{flex:none;font-size:22px;color:var(--neo);line-height:1}
+.dvrun{margin:0 0 14px;border-color:color-mix(in srgb,var(--neo2) 45%,transparent)}.dvrun .devh b{font-size:16px;line-height:1.3}
+.dvrb{display:flex;gap:8px;margin-top:12px}.dvrb .neo-btn{flex:1;font-size:18px;padding:12px}.dvrb .ghost{flex:none;min-width:72px}
+.dvday{margin-top:16px}.dvdg{display:grid;grid-template-columns:1fr 1fr 64px;gap:12px;align-items:start;margin-top:10px}.dvdg .dvsp{align-self:end}
+.dvdg .num{font-size:30px;white-space:nowrap}.dvdg .num small{font-size:.5em;color:var(--mute);margin-left:4px;font-weight:400}
+.dvsp{display:flex;align-items:flex-end;gap:3px;height:44px}.dvsp i{flex:1;border-radius:3px;background:color-mix(in srgb,var(--neo2) 35%,transparent)}
+.dvdone .kpi{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#wdone{margin-top:14px;text-align:left}
+.dvwait::before{content:'';display:inline-block;width:12px;height:12px;margin-right:8px;border-radius:50%;border:2px solid var(--neo);border-right-color:transparent;vertical-align:-1px;animation:dvspin .8s linear infinite}
+@keyframes dvspin{to{transform:rotate(360deg)}}
+.dvtypes{display:grid;gap:10px;margin-top:14px}
+.dvtype{display:flex;gap:14px;align-items:center;padding:16px;text-align:left;width:100%}.dvtype>span:not(.go){flex:1;min-width:0}
+.dvtype b{display:block;font-size:17px}.dvtype small{display:block;color:var(--mute);font-size:13px;margin-top:3px;line-height:1.35}.dvtype .go{color:var(--neo);font-size:24px}
+.dvsteps{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px}
+.dvsteps li{display:flex;gap:10px;align-items:center;color:var(--mute);font-size:14px}
+.dvsteps li i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;border:1px solid var(--line)}
+.dvsteps li.done{color:var(--ink)}.dvsteps li.done i{background:color-mix(in srgb,var(--neo2) 22%,transparent);border-color:var(--neo2);color:var(--neo2)}
+.dvsteps li.cur{color:var(--ink);font-weight:600}.dvsteps li.cur i{border-color:var(--neo);color:var(--neo);box-shadow:0 0 8px color-mix(in srgb,var(--neo) 50%,transparent)}
+.dvsteps li.err{color:var(--amb);font-weight:600}.dvsteps li.err i{border-color:var(--amb);color:var(--amb)}
+.dvwhy .dvsws{margin-top:12px}.dvul{margin:0;padding-left:18px;font-size:14px;line-height:1.45}.dvul li{margin-top:4px}
+.dvsafe{margin-top:14px;padding:12px;border-radius:14px;font-size:14px;line-height:1.45;border:1px solid color-mix(in srgb,var(--neo2) 50%,transparent);background:color-mix(in srgb,var(--neo2) 8%,transparent)}
+.dvok{text-align:center}.dvbig{width:64px;height:64px;margin:4px auto 12px;border-radius:50%;display:grid;place-items:center;font-size:32px;color:var(--neo2);border:2px solid var(--neo2);box-shadow:0 0 18px color-mix(in srgb,var(--neo2) 45%,transparent)}
+.dvscan{position:relative;width:150px;height:150px;margin:6px auto 12px;display:grid;place-items:center}
+.dvscan i{position:absolute;inset:0;border-radius:50%;border:2px solid color-mix(in srgb,var(--neo) 55%,transparent);opacity:0}
+.dvscan.on i{animation:dvping 2.4s ease-out infinite}.dvscan.on i:nth-child(2){animation-delay:.8s}.dvscan.on i:nth-child(3){animation-delay:1.6s}
+.dvscan:not(.on) i:first-child{opacity:.5;transform:scale(.7)}
+.dvscan b{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:var(--hot);background:color-mix(in srgb,var(--hot) 14%,transparent)}.dvscan b svg{width:32px;height:32px}
+@keyframes dvping{0%{transform:scale(.35);opacity:.9}100%{transform:scale(1);opacity:0}}
+.dvfound{display:grid;gap:8px}.dvpick .devi{color:var(--hot);background:color-mix(in srgb,var(--hot) 12%,transparent)}
+.dvsig{display:flex;align-items:flex-end;gap:2px;height:16px}.dvsig i{width:4px;border-radius:1px;background:var(--line)}.dvsig i:nth-child(1){height:6px}.dvsig i:nth-child(2){height:11px}.dvsig i:nth-child(3){height:16px}.dvsig i.on{background:var(--neo2)}
+.btchip{flex:none;font-size:14px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}.btchip.on{color:var(--hot);border-color:color-mix(in srgb,var(--hot) 50%,transparent)}.btchip.on b{font-family:Oswald,sans-serif}.btchip.lost{color:var(--amb)}
+@media(prefers-reduced-motion:reduce){.dvscan.on i,.dvwait::before{animation:none}.dvscan.on i{opacity:.4}}

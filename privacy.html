@@ -17,7 +17,7 @@ hr{border:0;border-top:1px solid var(--line);margin:40px 0}
 <body>
 <main>
 <h1>Політика конфіденційності</h1>
-<p class="mute">Застосунок «Тренування» (Android, ідентифікатор com.trenuvannya.app). Діє з 11 грудня 2026 року.</p>
+<p class="mute">Застосунок «Тренування» (Android, ідентифікатор com.trenuvannya.app). Діє з 11 грудня 2026 року. Оновлено 13 грудня 2026 року: підключення годинника через Health Connect і пульсометра по Bluetooth.</p>
 
 <h2>Коротко</h2>
 <p>Застосунок не збирає, не надсилає і не продає жодних даних. Усе, що ти вводиш, зберігається лише на твоєму телефоні. Немає акаунтів, реклами, аналітики й відстеження.</p>
@@ -26,7 +26,8 @@ hr{border:0;border-top:1px solid var(--line);margin:40px 0}
 <ul>
 <li>Тренування: вправи, підходи, вага, повторення, час, відпочинок; пробіжки: дистанція, час, пульс.</li>
 <li>Профіль, якщо ти його заповниш: ім’я, рік народження, стать, зріст, вага, обхвати, максимальний пульс, цілі, налаштування.</li>
-<li>Тренування з годинника, якщо ти сам обереш файл експорту Health Connect.</li>
+<li>Дані з годинника через Health Connect — лише якщо ти сам підключиш годинник і дозволиш (див. нижче), або з файлу експорту, який ти сам обереш.</li>
+<li>Пульс з нагрудного пульсометра по Bluetooth — лише якщо ти сам його підключиш.</li>
 </ul>
 <p>Ці дані зберігаються у внутрішній пам’яті застосунку на телефоні й використовуються лише для того, щоб показувати план, історію, статистику та оцінки (калорії, навантаження на м’язи).</p>
 
@@ -39,7 +40,18 @@ hr{border:0;border-top:1px solid var(--line);margin:40px 0}
 </ul>
 
 <h2>Health Connect</h2>
-<p>Застосунок не має прямого доступу до Health Connect. Ти можеш сам експортувати дані з Health Connect у файл і відкрити його в застосунку. Файл читається лише на телефоні; із нього береться тільки тип і назва тренування, програма, що його записала, час, дистанція й середній пульс. Сам файл застосунок не зберігає й нікуди не надсилає.</p>
+<p>Якщо ти підключиш годинник («Пристрої» → «Додати пристрій»), застосунок спершу пояснює, що й навіщо читатиме, і лише після твоєї згоди Android показує системний запит Health Connect. Застосунок <b>лише читає</b> ті види даних, які ти дозволиш, і нічого не записує в Health Connect:</p>
+<ul>
+<li>пульс і активні калорії — під час тренувань і пробіжок (точніші калорії, пульсові зони, аналіз програми);</li>
+<li>тренування й дистанція — щоб додати пробіжку з годинника без ручного введення;</li>
+<li>сон і пульс у спокої — щоб показати, як ти відпочив (для відновлення);</li>
+<li>кроки й загальні калорії за день — у статистиці.</li>
+</ul>
+<p>Прочитане зберігається лише в пам’яті застосунку на телефоні (короткі підсумки: тривалість сну, пульс у спокої, кроки й калорії за день; пульс і калорії — у записі тренування) і нікуди не передається: ні розробнику, ні третім особам, ні в рекламу. Використання даних з Health Connect відповідає правилам дозволів Health Connect, зокрема вимогам щодо обмеженого використання. Відключити годинник можна в застосунку, а відкликати дозвіл — у Health Connect → Дозволи застосунків.</p>
+<p>Без підключення ти можеш сам експортувати дані з Health Connect у файл і відкрити його в застосунку. Файл читається лише на телефоні; із нього береться тільки тип і назва тренування, програма, що його записала, час, дистанція й середній пульс. Сам файл застосунок не зберігає й нікуди не надсилає.</p>
+
+<h2>Пульсометр по Bluetooth</h2>
+<p>Щоб знайти нагрудний пульсометр і під’єднатися до нього, Android попросить дозвіл «Пристрої поблизу» (пошук і підключення Bluetooth). Застосунок шукає лише пульсометри, не використовує Bluetooth для визначення місцезнаходження й не запитує геолокацію. Назва пристрою запам’ятовується на телефоні, щоб під’єднувати його на початку тренування; пульс зберігається в записі тренування і нікуди не передається.</p>
 
 <h2>Резервна копія</h2>
 <p>Кнопка «Зберегти копію» створює файл з історією та профілем і відкриває системне меню «Поділитися». Куди зберегти файл (Файли, Google Диск, повідомлення собі тощо), вирішуєш ти; після цього за файл відповідає обраний сервіс. Застосунок сам копій нікуди не надсилає.</p>
@@ -47,6 +59,8 @@ hr{border:0;border-top:1px solid var(--line);margin:40px 0}
 <h2>Дозволи</h2>
 <ul>
 <li>Вібрація — сигнал кінця відпочинку.</li>
+<li>Health Connect (читання вибраних видів даних) — лише якщо ти підключиш годинник.</li>
+<li>Пристрої поблизу (Bluetooth) — лише якщо ти підключиш пульсометр; без геолокації.</li>
 <li>Не вимикати екран — під час тренування, за твоїм налаштуванням.</li>
 <li>Інтернет — стандартний дозвіл платформи; застосунок з Google Play ним не користується.</li>
 </ul>
@@ -73,13 +87,14 @@ hr{border:0;border-top:1px solid var(--line);margin:40px 0}
 
 <h1 lang="en">Privacy Policy (English)</h1>
 <div lang="en">
-<p class="mute">“Тренування” (Trenuvannya) Android app, package com.trenuvannya.app. Effective December 11, 2026.</p>
+<p class="mute">“Тренування” (Trenuvannya) Android app, package com.trenuvannya.app. Effective December 11, 2026. Updated December 13, 2026: watch via Health Connect and Bluetooth heart-rate monitor.</p>
 <p><b>Summary.</b> The app does not collect, transmit or sell any data. Everything you enter stays on your phone. No accounts, ads, analytics or tracking.</p>
 <p><b>Data on the device.</b> Workouts (exercises, sets, weight, reps, timing, rest; runs: distance, time, heart rate) and an optional profile (name, birth year, sex, height, body weight, measurements, max heart rate, goals, settings). Stored only in the app’s private storage and used only to show plans, history, statistics and estimates (calories, muscle load).</p>
 <p><b>What the app does not do.</b> It sends no data to any server, has no ads, analytics or tracking SDKs, makes no network requests while in use (fonts, libraries and images are bundled), and is excluded from Android cloud backup.</p>
-<p><b>Health Connect.</b> The app has no direct Health Connect access. You may export your Health Connect data to a file and open it in the app; the file is read on the device only (workout type and title, source app, time, distance and average heart rate) and is neither stored nor sent anywhere.</p>
+<p><b>Health Connect.</b> If you connect a watch, the app first explains what it will read and why, and only after your consent shows the Health Connect permission request. The app only reads the data types you allow (heart rate and active calories during workouts and runs; exercise sessions and distance; sleep and resting heart rate; daily steps and total calories) and never writes to Health Connect. What it reads stays in the app’s private storage on your phone and is never sent to the developer or any third party. The use of information received from Health Connect adheres to the Health Connect Permissions policy, including the Limited Use requirements. You can disconnect in the app and revoke access in Health Connect. Without connecting, you may export your Health Connect data to a file and open it in the app; the file is read on the device only (workout type and title, source app, time, distance and average heart rate) and is neither stored nor sent anywhere.</p>
+<p><b>Bluetooth heart-rate monitor.</b> To find and connect a chest strap, Android asks for the Nearby devices permission. The app scans only for heart-rate monitors, does not derive location from Bluetooth and does not request location. The device name is remembered on the phone; heart rate is saved with the workout and is not sent anywhere.</p>
 <p><b>Backups.</b> “Save backup” creates a file and opens the Android share sheet; you choose where it goes, and that service is then responsible for the file.</p>
-<p><b>Permissions.</b> Vibration (end-of-rest signal), keep screen on (during workouts, optional), Internet (standard platform permission, not used by the Google Play version).</p>
+<p><b>Permissions.</b> Vibration (end-of-rest signal), keep screen on (during workouts, optional), Health Connect read access (only if you connect a watch), Nearby devices (only if you connect a heart-rate monitor), Internet (standard platform permission, not used by the Google Play version).</p>
 <p><b>Security.</b> Data is kept in the app’s private storage, which other apps cannot access. The backup file is not encrypted — keep it in a safe place and do not share it with others.</p>
 <p><b>Health.</b> The app is not a medical device and does not diagnose, treat, cure or prevent any medical condition. Calories, heart-rate zones and load are estimates. Consult a doctor or other qualified healthcare professional before starting training and for any medical advice.</p>
 <p><b>Deletion.</b> Uninstall the app or clear its storage in Android settings. The developer holds no copies.</p>

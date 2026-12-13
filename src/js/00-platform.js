@@ -24,22 +24,50 @@ const PLAT=(()=>{
  // вібрація: true — є, false — заблоковано, null — не підтримується
  function vibrate(p){if(native){let t=0;p.forEach((d,i)=>{if(i%2===0)setTimeout(()=>nat('Haptics','vibrate',{duration:d}).catch(()=>{}),t);t+=d});return true}
   try{return'vibrate' in navigator?navigator.vibrate(p):null}catch(e){return false}}
- // пульсометр по Bluetooth (стандартний сервіс heart_rate)
- // у застосунку Web Bluetooth немає — буде окремий плагін
- const hrm={can:()=>!native&&!!navigator.bluetooth,
-  async connect({picked,bpm,gone}){const dev=await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']}]});picked(dev.name||'');
+ // нативні плагіни є лише в застосунку Android; перевірка за назвою
+ const hasPl=n=>{try{const C=window.Capacitor;return native&&!!C&&((C.PluginHeaders||[]).some(h=>h.name===n)||(C.isPluginAvailable&&C.isPluginAvailable(n)))}catch(e){return false}};
+ // події плагіна: один слухач на подію, обробник можна замінити (повторне підключення не множить слухачів)
+ const LSN={},onEv=(p,ev,cb)=>{const k=p+'|'+ev,had=k in LSN;LSN[k]=cb;if(had)return true;try{window.Capacitor.nativeCallback(p,'addListener',{eventName:ev},x=>{const f=LSN[k];if(f)f(x)});return true}catch(e){delete LSN[k];return false}};
+ // пульсометр по Bluetooth (стандартний сервіс Heart Rate 0x180D, характеристика 0x2A37)
+ // сайт — Web Bluetooth (браузер сам показує вікно вибору); застосунок — плагін BluetoothLe (@capacitor-community/bluetooth-le):
+ // дозвіл «Пристрої поблизу» (BLUETOOTH_SCAN з neverForLocation + BLUETOOTH_CONNECT), без геолокації; пошук лише пульсометрів
+ const BLE='BluetoothLe',HRS='0000180d-0000-1000-8000-00805f9b34fb',HRC='00002a37-0000-1000-8000-00805f9b34fb';
+ // значення 0x2A37: прапорець, далі пульс 8 або 16 біт (DataView у браузері, hex-рядок «16 48» від плагіна)
+ const bpmOf=v=>{try{let b;if(v&&typeof v.getUint8==='function')b=[...Array(v.byteLength)].map((_,i)=>v.getUint8(i));else if(typeof v==='string')b=(v.replace(/[^0-9a-f]/gi,'').match(/../g)||[]).map(x=>parseInt(x,16));else return null;
+  if(b.length<2)return null;const r=b[0]&1?b[1]|(b[2]<<8):b[1];return r>20&&r<250?r:null}catch(e){return null}};
+ const hrm={can:()=>native?hasPl(BLE):!!navigator.bluetooth,
+  mode:()=>native?'scan':'pick',   // scan — свій список знайдених; pick — вікно вибору браузера
+  allow:()=>native?nat(BLE,'initialize',{androidNeverForLocation:true}):Promise.resolve(),
+  async scan(found){onEv(BLE,'onScanResult',r=>{const d=r&&r.device;if(d&&d.deviceId)found({id:d.deviceId,name:d.name||r.localName||'Пульсометр',rssi:r.rssi})});
+   await nat(BLE,'requestLEScan',{services:[HRS],allowDuplicates:false});return{stop:()=>nat(BLE,'stopLEScan').catch(()=>{})}},
+  async connect({id,picked,bpm,gone}){
+   if(native){onEv(BLE,'disconnected|'+id,()=>gone());await nat(BLE,'connect',{deviceId:id,timeout:10000});
+    onEv(BLE,`notification|${id}|${HRS}|${HRC}`,r=>{const v=bpmOf(r&&r.value);if(v)bpm(v)});
+    await nat(BLE,'startNotifications',{deviceId:id,service:HRS,characteristic:HRC});return{off(){nat(BLE,'disconnect',{deviceId:id}).catch(()=>{})}}}
+   const dev=await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']}]});picked(dev.name||'',dev.id);
    dev.addEventListener('gattserverdisconnected',gone);
    const ch=await(await(await dev.gatt.connect()).getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
-   ch.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value,f=v.getUint8(0);bpm(f&1?v.getUint16(1,true):v.getUint8(1))});
+   ch.addEventListener('characteristicvaluechanged',e=>{const v=bpmOf(e.target.value);if(v)bpm(v)});
    await ch.startNotifications();return{off(){try{if(dev.gatt.connected)dev.gatt.disconnect()}catch(e){}}}}};
- // Health Connect: зараз лише з файлу експорту. У телефонному застосунку тут буде пряме читання,
- // яке віддає такі самі рядки, як hcReadFile: {s,e,t,title,app,km?,hr?}
- const health={direct:false};
+ // Health Connect напряму — власний плагін «Health» у застосунку Android (Kotlin, наступний крок пункту 26). ЛИШЕ ЧИТАННЯ:
+ // жодного запису в Health Connect і жодної передачі з телефона. Запис (час — мс від 1970):
+ //  HeartRate {t,bpm} · RestingHeartRate {t,bpm} · SleepSession {s,e} · Steps {s,e,n} · TotalCaloriesBurned, ActiveCaloriesBurned {s,e,kcal}
+ //  ExerciseSession {s,e,t,title,app} (t — тип вправи Health Connect, як у файлі експорту) · Distance {s,e,m,app}
+ // Без плагіна (сайт, Claude) can() — false, лишається імпорт файлу експорту (18-import-health-connect.js).
+ // У тестах плагін підмінює вигаданий window.Capacitor (tests/fixtures/health.js).
+ const HC_READ=['HeartRate','RestingHeartRate','SleepSession','Steps','TotalCaloriesBurned','ActiveCaloriesBurned','ExerciseSession','Distance'],hcOnly=a=>(Array.isArray(a)?a:[]).filter(t=>HC_READ.includes(t));
+ const health={types:HC_READ,can:()=>hasPl('Health'),
+  status:()=>nat('Health','status').then(r=>r&&r.status||'none'),   // 'ok' — є; 'none' — не встановлено; 'update' — треба оновити
+  install:()=>nat('Health','openStore'),                              // лише відкриває сторінку Health Connect у Google Play
+  settings:()=>nat('Health','openSettings'),                          // дозволи застосунку в Health Connect
+  permissions:()=>nat('Health','permissions').then(r=>hcOnly(r&&r.granted)),
+  request:types=>nat('Health','request',{read:hcOnly(types)}).then(r=>hcOnly(r&&r.granted)),
+  read:(type,from,to)=>HC_READ.includes(type)?nat('Health','read',{type,from,to}).then(r=>r&&Array.isArray(r.records)?r.records:[]):Promise.reject(Error('Невідомий тип даних'))};
  // запуск: на сайті — офлайн-режим і захист даних від автоочищення браузером
  function init(){if(BUILD!=='web')return;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
  // оновлення з GitHub: плагін AppUpdate є лише в Android-збірці з GitHub (див. tools/android/java)
- const hasUpd=()=>{try{const C=window.Capacitor;return native&&!!C&&((C.PluginHeaders||[]).some(h=>h.name==='AppUpdate')||(C.isPluginAvailable&&C.isPluginAvailable('AppUpdate')))}catch(e){return false}};
+ const hasUpd=()=>hasPl('AppUpdate');
  const update={can:hasUpd,info:()=>nat('AppUpdate','info'),check:()=>nat('AppUpdate','check'),open:url=>nat('AppUpdate','open',{url})};
  // системна кнопка «Назад» Android (плагін @capacitor/app): поки є слухач, застосунок сам вирішує, куди повертатись
  const back={on(cb){if(!native)return false;try{window.Capacitor.nativeCallback('App','addListener',{eventName:'backButton'},()=>cb());return true}catch(e){return false}},

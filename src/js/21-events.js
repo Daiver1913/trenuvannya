@@ -71,6 +71,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
 // аналіз тренування в історії рахується лише при розгортанні
 document.addEventListener('toggle',ev=>{const d=ev.target;if(!d.open||!d.classList||!d.classList.contains('hrow'))return;const sl=d.querySelector('.insslot');if(!sl||sl.childElementCount)return;
  const w=hist.find(x=>x.id===sl.dataset.wid);if(w)sl.innerHTML=insCard(w,insights(w,null,prevSame(w)))},true);
+document.addEventListener('toggle',ev=>{const d=ev.target;if(d.dataset&&d.dataset.how)S.how=Object.assign({},S.how,{[d.dataset.how]:d.open})},true);
 document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='pe'){S.pe=t.value;drawProg();return}
  if(t.id==='g_e'){S.ge=t.value;renderProf();return}
  if(t.dataset.pf){setTimeout(()=>renderProf(true),0);return}

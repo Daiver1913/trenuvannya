@@ -331,3 +331,17 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
  .big .set{grid-template-columns:16px 62px minmax(0,1fr) 38px;gap:4px;padding:8px 6px}.big .set.bw{grid-template-columns:16px minmax(0,1fr) 38px}.big .tick{width:38px;height:38px}.big .sq{width:26px}.big .wbtn{font-size:15px}
  .big .rings .ring{flex-direction:column;align-items:flex-start;gap:6px}
 }
+/* п.32: рівень важкості вправи й розгортні блоки техніки */
+.vzrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.vzrow .eqb{margin:2px 0}
+.vzl{--c:var(--neo2);display:inline-flex;align-items:center;gap:3px;padding:4px 10px 4px 9px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.vzl i{width:4px;height:7px;border-radius:2px;background:currentColor;opacity:.25}.vzl i:nth-child(2){height:10px}.vzl i:nth-child(3){height:13px;margin-right:4px}
+.vz1 i:nth-child(1),.vz2 i:nth-child(-n+2),.vz3 i{opacity:1}.vz2{--c:var(--amb)}.vz3{--c:var(--hot)}
+.card .vzl{align-self:flex-start;margin:-2px 4px 0}
+.howw{margin-top:12px;border-top:1px solid var(--line)}
+.how{border-bottom:1px solid var(--line)}
+.how summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-weight:600}
+.how summary::after{content:"›";flex:none;font-size:20px;line-height:1;color:var(--neo);transform:rotate(90deg);transition:transform .2s}
+.how[open] summary::after{transform:rotate(-90deg)}
+.how ol,.how ul{margin:0 0 10px;padding-left:22px}.how li{margin:5px 0;line-height:1.45}.how li::marker{color:var(--neo)}
+.how .tag{margin:0 0 12px}
+.vzbtn{display:block;width:100%;text-align:center}p+.vzbtn{margin-top:12px}

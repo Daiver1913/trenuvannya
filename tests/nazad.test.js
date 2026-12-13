@@ -2,7 +2,7 @@
 // Міст Capacitor імітовано: слухач backButton плагіна App і виклики плагінів записуються. Вигадані дані.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, launch, openApp, tick } from './helpers.js';
+import { startServer, launch, openApp, tick, goTo } from './helpers.js';
 
 let srv, browser;
 before(async () => { srv = await startServer(); browser = await launch(); });
@@ -19,12 +19,20 @@ const FAKE = () => {
 const back = page => page.evaluate(() => window.__back({}));
 const exits = page => page.evaluate(() => window.__calls.filter(c => c.plugin === 'App' && c.method === 'exitApp').length);
 
-test('п.4: «Назад» — панель ваги → тренування згортається → попередня вкладка → головна → «ще раз, щоб вийти»', async () => {
+test('п.4, п.30: «Назад» — меню ☰, панель ваги → тренування згортається → попередня вкладка → головна → «ще раз, щоб вийти»', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: 'www/index.html', init: FAKE });
   assert.equal(await page.evaluate(() => typeof window.__back), 'function', 'слухач кнопки «Назад» зареєстровано');
-  // вкладки: Тренування → Статистика → Історія, «Назад» іде у зворотному порядку
+  // вкладки: Тренування → Статистика → (меню ☰) Історія, «Назад» іде у зворотному порядку
   await page.locator('.tab', { hasText: 'Статистика' }).click();
-  await page.locator('.tab', { hasText: 'Історія' }).click();
+  // п.30: відкрите меню ☰ «Назад» лише закриває, екран лишається той самий
+  await page.locator('#app [data-menu]').click();
+  assert.equal(await page.locator('#menu .mpanel').isVisible(), true, 'меню відкрилось');
+  await back(page);
+  assert.equal(await page.locator('#menu').isVisible(), false, '«Назад» закрив меню');
+  assert.equal(await page.evaluate(() => location.hash), '#stats', 'і лишився на Статистиці');
+  await goTo(page, 'Історія');
+  assert.equal(await page.locator('#menu').isVisible(), false, 'після вибору пункту меню закрите');
+  assert.equal(await page.evaluate(() => location.hash), '#hist');
   await back(page);
   assert.equal(await page.evaluate(() => location.hash), '#stats');
   await back(page);

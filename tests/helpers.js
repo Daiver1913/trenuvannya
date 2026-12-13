@@ -75,3 +75,12 @@ export async function finishSess(page) {
   await f.click();
   if (await f.count() && await f.getAttribute('data-armed')) await f.click();
 }
+
+// Пункт 30: «Історія» й «Налаштування» — у меню ☰ зверху зліва; Тренування, Статистика, Вправи, Пристрої — нижні вкладки
+export const MENU_ITEMS = ['Історія', 'Налаштування'];
+export async function goTo(page, name) {
+  if (MENU_ITEMS.includes(name)) {
+    await page.locator('#app [data-menu]').click();
+    await page.locator('#menu .mitem', { hasText: name }).click();
+  } else await page.locator('.tab', { hasText: name }).click();
+}

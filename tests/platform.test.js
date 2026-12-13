@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { startServer, launch, openApp, hist, text } from './helpers.js';
+import { startServer, launch, openApp, hist, text, goTo } from './helpers.js';
 import { makeHistory } from './fixtures/history.js';
 
 let srv, browser;
@@ -54,7 +54,7 @@ test('версія для Claude: без акаунта Claude не пропон
   assert.match(t, /Історія зберігається лише в цьому браузері/);
   assert.match(t, /Збереження файлу тут недоступне/);
   assert.equal(await page.locator('[data-backup]').count(), 0);
-  for (const tab of ['Тренування', 'Статистика', 'Історія', 'Вправи', 'Пристрої']) await page.locator('.tab', { hasText: tab }).click();
+  for (const tab of ['Тренування', 'Статистика', 'Історія', 'Вправи', 'Пристрої']) await goTo(page, tab);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

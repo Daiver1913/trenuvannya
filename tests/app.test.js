@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { startServer, launch, openApp, hist, text, tick, ROOT, finishSess } from './helpers.js';
+import { startServer, launch, openApp, hist, text, tick, ROOT, finishSess, goTo } from './helpers.js';
 import { makeHistory, poisonedBackup } from './fixtures/history.js';
 
 let srv, browser;
@@ -15,17 +15,18 @@ after(async () => { await browser?.close(); srv?.close(); fs.rmSync(tmp, { recur
 const open = opts => openApp(browser, srv.url, opts);
 const TABS = ['Тренування', 'Статистика', 'Історія', 'Вправи', 'Пристрої', 'Налаштування'];
 
-test('застосунок відкривається, усі вкладки працюють, без помилок і без блокувань CSP', async () => {
+test('застосунок відкривається, усі вкладки й меню працюють, без помилок і без блокувань CSP', async () => {
   const { page, errors, csp, ctx } = await open();
-  for (const t of TABS) { await page.locator('.tab', { hasText: t }).click(); await page.waitForTimeout(100); }
+  for (const t of TABS) { await goTo(page, t); await page.waitForTimeout(100); }
   assert.deepEqual(errors, []); assert.deepEqual(csp, []);
   await ctx.close();
 });
 
-test('6 вкладок вміщаються на вузькому екрані (360 px)', async () => {
+test('4 вкладки внизу вміщаються на вузькому екрані (360 px); Історії й Налаштувань там немає (вони в меню ☰)', async () => {
   const { page, ctx } = await open({ width: 360 });
   const [n, sw, cw] = await page.evaluate(() => { const e = document.querySelector('.tabs nav'); return [e.children.length, e.scrollWidth, e.clientWidth]; });
-  assert.equal(n, 6); assert.ok(sw <= cw, `вкладки ширші за екран: ${sw} > ${cw}`);
+  assert.equal(n, 4);
+  assert.deepEqual(await page.locator('.tabs .tab').allInnerTexts(), ['Тренування', 'Статистика', 'Вправи', 'Пристрої']); assert.ok(sw <= cw, `вкладки ширші за екран: ${sw} > ${cw}`);
   await ctx.close();
 });
 
@@ -96,7 +97,7 @@ test('відновлення з «отруєного» файлу: підозр�
   assert.match(await text(page, '.warn.r1'), /У файлі 2 тренувань[\s\S]*Пропущено 6/);
   await page.locator('[data-restorego]').click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('gym2.hist')).some(w => w.id === 'e1'));
-  for (const t of ['Історія', 'Статистика', 'Тренування']) await page.locator('.tab', { hasText: t }).click();
+  for (const t of ['Історія', 'Статистика', 'Тренування']) await goTo(page, t);
   assert.equal(await page.evaluate(() => window.__pwn), undefined);
   assert.equal(await page.locator('img[src="x"]').count(), 0);
   assert.deepEqual(errors, []);

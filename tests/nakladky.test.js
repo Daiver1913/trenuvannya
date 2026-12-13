@@ -39,7 +39,8 @@ function overlaps() {
     items.push({ el, r, label, kind, layer: layer(el), media: /^(IMG|VIDEO)$/.test(el.tagName) });
   };
   const sheet = document.getElementById('sheet'), sheetOn = sheet && !sheet.hidden;   // відкрита шторка закриває головний екран
-  for (const root of [sheetOn ? null : document.getElementById('app'), document.getElementById('sheet'), document.getElementById('rest'), document.querySelector('.tabs')]) {
+  const menu = document.getElementById('menu'), menuOn = menu && !menu.hidden;          // відкрите меню ☰ — затемнений фон над усім
+  for (const root of [sheetOn || menuOn ? null : document.getElementById('app'), document.getElementById('sheet'), document.getElementById('rest'), menuOn ? null : document.querySelector('.tabs'), menu]) {
     if (!root || !shown(root)) continue;
     const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let n; (n = tw.nextNode());) {
@@ -107,6 +108,12 @@ for (const { width, fs, theme, textZoom } of CASES) {
       await page.evaluate(h => { location.hash = h; }, v);
       if (v === 'hist') { await page.waitForTimeout(120); await page.locator('details.hrow').first().evaluate(d => { d.open = true; }); }
       await look(page, v, problems);
+      // п.30: кнопка меню ☰ зверху зліва на кожному головному екрані; відкрите меню (на Тренуванні й Налаштуваннях — з позначеним пунктом)
+      if (v === 'train' || v === 'set') {
+        await page.locator('#app [data-menu]').click(); await page.locator('#menu .mpanel').waitFor();
+        await look(page, `меню ☰ (${v})`, problems);
+        await page.keyboard.press('Escape');
+      }
     }
     await page.evaluate(() => { location.hash = 'train'; }); await page.waitForTimeout(120);
     await page.locator('[data-calopen]').first().click(); await look(page, 'календар', problems);
@@ -150,6 +157,11 @@ test('перевірка накладок ловить зламану розкл
   await page.setViewportSize({ width: 360, height: H });
   await page.addStyleTag({ content: '.tab{letter-spacing:8px}.tab span{overflow:visible!important;text-overflow:clip!important}' });
   assert.ok((await page.evaluate(overlaps)).some(x => /на button\.tab/.test(x)), 'підписи вкладок одне на одному');
+  // п.30: підпис у меню ☰, що вилазить за панель, — теж знаходить
+  await page.locator('#app [data-menu]').click();
+  await page.addStyleTag({ content: '.mitem small{white-space:nowrap}' });
+  assert.ok((await page.evaluate(overlaps)).some(x => /Вигляд, резервна/.test(x)), 'підпис пункту меню обрізаний панеллю');
+  await page.keyboard.press('Escape');
   await page.locator('.hero [data-start]').click();
   const nav = page.locator('#sheet .exnav [data-jump]'), nn = await nav.count();
   for (let k = 0; k < nn && !await page.locator('#sheet [data-wp]').count(); k++) await nav.nth(k).click();
@@ -157,6 +169,44 @@ test('перевірка накладок ловить зламану розкл
   assert.ok((await page.evaluate(overlaps)).some(x => /input/.test(x)), 'поле повторень на кнопках');
   await ctx.close();
 });
+
+// Пункт 24: біг — перед бігом (вага, «інша»), таймер іде, введення після таймера, ручне введення, «Зроблено»
+for (const [width, textZoom, fs] of [[320, null, 'l'], [360, 130, 'n'], [390, null, 'n']]) {
+  test(`накладки бігу ${width} px${textZoom ? `, системний шрифт ${textZoom} %` : ''}${fs === 'l' ? ', великий шрифт' : ''}: таймер, введення, вага`, async () => {
+    const T = Date.parse('2026-12-10T12:00:00+02:00');
+    const { page, errors, ctx } = await openApp(browser, srv.url, { file: 'www/index.html', width, textZoom, init: [PHONE, [SA.top, SA.bottom]],
+      profile: { name: 'Тест', bkr: 'off', fs, bw: [{ t: T - 864e5, kg: 82 }] },
+      history: [{ id: 'p', title: 'Біг', day: 'R', started: T - 72 * 36e5 - 3700e3, finished: T - 72 * 36e5, dur: 3700, volume: 0, ex: [], run: { km: 10.5, sec: 3700, hr: 150, kg: 12.5 } }] });
+    await page.setViewportSize({ width, height: H });
+    const problems = new Set();
+    await page.locator('[data-pick="R"]').click();
+    await page.locator('.hero [data-start]').click();
+    await page.locator('#sheet [data-rkgo]').click();
+    await look(page, 'перед бігом', problems);
+    await page.locator('#sheet [data-rstart]').click();
+    await page.clock.setFixedTime(new Date(T + 3723e3));
+    await page.waitForFunction(() => document.querySelector('#rclock')?.textContent === '1:02:03');
+    await look(page, 'таймер іде', problems);
+    await page.locator('#sheet [data-rpause]').click();
+    await look(page, 'пауза', problems);
+    await page.locator('#sheet [data-rgo]').click();
+    await page.locator('#sheet [data-rstop]').click();
+    await page.locator('#rkm').fill('10,25'); await page.locator('#rhr').fill('151');
+    await look(page, 'після таймера', problems);
+    await page.locator('#sheet [data-finish]').click();
+    await page.waitForSelector('#runtime');
+    await look(page, 'зроблено (біг)', problems);
+    await page.locator('#sheet [data-close]').click();
+    await page.locator('[data-pick="R"]').click();
+    await page.locator('.hero [data-start]').click();
+    await page.locator('#sheet [data-rman]').click();
+    await page.locator('#rkm').fill('8'); await page.locator('#rmin').fill('47');
+    await look(page, 'вручну', problems);
+    assert.deepEqual([...problems], []);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}
 
 // Пункт 22: у рядку підходу вага, «−», число повторів і «+» — однакової висоти й на одній лінії
 for (const [width, textZoom] of [[320, null], [360, null], [412, null], [412, 130]]) {
@@ -176,6 +226,34 @@ for (const [width, textZoom] of [[320, null], [360, null], [412, null], [412, 13
       assert.ok(Math.max(...r.mid) - Math.min(...r.mid) <= 1, `на одній лінії: ${r.mid}`);
       assert.ok(r.gapL >= 0 && r.gapR >= 0, `поле не налазить на «−» / «+»: ${r.gapL}, ${r.gapR}`);
     }
+    await ctx.close();
+  });
+}
+
+// Пункт 32: екран вправи з міткою важкості й розгорнутими блоками «Як виконувати» / «Як робити правильно» —
+// без накладань на 320–390 px. На 320 px з великим шрифтом — усі вправи, на 360 і 390 — вибрані (найдовші тексти).
+for (const { width, fs, theme, textZoom, all } of [{ width: 320, fs: 'l', theme: 'light', all: true }, { width: 360, fs: 'n', theme: 'dark', textZoom: 130 }, { width: 390, fs: 'n', theme: 'dark' }]) {
+  test(`п.32: екран вправи з розгорнутими блоками, ${width} px${fs === 'l' ? ', великий шрифт' : ''}${textZoom ? `, системний шрифт ${textZoom} %` : ''} — без накладань`, async () => {
+    const { page, errors, ctx } = await openApp(browser, srv.url, { file: 'www/index.html', hash: 'lib', width, textZoom, init: [PHONE, [SA.top, SA.bottom]], profile: { name: 'Тест', bkr: 'off', theme, fs } });
+    await page.setViewportSize({ width, height: H });
+    const problems = new Set();
+    await look(page, 'бібліотека з мітками', problems);
+    const ids = all ? await page.locator('#app .card').evaluateAll(a => a.map(c => c.dataset.info).filter(e => e !== 'run')) : ['windmill', 'bottoms_up', 'snatch', 'side_press'];
+    let first = true;
+    for (const id of ids) {
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.locator(`#app .card[data-info="${id}"]`).click();
+      if (first) { for (const k of ['k', 'p']) await page.locator(`#sheet details.how[data-how="${k}"] summary`).click(); first = false; }
+      assert.equal(await page.locator('#sheet details.how[open]').count(), 2, `${id}: блоки розгорнуті`);
+      await look(page, `вправа ${id}`, problems);
+      await page.locator('#sheet [data-close]').click();
+    }
+    // під час тренування: мітка біля «Гиря» і кнопка під підказками
+    await page.evaluate(() => { location.hash = 'train'; }); await page.waitForTimeout(120);
+    await page.locator('.hero [data-start]').click();
+    await look(page, 'тренування з міткою', problems);
+    assert.deepEqual([...problems], []);
+    assert.deepEqual(errors, []);
     await ctx.close();
   });
 }

@@ -155,7 +155,7 @@ test('пробіжка з годинника: не пропонується, я�
   await page.evaluate(() => { const w = JSON.parse(localStorage.getItem('gym2.watch')); w.skip = []; localStorage.setItem('gym2.watch', JSON.stringify(w)); });
   await page.reload(); await page.waitForSelector('.dvrun');
   await page.locator('[data-pick="R"]').click(); await page.locator('[data-start="R"]').first().click();
-  assert.match(await text(page, '#sheet'), /Пробіжка з годинника: 10,0 км[\s\S]*Або введи вручну/);
+  assert.match(await text(page, '#sheet'), /Пробіжка з годинника: 10,0 км · 1:02:00 — додати\?[\s\S]*ПОЧАТИ БІГ/);
   await page.locator('#sheet [data-wrun]').click(); await page.waitForSelector('#sheet #wdone .dvdone');
   assert.equal(await page.evaluate(() => localStorage.getItem('gym2.sess')), 'null', 'ручну пробіжку закрито');
   assert.deepEqual(errors, []);
@@ -187,7 +187,7 @@ test('Статистика: кроки й калорії за день; вимк
   await page.locator('[data-wsync]').click();
   await page.waitForFunction(() => window.__calls.some(c => c.options.type === 'Steps'));
   assert.ok(!(await calls(page, 'Health')).some(c => c.options.type === 'SleepSession'));
-  await page.locator('.tab', { hasText: 'Тренування' }).click();
+  await page.locator('.tab', { hasText: 'Головна' }).click();
   const n = await text(page, '.dvnight');
   assert.doesNotMatch(n, /Сон/); assert.match(n, /Пульс у спокої 58/);
   assert.deepEqual(errors, []);
@@ -219,7 +219,7 @@ test('пульсометр Bluetooth: пояснення → пошук → пі
   // після перезапуску: початок тренування сам під'єднує запам'ятований пристрій
   await page.reload(); await page.waitForSelector('#app .topbar');
   assert.match(await text(page, '#app'), /підключиться на початку тренування/);
-  await page.locator('.tab', { hasText: 'Тренування' }).click();
+  await page.locator('.tab', { hasText: 'Головна' }).click();
   await page.locator('[data-pick="A"]').click(); await page.locator('[data-start="A"]').first().click();
   await page.waitForSelector('#sheet .btchip.on');
   assert.ok((await calls(page, 'BluetoothLe')).some(c => c.method === 'connect' && c.options.deviceId === 'A1:B2:C3:00:11:22'));

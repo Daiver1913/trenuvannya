@@ -13,9 +13,9 @@ const WUSE=[['hr','Пульс і калорії на тренуванні й п�
  ['rest','Пульс у спокої вранці',['RestingHeartRate'],'чи відпочив організм — для відновлення'],
  ['day','Кроки й калорії за день',['Steps','TotalCaloriesBurned'],'активність поза тренуваннями — у Статистиці']];
 const wTypes=k=>(WUSE.find(x=>x[0]===k)||[,,[]])[2];
-const W=()=>{const o=LS.get('gym2.watch',null)||{};return{on:!!o.on,at:+o.at||0,err:o.err||'',granted:Array.isArray(o.granted)?o.granted:[],skip:Array.isArray(o.skip)?o.skip:[],
+const wCfg=()=>{const o=LS.get('gym2.watch',null)||{};return{on:!!o.on,at:+o.at||0,err:o.err||'',granted:Array.isArray(o.granted)?o.granted:[],skip:Array.isArray(o.skip)?o.skip:[],
  use:Object.assign({hr:true,runs:true,sleep:true,rest:true,day:true},o.use)}};
-const wSet=p=>{const w=Object.assign(W(),p);LS.set('gym2.watch',w);return w};
+const wSet=p=>{const w=Object.assign(wCfg(),p);LS.set('gym2.watch',w);return w};
 const wD=()=>LS.get('gym2.wdata',null)||{};
 const DEVS=()=>LS.get('gym2.devs',null)||{};
 const nUA=v=>Math.round(v).toLocaleString('uk-UA'),kmUA=v=>(+v||0).toLocaleString('uk-UA',{minimumFractionDigits:1,maximumFractionDigits:2});
@@ -26,12 +26,12 @@ const sumIn=(R,a,b,f='kcal')=>(R||[]).reduce((s,x)=>{const o=Math.min(x.e,b)-Mat
 const hrOk=R=>(R||[]).filter(x=>isFinite(x.t)&&x.bpm>30&&x.bpm<250).sort((a,b)=>a.t-b.t);
 const hrStat=H=>H.length<3?null:{avg:Math.round(H.reduce((a,x)=>a+ +x.bpm,0)/H.length),max:Math.round(Math.max(...H.map(x=>+x.bpm)))};
 // пробіжка з годинника вже є в історії (той самий день, як і в імпорті з файлу) або від неї відмовились
-const wDup=r=>W().skip.includes(r.s)||hist.some(h=>h.id==='h'+r.s||(wKind(h)==='run'&&dk(h.started||h.finished)===dk(r.s)));
-const wRunsNew=()=>{const u=W();return u.on&&u.use.runs?(wD().runs||[]).filter(r=>!wDup(r)&&Date.now()-r.e<3*864e5):[]};
+const wDup=r=>wCfg().skip.includes(r.s)||hist.some(h=>h.id==='h'+r.s||(wKind(h)==='run'&&dk(h.started||h.finished)===dk(r.s)));
+const wRunsNew=()=>{const u=wCfg();return u.on&&u.use.runs?(wD().runs||[]).filter(r=>!wDup(r)&&Date.now()-r.e<3*864e5):[]};
 const wRedraw=()=>{if(S.open==='add')renderAdd();else if(!S.open)render()};
 
 /* --- читання Health Connect (без плагіна нічого не робить) --- */
-async function wSync(manual){const u=W();if(!u.on||!PLAT.health.can())return false;if(wSync.p)return wSync.p;
+async function wSync(manual){const u=wCfg();if(!u.on||!PLAT.health.can())return false;if(wSync.p)return wSync.p;
  wSync.p=(async()=>{try{const g=await PLAT.health.permissions(),now=Date.now(),t0=day0(now),old=wD(),apps=new Set(old.apps||[]),D={};
    const has=k=>u.use[k]&&wTypes(k).some(t=>g.includes(t)),rd=async(t,a,b)=>{if(!g.includes(t))return[];const r=await PLAT.health.read(t,a,b);r.forEach(x=>{if(x&&typeof x.app==='string'&&x.app)apps.add(x.app.slice(0,40))});return r};
    if(has('sleep')){const r=(await rd('SleepSession',now-36*36e5,now)).filter(x=>x.e>x.s).sort((a,b)=>b.e-a.e)[0];if(r)D.sleep={s:r.s,e:r.e}}
@@ -55,16 +55,16 @@ async function wSync(manual){const u=W();if(!u.on||!PLAT.health.can())return fal
   finally{wSync.p=null}})();
  const r=await wSync.p;wRedraw();return r}
 // пульс і калорії з годинника для записаного тренування (силового чи пробіжки, введеної вручну)
-async function wAttach(w){const u=W();if(!u.on||!u.use.hr||!PLAT.health.can())return null;
+async function wAttach(w){const u=wCfg();if(!u.on||!u.use.hr||!PLAT.health.can())return null;
  try{const g=await PLAT.health.permissions();if(!g.includes('HeartRate'))return null;const a=w.started,b=w.finished,H=hrOk(await PLAT.health.read('HeartRate',a,b)).filter(x=>x.t>=a&&x.t<=b),h=hrStat(H);if(!h)return null;
-  const kc=g.includes('ActiveCaloriesBurned')?sumIn(await PLAT.health.read('ActiveCaloriesBurned',a-6e4,b+6e4),a,b):0,x=JSON.parse(JSON.stringify(w));
+  const kc=g.includes('ActiveCaloriesBurned')?sumIn(await PLAT.health.read('ActiveCaloriesBurned',a-6e4,b+6e4),a,b):0,x=JSON.parse(JSON.stringify(hist.find(h=>h.id===w.id)||w));   // з історії: там уже може бути відповідь «Наскільки важко?»
   if(x.run){if(!x.run.hr)x.run.hr=h.avg;x.run.hrmax=h.max}
   else{const ser=[];let lt=-1e9;H.forEach(p=>{const t=Math.round((p.t-a)/1000);if(t-lt>=10){ser.push(t,Math.round(p.bpm));lt=t}});x.hr=ser}   // не частіше ніж раз на 10 с
   if(kc>0)x.wkcal=Math.round(kc);return(await saveW(x))?x:null}catch(e){return null}}
 const wHas=w=>w.wkcal!=null||!!(w.run&&w.run.hrmax)||(Array.isArray(w.hr)&&w.hr.length>0);
 function wHrOf(w){if(w.run)return w.run.hr?{avg:+w.run.hr,max:+w.run.hrmax||null}:null;const P=hrPairs(w);return P.length?{avg:Math.round(P.reduce((a,p)=>a+p[1],0)/P.length),max:Math.max(...P.map(p=>p[1]))}:null}
 // екран «Зроблено»: картка з годинника; дані підтягуються після збереження
-function wDoneSlot(w){const u=W();return wHas(w)||(u.on&&u.use.hr&&PLAT.health.can())?'<div id="wdone"></div>':''}
+function wDoneSlot(w){const u=wCfg();return wHas(w)||(u.on&&u.use.hr&&PLAT.health.can())?'<div id="wdone"></div>':''}
 async function wDoneFill(w){const el=()=>document.getElementById('wdone');if(!el())return;
  const show=x=>{const e=el();if(!e)return;const h=wHrOf(x),k=x.wkcal;
   e.innerHTML=`<div class="glass pad dvdone"><div class="hs"><h3 style="margin:0">З годинника</h3><span class="devchip ok">${esc(x.app&&!/ohealth|oneplus/i.test(x.app)?x.app:wName())}</span></div><div class="kpi" style="margin-top:12px">${h?`<div class="glass"><div class="tag">Пульс</div><div class="num" style="color:var(--neo)">${h.avg}<small>сер.</small></div>${h.max?`<div class="tag" style="font-size:11px">макс ${h.max}</div>`:''}</div>`:''}${k!=null?`<div class="glass"><div class="tag">Калорії</div><div class="num" style="color:var(--hot)">${nUA(k)}<small>ккал</small></div><div class="tag" style="font-size:11px">активні, за годинником</div></div>`:''}</div><div class="tag" style="margin-top:8px">Дані з Health Connect — лише на цьому телефоні.</div></div>`};
@@ -75,7 +75,7 @@ async function wDoneFill(w){const el=()=>document.getElementById('wdone');if(!el
 
 /* --- як дані видно в застосунку --- */
 // головний екран: сон і пульс у спокої (у відсоток відновлення поки не входять — це крок 6 алгоритму)
-function wNight(){const u=W();if(!u.on)return'';const D=wD(),t0=day0(Date.now()),sl=u.use.sleep&&D.sleep&&D.sleep.e>=t0-6*36e5?D.sleep:null,rs=u.use.rest&&D.rest&&D.rest.t>=t0?D.rest:null;if(!sl&&!rs)return'';
+function wNight(){const u=wCfg();if(!u.on)return'';const D=wD(),t0=day0(Date.now()),sl=u.use.sleep&&D.sleep&&D.sleep.e>=t0-6*36e5?D.sleep:null,rs=u.use.rest&&D.rest&&D.rest.t>=t0?D.rest:null;if(!sl&&!rs)return'';
  const d=rs&&rs.base?rs.bpm-rs.base:null,dc=d==null?'':d>=3?'var(--amb)':d<=-2?'var(--neo2)':'var(--mute)';
  return`<div class="glass dvnight"><span class="dvmoon" aria-hidden="true">☾</span><div><div>${sl?`Сон <b>${fmtDur((sl.e-sl.s)/1000)}</b>`:''}${sl&&rs?' · ':''}${rs?`Пульс у спокої <b>${rs.bpm}</b>${d!=null?` <span style="color:${dc}">(${d>0?'+':d<0?'−':'±'}${Math.abs(d)} від звичного)</span>`:''}`:''}</div><div class="tag">з годинника · у відсоток відновлення поки не входить</div></div></div>`}
 // пропозиція додати пробіжку з годинника одним дотиком
@@ -85,7 +85,7 @@ function wRunOffer(sess){const r=wRunsNew()[0];if(!r)return'';
 async function wAddRun(s){const r=(wD().runs||[]).find(x=>x.s===+s);if(!r||wDup(r))return;const w=hcWork(r);if(r.hrmax)w.run.hrmax=r.hrmax;if(r.kcal)w.wkcal=r.kcal;
  if(!(await saveW(w)))return;if(S.sess&&S.sess.day==='R'){S.sess=null;saveSess()}S.saved={id:w.id,orig:null};S.open=null;wakeSync();doneScreen(w,[])}
 // Статистика: кроки й калорії за день
-function wDayCard(){const u=W();if(!u.on||!u.use.day)return'';const D=wD(),d=D.day;if(!d||d.d!==dk(Date.now()))return'';
+function wDayCard(){const u=wCfg();if(!u.on||!u.use.day)return'';const D=wD(),d=D.day;if(!d||d.d!==dk(Date.now()))return'';
  const wk=D.week||[],past=wk.filter(x=>x.d!==d.d&&x.n>0),avg=past.length?past.reduce((a,x)=>a+x.n,0)/past.length:0,mx=Math.max(1,...wk.map(x=>x.n));
  return`<div class="glass pad dvday"><div class="hs"><h3 style="margin:0">Активність за день</h3><span class="tag">з годинника</span></div>
  <div class="dvdg"><div><div class="num" style="color:var(--neo2)">${nUA(d.steps)}<small>кроків</small></div><div class="tag">сьогодні${avg?'<br>звичайно '+nUA(avg):''}</div></div><div><div class="num" style="color:var(--hot)">${nUA(d.kcal)}<small>ккал</small></div><div class="tag">за день${d.akcal?'<br>з них активні '+nUA(d.akcal):''}</div></div>
@@ -111,7 +111,7 @@ function btAuto(){const d=DEVS().bt;if(d&&PLAT.native&&PLAT.hrm.can()&&BT.st!=='
 /* --- екран «Пристрої» --- */
 const devChip=(t,c)=>`<span class="devchip ${c}">${t}</span>`;
 const wSw=(k,on,attr,sub)=>`<button class="dvsw" data-${attr}="${k}" aria-pressed="${!!on}"><span><b>${esc((WUSE.find(x=>x[0]===k)||[])[1])}</b><small>${esc(sub)}</small></span><i aria-hidden="true"></i></button>`;
-function vDev(){const u=W(),D=wD(),can=PLAT.health.can(),bt=DEVS().bt,op=hist.filter(isOP),last=op.length?Math.max(...op.map(w=>w.finished)):0,runs=op.filter(w=>w.run||/бег|біг|run/i.test(w.title||'')).length;
+function vDev(){const u=wCfg(),D=wD(),can=PLAT.health.can(),bt=DEVS().bt,op=hist.filter(isOP),last=op.length?Math.max(...op.map(w=>w.finished)):0,runs=op.filter(w=>w.run||/бег|біг|run/i.test(w.title||'')).length;
  const stale=u.on&&(u.err||Date.now()-u.at>24*36e5),rows=[];
  if(u.on)rows.push(`<div class="dvrow"><i class="devi"><svg viewBox="0 0 24 24">${ICON.dev}</svg></i><div><b>${esc(wName())}</b><div class="tag">Health Connect · синхронізовано ${wWhen(u.at)}</div></div>${stale?devChip('Немає зв’язку','wait'):devChip('Підключено','ok')}</div>`);
  else if(!can&&op.length)rows.push(`<div class="dvrow"><i class="devi"><svg viewBox="0 0 24 24">${ICON.dev}</svg></i><div><b>OnePlus Watch</b><div class="tag">з файлу експорту · останнє ${fmtD(last)}</div></div>${devChip('Дані є','ok')}</div>`);
@@ -130,7 +130,7 @@ function vDev(){const u=W(),D=wD(),can=PLAT.health.can(),bt=DEVS().bt,op=hist.fi
   <div class="tag" style="margin-top:8px">Пробіжки, які ти записав і сам, і годинником, рахуються один раз, тому тут лише ті, яких немає в твоїх записах.</div>
   <div class="tag" style="margin-top:8px">Як оновити: у Health Connect зроби експорт даних, потім натисни нижче й обери файл. Файл читається лише на цьому телефоні.</div>
   <div style="margin-top:12px">${hcCard(1)}</div></details>`;
- return`<div class="topbar"><div><div class="eyebrow">ПРИСТРОЇ</div><h1 style="font-size:26px;margin-top:2px">Підключені пристрої</h1></div></div><div class="setw">${list}${watch}${btc}${file}</div>`}
+ return`<div class="topbar"><div class="hd">${mbtn()}<div><div class="eyebrow">ПРИСТРОЇ</div><h1 style="font-size:26px;margin-top:2px">Підключені пристрої</h1></div></div></div><div class="setw">${list}${watch}${btc}${file}</div>`}
 
 /* --- майстер «Додати пристрій» (у #sheet) --- */
 // S.add = {k:'type'|'hc'|'bt', st: крок, use: що дозволити (hc), found: знайдені (bt)}
@@ -148,7 +148,7 @@ function addType(){const opt=(k,ic,t,s)=>`<button class="glass dvtype" data-addk
 const HC_STEPS=['Health Connect на телефоні','Пояснення й твоя згода','Системний дозвіл','Готово'];
 function hcSteps(st){const cur={check:0,none:0,why:1,sys:2,denied:2,done:4}[st]??0,bad=st==='none'||st==='denied';
  return`<ol class="dvsteps">${HC_STEPS.map((t,i)=>`<li class="${i<cur?'done':i===cur?(bad?'err':'cur'):''}"><i>${i<cur?'✓':bad&&i===cur?'!':i+1}</i><span>${t}</span></li>`).join('')}</ol>`}
-async function hcStart(){const A=S.add;A.use=Object.assign({},W().use);if(!PLAT.health.can()){A.st='na';renderAdd();return}A.st='check';renderAdd();
+async function hcStart(){const A=S.add;A.use=Object.assign({},wCfg().use);if(!PLAT.health.can()){A.st='na';renderAdd();return}A.st='check';renderAdd();
  let s='none';try{s=await PLAT.health.status()}catch(e){}if(S.add!==A)return;A.st=s==='ok'?'why':'none';A.upd=s==='update';renderAdd()}
 async function hcAllow(){const A=S.add,types=[...new Set(WUSE.filter(x=>A.use[x[0]]).flatMap(x=>x[2]))];if(!types.length){toast('Обери хоча б один вид даних');return}
  A.st='sys';renderAdd();let g=[];try{g=await PLAT.health.request(types)}catch(e){}if(S.add!==A)return;
@@ -167,7 +167,7 @@ function addHc(A){const st=A.st;let b='';
  else if(st==='sys')b='<div class="glass pad"><div class="tag dvwait">Android показує вікно Health Connect: увімкни потрібні дані й натисни «Дозволити».</div></div>';
  else if(st==='denied')b=`<div class="glass pad"><h3>Дозволу не надано</h3><div class="tag">Нічого не читаю. Дозволити можна пізніше — тут або в Health Connect → Дозволи застосунків.</div><div class="dvbtns"><button class="ghost" data-hcallow>Спробувати ще</button><button class="ghost" data-wperm>Відкрити Health Connect</button><button class="ghost" data-addclose>Не зараз</button></div></div>`;
  else if(st==='done'){const D=wD(),f=[D.sleep&&'сон',D.rest&&'пульс у спокої',D.day&&'кроки за день',(D.runs||[]).length&&pl2((D.runs||[]).length)].filter(Boolean);
-  b=`<div class="glass pad dvok"><div class="dvbig">✓</div><h2>${esc(wName())} підключено</h2><div class="tag">через OHealth → Health Connect · остання синхронізація ${wWhen(W().at)}</div>${f.length?`<div class="tag" style="margin-top:8px">Вже є: ${f.join(', ')}.</div>`:''}
+  b=`<div class="glass pad dvok"><div class="dvbig">✓</div><h2>${esc(wName())} підключено</h2><div class="tag">через OHealth → Health Connect · остання синхронізація ${wWhen(wCfg().at)}</div>${f.length?`<div class="tag" style="margin-top:8px">Вже є: ${f.join(', ')}.</div>`:''}
   <div class="warn r1" style="margin-top:12px;text-align:left">Перевір, що в OHealth увімкнено синхронізацію з Health Connect — інакше нових даних не буде.</div><div class="finch"><button class="neo-btn" data-addclose>ГОТОВО</button></div></div>`}
  return`<h1 style="margin:4px 0 10px">Годинник або браслет</h1>${hcSteps(st)}${b}`}
 const pl2=n=>n+' '+pl(n,'пробіжка','пробіжки','пробіжок');

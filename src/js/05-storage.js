@@ -1,7 +1,7 @@
 /* ---------- storage ---------- */
 let hist=[],store='local',col=null,loadNote='',pdoc=null;
 function setHist(a){hist=a.slice().sort((x,y)=>y.finished-x.finished);REC=null;render()}
-function useLocal(){store='local';const h=LS.get('gym2.hist',[]);if(!h.length&&BUILD!=='claude')loadNote='Історії ще немає. Щоб перенести її: вкладка «Налаштування» внизу → Резервна копія → «Відновити з файлу».';setHist(h)}
+function useLocal(){store='local';const h=LS.get('gym2.hist',[]);if(!h.length&&BUILD!=='claude')loadNote='Історії ще немає. Щоб перенести її: меню ☰ зверху зліва → «Налаштування» → Резервна копія → «Відновити з файлу».';setHist(h)}
 const storeNote=()=>store==='db'?'Історія зберігається у твоєму акаунті Claude.':BUILD==='claude'?'Історія зберігається лише в цьому браузері.':'Історія зберігається на цьому телефоні. Раз на місяць роби резервну копію в Налаштуваннях.';
 async function initStore(){try{const use=window.claude&&window.claude.use;if(!use)return useLocal();
  use('downloads').then(x=>{if(x)PLAT.files.useClaude(x)}).catch(()=>{});

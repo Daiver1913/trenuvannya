@@ -159,7 +159,7 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 /* пункт 22: «було 9» — під полем, але поза рядом, щоб вага, «−», число, «+» і ✓ стояли на одній лінії однакової висоти */
 .rv,.cw{display:flex;flex-direction:column;align-items:center;min-width:0;position:relative}.rv small,.cw small{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:11px;color:var(--mute);line-height:1;white-space:nowrap}.rv small b,.cw small b{color:var(--amb);font-weight:600}
 .set:has(.rv small,.cw small){padding-bottom:22px}
-.extime .kc{color:var(--neo2);font-weight:600;white-space:nowrap}
+.extime .kc,.hrow .kc{color:var(--neo2);font-weight:600;white-space:nowrap}
 .set select.in{padding:9px 4px;font-family:Oswald,sans-serif;font-size:18px;text-align:center;text-align-last:center;min-width:0;width:100%}
 .wbtn{background:var(--glass2);border:1px solid var(--line);border-radius:12px;padding:9px 4px;font-family:Oswald,sans-serif;font-size:18px;text-align:center;min-width:0;width:100%;height:42px;box-sizing:border-box;padding-top:0;padding-bottom:0;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wbtn::after{content:" ▾";font-size:12px;color:var(--mute)}
@@ -200,14 +200,15 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .fsc{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin-top:8px}
 .fsc button{height:34px;min-width:0;padding:0;border-radius:9px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:600 15px Oswald,sans-serif;cursor:pointer}
 .fsc button[aria-pressed="true"]{background:var(--neo2);border-color:var(--neo2);color:#04130d;box-shadow:0 0 10px color-mix(in srgb,var(--neo2) 50%,transparent)}
+.fsc.f10{grid-template-columns:repeat(10,minmax(0,1fr))}.rpeq{margin-top:14px;text-align:left}.rpeq .rpenote{margin-top:8px;font-size:12px}.rpeh b{color:var(--ink)}
 .feel .fends{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mute);margin-top:4px}
 .recwhy{margin:0 0 14px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--amb) 45%,transparent);background:color-mix(in srgb,var(--amb) 8%,transparent);line-height:1.4}
 .recwhy.r0{border-color:color-mix(in srgb,var(--hot) 50%,transparent);background:color-mix(in srgb,var(--hot) 8%,transparent)}
 .setw{max-width:760px;display:grid;gap:14px;margin-top:14px}
 .setw h3{margin-top:0}
 .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sa-bottom));z-index:20;width:min(520px,calc(100% - 24px));padding:6px;border-radius:24px}
-.tabs nav{display:grid;grid-template-columns:repeat(6,minmax(0,auto));justify-content:space-between;gap:0 2px}
-.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:calc(clamp(9px,2.6vw,11px) / var(--tz,1));padding:7px 2px;white-space:nowrap;border-radius:18px;color:var(--mute)}
+.tabs nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 4px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:calc(clamp(10px,3vw,12px) / var(--tz,1));padding:7px 2px;white-space:nowrap;border-radius:18px;color:var(--mute)}
 .tab svg{width:22px;height:22px;flex:none}.tab{min-width:0}.tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .xl{margin-top:16px}.xl button{font:inherit;color:var(--ink);cursor:pointer}
 .xn{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.xn small{color:var(--mute);font-size:13px}
@@ -319,6 +320,8 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
  .set{grid-template-columns:20px 72px minmax(0,1fr) 42px;gap:6px;padding:8px}.set.bw{grid-template-columns:20px minmax(0,1fr) 42px}.tick{width:42px;height:42px}
  .reps{gap:3px}.sq{width:30px}.reps .rv{flex:1 1 0;min-width:0;max-width:48px}.reps input{width:100%}
  .tabs{width:calc(100% - 12px);padding:6px 4px}.tab{padding:7px 0}
+ /* п.30: великий шрифт — кнопки шапки (☰, календар, профіль) трохи менші, щоб «Привіт» уміщався */
+ .big .topbar .ava{width:42px;height:42px;font-size:17px}.big .hd{gap:8px}.big .topbar>div:last-child{gap:8px!important}
 }
 @media(max-width:430px){
  .big .set{grid-template-columns:20px 72px minmax(0,1fr) 42px;gap:6px;padding:8px}.big .set.bw{grid-template-columns:20px minmax(0,1fr) 42px}.big .tick{width:42px;height:42px}
@@ -330,6 +333,48 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
  .big .set{grid-template-columns:16px 62px minmax(0,1fr) 38px;gap:4px;padding:8px 6px}.big .set.bw{grid-template-columns:16px minmax(0,1fr) 38px}.big .tick{width:38px;height:38px}.big .sq{width:26px}.big .wbtn{font-size:15px}
  .big .rings .ring{flex-direction:column;align-items:flex-start;gap:6px}
 }
+/* п.32: рівень важкості вправи й розгортні блоки техніки */
+.vzrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.vzrow .eqb{margin:2px 0}
+.vzl{--c:var(--neo2);display:inline-flex;align-items:center;gap:3px;padding:4px 10px 4px 9px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.vzl i{width:4px;height:7px;border-radius:2px;background:currentColor;opacity:.25}.vzl i:nth-child(2){height:10px}.vzl i:nth-child(3){height:13px;margin-right:4px}
+.vz1 i:nth-child(1),.vz2 i:nth-child(-n+2),.vz3 i{opacity:1}.vz2{--c:var(--amb)}.vz3{--c:var(--hot)}
+.card .vzl{align-self:flex-start;margin:-2px 4px 0}
+.howw{margin-top:12px;border-top:1px solid var(--line)}
+.how{border-bottom:1px solid var(--line)}
+.how summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-weight:600}
+.how summary::after{content:"›";flex:none;font-size:20px;line-height:1;color:var(--neo);transform:rotate(90deg);transition:transform .2s}
+.how[open] summary::after{transform:rotate(-90deg)}
+.how ol,.how ul{margin:0 0 10px;padding-left:22px}.how li{margin:5px 0;line-height:1.45}.how li::marker{color:var(--neo)}
+.how .tag{margin:0 0 12px}
+.vzbtn{display:block;width:100%;text-align:center}p+.vzbtn{margin-top:12px}
+
+/* Пункт 30: меню ☰ зверху зліва на головних екранах — «Історія» й «Налаштування»; панель виїжджає зліва, фон затемнений */
+.hd{display:flex;align-items:center;gap:12px}.topbar>.hd{flex:1 1 auto}.topbar>.hd~*{flex:none}
+.mbtn svg{display:block}
+body.menuon{overflow:hidden}
+.menubg{position:fixed;inset:0;z-index:63;background:rgba(2,6,10,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border:0;border-radius:0;padding:0;animation:mfade .2s ease-out}
+.mpanel{position:fixed;top:0;bottom:0;left:0;z-index:64;width:min(300px,84vw);overflow:hidden auto;display:flex;flex-direction:column;gap:10px;
+ padding:calc(16px + var(--sa-top)) 14px calc(16px + var(--sa-bottom)) max(14px,var(--sa-left));outline:none;
+ background:var(--glass2);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-right:1px solid color-mix(in srgb,var(--neo) 35%,var(--line));border-radius:0 26px 26px 0;
+ box-shadow:0 0 36px color-mix(in srgb,var(--neo) 16%,transparent),16px 0 60px rgba(0,0,0,.45);animation:mslide .24s cubic-bezier(.2,.8,.2,1)}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 8px}.mhead h2{font-size:26px;font-weight:600;margin-top:2px}
+.mclose{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--glass);color:var(--mute);font-size:17px}
+.mitem{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:12px;border-radius:18px;border:1px solid var(--line);background:var(--glass);text-align:left}
+.mic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--neo);background:color-mix(in srgb,var(--neo) 12%,transparent)}.mic svg{width:24px;height:24px}
+.mitem b{display:block;font-size:17px;font-weight:600}.mitem small{display:block;margin-top:2px;color:var(--mute);font-size:13px;line-height:1.3}
+.mitem i{font-style:normal;color:var(--neo);font-size:22px;line-height:1}
+.mitem[aria-current=true]{border-color:var(--neo);background:color-mix(in srgb,var(--neo) 12%,transparent);box-shadow:0 0 16px color-mix(in srgb,var(--neo) 25%,transparent)}
+.mitem[aria-current=true] .mic svg{filter:drop-shadow(0 0 6px var(--neo))}
+.big .mpanel{zoom:1.12;width:min(268px,75vw)}
+@keyframes mslide{from{transform:translateX(-100%)}}@keyframes mfade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.mpanel,.menubg{animation:none}}
+/* біг (пункт 24): таймер, «минулого разу», додаткова вага */
+.rgo{background:linear-gradient(135deg,var(--neo2),#18c6a0)}
+.rlast{margin-top:14px}.rlv{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;color:var(--mute);font-size:13px;align-items:baseline}.rlv .num{font-size:24px;color:var(--ink);margin-right:3px}
+.rkg{margin-top:16px}.rkg .seg{margin-top:8px}.rkgx{margin-top:10px;max-width:240px}
+.rtimer{margin-top:14px;text-align:center}.rclock{font-size:clamp(60px,21vw,112px);margin:8px 0 6px;color:var(--neo2);font-variant-numeric:tabular-nums;white-space:nowrap}.rtimer .extime{justify-content:center}
+.rbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.rbtns>*{flex:1 1 8.5em;white-space:nowrap}.rbtns .neo-btn{flex:1.6 1 10em;width:auto}.rbtns .ghost{border-radius:18px;font-size:16px}
+.rman{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:14px}
 /* пункт 26: пристрої — годинник (Health Connect), пульсометр (Bluetooth), майстер «Додати пристрій» */
 .dvlist{display:grid;gap:8px;margin:10px 0 12px}
 .dvrow{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:16px;text-align:left;width:100%;background:var(--glass2)}

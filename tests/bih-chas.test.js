@@ -14,6 +14,7 @@ const RUN = (id, agoH, km, sec) => ({ id, title: 'Біг', day: 'R', started: T 
 async function runNow(page, km, min) {
   await page.locator('[data-pick="R"]').click();
   await page.locator('.hero [data-start]').click();
+  await page.locator('#sheet [data-rman]').click();   // п.24: без таймера — ручне введення
   await page.locator('#rkm').fill(String(km));
   await page.locator('#rmin').fill(String(min));
   await page.locator('#sheet [data-finish]').click();
@@ -56,6 +57,17 @@ test('п.23: в Історії біг показує порівняння з п�
   const t = await page.locator('.hrow[open] .runcmp').innerText();
   assert.match(t, /Час: минулого разу 1:01:40 \(10 км\) · −1:40/, t);
   assert.match(t, /Темп: минулого разу 6:10 · −0:10/, t);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('п.24 (рішення 13.12.2026): інша дистанція — час не порівнюємо як «рекорд», лише показуємо минулий; темп — порівнюємо', async () => {
+  const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [RUN('p', 72, 10, 3700)] });
+  await runNow(page, 5.2, 31);
+  const t = await page.locator('#runtime').innerText();
+  assert.match(t, /минулого разу 1:01:40 \(10 км\)/, t);
+  assert.doesNotMatch(t, /−30/, 'без «−30:40» зеленим');
+  assert.match(await page.locator('#sheet .kpi').innerText(), /Темп[\s\S]*минулого разу 6:10 · /);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

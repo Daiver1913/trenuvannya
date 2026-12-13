@@ -1,7 +1,9 @@
 const exKc=s=>{const kc=$('#exkc');if(kc)kc.textContent='≈ '+exKcal(s.ex[s.idx])+' ккал'};
 /* ---------- events ---------- */
 document.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset,s=S.sess;
- if(d.tab){if(S.view!==d.tab){S.tabs=(S.tabs||[]).concat(S.view).slice(-20)}S.view=d.tab;location.hash=d.tab;render();scrollTo(0,0)}
+ if(d.menu!==undefined)menu(!S.menu);
+ else if(d.menuclose!==undefined)menu(false,true);
+ else if(d.tab){if(S.menu)menu(false);if(S.view!==d.tab){S.tabs=(S.tabs||[]).concat(S.view).slice(-20)}S.view=d.tab;location.hash=d.tab;render();scrollTo(0,0)}
  else if(d.cday)renderDay(d.cday);
  else if(d.calopen!==undefined){S.open=null;renderCal()}
  else if(d.prof!==undefined){S.open=null;$('#sheet').hidden=true;renderProf()}
@@ -32,13 +34,13 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.hcallow!==undefined)hcAllow();
  else if(d.hcinst!==undefined)PLAT.health.install().catch(()=>toast('Не вдалося відкрити Google Play'));
  else if(d.wperm!==undefined)PLAT.health.settings().catch(()=>toast('Відкрий Health Connect → Дозволи застосунків'));
- else if(d.wuse){const u=W(),k=d.wuse,on=!u.use[k];u.use[k]=on;wSet({use:u.use});
+ else if(d.wuse){const u=wCfg(),k=d.wuse,on=!u.use[k];u.use[k]=on;wSet({use:u.use});
   if(on&&u.on&&PLAT.health.can()&&!wTypes(k).some(t=>u.granted.includes(t))){S.add={k:'hc',st:'why',use:Object.assign({},u.use)};renderAdd();$('#sheet').scrollTo(0,0);return}   // новий вид даних — спершу наше пояснення, потім системний дозвіл
   render();if(u.on)wSync()}
  else if(d.wsync!==undefined){b.disabled=true;b.textContent='Оновлюю…';wSync(true)}
  else if(d.woff!==undefined){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Точно відключити?';return}wSet({on:false,granted:[],at:0,err:''});LS.set('gym2.wdata',{});render();toast('Годинник відключено. Дозвіл можна відкликати в Health Connect',5000)}
  else if(d.wrun)wAddRun(d.wrun);
- else if(d.wrunno){const u=W();wSet({skip:u.skip.concat(+d.wrunno).slice(-50)});if(S.open==='sess')renderSession();else render()}
+ else if(d.wrunno){const u=wCfg();wSet({skip:u.skip.concat(+d.wrunno).slice(-50)});if(S.open==='sess')renderSession();else render()}
  else if(d.btallow!==undefined)btAllow();
  else if(d.btrescan!==undefined){if(PLAT.hrm.mode()==='pick')btAllow();else btScan()}
  else if(d.btpick)btPick(d.btpick);
@@ -61,6 +63,8 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.cont){const w=hist.find(x=>x.id===d.cont);if(!w)return;if(s&&s.cont!==w.id&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершена програма. Натисни ще раз, щоб замість неї продовжити цю');return}
   if(!s||s.cont!==w.id){S.sess=contSess(w);saveSess()}S.open='sess';renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.feel){const[k,v]=d.feel.split('|');feelSet(k,+v);LS.set('gym2.pick',{d:dk(Date.now()),k});render()}  // лишаємось на оціненій програмі; порада (★) може перейти на іншу
+ else if(d.rpe){const sv=S.saved,w=sv&&hist.find(x=>x.id===sv.id);if(!w)return;const v=+d.rpe,n=Object.assign({},w);if(n.rpe===v)delete n.rpe;else n.rpe=v;  // «Наскільки важко?» на екрані «Зроблено»: той самий бал ще раз — прибрати
+  if(!(await saveW(n)))return;const el=$('#rpeq');if(el)el.outerHTML=rpeRow(n)}
  else if(d.pick){LS.set('gym2.pick',{d:dk(Date.now()),k:d.pick});render()}
  else if(d.resume!==undefined){S.open='sess';renderSession()}
  else if(d.backsess!==undefined){if(S.lastSess&&!S.sess){S.sess=S.lastSess;S.lastSess=null;saveSess();S.open='sess';renderSession();$('#sheet').scrollTo(0,0)}else closeSheet()}
@@ -83,12 +87,20 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.wp!==undefined||d.wpclose!==undefined||d.wsel){if(d.wsel){const[i,w,...k]=d.wsel.split('|'),z=s.ex[s.idx].sets[+i];z.w=+w;z.k=k.join('|');saveSess()}S.wp=d.wp!==undefined?+d.wp:null;const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y}
  else if(d.restlen!==undefined){const id=s.ex[s.idx].id,o=[60,90,120,150,180],c=restFor(id);setRestEx(id,o.find(v=>v>c)||o[0]);b.textContent='Відпочинок '+restFor(id)+' с'}
  else if(d.rest){if(!rest)return;if(+d.rest===0)rest.end=0;else{rest.end+=+d.rest*1000;rest.total=Math.max(rest.total,(rest.end-Date.now())/1000);if(rest.ex&&EX[rest.ex]){setRestEx(rest.ex,restFor(rest.ex)+ +d.rest);const rb=$('#sheet [data-restlen]');if(rb&&s&&s.ex&&s.ex[s.idx]&&s.ex[s.idx].id===rest.ex)rb.textContent='Відпочинок '+restFor(rest.ex)+' с'}}drawRest()}
+ else if(d.rstart!==undefined){const n=Date.now();Object.assign(s.run,{t0:n,go:n,acc:0,end:0,m:''});S.rkgx=false;saveSess();renderSession();$('#sheet').scrollTo(0,0)}   // біг (пункт 24): таймер — мітки часу
+ else if(d.rpause!==undefined){const r=s.run;if(r.go){r.acc=(+r.acc||0)+Date.now()-r.go;r.go=0}saveSess();renderSession()}
+ else if(d.rgo!==undefined){const r=s.run;if(r.end){r.end=0;r.min=''}if(!r.go)r.go=Date.now();saveSess();renderSession()}
+ else if(d.rstop!==undefined){const r=s.run,n=Date.now();if(r.go){r.acc=(+r.acc||0)+n-r.go;r.go=0}r.end=n;r.min=fmtT(runEl(r));saveSess();renderSession();$('#sheet').scrollTo(0,0)}
+ else if(d.rman!==undefined||d.rtimer!==undefined){s.run.m=d.rman!==undefined?'man':'';saveSess();renderSession()}
+ else if(d.rkg!==undefined||d.rkgo!==undefined){if(d.rkg!==undefined){s.run.kg=runKgV(d.rkg);S.rkgx=false;saveSess()}else S.rkgx=!S.rkgx;
+  const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y;const x=$('#rkgx');if(x)x.focus()}
  else if(d.finish!==undefined){const left=s&&s.ex?s.ex.reduce((a,z)=>a+z.sets.filter(t=>!t.done).length,0):0;
   if(left&&!b.dataset.armed){const dn=s.ex.reduce((a,z)=>a+z.sets.filter(t=>t.done).length,0);b.dataset.armed=1;b.classList.add('armed');b.textContent=`ТОЧНО ЗАВЕРШИТИ? ЗРОБЛЕНО ${dn} З ${dn+left}`;const h=b.nextElementSibling;if(h)h.textContent='Натисни ще раз — програма завершиться і збережеться. Не все? Обери вправу вище.';return}finish()}
  else if(d.del){if(b.dataset.armed){await delW(d.del)}else{b.dataset.armed=1;b.textContent='Точно видалити?'}}});
 // аналіз тренування в історії рахується лише при розгортанні
 document.addEventListener('toggle',ev=>{const d=ev.target;if(!d.open||!d.classList||!d.classList.contains('hrow'))return;const sl=d.querySelector('.insslot');if(!sl||sl.childElementCount)return;
  const w=hist.find(x=>x.id===sl.dataset.wid);if(w)sl.innerHTML=insCard(w,insights(w,null,prevSame(w)))},true);
+document.addEventListener('toggle',ev=>{const d=ev.target;if(d.dataset&&d.dataset.how)S.how=Object.assign({},S.how,{[d.dataset.how]:d.open})},true);
 document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='pe'){S.pe=t.value;drawProg();return}
  if(t.id==='g_e'){S.ge=t.value;renderProf();return}
  if(t.dataset.pf){setTimeout(()=>renderProf(true),0);return}
@@ -100,15 +112,18 @@ document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='pe'){S.pe=t
 document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.pf){PROF[t.dataset.pf]=t.value.slice(0,60);saveProf();return}if(!s)return;
  if(t.dataset.r!==undefined){s.ex[s.idx].sets[+t.dataset.r].r=t.value;saveSess();exKc(s)}
  if(t.id==='rdt'||t.id==='rst'){s.run[t.id==='rdt'?'dt':'st']=t.value;saveSess();return}
- if(t.id==='rkm'||t.id==='rmin'||t.id==='rhr'){s.run[{rkm:'km',rmin:'min',rhr:'hr'}[t.id]]=t.value;saveSess();const km=parseFloat(String(s.run.km).replace(',','.'))||0,sec=(parseFloat(String(s.run.min).replace(',','.'))||0)*60;const p=$('#rpace');if(p)p.textContent=pace(km,sec)}});
+ if(t.id==='rkm'||t.id==='rmin'||t.id==='rhr'){s.run[{rkm:'km',rmin:'min',rhr:'hr'}[t.id]]=t.value;saveSess();runLive()}
+ if(t.id==='rkgx'){s.run.kg=runKgV(t.value);saveSess();runLive()}});
 const pro=new ResizeObserver(()=>{if(S.view==='stats')drawProg()});pro.observe(document.body);
 function route(){const h=location.hash.slice(1);if(TN[h])S.view=h}
-addEventListener('hashchange',()=>{route();render()});route();render();initStore();PLAT.init();updInit();PLAT.back.on(goBack);
+addEventListener('hashchange',()=>{if(S.menu)menu(false);route();render()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&S.menu)menu(false,true)});route();render();initStore();PLAT.init();updInit();PLAT.back.on(goBack);
 // годинник: дані з Health Connect — при запуску й коли повертаєшся в застосунок (не частіше ніж раз на 5 хв)
-wSync();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-W().at>3e5)wSync()});
-// «Назад» на телефоні: закрити відкрите (панель ваги, вибір вправи, вікно; тренування згортається й лишається) →
+wSync();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-wCfg().at>3e5)wSync()});
+// «Назад» на телефоні: закрити відкрите (меню ☰, панель ваги, вибір вправи, вікно; тренування згортається й лишається) →
 // попередня вкладка → головна → «натисни ще раз, щоб вийти»
 function goBack(){const sh=$('#sheet');
+ if(S.menu){menu(false);return}                                   // п.30: спершу закривається меню ☰
  if(S.open==='sess'&&S.sess&&S.wp!=null){S.wp=null;renderSession();return}
  const pk=$('#picker');if(S.open==='sess'&&pk&&!pk.hidden){pk.hidden=true;pk.innerHTML='';return}
  if(sh&&!sh.hidden&&S.open==='add'){addBack();return}   // «Назад» у майстрі — крок назад, це не згода

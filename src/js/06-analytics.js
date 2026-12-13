@@ -23,6 +23,16 @@ const dayVid=d=>Object.keys(DAYS[d].x).find(e=>VID[e]);
 function prevRun(w){return hist.filter(x=>x.id!==w.id&&x.run&&x.finished<w.finished).sort((a,b)=>b.finished-a.finished)[0]||null}
 function dCol(d){return d<0?'var(--neo2)':'var(--mute)'}
 function runCmp(w){const p=prevRun(w);if(!p)return null;const r=w.run,q=p.run,o={p};
- if(+q.sec>0&&+r.sec>0)o.t=`минулого разу ${fmtT(q.sec)}${+q.km>0?` (${q.km} км)`:''} · <b style="color:${dCol(r.sec-q.sec)}">${sgnT(r.sec-q.sec)}</b>`;
+ // час порівнюємо лише при схожій дистанції (±10 %): 5 км проти 10 км — не «рекорд»; інакше — просто минулий час
+ if(+q.sec>0&&+r.sec>0){const same=!(+q.km>0&&+r.km>0)||Math.abs(r.km-q.km)<=.1*q.km;o.t=`минулого разу ${fmtT(q.sec)}${+q.km>0?` (${q.km} км)`:''}${same?` · <b style="color:${dCol(r.sec-q.sec)}">${sgnT(r.sec-q.sec)}</b>`:''}`}
  if(+q.km>0&&+r.km>0&&+q.sec>0&&+r.sec>0){const d=Math.round(r.sec/r.km)-Math.round(q.sec/q.km);o.pc=`минулого разу ${pace(q.km,q.sec)} · <b style="color:${dCol(d)}">${sgnT(d)}</b>`}
  return o}
+// біг (пункт 24): калорії — формула ACSM для бігу (кисень 0,2 мл/кг на метр + 3,5 мл/кг/хв спокою, 5 ккал на літр),
+// маса — тіло + додаткова вага (жилет, рюкзак). Без дистанції (імпорт без км) чи ваги тіла — не рахуємо, як і раніше
+function bodyKg(){const b=PROF.bw||[];return b.length?+b[b.length-1].kg||null:null}
+function runKcal(km,sec,kg){const bw=bodyKg();km=+km;sec=+sec;if(!bw||!(km>0)||!(sec>0))return null;return Math.round(5*(bw+(+kg>0?+kg:0))*(.2*km*1000+3.5*sec/60)/1000)}
+// додаткова вага: остання з власних пробіжок (у старих та імпортованих записів поля kg немає — їх пропускаємо); ще не було — 0
+function lastRunKg(){const w=hist.find(x=>x.run&&x.run.kg!=null&&x.run.kg!==''&&isFinite(+x.run.kg));return w?Math.max(0,Math.min(50,+w.run.kg)):0}
+function runKgV(v){v=parseFloat(String(v??'').replace(',','.'));return v>0?Math.min(50,Math.round(v*10)/10):0}
+// час бігу з поля: «62» чи «62,5» — хвилини; «31:24» — хв:с; «1:02:30» — год:хв:с
+function runSecIn(v){v=String(v??'').trim().replace(',','.');if(!v)return 0;if(v.includes(':')){const p=v.split(':');if(p.length>3||p.some(x=>!/^\d+(\.\d+)?$/.test(x.trim())))return 0;return Math.round(p.reduce((a,x)=>a*60+ +x,0))}const m=parseFloat(v);return m>0?Math.round(m*60):0}

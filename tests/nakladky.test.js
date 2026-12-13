@@ -179,3 +179,31 @@ for (const [width, textZoom] of [[320, null], [360, null], [412, null], [412, 13
     await ctx.close();
   });
 }
+
+// Пункт 32: екран вправи з міткою важкості й розгорнутими блоками «Як виконувати» / «Як робити правильно» —
+// без накладань на 320–390 px. На 320 px з великим шрифтом — усі вправи, на 360 і 390 — вибрані (найдовші тексти).
+for (const { width, fs, theme, textZoom, all } of [{ width: 320, fs: 'l', theme: 'light', all: true }, { width: 360, fs: 'n', theme: 'dark', textZoom: 130 }, { width: 390, fs: 'n', theme: 'dark' }]) {
+  test(`п.32: екран вправи з розгорнутими блоками, ${width} px${fs === 'l' ? ', великий шрифт' : ''}${textZoom ? `, системний шрифт ${textZoom} %` : ''} — без накладань`, async () => {
+    const { page, errors, ctx } = await openApp(browser, srv.url, { file: 'www/index.html', hash: 'lib', width, textZoom, init: [PHONE, [SA.top, SA.bottom]], profile: { name: 'Тест', bkr: 'off', theme, fs } });
+    await page.setViewportSize({ width, height: H });
+    const problems = new Set();
+    await look(page, 'бібліотека з мітками', problems);
+    const ids = all ? await page.locator('#app .card').evaluateAll(a => a.map(c => c.dataset.info).filter(e => e !== 'run')) : ['windmill', 'bottoms_up', 'snatch', 'side_press'];
+    let first = true;
+    for (const id of ids) {
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.locator(`#app .card[data-info="${id}"]`).click();
+      if (first) { for (const k of ['k', 'p']) await page.locator(`#sheet details.how[data-how="${k}"] summary`).click(); first = false; }
+      assert.equal(await page.locator('#sheet details.how[open]').count(), 2, `${id}: блоки розгорнуті`);
+      await look(page, `вправа ${id}`, problems);
+      await page.locator('#sheet [data-close]').click();
+    }
+    // під час тренування: мітка біля «Гиря» і кнопка під підказками
+    await page.evaluate(() => { location.hash = 'train'; }); await page.waitForTimeout(120);
+    await page.locator('.hero [data-start]').click();
+    await look(page, 'тренування з міткою', problems);
+    assert.deepEqual([...problems], []);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}

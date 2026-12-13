@@ -41,6 +41,8 @@ test('Play: політика конфіденційності містить у�
     [/not a medical device and does not diagnose, treat, cure or prevent/, 'застереження англійською'],
     [/Health Connect/, 'Health Connect'],
     [/контакт|GitHub Issues/i, 'контакт для питань'],
+    [/Резервне копіювання Android і перенесення на новий телефон вимкнені: перенести дані можна лише своїм файлом копії/, 'без копіювання й перенесення Android'],
+    [/Android backup and transfer to a new phone are turned off: you can move your data only with your own backup file/, 'те саме англійською'],
   ]) assert.match(p, re, why);
   assert.doesNotMatch(p, /\.pdf/i, 'політика — сторінка, не PDF');
 });
@@ -81,8 +83,10 @@ m.APP, m.JAVA = os.path.join(tmp, 'android/app'), java
 rd = lambda p: open(p, encoding='utf-8').read()
 os.environ['SELF_UPDATE'] = '1'; sys.argv = ['setup.py']
 m.main()
+xml = os.path.join(m.APP, 'src/main/res/xml')
 gh = {'manifest': rd(os.path.join(m.APP, 'src/main/AndroidManifest.xml')), 'gradle': rd(os.path.join(m.APP, 'build.gradle')),
-      'main': rd(os.path.join(java, 'MainActivity.java')), 'files': sorted(os.listdir(java))}
+      'main': rd(os.path.join(java, 'MainActivity.java')), 'files': sorted(os.listdir(java)),
+      'xml': {f: rd(os.path.join(xml, f)) for f in sorted(os.listdir(xml))}}
 sys.argv = ['setup.py', '--play']; m.main()
 print(json.dumps({'gh': gh, 'play': {'manifest': rd(os.path.join(m.APP, 'src/main/AndroidManifest.xml')),
       'main': rd(os.path.join(java, 'MainActivity.java')), 'files': sorted(os.listdir(java))}}))
@@ -118,11 +122,30 @@ test('Play: Health Connect — лише READ-дозволи, екран пояс
     assert.match(m, /xmlns:tools="http:\/\/schemas\.android\.com\/tools"/);
     assert.match(m, /<uses-feature android:name="android\.hardware\.bluetooth_le" android:required="false" \/>/);
     assert.match(m, /android:allowBackup="false"/, name);
+    // дані ніколи не йдуть з телефона: Android 12+ — правила резервної копії й перенесення на новий телефон, ≤ 11 — свої
+    assert.match(m, /<application[^>]*\sandroid:dataExtractionRules="@xml\/data_extraction_rules"/, name);
+    assert.match(m, /<application[^>]*\sandroid:fullBackupContent="@xml\/backup_rules"/, name);
     // плагін Health зареєстровано в обох збірках
     assert.match(b.main, /registerPlugin\(HealthPlugin\.class\)/, name);
     assert.ok(b.files.includes('HealthPlugin.java') && b.files.includes('HealthRationaleActivity.java'), name);
   }
   assert.match(gh.main, /registerPlugin\(AppUpdatePlugin\.class\)/);
+  // правила: і хмарна копія, і перенесення на інший телефон виключають УСЕ, нічого не включають
+  const DOMAINS = ['root', 'file', 'database', 'sharedpref', 'external', 'device_root', 'device_file', 'device_database', 'device_sharedpref'];
+  const ex = s => [...s.matchAll(/<exclude domain="(\w+)" path="\." \/>/g)].map(x => x[1]).sort();
+  const der = gh.xml['data_extraction_rules.xml'];
+  assert.ok(der, 'res/xml/data_extraction_rules.xml потрапляє в проєкт');
+  for (const sec of ['cloud-backup', 'device-transfer']) {
+    const b = der.match(new RegExp(`<${sec}>([\\s\\S]*?)</${sec}>`));
+    assert.ok(b, sec);
+    assert.deepEqual(ex(b[1]), [...DOMAINS].sort(), sec + ': виключено все');
+  }
+  assert.doesNotMatch(der, /<include\b/, 'нічого не включено');
+  assert.match(der, /^<\?xml[^>]*\?>\s*(<!--[\s\S]*?-->\s*)?<data-extraction-rules>/);
+  const fb = gh.xml['backup_rules.xml'];
+  assert.ok(fb, 'res/xml/backup_rules.xml');
+  assert.deepEqual(ex(fb), [...DOMAINS].sort());
+  assert.doesNotMatch(fb, /<include\b/);
   assert.doesNotMatch(play.main, /AppUpdatePlugin/, 'у Play-збірці немає оновлення з GitHub');
   assert.ok(!play.files.includes('AppUpdatePlugin.java'));
   assert.match(gh.gradle, /implementation "androidx\.health\.connect:connect-client:\d+\.\d+\.\d+"/, 'стабільна версія Health Connect');

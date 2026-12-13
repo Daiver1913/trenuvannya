@@ -2,7 +2,9 @@
 """Налаштування Android-проєкту після `npx cap add android` (запускає GitHub Actions).
 
 - наші іконки та екран запуску (tools/android/res) замість стандартних Capacitor;
-- allowBackup="false": дані тренувань не копіюються в хмарну резервну копію Google;
+- allowBackup="false": дані тренувань не копіюються в хмарну резервну копію Google; на Android 12+ цього мало —
+  перенесення на новий телефон (device-to-device) вимикають правила res/xml/data_extraction_rules.xml (виключено все),
+  для Android 11 і старіших — res/xml/backup_rules.xml. Дані ніколи не йдуть з телефона, лише файлом копії;
 - номер версії з номера запуску GitHub (кожна нова збірка ставиться поверх попередньої);
 - Health Connect (пункт 26): плагін tools/android/java/HealthPlugin.java (лише ЧИТАННЯ), READ-дозволи health.*,
   екран пояснення дозволів (HealthRationaleActivity) — в обох збірках (GitHub і Google Play);
@@ -31,6 +33,11 @@ def patch(path, old, new):
 
 JAVA = os.path.join(APP, 'src', 'main', 'java', 'com', 'trenuvannya', 'app')
 
+# жодного резервного копіювання й перенесення даних з телефона (правила — у tools/android/res/xml)
+NO_BACKUP = ('android:allowBackup="false"\n'
+             '        android:fullBackupContent="@xml/backup_rules"\n'
+             '        android:dataExtractionRules="@xml/data_extraction_rules"')
+
 
 def play():
     """Google Play: застосунок оновлює сам Play — плагін оновлення з GitHub прибирається (правила Play це забороняють).
@@ -48,7 +55,7 @@ def main():
     if not os.path.isdir(APP):
         sys.exit('setup.py: спершу npx cap add android')
     shutil.copytree(RES, os.path.join(APP, 'src', 'main', 'res'), dirs_exist_ok=True)
-    patch(os.path.join(APP, 'src', 'main', 'AndroidManifest.xml'), r'android:allowBackup="true"', 'android:allowBackup="false"')
+    patch(os.path.join(APP, 'src', 'main', 'AndroidManifest.xml'), r'android:allowBackup="true"', NO_BACKUP)
     code = int(os.environ.get('VERSION_CODE', '1'))
     gradle = os.path.join(APP, 'build.gradle')
     patch(gradle, r'versionCode \d+', f'versionCode {code}')
@@ -58,7 +65,7 @@ def main():
     if upd:
         self_update()
     main_activity(['HealthPlugin'] + (['AppUpdatePlugin'] if upd else []))
-    print('android: іконки, allowBackup=false, Health Connect (читання), версія 0.1.%d (%d)%s' % (code, code, ', оновлення з GitHub' if upd else ''))
+    print('android: іконки, без резервного копіювання й перенесення даних, Health Connect (читання), версія 0.1.%d (%d)%s' % (code, code, ', оновлення з GitHub' if upd else ''))
 
 
 def main_activity(plugins):

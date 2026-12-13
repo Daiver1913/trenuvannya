@@ -130,10 +130,12 @@ for (const { width, textZoom, fs } of [{ width: 320 }, { width: 360 }, { width: 
     await page.setViewportSize({ width, height: H });
     const small = [], need = (where, a, n) => { assert.ok(a.length >= (n || 1), `${where}: знайдено ${a.length}`);
       for (const b of a) if (b.w < 47.5 || b.h < 47.5) small.push(`${where} «${b.t}» ${b.w.toFixed(1)}×${b.h.toFixed(1)}`); };
-    // шкала 0–10 на головній: усі 11, рядки не налазять
-    need('шкала 0–10', await sizes(page, '#app .fsc button'), 11);
+    const needH = (where, a, n) => { assert.ok(a.length >= n, `${where}: знайдено ${a.length}`);
+      for (const b of a) if (b.w < 20 || b.h < 47.5) small.push(`${where} «${b.t}» ${b.w.toFixed(1)}×${b.h.toFixed(1)}`); };
+    // шкала 0–10 на головній: усі 11 в ОДИН ряд на всю ширину (рішення Daiver) — перевіряємо висоту 48 і ширину ≥ 20 (на 320 px — 22)
+    needH('шкала 0–10', await sizes(page, '#app .fsc button'), 11);
     const rows = await page.evaluate(() => [...new Set([...document.querySelectorAll('#app .fsc button')].map(b => Math.round(b.getBoundingClientRect().top)))].length);
-    assert.ok(rows <= 3, `рядів: ${rows}`);
+    assert.equal(rows, 1, `рядів: ${rows}`);
     // політика конфіденційності й Health Connect
     await page.evaluate(() => { location.hash = 'set'; }); await page.waitForTimeout(120);
     need('політика', await sizes(page, '#app a.plink'));
@@ -158,7 +160,7 @@ for (const { width, textZoom, fs } of [{ width: 320 }, { width: 360 }, { width: 
     await page.locator('#sheet [data-tick="0"]').click(); await page.locator('[data-rest="0"]').first().click().catch(() => {});
     const f = page.locator('#sheet .fin-btn'); await f.click(); await f.click();
     await page.locator('#sheet .rpeq').waitFor();
-    need('шкала 1–10', await sizes(page, '#sheet .rpeq .fsc button'), 10);
+    needH('шкала 1–10', await sizes(page, '#sheet .rpeq .fsc button'), 10);
     assert.deepEqual(small, []);
     assert.deepEqual(errors, []);
     await ctx.close();

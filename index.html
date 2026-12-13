@@ -206,19 +206,15 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .feel{margin-top:12px}
 .calib{margin-top:12px;display:grid;gap:6px}.calr{display:flex;justify-content:space-between;gap:10px;font-size:14px}.calr span{color:var(--mute)}.calr b{text-align:right}
 .feel .fv{color:var(--neo2);white-space:nowrap}.feel .fo{color:var(--mute)}
-/* шкали 0–10 і 1–10: кожна кнопка — область натискання щонайменше 48×48 (правила Android), видима — рамка всередині (::before).
-   Скільки в ряд — за шириною картки (container query): 0–5 / 6–10 і 1–5 / 6–10; де не вміщається — по 4 */
-.feel{container-type:inline-size}
-.fsc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:4px -6px 0}
+/* шкали 0–10 і 1–10 — в ОДИН ряд на всю ширину (рішення Daiver 13.12.2026: «два рядки не треба — розтягнути на одному»);
+   висота області натискання 48 px (правила Android), ширина — скільки дає екран; видима рамка — всередині (::before) */
+.fsc{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));margin:4px -2px 0}
+.fsc.f10{grid-template-columns:repeat(10,minmax(0,1fr))}
 .fsc button{position:relative;isolation:isolate;height:48px;min-width:0;padding:0;border:0;background:none;color:var(--ink);font:600 15px Oswald,sans-serif;cursor:pointer}
-.fsc button::before{content:"";position:absolute;inset:4px 3px;z-index:-1;border-radius:9px;border:1px solid var(--line);background:var(--glass)}
+.fsc button::before{content:"";position:absolute;inset:4px 1.5px;z-index:-1;border-radius:9px;border:1px solid var(--line);background:var(--glass)}
 .fsc button[aria-pressed="true"]{color:#04130d}
 .fsc button[aria-pressed="true"]::before{background:var(--neo2);border-color:var(--neo2);box-shadow:0 0 10px color-mix(in srgb,var(--neo2) 50%,transparent)}
-@container (min-width:276px){.fsc{grid-template-columns:repeat(6,minmax(0,1fr))}}
-@container (min-width:228px){.fsc.f10{grid-template-columns:repeat(5,minmax(0,1fr))}}
 /* великий шрифт: усе збільшено в 1,12 раза — 43 px на екрані дають ті самі 48 */
-@container (min-width:246px){.big .fsc{grid-template-columns:repeat(6,minmax(0,1fr))}}
-@container (min-width:203px){.big .fsc.f10{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .big .fsc button{height:43px}.rpeq{margin-top:14px;text-align:left}.rpeq .rpenote{margin-top:8px;font-size:12px}.rpeh b{color:var(--ink)}
 .feel .fends{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mute);margin-top:4px}
 .recwhy{margin:0 0 14px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--amb) 45%,transparent);background:color-mix(in srgb,var(--amb) 8%,transparent);line-height:1.4}

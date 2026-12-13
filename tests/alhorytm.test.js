@@ -143,3 +143,56 @@ test('крок 3: оцінка вчорашня або після початку
   assert.ok(after > low, `почав тренування — оцінка більше не діє: ${low}% → ${after}%`);
   await ctx.close();
 });
+
+// Крок 4: самоналаштування — з журналу відповідей «Як м’язи?»
+const LOG = arr => t => localStorage.setItem('gym2.feelLog', JSON.stringify(arr(t)));
+const entry = (t, v, m) => ({ t, k: 'B', v, m });
+test('крок 4: перші 2 відповіді лише збираються; далі ±5 % за відповідь; шум до 10 пунктів не рахується; межі 0,7–1,4', async () => {
+  const cal = async (fn) => { const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [], init: [new Function('t', `localStorage.setItem('gym2.feelLog', JSON.stringify((${fn})(t)))`), T] }); const c = await page.evaluate(() => window.__T.recCal()); await ctx.close(); return c; };
+  let c = await cal(`t => [1,2].map(i => ({ t: t - i * 864e5, k: 'C', v: 3, m: { glutes: 90 } }))`);
+  assert.deepEqual([c.u, c.l, c.nl], [1, 1, 2], 'дві відповіді — ще без змін');
+  c = await cal(`t => [1,2,3].map(i => ({ t: t - i * 864e5, k: 'C', v: 3, m: { glutes: 90, abs: 30 } }))`);
+  assert.equal(c.l, 1.05, 'ноги: почувався гірше (30 проти 90) — на 5 % повільніше');
+  assert.equal(c.u, 1, 'прес: 30 проти 30 — без змін');
+  c = await cal(`t => [1,2,3,4].map(i => ({ t: t - i * 864e5, k: 'A', v: 8, m: { chest: 85 } }))`);
+  assert.equal(c.u, 1, 'різниця 5 пунктів — шум');
+  c = await cal(`t => Array.from({ length: 40 }, (_, i) => ({ t: t - i * 36e5, k: 'C', v: 0, m: { glutes: 100 } }))`);
+  assert.equal(c.l, 1.4, 'верхня межа');
+  c = await cal(`t => Array.from({ length: 40 }, (_, i) => ({ t: t - i * 36e5, k: 'A', v: 10, m: { chest: 20 } }))`);
+  assert.equal(c.u, 0.7, 'нижня межа');
+});
+
+test('крок 4: налаштування впливає на відновлення; профіль показує, що дізнався; можна скинути', async () => {
+  const hist = [RUN('r', 24, 10, 3700)];
+  const plain = await openApp(browser, srv.url, { file: '_test.html', history: hist });
+  const q0 = await plain.page.evaluate(() => window.__T.recovery().quads.p);
+  await plain.ctx.close();
+  const slow = new Function('t', `localStorage.setItem('gym2.feelLog', JSON.stringify(Array.from({ length: 6 }, (_, i) => ({ t: t - (i + 2) * 864e5, k: 'C', v: 2, m: { glutes: 95 } }))))`);
+  const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: hist, hash: 'set', init: [slow, T] });
+  const c = await page.evaluate(() => window.__T.recCal());
+  assert.ok(c.l > 1.1 && c.u === 1, `ноги повільніше: ${c.l}`);
+  const q1 = await page.evaluate(() => window.__T.recovery().quads.p);
+  assert.ok(q1 < q0, `через добу після 10 км ноги — менше, ніж без налаштування: ${q1} < ${q0}`);
+  await page.evaluate(() => { location.hash = 'prof'; });
+  await page.locator('[data-prof]').first().click().catch(() => {});
+  const cal = page.locator('.calib');
+  await cal.waitFor();
+  assert.match(await cal.innerText(), /Верх тіла\s+ще мало відповідей \(0 з 3\)[\s\S]*Ноги й поперек\s+на \d+ % повільніше за типове/);
+  const rb = page.locator('[data-calreset]');
+  await rb.click(); await rb.click();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('gym2.feelLog')).length === 0);
+  assert.equal(await page.evaluate(() => window.__T.recCal().l), 1);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('крок 4: передумав і натиснув іншу оцінку — у журналі одна відповідь (остання), а не дві', async () => {
+  const D = await dayX();
+  const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [P('a', 'A', 40, D.A)] });
+  await page.locator('[data-pick="A"]').click();
+  await page.locator('.hero .feel [data-feel="A|3"]').click();
+  await page.locator('.hero .feel [data-feel="A|6"]').click();
+  const log = await page.evaluate(() => JSON.parse(localStorage.getItem('gym2.feelLog')));
+  assert.equal(log.length, 1); assert.equal(log[0].v, 6);
+  await ctx.close();
+});

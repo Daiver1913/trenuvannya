@@ -30,6 +30,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.updchk!==undefined)updCheck(false);
  else if(d.updgo!==undefined)updGo();
  else if(d.restdef){PROF.rest=+d.restdef;saveProf();reSet()}
+ else if(d.calreset!==undefined){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Точно скинути? Відповіді буде видалено';return}LS.set('gym2.feelLog',[]);CAL=null;REC=null;reSet()}
  else if(d.recov){PROF.recov=+d.recov;REC=null;saveProf();reSet()}
  else if(d.backup!==undefined){if(!PLAT.files.can())return;const now=Date.now(),pr=Object.assign({},PROF,{bk:now,bkNext:now+30*864e5});try{await PLAT.files.save({filename:'trenuvannya-kopiya-'+dk(now)+'.json',data:JSON.stringify({app:'trenuvannya',v:1,saved:now,profile:pr,workouts:hist},null,1)});PROF=pr;saveProf(1);toast('Копію збережено');S.open==='prof'?renderProf(true):render()}catch(e){if(e&&e.code!=='declined')toast('Не вдалося зберегти файл')}}
  else if(d.restorecancel!==undefined){S.restore=null;reSet()}

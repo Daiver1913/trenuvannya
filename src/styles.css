@@ -195,6 +195,7 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .bkban{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 14px;border-color:color-mix(in srgb,var(--amb) 55%,transparent)}
 .bkban b{color:var(--amb)}
 .feel{margin-top:12px}
+.calib{margin-top:12px;display:grid;gap:6px}.calr{display:flex;justify-content:space-between;gap:10px;font-size:14px}.calr span{color:var(--mute)}.calr b{text-align:right}
 .feel .fv{color:var(--neo2);white-space:nowrap}.feel .fo{color:var(--mute)}
 .fsc{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin-top:8px}
 .fsc button{height:34px;min-width:0;padding:0;border-radius:9px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:600 15px Oswald,sans-serif;cursor:pointer}

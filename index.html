@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6fjdumdPWRcChwM8o0hVVB1RvdDcLosIldv3qe0q/bc=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gln39GwMTAbVfC2ws+2ZGB6ZaFX4b9hWuNvKQ+zLK8I=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -202,6 +202,7 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .bkban{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 14px;border-color:color-mix(in srgb,var(--amb) 55%,transparent)}
 .bkban b{color:var(--amb)}
 .feel{margin-top:12px}
+.calib{margin-top:12px;display:grid;gap:6px}.calr{display:flex;justify-content:space-between;gap:10px;font-size:14px}.calr span{color:var(--mute)}.calr b{text-align:right}
 .feel .fv{color:var(--neo2);white-space:nowrap}.feel .fo{color:var(--mute)}
 .fsc{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin-top:8px}
 .fsc button{height:34px;min-width:0;padding:0;border-radius:9px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:600 15px Oswald,sans-serif;cursor:pointer}
@@ -586,7 +587,24 @@ let REC=null;
    Готовність програми — за найвтомленішим головним м'язом (≥ чверті підходів програми; крок 2). Пороги для всього застосунку: 85 % і вище — можна важко,
    65–84 % — помірно, нижче 65 % — краще інші м'язи. */
 const LOWER=new Set(['quads','hamstrings','glutes','calves','lowerback']),D_SET=.1;
-const recT=m=>(LOWER.has(m)?132:88)*(+PROF.recov||1),FAST=.25,FAST_HL=1.5;  // частка швидкої втоми (у лог-шкалі) і її період напіврозпаду, год
+/* Крок 4 (12.12.2026): самоналаштування під тебе — окремо для верху тіла (u) і ніг з попереком (l). Відтворюється з
+   журналу відповідей «Як м'язи?» (gym2.feelLog: твоя оцінка ×10 і що показував застосунок у ту мить), тож однаковий
+   журнал — однаковий результат. Правила: різниця до 10 пунктів — шум; перші 2 відповіді лише збираються; далі кожна
+   відповідь змінює швидкість не більше ніж на ±5 % (пів різниці у відсотках); межі — від 0,7 до 1,4 від типової.
+   Почуваєшся гірше, ніж показував застосунок, — відновлення повільніше (час більший), і навпаки. */
+const CAL_MIN=3,CAL_DZ=10,CAL_STEP=.05,CAL_LO=.7,CAL_HI=1.4;
+let CAL=null;
+function recCal(){const L=LS.get('gym2.feelLog',[])||[],key=L.length+':'+(L.length?L[L.length-1].t+'/'+L[L.length-1].v:'');if(CAL&&CAL.key===key)return CAL;
+ const c={u:1,l:1,nu:0,nl:0,key};L.slice().sort((a,b)=>a.t-b.t).forEach(x=>{const g={u:[],l:[]};
+  Object.entries(x.m||{}).forEach(([m,p])=>g[LOWER.has(m)?'l':'u'].push(x.v*10-p));
+  ['u','l'].forEach(r=>{if(!g[r].length)return;c['n'+r]++;if(c['n'+r]<CAL_MIN)return;const e=g[r].reduce((a,b)=>a+b,0)/g[r].length;
+   if(Math.abs(e)<CAL_DZ)return;c[r]=Math.min(CAL_HI,Math.max(CAL_LO,c[r]*(1+Math.max(-CAL_STEP,Math.min(CAL_STEP,-e/200)))))})});
+ return CAL=c}
+// профіль: що дізнався застосунок з твоїх відповідей
+function calInfo(){const c=recCal(),row=(r,n)=>{const k=c[r],N=c['n'+r],d=Math.round((k-1)*100);
+  return`<div class="calr"><span>${n}</span><b>${N<CAL_MIN?`ще мало відповідей (${N} з ${CAL_MIN})`:Math.abs(d)<1?'як типове':`на ${Math.abs(d)} % ${d>0?'повільніше':'швидше'} за типове`}</b></div>`};
+ return`<div class="calib"><div class="tag">Самоналаштування за твоїми відповідями «Як почуваються м'язи?»:</div>${row('u','Верх тіла')}${row('l','Ноги й поперек')}${c.nu+c.nl?'<button class="ghost" data-calreset>Скинути самоналаштування</button>':''}</div>`}
+const recT=m=>(LOWER.has(m)?132:88)*(+PROF.recov||1)*recCal()[LOWER.has(m)?'l':'u'],FAST=.25,FAST_HL=1.5;  // частка швидкої втоми (у лог-шкалі) і її період напіврозпаду, год
 // біг: ефективні км з урахуванням темпу, додаткової ваги й натренованості (кілометраж за 4 тижні до пробіжки)
 const runKm=r=>+r.km>0?+r.km:+r.sec>0?r.sec/360:6;  // без дистанції (імпорт без км) — за часом, ≈6 хв/км
 function runLoad(w){const r=w.run,km0=+r.km||0,km=runKm(r),t=w.finished,
@@ -615,9 +633,12 @@ function recovery(now){now=now||Date.now();const ev=[],tf=trainF(now),setEv=(t,E
    (gym2.feelLog) — для самоналаштування (крок 4). */
 function feelGet(){const f=LS.get('gym2.feel',null);if(!f||f.d!==dk(Date.now())||!f.m)return null;
  if(hist.some(w=>w.finished>f.t)||(S.sess&&S.sess.started>f.t))return null;return f}
-function feelSet(k,v){const now=Date.now(),M=dayMain(k),R0=recovery(now),f=feelGet()||{d:dk(now),m:{},ks:{}};
+function feelSet(k,v){const now=Date.now(),M=dayMain(k),R0=recovery(now),f=feelGet()||{d:dk(now),m:{},ks:{},t0:now};
  M.forEach(m=>f.m[m]=v);f.ks[k]=v;f.t=now;LS.set('gym2.feel',f);
- const L=LS.get('gym2.feelLog',[])||[];L.push({t:now,k,v,m:Object.fromEntries(M.map(m=>[m,R0[m].p]))});LS.set('gym2.feelLog',L.slice(-300));REC=null}
+ const L=LS.get('gym2.feelLog',[])||[],e={t:now,k,v,m:Object.fromEntries(M.map(m=>[m,R0[m].p]))},last=L[L.length-1];
+ // передумав (та сама програма, ще до тренування) — виправляємо останню відповідь, а не додаємо нову; час і оцінку застосунку лишаємо першими
+ if(last&&last.k===k&&last.t>=(f.t0||now)&&dk(last.t)===dk(now))L[L.length-1]=Object.assign({},last,{v});else L.push(e);
+ LS.set('gym2.feelLog',L.slice(-300));REC=null}
 const rec=()=>{const f=feelGet(),fk=f?f.t:0;if(!REC||Date.now()-REC.t>6e4||REC.fk!==fk){const r=recovery();
   if(f)Object.entries(f.m).forEach(([m,v])=>{if(r[m])r[m]=Object.assign({},r[m],{model:r[m].p,p:Math.round((r[m].p+v*10)/2),felt:v})});REC={t:Date.now(),r,fk}}return REC.r};  // fk: оцінка змінилась чи перестала діяти — перерахувати одразу
 function feelRow(k){if(!DAYS[k])return'';const M=dayMain(k),f=feelGet(),v=f&&f.ks&&f.ks[k]!=null?f.ks[k]:null;
@@ -823,7 +844,7 @@ function renderProf(soft){const sh=$('#sheet');if(soft&&sh.contains(document.act
  </div>`;sh.scrollTop=y}
 function vSet(){return`<div class="topbar"><div><div class="eyebrow">ЗАСТОСУНОК</div><h1 style="font-size:26px;margin-top:2px">Налаштування</h1></div></div><div class="setw">
  <div class="glass pad"><h3>Тренування</h3><div class="tag">Відпочинок між підходами за замовчуванням</div><div class="seg" style="margin:8px 0 14px">${[60,90,120,150,180].map(v=>`<button data-restdef="${v}" aria-pressed="${+PROF.rest===v}">${v} с</button>`).join('')}</div>
- <div class="tag">Як швидко відновлюються м'язи (впливає на відсотки готовності). Відсоток орієнтовний: кожен підхід втомлює м'язи вправи (допоміжні — наполовину), більше повторів — трохи більше; що частіше тренуєшся, то менше втома від підходу. Частина втоми (закислення, виснаження) минає за 1–3 год, решта — за дні. Повна програма на м'яз (8–10 підходів) — одразу ≈35 %, через 2 год ≈45 %, через добу ≈70–75 %, повністю — через ≈2 доби для верху тіла, ≈3 доби для ніг. Біг: 5 км — одразу ≈70 %, 10 км — ≈35 % і повністю через ≈3 доби, напівмарафон — майже до нуля; швидший за звичний темп, з додатковою вагою чи після перерви — втома більша. Відсоток програми — за найвтомленішим із її головних м'язів (на які припадає хоча б чверть підходів); втомлені другорядні — попередженням у вправі. Радимо програму за чергою, але лише готову. Перед програмою можна відповісти «Як почуваються м'язи?» (0–10): відсоток головних м'язів стане наполовину твоєю оцінкою — сьогодні, доки не почнеш тренування. 85 % і вище — можна важко, 65–84 % — помірно, нижче 65 % — краще інші м'язи.</div><div class="seg" style="margin-top:8px">${[['Швидко',.8],['Звичайно',1],['Повільно',1.25]].map(([l,v])=>`<button data-recov="${v}" aria-pressed="${+PROF.recov===v}">${l}</button>`).join('')}</div><div style="height:14px"></div><div class="tag">Екран не гасне під час силового тренування</div><div class="seg" style="margin:8px 0 14px"><button data-pset="wake|on" aria-pressed="${(PROF.wake||'on')==='on'}">Увімкнено</button><button data-pset="wake|off" aria-pressed="${(PROF.wake||'on')==='off'}">Вимкнено</button></div><div class="tag">Сигнал, коли закінчився відпочинок</div><div class="seg" style="margin:8px 0 8px"><button data-pset="sig|both" aria-pressed="${(PROF.sig||'both')==='both'}">Звук і вібрація</button><button data-pset="sig|snd" aria-pressed="${(PROF.sig||'both')==='snd'}">Звук</button><button data-pset="sig|vib" aria-pressed="${(PROF.sig||'both')==='vib'}">Вібрація</button><button data-pset="sig|off" aria-pressed="${(PROF.sig||'both')==='off'}">Без сигналу</button></div><button class="ghost" data-sigtest>▶ Перевірити сигнал</button></div>
+ <div class="tag">Як швидко відновлюються м'язи (впливає на відсотки готовності). Відсоток орієнтовний: кожен підхід втомлює м'язи вправи (допоміжні — наполовину), більше повторів — трохи більше; що частіше тренуєшся, то менше втома від підходу. Частина втоми (закислення, виснаження) минає за 1–3 год, решта — за дні. Повна програма на м'яз (8–10 підходів) — одразу ≈35 %, через 2 год ≈45 %, через добу ≈70–75 %, повністю — через ≈2 доби для верху тіла, ≈3 доби для ніг. Біг: 5 км — одразу ≈70 %, 10 км — ≈35 % і повністю через ≈3 доби, напівмарафон — майже до нуля; швидший за звичний темп, з додатковою вагою чи після перерви — втома більша. Відсоток програми — за найвтомленішим із її головних м'язів (на які припадає хоча б чверть підходів); втомлені другорядні — попередженням у вправі. Радимо програму за чергою, але лише готову. Перед програмою можна відповісти «Як почуваються м'язи?» (0–10): відсоток головних м'язів стане наполовину твоєю оцінкою — сьогодні, доки не почнеш тренування. 85 % і вище — можна важко, 65–84 % — помірно, нижче 65 % — краще інші м'язи.</div><div class="seg" style="margin-top:8px">${[['Швидко',.8],['Звичайно',1],['Повільно',1.25]].map(([l,v])=>`<button data-recov="${v}" aria-pressed="${+PROF.recov===v}">${l}</button>`).join('')}</div>${calInfo()}<div style="height:14px"></div><div class="tag">Екран не гасне під час силового тренування</div><div class="seg" style="margin:8px 0 14px"><button data-pset="wake|on" aria-pressed="${(PROF.wake||'on')==='on'}">Увімкнено</button><button data-pset="wake|off" aria-pressed="${(PROF.wake||'on')==='off'}">Вимкнено</button></div><div class="tag">Сигнал, коли закінчився відпочинок</div><div class="seg" style="margin:8px 0 8px"><button data-pset="sig|both" aria-pressed="${(PROF.sig||'both')==='both'}">Звук і вібрація</button><button data-pset="sig|snd" aria-pressed="${(PROF.sig||'both')==='snd'}">Звук</button><button data-pset="sig|vib" aria-pressed="${(PROF.sig||'both')==='vib'}">Вібрація</button><button data-pset="sig|off" aria-pressed="${(PROF.sig||'both')==='off'}">Без сигналу</button></div><button class="ghost" data-sigtest>▶ Перевірити сигнал</button></div>
  <div class="glass pad"><h3>Вигляд</h3><div class="tag">Тема</div><div class="seg" style="margin:8px 0 14px"><button data-pset="theme|auto" aria-pressed="${(PROF.theme||'auto')==='auto'}">Як у телефоні</button><button data-pset="theme|dark" aria-pressed="${(PROF.theme||'auto')==='dark'}">Темна</button><button data-pset="theme|light" aria-pressed="${(PROF.theme||'auto')==='light'}">Світла</button></div><div class="tag">Розмір тексту</div><div class="seg" style="margin:8px 0 0"><button data-pset="fs|n" aria-pressed="${(PROF.fs||'n')==='n'}">Звичайний</button><button data-pset="fs|l" aria-pressed="${(PROF.fs||'n')==='l'}">Великий</button></div></div>
  <div class="glass pad"><h3>Резервна копія</h3><div class="tag" style="margin:-4px 0 10px">Уся історія (${hist.length} тренувань) і профіль в одному файлі. Зберігай його раз на місяць.<br>Остання копія: <b>${PROF.bk?fmtD(PROF.bk):'ще не було'}</b></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap">${PLAT.files.can()?'<button class="ghost" data-backup>⤓ Зберегти копію</button>':'<span class="tag">Збереження файлу тут недоступне.</span>'}<label class="ghost" style="cursor:pointer">⤒ Відновити з файлу<input type="file" id="restore" accept=".json,application/json" hidden></label></div>
@@ -1075,6 +1096,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.updchk!==undefined)updCheck(false);
  else if(d.updgo!==undefined)updGo();
  else if(d.restdef){PROF.rest=+d.restdef;saveProf();reSet()}
+ else if(d.calreset!==undefined){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Точно скинути? Відповіді буде видалено';return}LS.set('gym2.feelLog',[]);CAL=null;REC=null;reSet()}
  else if(d.recov){PROF.recov=+d.recov;REC=null;saveProf();reSet()}
  else if(d.backup!==undefined){if(!PLAT.files.can())return;const now=Date.now(),pr=Object.assign({},PROF,{bk:now,bkNext:now+30*864e5});try{await PLAT.files.save({filename:'trenuvannya-kopiya-'+dk(now)+'.json',data:JSON.stringify({app:'trenuvannya',v:1,saved:now,profile:pr,workouts:hist},null,1)});PROF=pr;saveProf(1);toast('Копію збережено');S.open==='prof'?renderProf(true):render()}catch(e){if(e&&e.code!=='declined')toast('Не вдалося зберегти файл')}}
  else if(d.restorecancel!==undefined){S.restore=null;reSet()}

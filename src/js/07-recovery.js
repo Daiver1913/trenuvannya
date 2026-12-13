@@ -16,7 +16,24 @@ let REC=null;
    Готовність програми — за найвтомленішим головним м'язом (≥ чверті підходів програми; крок 2). Пороги для всього застосунку: 85 % і вище — можна важко,
    65–84 % — помірно, нижче 65 % — краще інші м'язи. */
 const LOWER=new Set(['quads','hamstrings','glutes','calves','lowerback']),D_SET=.1;
-const recT=m=>(LOWER.has(m)?132:88)*(+PROF.recov||1),FAST=.25,FAST_HL=1.5;  // частка швидкої втоми (у лог-шкалі) і її період напіврозпаду, год
+/* Крок 4 (12.12.2026): самоналаштування під тебе — окремо для верху тіла (u) і ніг з попереком (l). Відтворюється з
+   журналу відповідей «Як м'язи?» (gym2.feelLog: твоя оцінка ×10 і що показував застосунок у ту мить), тож однаковий
+   журнал — однаковий результат. Правила: різниця до 10 пунктів — шум; перші 2 відповіді лише збираються; далі кожна
+   відповідь змінює швидкість не більше ніж на ±5 % (пів різниці у відсотках); межі — від 0,7 до 1,4 від типової.
+   Почуваєшся гірше, ніж показував застосунок, — відновлення повільніше (час більший), і навпаки. */
+const CAL_MIN=3,CAL_DZ=10,CAL_STEP=.05,CAL_LO=.7,CAL_HI=1.4;
+let CAL=null;
+function recCal(){const L=LS.get('gym2.feelLog',[])||[],key=L.length+':'+(L.length?L[L.length-1].t+'/'+L[L.length-1].v:'');if(CAL&&CAL.key===key)return CAL;
+ const c={u:1,l:1,nu:0,nl:0,key};L.slice().sort((a,b)=>a.t-b.t).forEach(x=>{const g={u:[],l:[]};
+  Object.entries(x.m||{}).forEach(([m,p])=>g[LOWER.has(m)?'l':'u'].push(x.v*10-p));
+  ['u','l'].forEach(r=>{if(!g[r].length)return;c['n'+r]++;if(c['n'+r]<CAL_MIN)return;const e=g[r].reduce((a,b)=>a+b,0)/g[r].length;
+   if(Math.abs(e)<CAL_DZ)return;c[r]=Math.min(CAL_HI,Math.max(CAL_LO,c[r]*(1+Math.max(-CAL_STEP,Math.min(CAL_STEP,-e/200)))))})});
+ return CAL=c}
+// профіль: що дізнався застосунок з твоїх відповідей
+function calInfo(){const c=recCal(),row=(r,n)=>{const k=c[r],N=c['n'+r],d=Math.round((k-1)*100);
+  return`<div class="calr"><span>${n}</span><b>${N<CAL_MIN?`ще мало відповідей (${N} з ${CAL_MIN})`:Math.abs(d)<1?'як типове':`на ${Math.abs(d)} % ${d>0?'повільніше':'швидше'} за типове`}</b></div>`};
+ return`<div class="calib"><div class="tag">Самоналаштування за твоїми відповідями «Як почуваються м'язи?»:</div>${row('u','Верх тіла')}${row('l','Ноги й поперек')}${c.nu+c.nl?'<button class="ghost" data-calreset>Скинути самоналаштування</button>':''}</div>`}
+const recT=m=>(LOWER.has(m)?132:88)*(+PROF.recov||1)*recCal()[LOWER.has(m)?'l':'u'],FAST=.25,FAST_HL=1.5;  // частка швидкої втоми (у лог-шкалі) і її період напіврозпаду, год
 // біг: ефективні км з урахуванням темпу, додаткової ваги й натренованості (кілометраж за 4 тижні до пробіжки)
 const runKm=r=>+r.km>0?+r.km:+r.sec>0?r.sec/360:6;  // без дистанції (імпорт без км) — за часом, ≈6 хв/км
 function runLoad(w){const r=w.run,km0=+r.km||0,km=runKm(r),t=w.finished,
@@ -45,9 +62,12 @@ function recovery(now){now=now||Date.now();const ev=[],tf=trainF(now),setEv=(t,E
    (gym2.feelLog) — для самоналаштування (крок 4). */
 function feelGet(){const f=LS.get('gym2.feel',null);if(!f||f.d!==dk(Date.now())||!f.m)return null;
  if(hist.some(w=>w.finished>f.t)||(S.sess&&S.sess.started>f.t))return null;return f}
-function feelSet(k,v){const now=Date.now(),M=dayMain(k),R0=recovery(now),f=feelGet()||{d:dk(now),m:{},ks:{}};
+function feelSet(k,v){const now=Date.now(),M=dayMain(k),R0=recovery(now),f=feelGet()||{d:dk(now),m:{},ks:{},t0:now};
  M.forEach(m=>f.m[m]=v);f.ks[k]=v;f.t=now;LS.set('gym2.feel',f);
- const L=LS.get('gym2.feelLog',[])||[];L.push({t:now,k,v,m:Object.fromEntries(M.map(m=>[m,R0[m].p]))});LS.set('gym2.feelLog',L.slice(-300));REC=null}
+ const L=LS.get('gym2.feelLog',[])||[],e={t:now,k,v,m:Object.fromEntries(M.map(m=>[m,R0[m].p]))},last=L[L.length-1];
+ // передумав (та сама програма, ще до тренування) — виправляємо останню відповідь, а не додаємо нову; час і оцінку застосунку лишаємо першими
+ if(last&&last.k===k&&last.t>=(f.t0||now)&&dk(last.t)===dk(now))L[L.length-1]=Object.assign({},last,{v});else L.push(e);
+ LS.set('gym2.feelLog',L.slice(-300));REC=null}
 const rec=()=>{const f=feelGet(),fk=f?f.t:0;if(!REC||Date.now()-REC.t>6e4||REC.fk!==fk){const r=recovery();
   if(f)Object.entries(f.m).forEach(([m,v])=>{if(r[m])r[m]=Object.assign({},r[m],{model:r[m].p,p:Math.round((r[m].p+v*10)/2),felt:v})});REC={t:Date.now(),r,fk}}return REC.r};  // fk: оцінка змінилась чи перестала діяти — перерахувати одразу
 function feelRow(k){if(!DAYS[k])return'';const M=dayMain(k),f=feelGet(),v=f&&f.ks&&f.ks[k]!=null?f.ks[k]:null;

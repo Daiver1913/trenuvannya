@@ -234,6 +234,20 @@ test('пульсометр Bluetooth: пояснення → пошук → пі
   await ctx.close();
 });
 
+test('пульсометр на Android 11 і старіших: без геолокації пошук неможливий — зрозуміле пояснення', async () => {
+  // так відповідає Capacitor, коли дозволу немає в маніфесті (setup.py прибирає ACCESS_*_LOCATION з плагіна Bluetooth)
+  const err = 'Missing the following permissions in AndroidManifest.xml:\nandroid.permission.ACCESS_COARSE_LOCATION\nandroid.permission.ACCESS_FINE_LOCATION\n';
+  const { page, errors, ctx } = await app({ cfg: { bleInitErr: err } });
+  await page.locator('[data-addev]').click(); await page.locator('#sheet [data-addk="bt"]').click();
+  await page.locator('#sheet [data-btallow]').click();
+  await page.waitForFunction(() => /Android 11 і старіших/.test(document.querySelector('#sheet').innerText));
+  const t = await text(page, '#sheet');
+  assert.match(t, /застосунок його не запитує/); assert.match(t, /Android 12 і новіших/);
+  assert.ok(!(await calls(page, 'BluetoothLe')).some(c => c.method === 'requestLEScan'), 'пошук не почався');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('резервна копія зберігає пульс і калорії з годинника', async () => {
   const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html' });
   const r = await page.evaluate(() => window.__T.SAN({ workouts: [

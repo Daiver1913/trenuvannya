@@ -6,6 +6,8 @@
 3. Оновлення поверх старої версії не стирає дані: розпочате тренування лишається після перевстановлення.
 4. Кнопка «Перевірити оновлення» доходить до GitHub і показує результат.
 2б. Системна кнопка «Назад» повертає на головну, а не закриває застосунок.
+2в. «Пристрої» → «＋ Додати пристрій»: є вибір типу; нативні плагіни Health і BluetoothLe є в APK (без системних запитів);
+    екран пояснення дозволів Health Connect відкривається (вбудована політика конфіденційності).
 Знімки екрана й дерево елементів — у папці smoke/ (викладаються як артефакт).
 """
 import os, re, subprocess, sys, time
@@ -180,6 +182,49 @@ if not wait_for(r'Твій прогрес|СТАТИСТИКА', '2-statystyka',
 adb('shell', 'input', 'keyevent', '4')
 wait_for(r'ПОЧАТИ|ПРОДОВЖ', '2b-nazad')
 
+# 2в. пункт 26: «Пристрої» → майстер «＋ Додати пристрій». Справжніх дозволів не даємо (системні вікна не відкриваються):
+# перевіряємо лише, що плагіни Health і BluetoothLe є в APK і застосунок доходить до свого екрана пояснення.
+def menu(name):
+    m = wait_for(r'(^|\s)Меню(\s|$)', name, soft=True)
+    if m is None:
+        W, H = map(int, re.findall(r'(\d+)x(\d+)', adb('shell', 'wm', 'size'))[-1])
+        m = next((n for n in snap(name).iter('node') if n.get('clickable') == 'true' and n.get('bounds')
+                  and center(n)[0] < 0.25 * W and 0.02 * H < center(n)[1] < 0.15 * H), None)
+        if m is None:
+            fail('не знайшов кнопку меню ☰', name)
+    tap(m)
+
+
+menu('2v-menyu')
+tap(wait_for(r'^Пристрої$', '2v-menyu'))
+tap(wait_for(r'ДОДАТИ ПРИСТРІЙ', '2v-prystroi'), r'ДОДАТИ ПРИСТРІЙ', '2v-prystroi')
+wait_for(r'Що підключаємо', '2v-typ')
+wait_for(r'Нагрудний пульсометр', '2v-typ')
+tap(wait_for(r'Годинник або браслет', '2v-typ'), r'Годинник або браслет', '2v-typ')
+# Health Connect в емуляторі (Android 14+) вбудований: «ok» → наше пояснення; на старших — «не встановлено»
+hc = wait_for(r'Дані з годинника|Health Connect не встановлено|Health Connect треба оновити|ще немає модуля Health Connect', '2v-health')
+if 'ще немає модуля' in (hc.get('text') or ''):
+    fail('у застосунку немає плагіна Health (Health Connect)', '2v-health')
+show('2v-health')
+tap(wait_for(r'Назад', '2v-health'))
+tap(wait_for(r'Нагрудний пульсометр', '2v-typ'), r'Нагрудний пульсометр', '2v-typ')
+bt = wait_for(r'Пульс наживо по Bluetooth|з’явиться разом із плагіном Bluetooth', '2v-bluetooth')
+if 'плагіном' in (bt.get('text') or ''):
+    fail('у застосунку немає плагіна Bluetooth', '2v-bluetooth')
+tap(wait_for(r'Не зараз', '2v-bluetooth'), r'Не зараз', '2v-bluetooth')
+# екран пояснення дозволів, який відкриває Health Connect (Android 13 і нижче — ця дія; 14+ — лише системою)
+adb('shell', 'am', 'start', '-W', '-a', 'androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE', '-n', f'{PKG}/.HealthRationaleActivity')
+wait_for(r'Health Connect', '2v-poyasnennya')
+wait_for(r'лише читає|Політика конфіденційності', '2v-poyasnennya')
+show('2v-poyasnennya')
+adb('shell', 'input', 'keyevent', '4')
+# «Назад» закриває екран пояснення; якщо Android відкрив його в окремому завданні — повертаємось у застосунок самі
+if not wait_for(r'Підключені пристрої', '2v-povernennya', sec=15, soft=True):
+    start()
+    wait_for(r'Підключені пристрої', '2v-povernennya')
+adb('shell', 'input', 'keyevent', '4')
+wait_for(r'ПОЧАТИ|ПРОДОВЖ', '2v-holovna')
+
 # 3. оновлення поверх себе зберігає дані
 tap(wait_for(r'Головна', '3-golovna', last=True))   # п.30: перша вкладка тепер «Головна»
 tap(wait_for(r'ПОЧАТИ', '3-golovna'), r'ПОЧАТИ', '3-golovna')
@@ -192,15 +237,8 @@ wait_for(r'Продовжити незавершене|ПРОДОВЖ', '3-pisly
 
 # 4. кнопка «Перевірити оновлення» (плагін AppUpdate, мережа до GitHub)
 # п.30: «Налаштування» — у меню ☰ зверху зліва (кнопка з підписом «Меню» для читачів екрана)
-m = wait_for(r'(^|\s)Меню(\s|$)', '4-menyu', soft=True)
-if m is None:
-    # запасний шлях: WebView не віддав підпис кнопки — беремо клікабельний елемент у лівому верхньому куті
-    W, H = map(int, re.findall(r'(\d+)x(\d+)', adb('shell', 'wm', 'size'))[-1])
-    m = next((n for n in snap('4-menyu').iter('node') if n.get('clickable') == 'true' and n.get('bounds')
-              and center(n)[0] < 0.25 * W and 0.02 * H < center(n)[1] < 0.15 * H), None)
-    if m is None:
-        fail('не знайшов кнопку меню ☰', '4-menyu')
-tap(m)
+# запасний шлях у menu(): WebView не віддав підпис кнопки — беремо клікабельний елемент у лівому верхньому куті
+menu('4-menyu')
 tap(wait_for(r'Налаштування', '4-nalashtuvannya'))
 tap(wait_for(r'Перевірити оновлення', '4-nalashtuvannya'), r'Перевірити оновлення', '4-nalashtuvannya')
 # натискання одразу після прокрутки може промахнутись (екран ще рухається) — тоді натискаємо ще раз

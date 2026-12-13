@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vQf3z3yOiMGaT/xt+EJOrsAaagFH1ZpNJkIZWhME0bw=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LkTXf9axWZOQLJGqN8ti6A7yinX//w//zBVqy41GdlA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -474,6 +474,7 @@ const PLAT=(()=>{
  // пульсометр по Bluetooth (стандартний сервіс Heart Rate 0x180D, характеристика 0x2A37)
  // сайт — Web Bluetooth (браузер сам показує вікно вибору); застосунок — плагін BluetoothLe (@capacitor-community/bluetooth-le):
  // дозвіл «Пристрої поблизу» (BLUETOOTH_SCAN з neverForLocation + BLUETOOTH_CONNECT), без геолокації; пошук лише пульсометрів
+ // (на Android 11 і старіших пошук BLE без геолокації неможливий, а її застосунок не оголошує — там пульсометр недоступний)
  const BLE='BluetoothLe',HRS='0000180d-0000-1000-8000-00805f9b34fb',HRC='00002a37-0000-1000-8000-00805f9b34fb';
  // значення 0x2A37: прапорець, далі пульс 8 або 16 біт (DataView у браузері, hex-рядок «16 48» від плагіна)
  const bpmOf=v=>{try{let b;if(v&&typeof v.getUint8==='function')b=[...Array(v.byteLength)].map((_,i)=>v.getUint8(i));else if(typeof v==='string')b=(v.replace(/[^0-9a-f]/gi,'').match(/../g)||[]).map(x=>parseInt(x,16));else return null;
@@ -492,7 +493,7 @@ const PLAT=(()=>{
    const ch=await(await(await dev.gatt.connect()).getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
    ch.addEventListener('characteristicvaluechanged',e=>{const v=bpmOf(e.target.value);if(v)bpm(v)});
    await ch.startNotifications();return{off(){try{if(dev.gatt.connected)dev.gatt.disconnect()}catch(e){}}}}};
- // Health Connect напряму — власний плагін «Health» у застосунку Android (Kotlin, наступний крок пункту 26). ЛИШЕ ЧИТАННЯ:
+ // Health Connect напряму — власний плагін «Health» у застосунку Android (tools/android/java/HealthPlugin.java). ЛИШЕ ЧИТАННЯ:
  // жодного запису в Health Connect і жодної передачі з телефона. Запис (час — мс від 1970):
  //  HeartRate {t,bpm} · RestingHeartRate {t,bpm} · SleepSession {s,e} · Steps {s,e,n} · TotalCaloriesBurned, ActiveCaloriesBurned {s,e,kcal}
  //  ExerciseSession {s,e,t,title,app} (t — тип вправи Health Connect, як у файлі експорту) · Distance {s,e,m,app}
@@ -1231,7 +1232,7 @@ function addHc(A){const st=A.st;let b='';
 const pl2=n=>n+' '+pl(n,'пробіжка','пробіжки','пробіжок');
 // Bluetooth: пояснення й згода → пошук → підключаю → підключено
 function btStart(){const A=S.add;A.st=PLAT.hrm.can()?'why':'na';A.found=[];renderAdd()}
-async function btAllow(){const A=S.add;try{await PLAT.hrm.allow()}catch(e){A.st='err';A.msg='Без дозволу «Пристрої поблизу» пульсометр не знайти.';renderAdd();return}
+async function btAllow(){const A=S.add;try{await PLAT.hrm.allow()}catch(e){A.st='err';A.msg=/LOCATION/.test((e&&e.message)||'')?'На Android 11 і старіших пошук Bluetooth-пульсометра потребує доступу до геолокації, а застосунок його не запитує. Пульсометр працює на Android 12 і новіших; пульс з годинника — через Health Connect.':'Без дозволу «Пристрої поблизу» пульсометр не знайти.';renderAdd();return}
  if(PLAT.hrm.mode()==='pick'){A.st='conn';renderAdd();const ok=await btConnect(null);if(S.add!==A)return;A.st=ok?'ok':'why';renderAdd();return}btScan()}
 async function btScan(){const A=S.add;A.st='scan';A.found=[];A.busy=true;renderAdd();
  try{S.scan=await PLAT.hrm.scan(d=>{if(S.add!==A||A.st!=='scan'||A.found.some(x=>x.id===d.id))return;A.found.push(d);renderAdd()})}catch(e){A.st='err';A.msg='Не вдалося почати пошук: '+((e&&e.message)||'помилка');renderAdd();return}

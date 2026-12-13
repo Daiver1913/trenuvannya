@@ -82,8 +82,9 @@ def write(path, text):
         f.write(text)
 
 
-# файли, які потрібні застосунку поруч з index.html (без sw.js: у телефонному застосунку все й так локально)
-APP_FILES = ['manifest.webmanifest', 'icons', 'fig', 'lib', 'video', 'fonts']
+# файли, які потрібні застосунку поруч з index.html (без sw.js: у телефонному застосунку все й так локально);
+# privacy.html — для екрана пояснення дозволів Health Connect (tools/android/java/HealthRationaleActivity.java), працює без інтернету
+APP_FILES = ['manifest.webmanifest', 'privacy.html', 'icons', 'fig', 'lib', 'video', 'fonts']
 
 
 def write_app(html):

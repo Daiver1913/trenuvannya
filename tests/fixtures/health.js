@@ -36,7 +36,7 @@ export function makeHealth() {
 
 /**
  * Імітація застосунку Android з плагінами «Health» (наш, Health Connect) і «BluetoothLe».
- * Для openApp({ init: [FAKE_DEVICES, cfg] }). cfg: { status, granted, deny, data, ble: [{deviceId,name,rssi}], bpm }.
+ * Для openApp({ init: [FAKE_DEVICES, cfg] }). cfg: { status, granted, deny, data, ble: [{deviceId,name,rssi}], bpm, bleInitErr }.
  * Виклики плагінів пишуться в window.__calls.
  */
 export const FAKE_DEVICES = cfg => {
@@ -62,6 +62,8 @@ export const FAKE_DEVICES = cfg => {
         return ok();
       }
       if (plugin === 'BluetoothLe') {
+        // Android 11 і старіші: справжній плагін відмовляє, бо геолокації в маніфесті немає (tools/android/setup.py)
+        if (method === 'initialize' && cfg.bleInitErr) return Promise.reject(new Error(cfg.bleInitErr));
         if (method === 'requestLEScan') { (cfg.ble || []).forEach((d, i) => setTimeout(() => window.__fire('BluetoothLe|onScanResult', { device: { deviceId: d.deviceId, name: d.name }, rssi: d.rssi }), (cfg.bleDelay || 300) * (i + 1))); return ok(); }
         if (method === 'connect') return later(300);
         if (method === 'startNotifications') {

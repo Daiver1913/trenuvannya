@@ -173,7 +173,7 @@ function addHc(A){const st=A.st;let b='';
 const pl2=n=>n+' '+pl(n,'пробіжка','пробіжки','пробіжок');
 // Bluetooth: пояснення й згода → пошук → підключаю → підключено
 function btStart(){const A=S.add;A.st=PLAT.hrm.can()?'why':'na';A.found=[];renderAdd()}
-async function btAllow(){const A=S.add;try{await PLAT.hrm.allow()}catch(e){A.st='err';A.msg='Без дозволу «Пристрої поблизу» пульсометр не знайти.';renderAdd();return}
+async function btAllow(){const A=S.add;try{await PLAT.hrm.allow()}catch(e){A.st='err';A.msg=/LOCATION/.test((e&&e.message)||'')?'На Android 11 і старіших пошук Bluetooth-пульсометра потребує доступу до геолокації, а застосунок його не запитує. Пульсометр працює на Android 12 і новіших; пульс з годинника — через Health Connect.':'Без дозволу «Пристрої поблизу» пульсометр не знайти.';renderAdd();return}
  if(PLAT.hrm.mode()==='pick'){A.st='conn';renderAdd();const ok=await btConnect(null);if(S.add!==A)return;A.st=ok?'ok':'why';renderAdd();return}btScan()}
 async function btScan(){const A=S.add;A.st='scan';A.found=[];A.busy=true;renderAdd();
  try{S.scan=await PLAT.hrm.scan(d=>{if(S.add!==A||A.st!=='scan'||A.found.some(x=>x.id===d.id))return;A.found.push(d);renderAdd()})}catch(e){A.st='err';A.msg='Не вдалося почати пошук: '+((e&&e.message)||'помилка');renderAdd();return}

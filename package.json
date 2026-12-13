@@ -13,6 +13,7 @@
     "playwright": "1.63.0"
   },
   "dependencies": {
+    "@capacitor-community/bluetooth-le": "8.4.0",
     "@capacitor-community/keep-awake": "8.0.1",
     "@capacitor/android": "9.1.1",
     "@capacitor/app": "9.0.2",

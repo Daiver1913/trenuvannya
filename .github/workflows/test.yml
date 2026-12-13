@@ -149,6 +149,11 @@ jobs:
           if [ -n "$M" ]; then
             echo "Дозволи в пакеті для Play:"; grep -o 'android.permission.[A-Z_]*' "$M" | sort -u
             if grep -q 'REQUEST_INSTALL_PACKAGES' "$M"; then echo "::error::у пакеті для Play дозвіл REQUEST_INSTALL_PACKAGES"; exit 1; fi
+            # Health Connect (пункт 26): лише читання, є екран пояснення дозволів; пульсометр — без геолокації
+            if grep -q 'android.permission.health.WRITE_' "$M"; then echo "::error::у пакеті для Play дозвіл на запис у Health Connect"; exit 1; fi
+            grep -q 'androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE' "$M" || { echo "::error::немає екрана пояснення дозволів Health Connect"; exit 1; }
+            grep -q 'android.intent.action.VIEW_PERMISSION_USAGE' "$M" || { echo "::error::немає екрана пояснення дозволів Health Connect (Android 14+)"; exit 1; }
+            if grep -qE 'android.permission.ACCESS_(FINE|COARSE|BACKGROUND)_LOCATION' "$M"; then echo "::error::у пакеті для Play дозвіл на геолокацію"; exit 1; fi
           else echo "::warning::не знайшов зведений маніфест — дозволи не перевірено"; fi
           echo "$KS" | base64 -d > "$RUNNER_TEMP/ks.p12"
           mkdir -p play

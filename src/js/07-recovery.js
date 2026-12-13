@@ -54,11 +54,24 @@ function runLoad(w){const r=w.run,km0=+r.km||0,km=runKm(r),t=w.finished,
   base=pc.length?pc[pc.length>>1]:0,pace=km0>0&&+r.sec>0?r.sec/km0:0,pf=base&&pace?Math.min(1.3,Math.max(.8,(base/pace)**2)):1,
   bw=+((PROF.bw||[]).slice(-1)[0]||{}).kg||0,kg=+r.kg||0,wf=kg>0?1+1.5*kg/(bw||80):1;return km*tf*pf*wf}
 const runFat=ekm=>1-Math.exp(-Math.pow(Math.max(0,ekm)/9.7,1.5));
+/* Опитування після тренування (пункт 31, 13.12.2026): «Наскільки важко було?» 1–10 — сесійна RPE (Foster, шкала CR-10)
+   одним балом на все тренування; зберігається в самому записі (w.rpe), тож є в Історії й резервній копії. Застосунок уже
+   знає обсяг (підходи, повтори, км, темп), але не знає, наскільки близько до відмови ти працював — це й додає бал.
+   Він лише масштабує втому ЦЬОГО тренування, ніби підходів (чи км) було на стільки ж % більше чи менше (у лог-шкалі,
+   тож втома ніколи не перевищує 100 %): 1–4 (легко) — ×0,85; 5–7 (звично важко) — ×1, як без відповіді; 8–10 (дуже
+   важко, майже до відмови) — ×1,15. Межі навмисно м'які: один суб'єктивний бал зсуває відсоток на кілька пунктів, а не
+   перекреслює розрахунок. Без відповіді — як раніше (еталон не змінюється). Самоналаштування (recCal) бал не чіпає. */
+const RPE_K=v=>!Number.isInteger(v)||v<1||v>10?1:v<=4?.85:v<=7?1:1.15;
+const rpeD=(d,k)=>k===1?d:1-Math.pow(1-Math.min(Math.max(d,0),.999),k);  // k=1 — рівно те саме число, що й без бала
+const RPE_W=['','дуже легко','легко','помірно','трохи важко','важко','важко','дуже важко','дуже важко','майже максимально','максимально'];
+// блок на екрані «Зроблено»: один дотик, можна змінити; повторний дотик на тому ж балі — прибрати відповідь
+function rpeRow(w){const v=Number.isInteger(w.rpe)?w.rpe:null,k=RPE_K(v);
+ return`<div class="glass pad feel rpeq" id="rpeq"><div class="tag">${w.run?'Наскільки важко було бігти?':'Наскільки важко було загалом?'}${v?` <span class="fv">${v}/10 — ${RPE_W[v]} · враховано</span>`:' <span class="fo">(необов’язково)</span>'}</div><div class="fsc f10">${[...Array(10).keys()].map(i=>i+1).map(i=>`<button data-rpe="${i}" aria-pressed="${v===i}" aria-label="${i} з 10 — ${RPE_W[i]}">${i}</button>`).join('')}</div><div class="fends"><span>1 — дуже легко</span><span>10 — максимально важко</span></div><div class="tag rpenote">${v?`Втома від цього тренування у відновленні — ${k<1?'трохи менша (×0,85)':k>1?'трохи більша (×1,15)':'як звичайно'}. Можна змінити; повторний дотик — прибрати.`:'Один бал за все тренування — так точніше рахується відновлення. Зберігається лише на телефоні.'}</div></div>`}
 const trainF=now=>{const n=hist.filter(w=>!w.run&&w.finished<=now&&now-w.finished<28*864e5).length;return n>=8?.85:n>=4?1:1.2};
-function recovery(now){now=now||Date.now();const ev=[],tf=trainF(now),setEv=(t,E,r)=>{const d=D_SET*(.7+.03*Math.min(Math.max(+r||0,0),20))*tf;E.pr.forEach(m=>ev.push([t,m,d]));E.se.forEach(m=>ev.push([t,m,d/2]))};
+function recovery(now){now=now||Date.now();const ev=[],tf=trainF(now),setEv=(t,E,r,k)=>{const d=rpeD(D_SET*(.7+.03*Math.min(Math.max(+r||0,0),20))*tf,k||1);E.pr.forEach(m=>ev.push([t,m,d]));E.se.forEach(m=>ev.push([t,m,d/2]))};
  hist.filter(w=>w.finished<=now&&now-w.finished<7*864e5).forEach(w=>{
-  if(w.run){const d=runFat(runLoad(w)),E=EX.run;E.pr.forEach(m=>ev.push([w.finished,m,d]));E.se.forEach(m=>ev.push([w.finished,m,1-Math.sqrt(1-d)]));return}  // біг: основні — квадрицепс і литки, сідниці й задня поверхня — наполовину
-  (w.ex||[]).forEach(x=>{const E=EX[x.id];if(!E)return;(x.sets||[]).forEach(t=>{const a=+t.at,tt=t.at!=null&&t.at!==''&&isFinite(a)&&w.started?Math.min(w.finished,w.started+a*1000):w.finished;setEv(tt,E,t.r)})})});
+  const k=RPE_K(w.rpe);if(w.run){const d=rpeD(runFat(runLoad(w)),k),E=EX.run;E.pr.forEach(m=>ev.push([w.finished,m,d]));E.se.forEach(m=>ev.push([w.finished,m,1-Math.sqrt(1-d)]));return}  // біг: основні — квадрицепс і литки, сідниці й задня поверхня — наполовину
+  (w.ex||[]).forEach(x=>{const E=EX[x.id];if(!E)return;(x.sets||[]).forEach(t=>{const a=+t.at,tt=t.at!=null&&t.at!==''&&isFinite(a)&&w.started?Math.min(w.finished,w.started+a*1000):w.finished;setEv(tt,E,t.r,k)})})});
  const s=S.sess;if(s&&s.ex)s.ex.forEach(x=>{const E=EX[x.id];if(E)x.sets.forEach(t=>{if(t.done&&t.at&&t.at<=now)setEv(t.at,E,t.r)})});
  ev.sort((a,b)=>a[0]-b[0]);const Fs={},Ff={},L={};
  // стан м'яза на момент t: повільна частина спадає рівномірно, швидка — експоненційно

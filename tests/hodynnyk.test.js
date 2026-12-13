@@ -127,6 +127,7 @@ test('пробіжка з годинника: одним дотиком, з пу
   const sh = await text(page, '#sheet');
   assert.match(sh, /Зроблено/); assert.match(sh, /1:02:00/);
   assert.match(sh, /Пульс\s*150\s*сер\.\s*макс 1\d\d/); assert.match(sh, /640\s*ккал/);
+  assert.doesNotMatch(sh, /≈\s*\d+\s*ккал/, 'є калорії з годинника — оцінки за формулою немає, лише одне число');
   const w = (await hist(page)).find(x => x.id === 'h' + RUN_S);
   assert.equal(w.run.km, 10); assert.equal(w.run.sec, 3720); assert.equal(w.run.hr, 150); assert.ok(w.run.hrmax > 150);
   assert.equal(w.wkcal, 640); assert.equal(w.src, 'hc'); assert.equal(w.app, 'OHealth');

@@ -66,7 +66,7 @@ function wHrOf(w){if(w.run)return w.run.hr?{avg:+w.run.hr,max:+w.run.hrmax||null
 // екран «Зроблено»: картка з годинника; дані підтягуються після збереження
 function wDoneSlot(w){const u=wCfg();return wHas(w)||(u.on&&u.use.hr&&PLAT.health.can())?'<div id="wdone"></div>':''}
 async function wDoneFill(w){const el=()=>document.getElementById('wdone');if(!el())return;
- const show=x=>{const e=el();if(!e)return;const h=wHrOf(x),k=x.wkcal;
+ const show=x=>{const e=el();if(!e)return;const h=wHrOf(x),k=x.wkcal;if(x.run&&k!=null){const kc=document.querySelector('#runtime .kc');if(kc)kc.remove()}   // одне число калорій: з годинника
   e.innerHTML=`<div class="glass pad dvdone"><div class="hs"><h3 style="margin:0">З годинника</h3><span class="devchip ok">${esc(x.app&&!/ohealth|oneplus/i.test(x.app)?x.app:wName())}</span></div><div class="kpi" style="margin-top:12px">${h?`<div class="glass"><div class="tag">Пульс</div><div class="num" style="color:var(--neo)">${h.avg}<small>сер.</small></div>${h.max?`<div class="tag" style="font-size:11px">макс ${h.max}</div>`:''}</div>`:''}${k!=null?`<div class="glass"><div class="tag">Калорії</div><div class="num" style="color:var(--hot)">${nUA(k)}<small>ккал</small></div><div class="tag" style="font-size:11px">активні, за годинником</div></div>`:''}</div><div class="tag" style="margin-top:8px">Дані з Health Connect — лише на цьому телефоні.</div></div>`};
  if(wHas(w)){show(w);return}
  el().innerHTML='<div class="tag dvwait">Підтягую пульс з годинника…</div>';const x=await wAttach(w);

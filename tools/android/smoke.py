@@ -105,7 +105,7 @@ def wait_for(pattern, name, sec=40, last=False, soft=False):
         if system_anr(root):
             end += 5
             continue
-        found = [n for n in root.iter('node') if re.search(pattern, (n.get('text') or '') + ' ' + (n.get('content-desc') or ''))]
+        found = [n for n in root.iter('node') if re.search(pattern, ((n.get('text') or '') + ' ' + (n.get('content-desc') or '')).strip())]
         if found:
             return found[-1] if last else found[0]
         time.sleep(3)
@@ -192,7 +192,15 @@ wait_for(r'Продовжити незавершене|ПРОДОВЖ', '3-pisly
 
 # 4. кнопка «Перевірити оновлення» (плагін AppUpdate, мережа до GitHub)
 # п.30: «Налаштування» — у меню ☰ зверху зліва (кнопка з підписом «Меню» для читачів екрана)
-tap(wait_for(r'(^|\s)Меню$', '4-menyu'))
+m = wait_for(r'(^|\s)Меню(\s|$)', '4-menyu', soft=True)
+if m is None:
+    # запасний шлях: WebView не віддав підпис кнопки — беремо клікабельний елемент у лівому верхньому куті
+    W, H = map(int, re.findall(r'(\d+)x(\d+)', adb('shell', 'wm', 'size'))[-1])
+    m = next((n for n in snap('4-menyu').iter('node') if n.get('clickable') == 'true' and n.get('bounds')
+              and center(n)[0] < 0.25 * W and 0.02 * H < center(n)[1] < 0.15 * H), None)
+    if m is None:
+        fail('не знайшов кнопку меню ☰', '4-menyu')
+tap(m)
 tap(wait_for(r'Налаштування', '4-nalashtuvannya'))
 tap(wait_for(r'Перевірити оновлення', '4-nalashtuvannya'), r'Перевірити оновлення', '4-nalashtuvannya')
 # натискання одразу після прокрутки може промахнутись (екран ще рухається) — тоді натискаємо ще раз

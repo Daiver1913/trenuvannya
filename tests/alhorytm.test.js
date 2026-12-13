@@ -196,3 +196,51 @@ test('крок 4: передумав і натиснув іншу оцінку �
   assert.equal(log.length, 1); assert.equal(log[0].v, 6);
   await ctx.close();
 });
+
+// Після рецензії (13.12.2026)
+test('крок 4: A→3, B→5, A→6 до тренування — у журналі одна відповідь A (6) і одна B', async () => {
+  const D = await dayX();
+  const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [P('a', 'A', 40, D.A)] });
+  const log = await page.evaluate(() => { window.__T.feelSet('A', 3); window.__T.feelSet('B', 5); window.__T.feelSet('A', 6); return JSON.parse(localStorage.getItem('gym2.feelLog')); });
+  assert.deepEqual(log.map(x => [x.k, x.v]), [['A', 6], ['B', 5]]);
+  await ctx.close();
+});
+
+test('крок 4: нова відповідь одразу змінює налаштування (без перезапуску); кожен запис пам’ятає стан перед ним', async () => {
+  const two = new Function('t', `localStorage.setItem('gym2.feelLog', JSON.stringify([2,3].map(i => ({ t: t - i * 864e5, k: 'C', v: 2, m: { glutes: 95, abs: 95 } }))))`);
+  const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [], init: [two, T] });
+  const r = await page.evaluate(() => { const a = window.__T.recCal().l; window.__T.feelSet('C', 2); const L = JSON.parse(localStorage.getItem('gym2.feelLog')); return { a, b: window.__T.recCal().l, c: L[L.length - 1].c }; });
+  assert.equal(r.a, 1); assert.equal(r.b, 1.05, 'третя відповідь — одразу +5 %');
+  assert.deepEqual(r.c, [1, 1, 2, 2], 'знімок стану перед записом (прес — верх, сідниці — ноги)');
+  await ctx.close();
+});
+
+test('крок 4: коли старі відповіді відрізаються (ліміт 300), налаштування не сповзає до типового', async () => {
+  const mk = 'Array.from({ length: 8 }, (_, i) => ({ t: t - (20 - i) * 864e5, k: "C", v: 2, m: { glutes: 95 } }))';
+  const full = new Function('t', `localStorage.setItem('gym2.feelLog', JSON.stringify(${mk}))`);
+  const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [], init: [full, T] });
+  const r = await page.evaluate(() => { const T = window.__T, L = JSON.parse(localStorage.getItem('gym2.feelLog'));
+    const whole = T.recCal().l;
+    // стан перед 6-м записом — як у живому журналі
+    localStorage.setItem('gym2.feelLog', JSON.stringify(L.slice(0, 5))); T.calReset(); const s = T.recCal();
+    const tail = L.slice(5); tail[0].c = [s.u, s.l, s.nu, s.nl];
+    localStorage.setItem('gym2.feelLog', JSON.stringify(tail)); T.calReset(); const cut = T.recCal().l;
+    delete tail[0].c; localStorage.setItem('gym2.feelLog', JSON.stringify(tail)); T.calReset(); const old = T.recCal().l;
+    return { whole, cut, old }; });
+  assert.equal(r.cut, r.whole, `з знімком — той самий результат: ${r.cut} = ${r.whole}`);
+  assert.ok(r.old < r.whole, 'без знімка (як було) — сповзало б');
+  await ctx.close();
+});
+
+test('крок 4: журнал відповідей — у резервній копії; з файлу береться лише перевірене', async () => {
+  const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [] });
+  const r = await page.evaluate(() => window.__T.feelSan([
+    { t: 1, k: 'A', v: 4, m: { chest: 70, evil: 5 }, c: [1, 1.1, 3, 4] },
+    { t: 2, k: 'X', v: 4, m: { chest: 70 } }, { t: 3, k: 'A', v: 11, m: { chest: 70 } }, { t: 4, k: 'A', v: 4.5, m: { chest: 70 } },
+    { t: 5, k: 'B', v: 5, m: { lats: 500 } }, { t: 6, k: 'B', v: 5, m: { lats: 60 }, c: [9, 1, 0, 0] }, null, 'x']));
+  assert.deepEqual(r, [{ t: 1, k: 'A', v: 4, m: { chest: 70 }, c: [1, 1.1, 3, 4] }, { t: 6, k: 'B', v: 5, m: { lats: 60 } }]);
+  await ctx.close();
+  const src = (await import('node:fs')).readFileSync(new URL('../src/js/21-events.js', import.meta.url), 'utf8');
+  assert.match(src, /workouts:hist,feel:LS\.get\('gym2\.feelLog'/, 'копія містить журнал');
+  assert.equal((src.match(/if\(R\.feel\)feelMerge\(R\.feel\)/g) || []).length, 2, 'і «Додати», і «Замінити» повертають журнал');
+});

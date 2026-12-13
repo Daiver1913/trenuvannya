@@ -1,6 +1,12 @@
 /* ---------- profile ---------- */
 const PDEF={name:'',born:'',height:'',hrmax:'',sex:'',kb:[16,24,32],db:[10],plan:{s:3,r:2,km:10},rest:90,recov:1,bw:[],meas:[],goals:[],wake:'on',sig:'both',theme:'auto',fs:'n',bkr:'on',upd:'on',bk:0,bkNext:0};
-let PROF=Object.assign({},PDEF,LSget('gym2.prof',{}));
+// профіль з пам'яті: поле не того типу (напр. {} замість списку) — типове значення, а не падіння екрана
+function profFix(p){const o=Object.assign({},PDEF,p&&typeof p==='object'&&!Array.isArray(p)?p:{}),obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+ for(const k of ['kb','db','clOk'])if(k in o&&!Array.isArray(o[k]))o[k]=Array.isArray(PDEF[k])?PDEF[k].slice():[];
+ for(const k of ['bw','meas','goals'])o[k]=Array.isArray(o[k])?o[k].filter(obj):[];
+ if(!obj(o.plan))o.plan=Object.assign({},PDEF.plan);if('restEx' in o&&!obj(o.restEx))o.restEx={};
+ return o}
+let PROF=profFix(LSget('gym2.prof',{}));
 const HOST_THEME=document.documentElement.getAttribute('data-theme');
 // збільшений системний шрифт Android: WebView збільшує лише текст (textZoom), не розміри блоків. Міряємо множник,
 // щоб вузькі місця (підписи вкладок) могли його компенсувати: font-size: calc(… / var(--tz))

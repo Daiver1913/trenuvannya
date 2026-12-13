@@ -241,6 +241,6 @@ test('крок 4: журнал відповідей — у резервній к
   assert.deepEqual(r, [{ t: 1, k: 'A', v: 4, m: { chest: 70 }, c: [1, 1.1, 3, 4] }, { t: 6, k: 'B', v: 5, m: { lats: 60 } }]);
   await ctx.close();
   const src = (await import('node:fs')).readFileSync(new URL('../src/js/21-events.js', import.meta.url), 'utf8');
-  assert.match(src, /workouts:hist,feel:LS\.get\('gym2\.feelLog'/, 'копія містить журнал');
+  assert.match(src, /workouts:hist,feel:LSlist\('gym2\.feelLog'\)/, 'копія містить журнал');
   assert.equal((src.match(/if\(R\.feel\)feelMerge\(R\.feel\)/g) || []).length, 2, 'і «Додати», і «Замінити» повертають журнал');
 });

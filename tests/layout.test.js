@@ -33,7 +33,7 @@ function overflow() {
     const c = clipOf(el);
     if (c && (r.right > Math.min(c.right, W) + 1 || r.left < Math.max(c.left, 0) - 1)) bad.push(`${name(el)} ${Math.round(r.left)}…${Math.round(r.right)} ${what}`);
   };
-  for (const root of [document.getElementById('app'), document.getElementById('sheet')]) {
+  for (const root of [document.getElementById('app'), document.getElementById('sheet'), document.getElementById('menu')]) {
     const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let n; (n = tw.nextNode());) {
       if (!n.textContent.trim()) continue;
@@ -74,8 +74,18 @@ for (const width of [360, 390, 412]) for (const theme of ['dark', 'light']) for 
       if (y.tabsBottom < y.bottom) problems.push(`${v}: нижня панель заходить на системну смугу`);
       if (y.lastBottom > y.tabsTop + 1) problems.push(`${v}: кінець сторінки не виходить з-під нижньої панелі (${Math.round(y.lastBottom)} > ${Math.round(y.tabsTop)})`);
     }
-    // відкрите тренування: кнопка «Завершити» досяжна, нічого не вилазить
+    // п.30: меню ☰ — панель у межах екрана, шапка нижче годинника, пункти вище системної смуги, нічого не вилазить
     await page.evaluate(() => { location.hash = 'train'; }); await page.waitForTimeout(120);
+    await page.locator('#app [data-menu]').click(); await page.locator('#menu .mpanel').waitFor(); await page.waitForTimeout(300);
+    { const o = await page.evaluate(overflow);
+      if (o.page > 0 || o.bad.length) problems.push(`меню: вилазить ${o.bad.join('; ')}`);
+      const m = await page.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), p = r('#menu .mpanel'), it = [...document.querySelectorAll('#menu .mitem')].map(e => e.getBoundingClientRect());
+        return { left: p.left, right: p.right, head: r('#menu .mhead').top, last: it[it.length - 1].bottom, W: innerWidth, H: innerHeight }; });
+      if (m.left < 0 || m.right > m.W - 40) problems.push(`меню: панель ${Math.round(m.left)}…${Math.round(m.right)} — має лишатись смуга затемненого фону`);
+      if (m.head < SA.top) problems.push(`меню: шапка під годинником (${m.head} < ${SA.top})`);
+      if (m.last > m.H - SA.bottom) problems.push('меню: пункти заходять на системну смугу'); }
+    await page.keyboard.press('Escape');
+    // відкрите тренування: кнопка «Завершити» досяжна, нічого не вилазить
     await page.locator('.hero [data-start]').click();
     const o = await page.evaluate(overflow);
     if (o.page > 0 || o.bad.length) problems.push(`тренування: вилазить ${o.bad.join('; ')}`);

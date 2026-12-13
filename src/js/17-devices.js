@@ -10,7 +10,7 @@ async function btConnect(){if(!PLAT.hrm.can()){toast(PLAT.native?'Пульсом
 function btOff(){if(BT.con)BT.con.off();BT.st='off';BT.bpm=null;render()}
 function vDev(){const op=hist.filter(isOP),last=op.length?Math.max(...op.map(w=>w.finished)):0,runs=op.filter(w=>w.run||/бег|біг|run/i.test(w.title||'')).length;
  const chip=(t,c)=>`<span class="devchip ${c}">${t}</span>`;
- return`<div class="topbar"><div><div class="eyebrow">ПРИСТРОЇ</div><h1 style="font-size:26px;margin-top:2px">Підключені пристрої</h1></div></div><div class="setw">
+ return`<div class="topbar"><div class="hd">${mbtn()}<div><div class="eyebrow">ПРИСТРОЇ</div><h1 style="font-size:26px;margin-top:2px">Підключені пристрої</h1></div></div></div><div class="setw">
  <div class="glass pad"><div class="devh"><i class="devi"><svg viewBox="0 0 24 24">${ICON.dev}</svg></i><div><h3 style="margin:0">OnePlus Watch</h3><div class="tag">через OHealth → Health Connect</div></div>${op.length?chip('Дані є','ok'):chip('Не підключено','off')}</div>
   <div class="devstat"><div><b>${op.length}</b><span>тренувань</span></div><div><b>${runs}</b><span>з них біг</span></div><div><b style="font-size:17px">${last?fmtD(last):'—'}</b><span>останнє</span></div></div>
   <div class="tag" style="margin-top:8px">Пробіжки, які ти записав і сам, і годинником, рахуються один раз, тому тут лише ті, яких немає в твоїх записах.</div><div class="tag" style="margin-top:8px">Що застосунок бере з годинника: <b>біг</b> — час, дистанцію, середній пульс; <b>силові</b> — час тренування. Годинник передає дані в OHealth, OHealth — у Health Connect, а звідти — сюди.</div>

@@ -39,7 +39,8 @@ function overlaps() {
     items.push({ el, r, label, kind, layer: layer(el), media: /^(IMG|VIDEO)$/.test(el.tagName) });
   };
   const sheet = document.getElementById('sheet'), sheetOn = sheet && !sheet.hidden;   // відкрита шторка закриває головний екран
-  for (const root of [sheetOn ? null : document.getElementById('app'), document.getElementById('sheet'), document.getElementById('rest'), document.querySelector('.tabs')]) {
+  const menu = document.getElementById('menu'), menuOn = menu && !menu.hidden;          // відкрите меню ☰ — затемнений фон над усім
+  for (const root of [sheetOn || menuOn ? null : document.getElementById('app'), document.getElementById('sheet'), document.getElementById('rest'), menuOn ? null : document.querySelector('.tabs'), menu]) {
     if (!root || !shown(root)) continue;
     const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let n; (n = tw.nextNode());) {
@@ -107,6 +108,12 @@ for (const { width, fs, theme, textZoom } of CASES) {
       await page.evaluate(h => { location.hash = h; }, v);
       if (v === 'hist') { await page.waitForTimeout(120); await page.locator('details.hrow').first().evaluate(d => { d.open = true; }); }
       await look(page, v, problems);
+      // п.30: кнопка меню ☰ зверху зліва на кожному головному екрані; відкрите меню (на Тренуванні й Налаштуваннях — з позначеним пунктом)
+      if (v === 'train' || v === 'set') {
+        await page.locator('#app [data-menu]').click(); await page.locator('#menu .mpanel').waitFor();
+        await look(page, `меню ☰ (${v})`, problems);
+        await page.keyboard.press('Escape');
+      }
     }
     await page.evaluate(() => { location.hash = 'train'; }); await page.waitForTimeout(120);
     await page.locator('[data-calopen]').first().click(); await look(page, 'календар', problems);
@@ -150,6 +157,11 @@ test('перевірка накладок ловить зламану розкл
   await page.setViewportSize({ width: 360, height: H });
   await page.addStyleTag({ content: '.tab{letter-spacing:8px}.tab span{overflow:visible!important;text-overflow:clip!important}' });
   assert.ok((await page.evaluate(overlaps)).some(x => /на button\.tab/.test(x)), 'підписи вкладок одне на одному');
+  // п.30: підпис у меню ☰, що вилазить за панель, — теж знаходить
+  await page.locator('#app [data-menu]').click();
+  await page.addStyleTag({ content: '.mitem small{white-space:nowrap}' });
+  assert.ok((await page.evaluate(overlaps)).some(x => /Вигляд, резервна/.test(x)), 'підпис пункту меню обрізаний панеллю');
+  await page.keyboard.press('Escape');
   await page.locator('.hero [data-start]').click();
   const nav = page.locator('#sheet .exnav [data-jump]'), nn = await nav.count();
   for (let k = 0; k < nn && !await page.locator('#sheet [data-wp]').count(); k++) await nav.nth(k).click();

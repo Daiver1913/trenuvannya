@@ -170,6 +170,44 @@ test('перевірка накладок ловить зламану розкл
   await ctx.close();
 });
 
+// Пункт 24: біг — перед бігом (вага, «інша»), таймер іде, введення після таймера, ручне введення, «Зроблено»
+for (const [width, textZoom, fs] of [[320, null, 'l'], [360, 130, 'n'], [390, null, 'n']]) {
+  test(`накладки бігу ${width} px${textZoom ? `, системний шрифт ${textZoom} %` : ''}${fs === 'l' ? ', великий шрифт' : ''}: таймер, введення, вага`, async () => {
+    const T = Date.parse('2026-12-10T12:00:00+02:00');
+    const { page, errors, ctx } = await openApp(browser, srv.url, { file: 'www/index.html', width, textZoom, init: [PHONE, [SA.top, SA.bottom]],
+      profile: { name: 'Тест', bkr: 'off', fs, bw: [{ t: T - 864e5, kg: 82 }] },
+      history: [{ id: 'p', title: 'Біг', day: 'R', started: T - 72 * 36e5 - 3700e3, finished: T - 72 * 36e5, dur: 3700, volume: 0, ex: [], run: { km: 10.5, sec: 3700, hr: 150, kg: 12.5 } }] });
+    await page.setViewportSize({ width, height: H });
+    const problems = new Set();
+    await page.locator('[data-pick="R"]').click();
+    await page.locator('.hero [data-start]').click();
+    await page.locator('#sheet [data-rkgo]').click();
+    await look(page, 'перед бігом', problems);
+    await page.locator('#sheet [data-rstart]').click();
+    await page.clock.setFixedTime(new Date(T + 3723e3));
+    await page.waitForFunction(() => document.querySelector('#rclock')?.textContent === '1:02:03');
+    await look(page, 'таймер іде', problems);
+    await page.locator('#sheet [data-rpause]').click();
+    await look(page, 'пауза', problems);
+    await page.locator('#sheet [data-rgo]').click();
+    await page.locator('#sheet [data-rstop]').click();
+    await page.locator('#rkm').fill('10,25'); await page.locator('#rhr').fill('151');
+    await look(page, 'після таймера', problems);
+    await page.locator('#sheet [data-finish]').click();
+    await page.waitForSelector('#runtime');
+    await look(page, 'зроблено (біг)', problems);
+    await page.locator('#sheet [data-close]').click();
+    await page.locator('[data-pick="R"]').click();
+    await page.locator('.hero [data-start]').click();
+    await page.locator('#sheet [data-rman]').click();
+    await page.locator('#rkm').fill('8'); await page.locator('#rmin').fill('47');
+    await look(page, 'вручну', problems);
+    assert.deepEqual([...problems], []);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}
+
 // Пункт 22: у рядку підходу вага, «−», число повторів і «+» — однакової висоти й на одній лінії
 for (const [width, textZoom] of [[320, null], [360, null], [412, null], [412, 130]]) {
   test(`рядок підходу ${width} px${textZoom ? `, системний шрифт ${textZoom} %` : ''}: поле повторів не вище й не ширше за свій проміжок`, async () => {

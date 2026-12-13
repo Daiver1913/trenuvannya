@@ -67,6 +67,13 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.wp!==undefined||d.wpclose!==undefined||d.wsel){if(d.wsel){const[i,w,...k]=d.wsel.split('|'),z=s.ex[s.idx].sets[+i];z.w=+w;z.k=k.join('|');saveSess()}S.wp=d.wp!==undefined?+d.wp:null;const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y}
  else if(d.restlen!==undefined){const id=s.ex[s.idx].id,o=[60,90,120,150,180],c=restFor(id);setRestEx(id,o.find(v=>v>c)||o[0]);b.textContent='Відпочинок '+restFor(id)+' с'}
  else if(d.rest){if(!rest)return;if(+d.rest===0)rest.end=0;else{rest.end+=+d.rest*1000;rest.total=Math.max(rest.total,(rest.end-Date.now())/1000);if(rest.ex&&EX[rest.ex]){setRestEx(rest.ex,restFor(rest.ex)+ +d.rest);const rb=$('#sheet [data-restlen]');if(rb&&s&&s.ex&&s.ex[s.idx]&&s.ex[s.idx].id===rest.ex)rb.textContent='Відпочинок '+restFor(rest.ex)+' с'}}drawRest()}
+ else if(d.rstart!==undefined){const n=Date.now();Object.assign(s.run,{t0:n,go:n,acc:0,end:0,m:''});S.rkgx=false;saveSess();renderSession();$('#sheet').scrollTo(0,0)}   // біг (пункт 24): таймер — мітки часу
+ else if(d.rpause!==undefined){const r=s.run;if(r.go){r.acc=(+r.acc||0)+Date.now()-r.go;r.go=0}saveSess();renderSession()}
+ else if(d.rgo!==undefined){const r=s.run;if(r.end){r.end=0;r.min=''}if(!r.go)r.go=Date.now();saveSess();renderSession()}
+ else if(d.rstop!==undefined){const r=s.run,n=Date.now();if(r.go){r.acc=(+r.acc||0)+n-r.go;r.go=0}r.end=n;r.min=fmtT(runEl(r));saveSess();renderSession();$('#sheet').scrollTo(0,0)}
+ else if(d.rman!==undefined||d.rtimer!==undefined){s.run.m=d.rman!==undefined?'man':'';saveSess();renderSession()}
+ else if(d.rkg!==undefined||d.rkgo!==undefined){if(d.rkg!==undefined){s.run.kg=runKgV(d.rkg);S.rkgx=false;saveSess()}else S.rkgx=!S.rkgx;
+  const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y;const x=$('#rkgx');if(x)x.focus()}
  else if(d.finish!==undefined){const left=s&&s.ex?s.ex.reduce((a,z)=>a+z.sets.filter(t=>!t.done).length,0):0;
   if(left&&!b.dataset.armed){const dn=s.ex.reduce((a,z)=>a+z.sets.filter(t=>t.done).length,0);b.dataset.armed=1;b.classList.add('armed');b.textContent=`ТОЧНО ЗАВЕРШИТИ? ЗРОБЛЕНО ${dn} З ${dn+left}`;const h=b.nextElementSibling;if(h)h.textContent='Натисни ще раз — програма завершиться і збережеться. Не все? Обери вправу вище.';return}finish()}
  else if(d.del){if(b.dataset.armed){await delW(d.del)}else{b.dataset.armed=1;b.textContent='Точно видалити?'}}});
@@ -85,7 +92,8 @@ document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='pe'){S.pe=t
 document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.pf){PROF[t.dataset.pf]=t.value.slice(0,60);saveProf();return}if(!s)return;
  if(t.dataset.r!==undefined){s.ex[s.idx].sets[+t.dataset.r].r=t.value;saveSess();exKc(s)}
  if(t.id==='rdt'||t.id==='rst'){s.run[t.id==='rdt'?'dt':'st']=t.value;saveSess();return}
- if(t.id==='rkm'||t.id==='rmin'||t.id==='rhr'){s.run[{rkm:'km',rmin:'min',rhr:'hr'}[t.id]]=t.value;saveSess();const km=parseFloat(String(s.run.km).replace(',','.'))||0,sec=(parseFloat(String(s.run.min).replace(',','.'))||0)*60;const p=$('#rpace');if(p)p.textContent=pace(km,sec)}});
+ if(t.id==='rkm'||t.id==='rmin'||t.id==='rhr'){s.run[{rkm:'km',rmin:'min',rhr:'hr'}[t.id]]=t.value;saveSess();runLive()}
+ if(t.id==='rkgx'){s.run.kg=runKgV(t.value);saveSess();runLive()}});
 const pro=new ResizeObserver(()=>{if(S.view==='stats')drawProg()});pro.observe(document.body);
 function route(){const h=location.hash.slice(1);if(TN[h])S.view=h}
 addEventListener('hashchange',()=>{if(S.menu)menu(false);route();render()});

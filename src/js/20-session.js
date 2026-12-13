@@ -1,6 +1,6 @@
 /* ---------- session ---------- */
 function setsFor(e,n){const l=lastSets(e),o=optsFor(e);return[...Array(n||(l&&l.length?l.length:3))].map((_,i)=>{const s=l&&l.length?(l[i]||l[l.length-1]):null;const m=s&&(s.k?o.find(x=>x.k===s.k):o.find(x=>x.w===s.w));return{w:s?s.w:o[0].w,k:s?(s.k||(m?m.k:String(s.w))):o[0].k,r:s?s.r:10,done:false}})}
-function newSess(d){if(d==='R')return{day:'R',started:Date.now(),run:{km:'',min:'',hr:''}};const x=d==='F'?{}:DAYS[d].x;return{day:d,started:Date.now(),idx:0,ex:Object.entries(x).map(([e,n])=>({id:e,sets:setsFor(e,n)}))}}
+function newSess(d){if(d==='R'){S.rkgx=false;return{day:'R',started:Date.now(),run:{km:'',min:'',hr:'',kg:lastRunKg()}}}const x=d==='F'?{}:DAYS[d].x;return{day:d,started:Date.now(),idx:0,ex:Object.entries(x).map(([e,n])=>({id:e,sets:setsFor(e,n)}))}}
 const saveSess=()=>LS.set('gym2.sess',S.sess);
 // продовжити вже завершену програму (напр. випадково натиснув «Завершити»): зроблені підходи — як були, решта — за планом;
 // перерва між завершенням і продовженням у час не йде; після завершення запис замінюється, а не дублюється
@@ -19,10 +19,7 @@ const exKcal=x=>x.sets.reduce((a,t)=>a+(setKcal(x.id,t.r)||0),0);
 function setRestEx(id,v){PROF.restEx=Object.assign({},PROF.restEx,{[id]:Math.max(15,Math.min(600,Math.round(v/5)*5))});saveProf()}
 const reSet=()=>S.open==='prof'?renderProf(true):render();
 function renderSession(){const s=S.sess,sh=$('#sheet');sh.hidden=false;wakeSync();const title=s.day==='F'?'Вільна програма':DAYS[s.day].n;
- if(s.day==='R'){const km=parseFloat(String(s.run.km).replace(',','.'))||0,sec=(parseFloat(String(s.run.min).replace(',','.'))||0)*60;
-  sh.innerHTML=`<div class="wrap" style="max-width:680px"><div class="bar"><button class="ghost" data-pause>‹ Згорнути</button><div class="grow"></div><button class="ghost" data-cancel>Скасувати</button></div><div class="eyebrow">ПРОБІЖКА</div><h1>Біг</h1><p class="sub">Перепиши з годинника після пробіжки. Якщо щойно прибіг — початок можна не вказувати.</p>
-  <div class="g2" style="margin-top:14px"><label class="field">Дистанція, км<input id="rkm" inputmode="decimal" value="${esc(s.run.km)}" placeholder="10"></label><label class="field">Час, хвилин<input id="rmin" inputmode="decimal" value="${esc(s.run.min)}" placeholder="62"></label><label class="field">Дата<input id="rdt" type="date" value="${esc(s.run.dt||dk(Date.now()))}" max="${dk(Date.now())}"></label><label class="field">Початок<input id="rst" type="time" value="${esc(s.run.st||'')}"></label><label class="field">Середній пульс<input id="rhr" inputmode="numeric" value="${esc(s.run.hr)}" placeholder="—"></label><div class="glass pad"><div class="tag">Темп, хв/км</div><div class="num" style="font-size:40px;color:var(--neo2)" id="rpace">${pace(km,sec)}</div></div></div>
-  <div style="margin-top:18px"><button class="neo-btn" data-finish style="background:linear-gradient(135deg,var(--neo2),#18c6a0)">ЗБЕРЕГТИ ПРОБІЖКУ</button></div></div>`;return}
+ if(s.day==='R'){renderRun(s,sh);return}
  const x=s.ex[s.idx];const done=s.ex.reduce((a,z)=>a+z.sets.filter(t=>t.done).length,0),all=Math.max(1,s.ex.reduce((a,z)=>a+z.sets.length,0));const bw=x&&EX[x.id].eq==='bw',prev=x?lastSets(x.id)||[]:[];
  sh.innerHTML=`<div class="wrap"><div class="bar"><button class="ghost" data-pause>‹ Згорнути</button><div class="grow"><div class="prog"><i style="width:${done/all*100}%"></i></div></div><span class="num" style="font-size:20px" id="clock"></span></div>
  <div class="hs"><div><div class="eyebrow">${title.toUpperCase()}</div><div class="tag">${done} з ${all} підходів</div></div><button class="ghost" data-add>+ Вправа</button></div>
@@ -52,7 +49,7 @@ function exList(s){const all=s.ex.map((z,i)=>({id:z.id,i,d:z.sets.filter(t=>t.do
  return`<div class="glass pad xl"><div class="hs"><h3 style="margin:0">Залишилось вправ</h3><span class="tag">ще ${it.length}</span></div>${it.map(o=>`<button class="xcard ${st(o)}" data-jump="${o.i}">${th(o)}<span class="xn"><b>${EX[o.id].n}</b><span class="xbar"><i style="width:${o.d/o.n*100}%"></i></span><small>${o.d?o.d+' з '+o.n+' підходів':o.n+' '+pl(o.n,'підхід','підходи','підходів')}</small></span></button>`).join('')}<button class="ghost" data-add style="margin-top:10px">+ Додати вправу</button></div>`}
 function picker(){const p=$('#picker'),have=new Set(S.sess.ex.map(z=>z.id));p.hidden=false;
  p.innerHTML=`<div class="glass pad" style="margin-top:16px"><div class="hs"><h2>Додати вправу</h2><button class="ghost" data-pclose>Закрити</button></div><div class="lib" style="margin-top:12px">${Object.keys(EX).filter(e=>e!=='run'&&!have.has(e)).map(e=>`<button class="glass card" data-addex="${e}"><div class="thumb" style="aspect-ratio:1.6/1">${VID[e]?`<video src="${VID[e]}" autoplay loop muted playsinline preload="metadata"></video>`:noVid(e)}</div><b>${EX[e].n}</b></button>`).join('')}</div></div>`;p.scrollIntoView({behavior:'smooth'})}
-function clock(){const c=$('#clock');if(c&&S.sess)c.textContent=fmtT((Date.now()-S.sess.started)/1000);const e=$('#exclock');if(e&&S.sess&&S.sess.ex){const v=exSecNow(S.sess,S.sess.idx);if(v!=null)e.textContent=fmtT(v)}}
+function clock(){runTick();const c=$('#clock');if(c&&S.sess)c.textContent=fmtT((Date.now()-S.sess.started)/1000);const e=$('#exclock');if(e&&S.sess&&S.sess.ex){const v=exSecNow(S.sess,S.sess.idx);if(v!=null)e.textContent=fmtT(v)}}
 // скільки триває поточна вправа: від останнього підходу іншої вправи (або старту) до зараз; коли всі підходи виконано — застигає
 function exSecNow(s,i){const x=s.ex&&s.ex[i];if(!x)return null;const ats=x.sets.filter(t=>t.done&&t.at).map(t=>t.at).sort((a,b)=>a-b),first=ats.length?ats[0]:Infinity;
  const oth=s.ex.flatMap((z,j)=>j===i?[]:z.sets.filter(t=>t.done&&t.at&&t.at<first).map(t=>t.at)),from=oth.length?Math.max(...oth):s.started;
@@ -64,12 +61,7 @@ function drawRest(){const el=$('#rest');if(!rest){el.hidden=true;document.body.c
  if(ms<=0){rest=null;clearInterval(restT);el.hidden=true;document.body.classList.remove('resting');restSignal();return}
  const C=2*Math.PI*29,f=ms/(rest.total*1000);el.hidden=false;el.innerHTML=`<div class="rring"><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="29" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="35" cy="35" r="29" fill="none" stroke="var(--hot)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 35 35)" style="filter:drop-shadow(0 0 5px var(--hot))"/></svg><b class="num">${fmtT(left)}</b></div><div class="rctl"><div class="tag">Відпочинок${rest.ex&&EX[rest.ex]?' · '+restFor(rest.ex)+' с для цієї вправи':''}</div><div class="rbtn"><button class="ghost" data-rest="-15">−15</button><button class="ghost" data-rest="15">+15</button><button class="ghost" data-rest="0">Далі</button></div></div>`;document.body.classList.toggle('resting',!el.hidden)}
 async function finish(){const s=S.sess,fin=Date.now();let w;
- if(s.day==='R'){const km=parseFloat(String(s.run.km).replace(',','.'))||0,min=parseFloat(String(s.run.min).replace(',','.'))||0;if(!km||!min){toast('Введи дистанцію й час');return}
-  const D0=s.run.dt||dk(fin),sec0=Math.round(min*60);let st,f2;
-  if(s.run.st){st=new Date(D0+'T'+s.run.st).getTime();f2=st+sec0*1000}else{f2=new Date(D0+'T'+new Date(fin).toTimeString().slice(0,8)).getTime();st=f2-sec0*1000}
-  if(isNaN(st)||isNaN(f2)){st=fin-sec0*1000;f2=fin}
-  if(f2>fin+6e4){toast('Пробіжка ще не закінчилась — перевір дату й початок');return}
-  w={id:'a'+f2,title:'Біг',day:'R',started:st,finished:f2,dur:Math.round(min*60),volume:0,ex:[],run:{km,sec:Math.round(min*60),hr:parseInt(s.run.hr)||null}}}
+ if(s.day==='R'){w=runRec(s,fin);if(!w)return}
  else{let vol=0;const ex=s.ex.map(z=>({id:z.id,sets:z.sets.filter(t=>t.done).map(t=>{const r=parseInt(t.r)||0;vol+=t.w*r;const o={w:t.w,k:t.k,r};if(t.at)o.at=Math.max(0,Math.round((t.at-s.started)/1000));return o})})).filter(z=>z.sets.length);
   if(!ex.length){finEmpty(s);return}
   w={id:s.cont||'a'+fin,title:s.day==='F'?'Вільна програма':DAYS[s.day].n,day:s.day,started:s.started,finished:fin,dur:Math.round((fin-s.started)/1000),volume:Math.round(vol),ex,rest:s.restLen||+PROF.rest||90}}
@@ -78,7 +70,7 @@ async function finish(){const s=S.sess,fin=Date.now();let w;
  const before=w.ex.map(z=>[z.id,best(z.id)]);if(!(await saveW(w)))return;S.saved={id:w.id,orig:orig?JSON.parse(JSON.stringify(orig)):null};
  const prs=before.filter(([e,b])=>{const z=w.ex.find(q=>q.id===e);return z.sets.some(t=>t.w>0&&(!b||t.w*1000+t.r>b.k))}).map(([e])=>EX[e].n);
  {const pk=LS.get('gym2.pick',null);if(pk&&pk.k===w.day)LS.set('gym2.pick',null)}S.sess=null;saveSess();rest=null;drawRest();S.open=null;wakeSync();const v=tn(w.volume);
- const sh=$('#sheet');sh.innerHTML=`<div class="wrap" style="max-width:680px"><div class="glass pad" style="margin-top:24px;text-align:center"><div class="eyebrow">${esc(w.title).toUpperCase()} · ${fmtD(w.finished)}</div><h1 style="margin-top:8px">Зроблено</h1><div class="kpi" style="margin-top:18px;text-align:left">${w.run?(()=>{const c=runCmp(w)||{};return`<div class="glass" id="runtime" style="grid-column:1/-1"><div class="tag">Загальний час</div><div class="num">${fmtT(w.run.sec)}</div>${c.t?`<div class="tag" style="font-size:11px">${c.t}</div>`:''}</div><div class="glass"><div class="tag">Дистанція</div><div class="num" style="color:var(--neo2)">${w.run.km}<small>км</small></div></div><div class="glass"><div class="tag">Темп</div><div class="num">${pace(w.run.km,w.run.sec)}<small>/км</small></div>${c.pc?`<div class="tag" style="font-size:11px">${c.pc}</div>`:''}</div>`})():`<div class="glass"><div class="tag">Загальний час</div><div class="num">${fmtT(w.dur)}</div>${(()=>{const p=prevSame(w);return p&&p.dur?`<div class="tag" style="font-size:11px">минулого разу ${fmtT(p.dur)} · <b style="color:${w.dur<p.dur?'var(--neo2)':'var(--mute)'}">${sgnT(w.dur-p.dur)}</b></div>`:''})()}</div><div class="glass"><div class="tag">Обсяг</div><div class="num" style="color:var(--neo)">${v[0]}<small>${v[1]}</small></div></div>`}</div>${prs.length?`<p style="margin-top:16px"><b style="color:var(--hot)">Новий рекорд:</b> ${prs.join(', ')}</p>`:''}</div>${rpeRow(w)}${w.run?'':(()=>{const a=insights(w,null,prevSame(w));return`<div style="margin-top:14px;text-align:left">${insMus(a,true)}${insCard(w,a,true)}</div>`})()}${finBtns()}</div>`}
+ const sh=$('#sheet');sh.innerHTML=`<div class="wrap" style="max-width:680px"><div class="glass pad" style="margin-top:24px;text-align:center"><div class="eyebrow">${esc(w.title).toUpperCase()} · ${fmtD(w.finished)}</div><h1 style="margin-top:8px">Зроблено</h1><div class="kpi" style="margin-top:18px;text-align:left">${w.run?(()=>{const c=runCmp(w)||{};return`<div class="glass" id="runtime" style="grid-column:1/-1"><div class="tag">Загальний час</div><div class="num">${fmtT(w.run.sec)}</div>${c.t?`<div class="tag" style="font-size:11px">${c.t}</div>`:''}${runKcTag(w.run)}</div><div class="glass"><div class="tag">Дистанція</div><div class="num" style="color:var(--neo2)">${w.run.km}<small>км</small></div></div><div class="glass"><div class="tag">Темп</div><div class="num">${pace(w.run.km,w.run.sec)}<small>/км</small></div>${c.pc?`<div class="tag" style="font-size:11px">${c.pc}</div>`:''}</div>`})():`<div class="glass"><div class="tag">Загальний час</div><div class="num">${fmtT(w.dur)}</div>${(()=>{const p=prevSame(w);return p&&p.dur?`<div class="tag" style="font-size:11px">минулого разу ${fmtT(p.dur)} · <b style="color:${w.dur<p.dur?'var(--neo2)':'var(--mute)'}">${sgnT(w.dur-p.dur)}</b></div>`:''})()}</div><div class="glass"><div class="tag">Обсяг</div><div class="num" style="color:var(--neo)">${v[0]}<small>${v[1]}</small></div></div>`}</div>${prs.length?`<p style="margin-top:16px"><b style="color:var(--hot)">Новий рекорд:</b> ${prs.join(', ')}</p>`:''}</div>${rpeRow(w)}${w.run?'':(()=>{const a=insights(w,null,prevSame(w));return`<div style="margin-top:14px;text-align:left">${insMus(a,true)}${insCard(w,a,true)}</div>`})()}${finBtns()}</div>`}
 // кінець програми: вибір «Зберегти» / «Не зберігати». Запис уже збережено (щоб не загубився, якщо застосунок закриють),
 // «Не зберігати» його прибирає (для продовженої програми — повертає попередній варіант)
 const finBtns=()=>`<div class="finch"><button class="neo-btn" data-close>✓ ЗБЕРЕГТИ ТРЕНУВАННЯ</button><button class="ghost" data-nosave>Не зберігати</button><div class="tag" id="nosavetag">«Не зберігати» — тренування не потрапить в історію, статистику й план.</div></div>`;
@@ -88,3 +80,50 @@ function finEmpty(s){S.lastSess=s;S.sess=null;saveSess();rest=null;drawRest();wa
  <div class="finch"><button class="neo-btn" data-close>ГОТОВО — НЕ ЗБЕРІГАТИ</button><button class="ghost" data-backsess>↺ Повернутися до програми</button></div></div>`;sh.scrollTo(0,0)}
 function closeSheet(){const sh=$('#sheet');sh.hidden=true;sh.innerHTML='';S.open=null;S.detail=null;render()}
 
+/* ---------- біг (пункт 24): як вправа — таймер наживо, «минулого разу», калорії, додаткова вага ----------
+   Таймер — лише мітки часу в сесії (gym2.sess): t0 — перший старт, go — початок поточного відрізка (0 — пауза),
+   acc — мс до паузи, end — коли натиснуто «Завершити». Час не губиться, якщо застосунок згорнули чи закрили;
+   жодних фонових служб і GPS (правила Google Play). Ручне введення (біг без телефона) — як і раніше. */
+const RKG=[0,2,4,6,8,10];
+function runEl(r){return((+r.acc||0)+(r.go?Math.max(0,Date.now()-r.go):0))/1000}
+function runPh(r){return r.end?'after':r.t0?'run':r.m==='man'?'man':'pre'}
+function runPrev(){return prevRun({id:null,finished:Date.now()+1})}
+// калорії наживо, поки дистанції ще немає: за темпом минулої пробіжки (або 6:00/км)
+function runKcLive(r,sec){const p=runPrev(),pc=p&&+p.run.km>0&&+p.run.sec>0?p.run.sec/p.run.km:360;return runKcal(sec/pc,sec,r.kg)||0}
+function runKgPick(kg){const oth=!!S.rkgx||!RKG.includes(kg);
+ return`<div class="rkg"><div class="tag">Додаткова вага (жилет, рюкзак) — запам’ятовується до наступного бігу</div><div class="seg">${RKG.map(v=>`<button data-rkg="${v}" aria-pressed="${!oth&&kg===v}">${v?v+' кг':'Без ваги'}</button>`).join('')}<button data-rkgo aria-pressed="${oth}">${oth&&!S.rkgx?esc(kg)+' кг':'Інша'}</button></div>${S.rkgx?`<label class="field rkgx">Інша вага, кг (до 50)<input id="rkgx" inputmode="decimal" value="${kg||''}" placeholder="12"></label>`:''}</div>`}
+function runLast(p){const h='<div class="glass pad rlast"><div class="tag">Минулого разу';if(!p)return h+'</div><div class="tag" style="margin-top:4px">Це перша пробіжка — порівняння з’явиться з наступної.</div></div>';
+ const q=p.run,v=[];if(+q.km>0)v.push(`<span><b class="num">${esc(q.km)}</b> км</span>`);if(+q.sec>0)v.push(`<span><b class="num">${fmtT(q.sec)}</b> час</span>`);
+ if(+q.km>0&&+q.sec>0)v.push(`<span><b class="num">${pace(q.km,q.sec)}</b> /км</span>`);if(+q.kg>0)v.push(`<span>+${esc(q.kg)} кг</span>`);
+ return`${h} · ${ago(p.finished)}</div><div class="rlv">${v.join('')||'—'}</div></div>`}
+function renderRun(s,sh){const r=s.run;if(r.kg==null){r.kg=lastRunKg();if(r.km||r.min)r.m='man'}   // сесія зі старої версії: уже щось введено — ручне
+ const ph=runPh(r),kg=runKgV(r.kg),p=runPrev(),bw=bodyKg(),man=ph==='man',noKg=bw?'':'<div class="tag" style="margin-top:8px">Щоб бачити калорії — вкажи вагу тіла в профілі.</div>';let body;
+ if(ph==='pre')body=`<p class="sub">Таймер рахує за годинником телефона — застосунок можна згорнути чи вимкнути екран, час не зупиниться.</p>${runLast(p)}${runKgPick(kg)}
+  <div style="margin-top:18px"><button class="neo-btn rgo" data-rstart>▶ ПОЧАТИ БІГ</button></div>
+  <div class="rman"><button class="ghost" data-rman>✎ Ввести вручну</button><span class="tag">Біг без телефона — перепиши з годинника дистанцію, час і пульс</span></div>${noKg}`;
+ else if(ph==='run'){const el=runEl(r);body=`<div class="glass pad rtimer"><div class="tag">${r.go?'Біжиш':'Пауза — час не йде'}${kg?' · +'+esc(kg)+' кг':''}</div><div class="num rclock" id="rclock">${fmtT(el)}</div><div class="tag extime">${bw?`<b class="kc" id="rkc" title="оцінка за темпом минулої пробіжки; точніше — коли введеш дистанцію">≈ ${runKcLive(r,el)} ккал</b>`:''}${p&&+p.run.sec>0?`<span>минулого разу <b>${fmtT(p.run.sec)}</b>${+p.run.km>0?' · '+esc(p.run.km)+' км':''}</span>`:''}</div></div>
+  <div class="rbtns">${r.go?'<button class="ghost" data-rpause>❚❚ Пауза</button>':'<button class="ghost" data-rgo>▶ Продовжити</button>'}<button class="neo-btn rgo" data-rstop>■ ЗАВЕРШИТИ</button></div>
+  <div class="tag" style="margin-top:10px">Після «Завершити» введеш дистанцію — час підставиться з таймера.</div>${noKg}`}
+ else{const km=parseFloat(String(r.km).replace(',','.'))||0,sec=runSecIn(r.min);
+  body=`<p class="sub">${man?'Перепиши з годинника після пробіжки. Якщо щойно прибіг — початок можна не вказувати.':'Таймер зупинено. Введи дистанцію — час підставлено з таймера, його можна виправити.'}</p>
+  <div class="g2" style="margin-top:14px"><label class="field">Дистанція, км<input id="rkm" inputmode="decimal" value="${esc(r.km)}" placeholder="10"></label><label class="field">${man?'Час, хвилин':'Час (з таймера), хв:с'}<input id="rmin" inputmode="${man?'decimal':'text'}" value="${esc(r.min)}" placeholder="${man?'62':'31:00'}"></label>${man?`<label class="field">Дата<input id="rdt" type="date" value="${esc(r.dt||dk(Date.now()))}" max="${dk(Date.now())}"></label><label class="field">Початок<input id="rst" type="time" value="${esc(r.st||'')}"></label>`:''}<label class="field">Середній пульс (необов’язково)<input id="rhr" inputmode="numeric" value="${esc(r.hr)}" placeholder="—"></label><div class="glass pad"><div class="tag">Темп, хв/км</div><div class="num" style="font-size:40px;color:var(--neo2)" id="rpace">${pace(km,sec)}</div><div class="tag" id="rpcmp"></div></div></div>
+  <div class="tag extime" id="rsum"></div>${noKg}${runKgPick(kg)}${runLast(p)}
+  <div style="margin-top:18px"><button class="neo-btn rgo" data-finish>ЗБЕРЕГТИ ПРОБІЖКУ</button></div>
+  <div class="rman">${man?'<button class="ghost" data-rtimer>‹ Бігти з таймером</button>':'<button class="ghost" data-rgo>↺ Продовжити біг</button><span class="tag">Натиснув «Завершити» випадково — таймер піде далі</span>'}</div>`}
+ sh.innerHTML=`<div class="wrap" style="max-width:680px"><div class="bar"><button class="ghost" data-pause>‹ Згорнути</button><div class="grow"></div><button class="ghost" data-cancel>Скасувати</button></div><div class="eyebrow">ПРОБІЖКА</div><h1>Біг</h1>${body}</div>`;runLive()}
+// темп, калорії й порівняння з минулим бігом — поки вводиш дистанцію й час
+function runLive(){const s=S.sess;if(!s||s.day!=='R'||!s.run)return;const r=s.run,km=parseFloat(String(r.km).replace(',','.'))||0,sec=runSecIn(r.min),c=runCmp({id:null,finished:Date.now()+1,run:{km,sec}})||{},k=runKcal(km,sec,r.kg);
+ const put=(id,h)=>{const e=$('#'+id);if(e)e.innerHTML=h};put('rpace',pace(km,sec));put('rpcmp',c.pc||'');put('rsum',`${k?`<b class="kc">≈ ${k} ккал</b>`:''}${c.t?`<span>${c.t}</span>`:''}`)}
+function runTick(){const s=S.sess,e=$('#rclock');if(!e||!s||!s.run)return;const el=runEl(s.run);e.textContent=fmtT(el);const k=$('#rkc');if(k)k.textContent='≈ '+runKcLive(s.run,el)+' ккал'}
+// калорії й додаткова вага на екрані «Зроблено»
+function runKcTag(r){const k=runKcal(r.km,r.sec,r.kg),g=+r.kg>0;return k||g?`<div class="tag extime">${k?`<b class="kc">≈ ${k} ккал</b>`:''}${g?`<span>з додатковою вагою +${esc(r.kg)} кг</span>`:''}</div>`:''}
+// запис пробіжки: з таймера (кінець — мить «Завершити», час — з поля) або вручну (дата й початок — як раніше)
+function runRec(s,fin){const r=s.run,km=parseFloat(String(r.km).replace(',','.'))||0,sec0=runSecIn(r.min),kg=runKgV(r.kg),hr=parseInt(r.hr)||null;
+ if(r.end){if(!km){toast('Введи дистанцію');return null}if(!sec0){toast('Введи час');return null}const f2=Math.min(+r.end,fin),st=Math.min(+r.t0||f2,f2-sec0*1000);
+  return{id:'a'+f2,title:'Біг',day:'R',started:st,finished:f2,dur:sec0,volume:0,ex:[],run:{km,sec:sec0,hr,kg}}}
+ if(!km||!sec0){toast('Введи дистанцію й час');return null}
+ const D0=r.dt||dk(fin);let st,f2;
+ if(r.st){st=new Date(D0+'T'+r.st).getTime();f2=st+sec0*1000}else{f2=new Date(D0+'T'+new Date(fin).toTimeString().slice(0,8)).getTime();st=f2-sec0*1000}
+ if(isNaN(st)||isNaN(f2)){st=fin-sec0*1000;f2=fin}
+ if(f2>fin+6e4){toast('Пробіжка ще не закінчилась — перевір дату й початок');return null}
+ return{id:'a'+f2,title:'Біг',day:'R',started:st,finished:f2,dur:sec0,volume:0,ex:[],run:{km,sec:sec0,hr,kg}}}

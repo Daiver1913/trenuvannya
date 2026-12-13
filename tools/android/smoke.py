@@ -152,7 +152,7 @@ print('Android', adb('shell', 'getprop', 'ro.build.version.release').strip(),
 adb('install', '-r', APK)
 adb('logcat', '-c')
 start()
-wait_for(r'Тренування', '1-zapusk')
+wait_for(r'Головна|Тренування', '1-zapusk')
 time.sleep(3)
 if not alive():
     fail('застосунок закрився одразу після запуску', '1-zapusk')
@@ -181,7 +181,7 @@ adb('shell', 'input', 'keyevent', '4')
 wait_for(r'ПОЧАТИ|ПРОДОВЖ', '2b-nazad')
 
 # 3. оновлення поверх себе зберігає дані
-tap(wait_for(r'Тренування', '3-golovna', last=True))
+tap(wait_for(r'Головна', '3-golovna', last=True))   # п.30: перша вкладка тепер «Головна»
 tap(wait_for(r'ПОЧАТИ', '3-golovna'), r'ПОЧАТИ', '3-golovna')
 wait_for(r'ЗАВЕРШИТИ|Завершити', '3-trenuvannya')
 time.sleep(2)
@@ -191,7 +191,9 @@ start()
 wait_for(r'Продовжити незавершене|ПРОДОВЖ', '3-pislya-onovlennya')
 
 # 4. кнопка «Перевірити оновлення» (плагін AppUpdate, мережа до GitHub)
-tap(wait_for(r'Налаштування', '4-nalashtuvannya', last=True))
+# п.30: «Налаштування» — у меню ☰ зверху зліва (кнопка з підписом «Меню» для читачів екрана)
+tap(wait_for(r'(^|\s)Меню$', '4-menyu'))
+tap(wait_for(r'Налаштування', '4-nalashtuvannya'))
 tap(wait_for(r'Перевірити оновлення', '4-nalashtuvannya'), r'Перевірити оновлення', '4-nalashtuvannya')
 # натискання одразу після прокрутки може промахнутись (екран ще рухається) — тоді натискаємо ще раз
 if not wait_for(r'Перевіряю|остання версія|Є нова версія|Немає з’єднання|Не вдалося перевірити', '4-onovlennya', sec=15, soft=True):

@@ -14,6 +14,7 @@ const RUN = (id, agoH, km, sec) => ({ id, title: 'Біг', day: 'R', started: T 
 async function runNow(page, km, min) {
   await page.locator('[data-pick="R"]').click();
   await page.locator('.hero [data-start]').click();
+  await page.locator('#sheet [data-rman]').click();   // п.24: без таймера — ручне введення
   await page.locator('#rkm').fill(String(km));
   await page.locator('#rmin').fill(String(min));
   await page.locator('#sheet [data-finish]').click();

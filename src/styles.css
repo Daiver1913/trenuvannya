@@ -159,7 +159,7 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 /* пункт 22: «було 9» — під полем, але поза рядом, щоб вага, «−», число, «+» і ✓ стояли на одній лінії однакової висоти */
 .rv,.cw{display:flex;flex-direction:column;align-items:center;min-width:0;position:relative}.rv small,.cw small{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:11px;color:var(--mute);line-height:1;white-space:nowrap}.rv small b,.cw small b{color:var(--amb);font-weight:600}
 .set:has(.rv small,.cw small){padding-bottom:22px}
-.extime .kc{color:var(--neo2);font-weight:600;white-space:nowrap}
+.extime .kc,.hrow .kc{color:var(--neo2);font-weight:600;white-space:nowrap}
 .set select.in{padding:9px 4px;font-family:Oswald,sans-serif;font-size:18px;text-align:center;text-align-last:center;min-width:0;width:100%}
 .wbtn{background:var(--glass2);border:1px solid var(--line);border-radius:12px;padding:9px 4px;font-family:Oswald,sans-serif;font-size:18px;text-align:center;min-width:0;width:100%;height:42px;box-sizing:border-box;padding-top:0;padding-bottom:0;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wbtn::after{content:" ▾";font-size:12px;color:var(--mute)}
@@ -330,3 +330,10 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
  .big .set{grid-template-columns:16px 62px minmax(0,1fr) 38px;gap:4px;padding:8px 6px}.big .set.bw{grid-template-columns:16px minmax(0,1fr) 38px}.big .tick{width:38px;height:38px}.big .sq{width:26px}.big .wbtn{font-size:15px}
  .big .rings .ring{flex-direction:column;align-items:flex-start;gap:6px}
 }
+/* біг (пункт 24): таймер, «минулого разу», додаткова вага */
+.rgo{background:linear-gradient(135deg,var(--neo2),#18c6a0)}
+.rlast{margin-top:14px}.rlv{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;color:var(--mute);font-size:13px;align-items:baseline}.rlv .num{font-size:24px;color:var(--ink);margin-right:3px}
+.rkg{margin-top:16px}.rkg .seg{margin-top:8px}.rkgx{margin-top:10px;max-width:240px}
+.rtimer{margin-top:14px;text-align:center}.rclock{font-size:clamp(60px,21vw,112px);margin:8px 0 6px;color:var(--neo2);font-variant-numeric:tabular-nums;white-space:nowrap}.rtimer .extime{justify-content:center}
+.rbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.rbtns>*{flex:1 1 8.5em;white-space:nowrap}.rbtns .neo-btn{flex:1.6 1 10em;width:auto}.rbtns .ghost{border-radius:18px;font-size:16px}
+.rman{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:14px}

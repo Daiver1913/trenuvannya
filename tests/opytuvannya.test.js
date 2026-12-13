@@ -84,6 +84,7 @@ test('п.31 після: після бігу — «Наскільки важко 
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [] });
   await page.locator('[data-pick="R"]').click();
   await page.locator('.hero [data-start]').click();
+  await page.locator('#sheet [data-rman]').click();   // п.24: ручне введення
   await page.locator('#rkm').fill('5'); await page.locator('#rmin').fill('30');
   await page.locator('#sheet [data-finish]').click();
   await page.locator('#rpeq').waitFor();

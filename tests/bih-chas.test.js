@@ -60,3 +60,14 @@ test('п.23: в Історії біг показує порівняння з п�
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('п.24 (рішення 13.12.2026): інша дистанція — час не порівнюємо як «рекорд», лише показуємо минулий; темп — порівнюємо', async () => {
+  const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [RUN('p', 72, 10, 3700)] });
+  await runNow(page, 5.2, 31);
+  const t = await page.locator('#runtime').innerText();
+  assert.match(t, /минулого разу 1:01:40 \(10 км\)/, t);
+  assert.doesNotMatch(t, /−30/, 'без «−30:40» зеленим');
+  assert.match(await page.locator('#sheet .kpi').innerText(), /Темп[\s\S]*минулого разу 6:10 · /);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

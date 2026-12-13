@@ -54,7 +54,7 @@ test('версія для Claude: без акаунта Claude не пропон
   assert.match(t, /Історія зберігається лише в цьому браузері/);
   assert.match(t, /Збереження файлу тут недоступне/);
   assert.equal(await page.locator('[data-backup]').count(), 0);
-  for (const tab of ['Тренування', 'Статистика', 'Історія', 'Вправи', 'Пристрої']) await goTo(page, tab);
+  for (const tab of ['Головна', 'Статистика', 'Історія', 'Вправи', 'Пристрої']) await goTo(page, tab);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

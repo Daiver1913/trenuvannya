@@ -23,12 +23,24 @@ const LOWER=new Set(['quads','hamstrings','glutes','calves','lowerback']),D_SET=
    Почуваєшся гірше, ніж показував застосунок, — відновлення повільніше (час більший), і навпаки. */
 const CAL_MIN=3,CAL_DZ=10,CAL_STEP=.05,CAL_LO=.7,CAL_HI=1.4;
 let CAL=null;
-function recCal(){const L=LS.get('gym2.feelLog',[])||[],key=L.length+':'+(L.length?L[L.length-1].t+'/'+L[L.length-1].v:'');if(CAL&&CAL.key===key)return CAL;
- const c={u:1,l:1,nu:0,nl:0,key};L.slice().sort((a,b)=>a.t-b.t).forEach(x=>{const g={u:[],l:[]};
+// Кеш у пам'яті: скидається лише коли журнал змінюється (feelSet, скидання, відновлення з копії), щоб recT не
+// розбирав журнал на кожну подію. Кожен запис зберігає стан налаштування перед ним (x.c = [u,l,nu,nl]), тож коли
+// найстаріші записи відрізаються (ліміт 300), повтор починається з їхнього підсумку, а не з нуля.
+function recCal(){if(CAL)return CAL;const L=(LS.get('gym2.feelLog',[])||[]).slice().sort((a,b)=>a.t-b.t),s0=L.length&&Array.isArray(L[0].c)?L[0].c:[1,1,0,0];
+ const c={u:+s0[0]||1,l:+s0[1]||1,nu:+s0[2]||0,nl:+s0[3]||0};L.forEach(x=>{const g={u:[],l:[]};
   Object.entries(x.m||{}).forEach(([m,p])=>g[LOWER.has(m)?'l':'u'].push(x.v*10-p));
   ['u','l'].forEach(r=>{if(!g[r].length)return;c['n'+r]++;if(c['n'+r]<CAL_MIN)return;const e=g[r].reduce((a,b)=>a+b,0)/g[r].length;
    if(Math.abs(e)<CAL_DZ)return;c[r]=Math.min(CAL_HI,Math.max(CAL_LO,c[r]*(1+Math.max(-CAL_STEP,Math.min(CAL_STEP,-e/200)))))})});
  return CAL=c}
+const calReset=()=>{CAL=null;REC=null};
+const calSnap=()=>{const c=recCal();return[c.u,c.l,c.nu,c.nl]};
+// журнал із файлу копії — лише перевірені поля (файл може бути чужим чи пошкодженим)
+function feelSan(a){if(!Array.isArray(a))return[];const K=new Set(['A','B','C','R']),M=new Set(ALLM),num=(x,lo,hi)=>typeof x==='number'&&isFinite(x)&&x>=lo&&x<=hi;
+ return a.slice(-300).filter(x=>x&&num(x.t,0,9e15)&&K.has(x.k)&&Number.isInteger(x.v)&&num(x.v,0,10)&&x.m&&typeof x.m==='object').map(x=>{
+  const m=Object.fromEntries(Object.entries(x.m).filter(([k,p])=>M.has(k)&&num(p,0,100))),e={t:x.t,k:x.k,v:x.v,m};
+  if(Array.isArray(x.c)&&x.c.length===4&&num(x.c[0],CAL_LO,CAL_HI)&&num(x.c[1],CAL_LO,CAL_HI)&&num(x.c[2],0,1e6)&&num(x.c[3],0,1e6))e.c=x.c;return e}).filter(x=>Object.keys(x.m).length)}
+function feelMerge(a){const L=LS.get('gym2.feelLog',[])||[],have=new Set(L.map(x=>x.t+'|'+x.k));
+ const out=L.concat(feelSan(a).filter(x=>!have.has(x.t+'|'+x.k))).sort((x,y)=>x.t-y.t).slice(-300);LS.set('gym2.feelLog',out);CAL=null;REC=null;return out.length-L.length}
 // профіль: що дізнався застосунок з твоїх відповідей
 function calInfo(){const c=recCal(),row=(r,n)=>{const k=c[r],N=c['n'+r],d=Math.round((k-1)*100);
   return`<div class="calr"><span>${n}</span><b>${N<CAL_MIN?`ще мало відповідей (${N} з ${CAL_MIN})`:Math.abs(d)<1?'як типове':`на ${Math.abs(d)} % ${d>0?'повільніше':'швидше'} за типове`}</b></div>`};
@@ -64,10 +76,12 @@ function feelGet(){const f=LS.get('gym2.feel',null);if(!f||f.d!==dk(Date.now())|
  if(hist.some(w=>w.finished>f.t)||(S.sess&&S.sess.started>f.t))return null;return f}
 function feelSet(k,v){const now=Date.now(),M=dayMain(k),R0=recovery(now),f=feelGet()||{d:dk(now),m:{},ks:{},t0:now};
  M.forEach(m=>f.m[m]=v);f.ks[k]=v;f.t=now;LS.set('gym2.feel',f);
- const L=LS.get('gym2.feelLog',[])||[],e={t:now,k,v,m:Object.fromEntries(M.map(m=>[m,R0[m].p]))},last=L[L.length-1];
- // передумав (та сама програма, ще до тренування) — виправляємо останню відповідь, а не додаємо нову; час і оцінку застосунку лишаємо першими
- if(last&&last.k===k&&last.t>=(f.t0||now)&&dk(last.t)===dk(now))L[L.length-1]=Object.assign({},last,{v});else L.push(e);
- LS.set('gym2.feelLog',L.slice(-300));REC=null}
+ const L=LS.get('gym2.feelLog',[])||[],e={t:now,k,v,m:Object.fromEntries(M.map(m=>[m,R0[m].p])),c:calSnap()};
+ // передумав (та сама програма, ще до тренування) — виправляємо ту відповідь, а не додаємо нову; час, оцінку застосунку
+ // й стан налаштування лишаємо першими. Шукаємо серед усіх відповідей цього ранку (A→3, B→5, A→6 — один запис A).
+ const i=L.findIndex(x=>x.k===k&&x.t>=(f.t0||now)&&dk(x.t)===dk(now));
+ if(i>=0)L[i]=Object.assign({},L[i],{v});else L.push(e);
+ LS.set('gym2.feelLog',L.slice(-300));CAL=null;REC=null}
 const rec=()=>{const f=feelGet(),fk=f?f.t:0;if(!REC||Date.now()-REC.t>6e4||REC.fk!==fk){const r=recovery();
   if(f)Object.entries(f.m).forEach(([m,v])=>{if(r[m])r[m]=Object.assign({},r[m],{model:r[m].p,p:Math.round((r[m].p+v*10)/2),felt:v})});REC={t:Date.now(),r,fk}}return REC.r};  // fk: оцінка змінилась чи перестала діяти — перерахувати одразу
 function feelRow(k){if(!DAYS[k])return'';const M=dayMain(k),f=feelGet(),v=f&&f.ks&&f.ks[k]!=null?f.ks[k]:null;

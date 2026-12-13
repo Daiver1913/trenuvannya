@@ -30,12 +30,12 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.updchk!==undefined)updCheck(false);
  else if(d.updgo!==undefined)updGo();
  else if(d.restdef){PROF.rest=+d.restdef;saveProf();reSet()}
- else if(d.calreset!==undefined){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Точно скинути? Відповіді буде видалено';return}LS.set('gym2.feelLog',[]);CAL=null;REC=null;reSet()}
+ else if(d.calreset!==undefined){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Точно скинути? Відповіді буде видалено';return}LS.set('gym2.feelLog',[]);calReset();reSet()}
  else if(d.recov){PROF.recov=+d.recov;REC=null;saveProf();reSet()}
- else if(d.backup!==undefined){if(!PLAT.files.can())return;const now=Date.now(),pr=Object.assign({},PROF,{bk:now,bkNext:now+30*864e5});try{await PLAT.files.save({filename:'trenuvannya-kopiya-'+dk(now)+'.json',data:JSON.stringify({app:'trenuvannya',v:1,saved:now,profile:pr,workouts:hist},null,1)});PROF=pr;saveProf(1);toast('Копію збережено');S.open==='prof'?renderProf(true):render()}catch(e){if(e&&e.code!=='declined')toast('Не вдалося зберегти файл')}}
+ else if(d.backup!==undefined){if(!PLAT.files.can())return;const now=Date.now(),pr=Object.assign({},PROF,{bk:now,bkNext:now+30*864e5});try{await PLAT.files.save({filename:'trenuvannya-kopiya-'+dk(now)+'.json',data:JSON.stringify({app:'trenuvannya',v:1,saved:now,profile:pr,workouts:hist,feel:LS.get('gym2.feelLog',[])||[]},null,1)});PROF=pr;saveProf(1);toast('Копію збережено');S.open==='prof'?renderProf(true):render()}catch(e){if(e&&e.code!=='declined')toast('Не вдалося зберегти файл')}}
  else if(d.restorecancel!==undefined){S.restore=null;reSet()}
- else if(d.restorerep!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Замінюю…';const keep=new Set(R.workouts.map(w=>w.id)),gone=hist.filter(w=>!keep.has(w.id)).map(w=>w.id);const ok=await addMany(R.workouts);if(ok===null){reSet();return}await delMany(gone);if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}toast('Історію замінено: '+ok+' тренувань, прибрано '+gone.length);reSet()}
- else if(d.restorego!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Відновлюю…';const ok=await addMany(R.workouts);if(ok===null){reSet();return}if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}toast('Відновлено тренувань: '+ok);reSet()}
+ else if(d.restorerep!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Замінюю…';const keep=new Set(R.workouts.map(w=>w.id)),gone=hist.filter(w=>!keep.has(w.id)).map(w=>w.id);const ok=await addMany(R.workouts);if(ok===null){reSet();return}await delMany(gone);if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}if(R.feel)feelMerge(R.feel);toast('Історію замінено: '+ok+' тренувань, прибрано '+gone.length);reSet()}
+ else if(d.restorego!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Відновлюю…';const ok=await addMany(R.workouts);if(ok===null){reSet();return}if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}if(R.feel)feelMerge(R.feel);toast('Відновлено тренувань: '+ok);reSet()}
  else if(d.info){S.back=S.open;S.open='detail';S.detail=d.info;renderDetail();$('#sheet').scrollTo(0,0)}
  else if(d.start){if(!s||s.day!==d.start){if(s&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершена програма. Натисни ще раз, щоб почати нову');return}S.sess=newSess(d.start);saveSess()}S.open='sess';renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.cont){const w=hist.find(x=>x.id===d.cont);if(!w)return;if(s&&s.cont!==w.id&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершена програма. Натисни ще раз, щоб замість неї продовжити цю');return}
@@ -74,7 +74,7 @@ document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='pe'){S.pe=t
  if(t.dataset.pf){setTimeout(()=>renderProf(true),0);return}
  if(t.id==='hcfile'&&t.files&&t.files[0]){hcLoad(t.files[0]);return}
  if(t.id==='restore'&&t.files&&t.files[0]){const f=t.files[0];t.value='';if(f.size>20*1024*1024){toast('Файл завеликий для копії тренувань');return}f.text().then(x=>{let j;try{j=JSON.parse(x)}catch(e){toast('Це не файл копії');return}
-  const R=SAN(j);if(!R.workouts.length){toast('У файлі немає тренувань');return}
+  const R=SAN(j);if(!R.workouts.length){toast('У файлі немає тренувань');return}R.feel=j&&j.feel;
   S.restore=R;reSet()});return}
 });
 document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.pf){PROF[t.dataset.pf]=t.value.slice(0,60);saveProf();return}if(!s)return;

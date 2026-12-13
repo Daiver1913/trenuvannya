@@ -195,8 +195,8 @@ def menu(name):
     tap(m)
 
 
-menu('2v-menyu')
-tap(wait_for(r'^Пристрої$', '2v-menyu'))
+# «Пристрої» — нижня вкладка (не в меню ☰)
+tap(wait_for(r'^Пристрої$', '2v-prystroi', last=True))
 tap(wait_for(r'ДОДАТИ ПРИСТРІЙ', '2v-prystroi'), r'ДОДАТИ ПРИСТРІЙ', '2v-prystroi')
 wait_for(r'Що підключаємо', '2v-typ')
 wait_for(r'Нагрудний пульсометр', '2v-typ')

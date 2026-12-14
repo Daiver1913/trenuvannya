@@ -1,5 +1,5 @@
 // пункт 39: змінив повтори — одразу перераховуються позначка підходу, сума вправи й програми, відновлення м'язів (REC)
-const exKc=s=>{const x=s.ex[s.idx],put=(q,v)=>{const e=$(q);if(e)e.textContent=v};REC=null;put('#exkc',kcTxt(exKcal(x)));put('#prkc',kcTxt(sessKcal(s)));x.sets.forEach((t,i)=>{if(t.done)put('#skc'+i,'+'+setKcal(x.id,t)+' ккал')})};
+const exKc=s=>{const x=s.ex[s.idx],put=(q,v)=>{const e=$(q);if(e)e.textContent=v};REC=null;put('#exkc',kcTxt(exKcal(x)));put('#prkc',kcTxt(sessKcal(s)));put('#prvol',volTxt(sessVol(s)));put('#exvol',volTxt(sxVol(x)));x.sets.forEach((t,i)=>{if(t.done)put('#skc'+i,'+'+setKcal(x.id,t)+' ккал')})};
 /* ---------- events ---------- */
 document.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset,s=S.sess;
  if(d.menu!==undefined)menu(!S.menu);

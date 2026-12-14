@@ -32,7 +32,7 @@ test('п.37: на старті програми — 0 ккал (запланов
   assert.equal(await val(page, '#sheet #prkc'), '0 ккал', 'програма');
   assert.equal(await page.locator('#sheet .tk small').count(), 0, 'біля невиконаних підходів позначок немає');
   assert.match(await page.locator('#sheet .extime').innerText(), /^Час вправи \d+:\d\d · 0 ккал/);
-  assert.match(await page.locator('#sheet .hs .tag').first().innerText(), /^0 з \d+ підходів · 0 ккал$/);
+  assert.match(await page.locator('#sheet .hs .tag').first().innerText(), /^0 з \d+ підходів · 0 кг · 0 ккал$/);
   // підказка про оцінку — у title
   assert.match(await page.locator('#sheet #exkc').getAttribute('title'), /орієнтовна оцінка, не точний вимір/);
   assert.match(await page.locator('#sheet #prkc').getAttribute('title'), /орієнтовна оцінка, не точний вимір/);

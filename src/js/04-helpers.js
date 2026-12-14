@@ -6,7 +6,7 @@ const fmtD=t=>new Date(t).toLocaleDateString('uk-UA',{day:'numeric',month:'short
 const fmtDur=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} год ${m} хв`:`${m} хв`};
 const fmtT=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 const pace=(km,sec)=>km>0?fmtT(sec/km):'—';
-const tn=n=>n>=10000?[(n/1000).toLocaleString('uk-UA',{maximumFractionDigits:1}),'т']:[Math.round(n).toLocaleString('uk-UA'),'кг'];
+const tn=n=>[Math.round(n||0).toLocaleString('uk-UA'),'кг'];   // пункт 38: завжди в кілограмах («1 240 кг»), без тонн
 const tns=n=>tn(n).join(' ');
 const wlabel=s=>s.k||(s.w?String(s.w):'власна вага');
 const day0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};

@@ -102,7 +102,7 @@ test('Play: Health Connect — лише READ-дозволи, екран пояс
     const m = b.manifest, P = perms(m), names = P.map(p => p.name);
     // Health Connect: лише читання, і саме ті типи, що читає застосунок
     assert.deepEqual(names.filter(n => n.startsWith('android.permission.health.')).sort(), [
-      'READ_ACTIVE_CALORIES_BURNED', 'READ_DISTANCE', 'READ_EXERCISE', 'READ_HEART_RATE', 'READ_RESTING_HEART_RATE',
+      'READ_ACTIVE_CALORIES_BURNED', 'READ_DISTANCE', 'READ_EXERCISE', 'READ_HEALTH_DATA_HISTORY', 'READ_HEART_RATE', 'READ_RESTING_HEART_RATE',
       'READ_SLEEP', 'READ_STEPS', 'READ_TOTAL_CALORIES_BURNED'].map(p => 'android.permission.health.' + p), name);
     assert.doesNotMatch(m, /health\.WRITE_/, name + ': жодного дозволу на запис');
     assert.doesNotMatch(m, /REQUEST_INSTALL_PACKAGES|BODY_SENSORS|ACCESS_BACKGROUND_LOCATION|READ_HEALTH_DATA_IN_BACKGROUND/, name);

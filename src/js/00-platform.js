@@ -54,16 +54,17 @@ const PLAT=(()=>{
  // жодного запису в Health Connect і жодної передачі з телефона. Запис (час — мс від 1970):
  //  HeartRate {t,bpm} · RestingHeartRate {t,bpm} · SleepSession {s,e} · Steps {s,e,n} · TotalCaloriesBurned, ActiveCaloriesBurned {s,e,kcal}
  //  ExerciseSession {s,e,t,title,app} (t — тип вправи Health Connect, як у файлі експорту) · Distance {s,e,m,app}
+ //  History — лише дозвіл (п.53): читати записи старші за 30 днів; read('History') — помилка
  // Без плагіна (сайт, Claude) can() — false, лишається імпорт файлу експорту (18-import-health-connect.js).
  // У тестах плагін підмінює вигаданий window.Capacitor (tests/fixtures/health.js).
- const HC_READ=['HeartRate','RestingHeartRate','SleepSession','Steps','TotalCaloriesBurned','ActiveCaloriesBurned','ExerciseSession','Distance'],hcOnly=a=>(Array.isArray(a)?a:[]).filter(t=>HC_READ.includes(t));
+ const HC_READ=['HeartRate','RestingHeartRate','SleepSession','Steps','TotalCaloriesBurned','ActiveCaloriesBurned','ExerciseSession','Distance','History'],hcOnly=a=>(Array.isArray(a)?a:[]).filter(t=>HC_READ.includes(t));
  const health={types:HC_READ,can:()=>hasPl('Health'),
   status:()=>nat('Health','status').then(r=>r&&r.status||'none'),   // 'ok' — є; 'none' — не встановлено; 'update' — треба оновити
   install:()=>nat('Health','openStore'),                              // лише відкриває сторінку Health Connect у Google Play
   settings:()=>nat('Health','openSettings'),                          // дозволи застосунку в Health Connect
   permissions:()=>nat('Health','permissions').then(r=>hcOnly(r&&r.granted)),
   request:types=>nat('Health','request',{read:hcOnly(types)}).then(r=>hcOnly(r&&r.granted)),
-  read:(type,from,to)=>HC_READ.includes(type)?nat('Health','read',{type,from,to}).then(r=>r&&Array.isArray(r.records)?r.records:[]):Promise.reject(Error('Невідомий тип даних'))};
+  read:(type,from,to)=>HC_READ.includes(type)&&type!=='History'?nat('Health','read',{type,from,to}).then(r=>r&&Array.isArray(r.records)?r.records:[]):Promise.reject(Error('Невідомий тип даних'))};
  // запуск: на сайті — офлайн-режим і захист даних від автоочищення браузером
  function init(){if(BUILD!=='web')return;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}

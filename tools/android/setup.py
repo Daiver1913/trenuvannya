@@ -91,7 +91,8 @@ HC_MIN_SDK = 26
 
 # ЛИШЕ читання — жодного health.WRITE_*. Перелік збігається з HealthPlugin.READ і docs/play-health-connect.md.
 HC_READ = ['READ_HEART_RATE', 'READ_RESTING_HEART_RATE', 'READ_SLEEP', 'READ_STEPS',
-           'READ_TOTAL_CALORIES_BURNED', 'READ_ACTIVE_CALORIES_BURNED', 'READ_EXERCISE', 'READ_DISTANCE']
+           'READ_TOTAL_CALORIES_BURNED', 'READ_ACTIVE_CALORIES_BURNED', 'READ_EXERCISE', 'READ_DISTANCE',
+           'READ_HEALTH_DATA_HISTORY']   # п.53: історія тренувань з годинника (старша за 30 днів), лише читання
 
 PERMISSIONS = ''.join(f'    <uses-permission android:name="android.permission.health.{p}" />\n' for p in HC_READ) + '''\
     <!-- пульсометр: «Пристрої поблизу»; neverForLocation — Bluetooth не використовується для визначення місця -->

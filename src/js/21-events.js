@@ -38,6 +38,8 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.wuse){const u=wCfg(),k=d.wuse,on=!u.use[k];u.use[k]=on;wSet({use:u.use});
   if(on&&u.on&&PLAT.health.can()&&!wTypes(k).some(t=>u.granted.includes(t))){S.add={k:'hc',st:'why',use:Object.assign({},u.use)};renderAdd();$('#sheet').scrollTo(0,0);return}   // новий вид даних — спершу наше пояснення, потім системний дозвіл
   render();if(u.on)wSync()}
+ else if(d.whist!==undefined){b.disabled=true;wHistImport()}
+ else if(d.whx!==undefined){S.wh=null;render()}
  else if(d.wsync!==undefined){b.disabled=true;b.textContent='Оновлюю…';wSync(true)}
  else if(d.woff!==undefined){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Точно відключити?';return}wSet({on:false,granted:[],at:0,err:''});LS.set('gym2.wdata',{});render();toast('Годинник відключено. Дозвіл можна відкликати в Health Connect',5000)}
  else if(d.wrun)wAddRun(d.wrun);

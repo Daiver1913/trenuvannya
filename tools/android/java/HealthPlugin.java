@@ -83,6 +83,8 @@ public class HealthPlugin extends Plugin {
         READ.put("ActiveCaloriesBurned", "android.permission.health.READ_ACTIVE_CALORIES_BURNED");
         READ.put("ExerciseSession", "android.permission.health.READ_EXERCISE");
         READ.put("Distance", "android.permission.health.READ_DISTANCE");
+        // пункт 53: історія тренувань з годинника старша за 30 днів — лише дозвіл, окремого типу даних немає
+        READ.put("History", "android.permission.health.READ_HEALTH_DATA_HISTORY");
     }
 
     // усе читання — по черзі в одному фоновому потоці (Health Connect не можна викликати з головного)
@@ -285,7 +287,7 @@ public class HealthPlugin extends Plugin {
     public void read(PluginCall call) {
         String type = call.getString("type", "");
         Long from = num(call, "from"), to = num(call, "to");
-        if (!READ.containsKey(type)) { call.reject("Невідомий тип даних"); return; }
+        if (!READ.containsKey(type) || "History".equals(type)) { call.reject("Невідомий тип даних"); return; }
         if (from == null || to == null) { call.reject("Потрібні from і to (мс)"); return; }
         io.execute(() -> {
             try {

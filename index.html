@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YkTUH+2lrJmI2FoJHCccdUJVv3SxqgFtQAuDmvvrX70=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xMLZ5ofiYAjsD1wFk80BF2ov0Muw3DpKMZA8bbp6ol8=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -1037,7 +1037,7 @@ function homeAll(){if(!hist.length)return'';
  ${t('Дистанція бігу',Math.round(km).toLocaleString('uk-UA'),'км','var(--neo2)')}
  ${t('Піднято',tn(kg)[0],'кг','var(--neo)')}
  ${t('Час тренувань',h.toLocaleString('uk-UA'),'год','',`${h?'':fmtDur(sec)}`)}
- ${t('Калорії',kc?Math.round(kc).toLocaleString('uk-UA'):'—','ккал','var(--hot)',kc?'орієнтовна оцінка':'вкажи вагу тіла в профілі')}
+ ${t('Калорії',kc?Math.round(kc).toLocaleString('uk-UA'):'—','ккал','var(--neo2)',kc?'орієнтовна оцінка':'вкажи вагу тіла в профілі')}
  </div></div>`}
 function homeCal(){const n=new Date();return`<div class="glass hcal" style="margin-top:16px;padding:14px 0 16px">${calMonth(n.getFullYear(),n.getMonth(),calMap(),dk(Date.now()))}<div style="text-align:center;margin-top:10px"><button class="ghost" data-calall>Увесь календар ›</button></div></div>`}
 // готові програми (пункт 50): гиря і власна вага × 3 рівні. Склад підібрано з наявних вправ; рівень — орієнтовно.

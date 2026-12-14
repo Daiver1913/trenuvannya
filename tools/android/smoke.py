@@ -28,7 +28,10 @@ def adb(*a, check=True):
 
 
 def fail(msg, name='fail'):
-    snap(name)
+    # знімок і всі написи — прямо в журнал, щоб причину було видно без завантаження артефакту
+    root = snap(name)
+    show(name)
+    print('Написи на екрані:', [t for t in texts(root) if t][:80])
     sys.exit(f'::error::{msg} (див. артефакт {OUT}/{name}.png)')
 
 
@@ -37,8 +40,12 @@ def snap(name):
     with open(f'{OUT}/{name}.png', 'wb') as f:
         f.write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=60).stdout)
     for _ in range(3):
-        adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml', check=False)
+        # старий файл прибираємо: якщо dump не вдасться (емулятор «не в спокої»), не прочитаємо застаріле дерево
+        adb('shell', 'rm', '-f', '/sdcard/ui.xml', check=False)
+        d = adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml', check=False)
         x = adb('shell', 'cat', '/sdcard/ui.xml', check=False)
+        if not x.lstrip().startswith('<?xml'):
+            print(f'  дерево елементів не знято ({name}): {d.strip()[:160]}')
         if x.lstrip().startswith('<?xml'):
             open(f'{OUT}/{name}.xml', 'w').write(x)
             return ET.fromstring(x)

@@ -60,7 +60,8 @@ test('п.31 після: екран «Зроблено» — питання 20–
   await q.locator('[data-rpe="8"]').click();
   await page.waitForSelector('#rpeq .fv');
   assert.equal((await mine()).rpe, 8);
-  assert.match(await page.locator('#rpeq').innerText(), /80% — дуже важко · враховано[\s\S]*трохи більша \(×1,15\)/);
+  assert.match(await page.locator('#rpeq').innerText(), /80% — дуже важко · враховано/);
+  assert.doesNotMatch(await page.locator('#rpeq').innerText(), /Втома від цього тренування|Один бал/, 'під шкалою без пояснення (Daiver)');
   assert.equal(await page.locator('#rpeq [aria-pressed="true"]').innerText(), '80%');
   await page.locator('#rpeq [data-rpe="4"]').click();
   await page.waitForFunction(() => document.querySelector('#rpeq [aria-pressed="true"]')?.textContent === '40%');

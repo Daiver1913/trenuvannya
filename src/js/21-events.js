@@ -62,7 +62,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.start){if(!s||s.day!==d.start){if(s&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершена програма. Натисни ще раз, щоб почати нову');return}S.sess=newSess(d.start);saveSess()}S.open='sess';btAuto();renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.cont){const w=hist.find(x=>x.id===d.cont);if(!w)return;if(s&&s.cont!==w.id&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершена програма. Натисни ще раз, щоб замість неї продовжити цю');return}
   if(!s||s.cont!==w.id){S.sess=contSess(w);saveSess()}S.open='sess';renderSession();$('#sheet').scrollTo(0,0)}
- else if(d.feel){const[k,v]=d.feel.split('|');feelSet(k,+v);LS.set('gym2.pick',{d:dk(Date.now()),k});render()}  // лишаємось на оціненій програмі; порада (★) може перейти на іншу
+ else if(d.feel){const[k,v]=d.feel.split('|');feelSet(k,F5V(+v));LS.set('gym2.pick',{d:dk(Date.now()),k});render()}  // лишаємось на оціненій програмі; порада (★) може перейти на іншу
  else if(d.rpe){const sv=S.saved,w=sv&&hist.find(x=>x.id===sv.id);if(!w)return;const v=+d.rpe,n=Object.assign({},w);if(n.rpe===v)delete n.rpe;else n.rpe=v;  // «Наскільки важко?» на екрані «Зроблено»: той самий бал ще раз — прибрати
   if(!(await saveW(n)))return;const el=$('#rpeq');if(el)el.outerHTML=rpeRow(n)}
  else if(d.pick){LS.set('gym2.pick',{d:dk(Date.now()),k:d.pick});render()}

@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-duKGdCVMppYvbwTFJyJx3ABZyINOjMTQktSLsFz77Gs=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0lZejCTXZooa/gOYHejLJ+awGrcU9ysvmUInVu2OCfY=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -208,8 +208,8 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .feel .fv{color:var(--neo2);white-space:nowrap}.feel .fo{color:var(--mute)}
 /* шкали 0–10 і 1–10 — в ОДИН ряд на всю ширину (рішення Daiver 13.12.2026: «два рядки не треба — розтягнути на одному»);
    висота області натискання 48 px (правила Android), ширина — скільки дає екран; видима рамка — всередині (::before) */
-.fsc{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));margin:4px -2px 0}
-.fsc.f10{grid-template-columns:repeat(10,minmax(0,1fr))}
+.fsc{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));margin:4px -4px 0}
+.fsc.f10{grid-template-columns:repeat(10,minmax(0,1fr))}.fsc.f5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .fsc button{position:relative;isolation:isolate;height:48px;min-width:0;padding:0;border:0;background:none;color:var(--ink);font:600 15px Oswald,sans-serif;cursor:pointer}
 .fsc button::before{content:"";position:absolute;inset:4px 1.5px;z-index:-1;border-radius:9px;border:1px solid var(--line);background:var(--glass)}
 .fsc button[aria-pressed="true"]{color:#04130d}
@@ -805,7 +805,7 @@ const calReset=()=>{CAL=null;REC=null};
 const calSnap=()=>{const c=recCal();return[c.u,c.l,c.nu,c.nl]};
 // журнал із файлу копії — лише перевірені поля (файл може бути чужим чи пошкодженим)
 function feelSan(a){if(!Array.isArray(a))return[];const K=new Set(['A','B','C','R']),M=new Set(ALLM),num=(x,lo,hi)=>typeof x==='number'&&isFinite(x)&&x>=lo&&x<=hi;
- return a.slice(-300).filter(x=>x&&num(x.t,0,9e15)&&K.has(x.k)&&Number.isInteger(x.v)&&num(x.v,0,10)&&x.m&&typeof x.m==='object').map(x=>{
+ return a.slice(-300).filter(x=>x&&num(x.t,0,9e15)&&K.has(x.k)&&(Number.isInteger(x.v)||x.v===2.5||x.v===7.5)&&num(x.v,0,10)&&x.m&&typeof x.m==='object').map(x=>{
   const m=Object.fromEntries(Object.entries(x.m).filter(([k,p])=>M.has(k)&&num(p,0,100))),e={t:x.t,k:x.k,v:x.v,m};
   if(Array.isArray(x.c)&&x.c.length===4&&num(x.c[0],CAL_LO,CAL_HI)&&num(x.c[1],CAL_LO,CAL_HI)&&num(x.c[2],0,1e6)&&num(x.c[3],0,1e6))e.c=x.c;return e}).filter(x=>Object.keys(x.m).length)}
 function feelMerge(a){const L=LSlist('gym2.feelLog'),have=new Set(L.map(x=>x.t+'|'+x.k));
@@ -866,8 +866,10 @@ function feelSet(k,v){const now=Date.now(),M=dayMain(k),R0=recovery(now),f=feelG
  LS.set('gym2.feelLog',L.slice(-300));CAL=null;REC=null}
 const rec=()=>{const f=feelGet(),fk=f?f.t:0;if(!REC||Date.now()-REC.t>6e4||REC.fk!==fk){const r=recovery();
   if(f)Object.entries(f.m).forEach(([m,v])=>{if(r[m])r[m]=Object.assign({},r[m],{model:r[m].p,p:Math.round((r[m].p+v*10)/2),felt:v})});REC={t:Date.now(),r,fk}}return REC.r};  // fk: оцінка змінилась чи перестала діяти — перерахувати одразу
-function feelRow(k){if(!DAYS[k])return'';const M=dayMain(k),f=feelGet(),v=f&&f.ks&&f.ks[k]!=null?f.ks[k]:null;
- return`<div class="feel"><div class="tag">Як почуваються м’язи — <b>${M.map(m=>esc(MN[m])).join(', ')}</b>?${v!=null?` <span class="fv">Твоя оцінка ${v}/10 — враховано</span>`:' <span class="fo">(необов’язково)</span>'}</div><div class="fsc">${[...Array(11).keys()].map(i=>`<button data-feel="${k}|${i}" aria-pressed="${v===i}" aria-label="${i} з 10">${i}</button>`).join('')}</div><div class="fends"><span>0 — втомлені, болять</span><span>10 — повністю свіжі</span></div></div>`}
+// шкала 1–5 (рішення Daiver 13.12.2026: менше цифр, без 0); усередині — як раніше 0–10: 1→0, 2→2,5, 3→5, 4→7,5, 5→10
+const F5V=i=>(i-1)*2.5,F5=v=>Math.min(5,Math.max(1,Math.round(v/2.5)+1));
+function feelRow(k){if(!DAYS[k])return'';const M=dayMain(k),f=feelGet(),v=f&&f.ks&&f.ks[k]!=null?F5(f.ks[k]):null;
+ return`<div class="feel"><div class="tag">Як почуваються м’язи — <b>${M.map(m=>esc(MN[m])).join(', ')}</b>?${v!=null?` <span class="fv">Твоя оцінка ${v}/5 — враховано</span>`:' <span class="fo">(необов’язково)</span>'}</div><div class="fsc f5">${[1,2,3,4,5].map(i=>`<button data-feel="${k}|${i}" aria-pressed="${v===i}" aria-label="${i} з 5">${i}</button>`).join('')}</div><div class="fends"><span>1 — втомлені, болять</span><span>5 — повністю свіжі</span></div></div>`}
 const RD_HEAVY=85,RD_MOD=65;  // пороги: 85+ — можна важко, 65–84 — помірно, нижче 65 — краще інші м'язи
 const rcls=p=>p<RD_MOD?'r0':p<RD_HEAVY?'r1':'r2',rcol=p=>p<RD_MOD?'var(--hot)':p<RD_HEAVY?'var(--amb)':'var(--neo2)';
 const dayPr=d=>d==='R'?['quads','calves','hamstrings','glutes']:[...new Set(Object.keys(DAYS[d].x).flatMap(e=>EX[e].pr))];
@@ -1591,7 +1593,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.start){if(!s||s.day!==d.start){if(s&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершена програма. Натисни ще раз, щоб почати нову');return}S.sess=newSess(d.start);saveSess()}S.open='sess';btAuto();renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.cont){const w=hist.find(x=>x.id===d.cont);if(!w)return;if(s&&s.cont!==w.id&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершена програма. Натисни ще раз, щоб замість неї продовжити цю');return}
   if(!s||s.cont!==w.id){S.sess=contSess(w);saveSess()}S.open='sess';renderSession();$('#sheet').scrollTo(0,0)}
- else if(d.feel){const[k,v]=d.feel.split('|');feelSet(k,+v);LS.set('gym2.pick',{d:dk(Date.now()),k});render()}  // лишаємось на оціненій програмі; порада (★) може перейти на іншу
+ else if(d.feel){const[k,v]=d.feel.split('|');feelSet(k,F5V(+v));LS.set('gym2.pick',{d:dk(Date.now()),k});render()}  // лишаємось на оціненій програмі; порада (★) може перейти на іншу
  else if(d.rpe){const sv=S.saved,w=sv&&hist.find(x=>x.id===sv.id);if(!w)return;const v=+d.rpe,n=Object.assign({},w);if(n.rpe===v)delete n.rpe;else n.rpe=v;  // «Наскільки важко?» на екрані «Зроблено»: той самий бал ще раз — прибрати
   if(!(await saveW(n)))return;const el=$('#rpeq');if(el)el.outerHTML=rpeRow(n)}
  else if(d.pick){LS.set('gym2.pick',{d:dk(Date.now()),k:d.pick});render()}

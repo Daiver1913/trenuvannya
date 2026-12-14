@@ -98,7 +98,7 @@ for (const [name, kv, profile] of [
     await page.locator('[data-prof]').first().click(); await page.waitForTimeout(100);
     await page.locator('#sheet [data-close]').first().click();
     // «Як почуваються м’язи» — запис у журнал
-    await page.locator('#app [data-feel]').nth(7).click();
+    await page.locator('#app [data-feel]').nth(3).click();
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('gym2.feelLog')).length), 1);
     const res = page.locator('#app [data-resume]');            // незавершене тренування з пам’яті (вже виправлене)
     await (await res.count() ? res.first() : page.locator('.hero [data-start]')).click();
@@ -132,8 +132,8 @@ for (const { width, textZoom, fs } of [{ width: 320 }, { width: 360 }, { width: 
       for (const b of a) if (b.w < 47.5 || b.h < 47.5) small.push(`${where} «${b.t}» ${b.w.toFixed(1)}×${b.h.toFixed(1)}`); };
     const needH = (where, a, n) => { assert.ok(a.length >= n, `${where}: знайдено ${a.length}`);
       for (const b of a) if (b.w < 20 || b.h < 47.5) small.push(`${where} «${b.t}» ${b.w.toFixed(1)}×${b.h.toFixed(1)}`); };
-    // шкала 0–10 на головній: усі 11 в ОДИН ряд на всю ширину (рішення Daiver) — перевіряємо висоту 48 і ширину ≥ 20 (на 320 px — 22)
-    needH('шкала 0–10', await sizes(page, '#app .fsc button'), 11);
+    // шкала 1–5 на головній (рішення Daiver): усі 5 в ОДИН ряд, кожна ≥ 48×48; на всю ширину (рішення Daiver) — перевіряємо висоту 48 і ширину ≥ 20 (на 320 px — 22)
+    need('шкала 1–5', await sizes(page, '#app .fsc button'), 5);
     const rows = await page.evaluate(() => [...new Set([...document.querySelectorAll('#app .fsc button')].map(b => Math.round(b.getBoundingClientRect().top)))].length);
     assert.equal(rows, 1, `рядів: ${rows}`);
     // політика конфіденційності й Health Connect

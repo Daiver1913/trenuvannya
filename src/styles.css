@@ -201,8 +201,8 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .feel .fv{color:var(--neo2);white-space:nowrap}.feel .fo{color:var(--mute)}
 /* шкали 0–10 і 1–10 — в ОДИН ряд на всю ширину (рішення Daiver 13.12.2026: «два рядки не треба — розтягнути на одному»);
    висота області натискання 48 px (правила Android), ширина — скільки дає екран; видима рамка — всередині (::before) */
-.fsc{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));margin:4px -2px 0}
-.fsc.f10{grid-template-columns:repeat(10,minmax(0,1fr))}
+.fsc{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));margin:4px -4px 0}
+.fsc.f10{grid-template-columns:repeat(10,minmax(0,1fr))}.fsc.f5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .fsc button{position:relative;isolation:isolate;height:48px;min-width:0;padding:0;border:0;background:none;color:var(--ink);font:600 15px Oswald,sans-serif;cursor:pointer}
 .fsc button::before{content:"";position:absolute;inset:4px 1.5px;z-index:-1;border-radius:9px;border:1px solid var(--line);background:var(--glass)}
 .fsc button[aria-pressed="true"]{color:#04130d}

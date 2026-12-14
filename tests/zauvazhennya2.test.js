@@ -160,7 +160,7 @@ for (const { width, textZoom, fs } of [{ width: 320 }, { width: 360 }, { width: 
     await page.locator('#sheet [data-tick="0"]').click(); await page.locator('[data-rest="0"]').first().click().catch(() => {});
     const f = page.locator('#sheet .fin-btn'); await f.click(); await f.click();
     await page.locator('#sheet .rpeq').waitFor();
-    needH('шкала 1–10', await sizes(page, '#sheet .rpeq .fsc button'), 10);
+    need('шкала зусилля 20–100 %', await sizes(page, '#sheet .rpeq .fsc button'), 5);
     assert.deepEqual(small, []);
     assert.deepEqual(errors, []);
     await ctx.close();

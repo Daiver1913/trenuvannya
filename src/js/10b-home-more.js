@@ -1,4 +1,4 @@
-/* ---------- головна, нові блоки (пункт 50, МАКЕТ на погодження Daiver — у застосунок лише після «так") ---------- */
+/* ---------- головна, нові блоки (пункт 50, погоджено Daiver 14.12.2026) ---------- */
 // 1) усі дані про тренування; 2) календар поточного місяця; 3) готові програми (поки макет: які саме — підберемо разом).
 function homeAll(){if(!hist.length)return'';
  const str=hist.filter(strength),runs=hist.filter(w=>w.run),first=hist.reduce((a,w)=>Math.min(a,w.finished),Infinity),days=Math.max(1,Math.floor((Date.now()-first)/864e5)),wk=Math.floor(days/7),yr=Math.floor(days/365);

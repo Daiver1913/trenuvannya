@@ -188,7 +188,7 @@ wait_for(r'ПОЧАТИ|ПРОДОВЖ', '1d-perezapusk')
 # 2. натискання: вкладка «Статистика»
 tap(wait_for(r'Статистика', '2-vkladky', last=True))
 # натискання могло прийти, поки WebView ще зайнятий або поверх системного вікна «не відповідає» — тоді ще раз
-if not wait_for(r'Твій прогрес|СТАТИСТИКА', '2-statystyka', sec=15, soft=True):
+if wait_for(r'Твій прогрес|СТАТИСТИКА', '2-statystyka', sec=15, soft=True) is None:
     tap(wait_for(r'Статистика', '2-vkladky', last=True))
     wait_for(r'Твій прогрес|СТАТИСТИКА', '2-statystyka')
 
@@ -233,7 +233,7 @@ wait_for(r'лише читає|Політика конфіденційності
 show('2v-poyasnennya')
 adb('shell', 'input', 'keyevent', '4')
 # «Назад» закриває екран пояснення; якщо Android відкрив його в окремому завданні — повертаємось у застосунок самі
-if not wait_for(r'Підключені пристрої', '2v-povernennya', sec=15, soft=True):
+if wait_for(r'Підключені пристрої', '2v-povernennya', sec=15, soft=True) is None:
     start()
     wait_for(r'Підключені пристрої', '2v-povernennya')
 adb('shell', 'input', 'keyevent', '4')
@@ -309,12 +309,12 @@ menu('4-menyu')
 tap(wait_for(r'^Налаштування(\s|$)', '4-nalashtuvannya'))
 tap(wait_for(r'Перевірити оновлення', '4-nalashtuvannya'), r'Перевірити оновлення', '4-nalashtuvannya')
 # натискання одразу після прокрутки може промахнутись (екран ще рухається) — тоді натискаємо ще раз
-if not wait_for(r'Перевіряю|остання версія|Є нова версія|Немає з’єднання|Не вдалося перевірити', '4-onovlennya', sec=15, soft=True):
+if wait_for(r'Перевіряю|остання версія|Є нова версія|Немає з’єднання|Не вдалося перевірити', '4-onovlennya', sec=15, soft=True) is None:
     time.sleep(2)
     tap(wait_for(r'Перевірити оновлення', '4-nalashtuvannya'), r'Перевірити оновлення', '4-nalashtuvannya')
 # результат залежить від мережі емулятора до GitHub: без неї — попередження, а не падіння. Кнопка й сама перевірка мусять
 # працювати: якщо немає ні результату, ні повідомлення про мережу — це помилка
-if not wait_for(r'остання версія|Є нова версія', '4-onovlennya', sec=40, soft=True):
+if wait_for(r'остання версія|Є нова версія', '4-onovlennya', sec=40, soft=True) is None:
     t = ' '.join(texts(snap('4-onovlennya')))
     m = re.search(r'Немає з’єднання[^.]*|Не вдалося перевірити[^.]*', t)
     if not m:

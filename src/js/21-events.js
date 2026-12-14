@@ -16,7 +16,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.measadd!==undefined){const o={t:Date.now()};let n=0;['chest','arm','waist','thigh'].forEach(f=>{const v=parseFloat(String($('#m_'+f).value).replace(',','.'));if(v>0&&v<300){o[f]=v;n++}});if(!n){toast('Введи хоча б один замір');return}PROF.meas=[...(PROF.meas||[]),o];saveProf(1);renderProf()}
  else if(d.gt){S.gt=d.gt;renderProf()}
  else if(d.gadd!==undefined){let g;if((S.gt||'ex')==='run'){const km=parseFloat(String($('#g_km').value).replace(',','.')),min=parseFloat(String($('#g_min').value).replace(',','.'));if(!(km>0&&min>0)){toast('Введи дистанцію й час');return}g={t:'run',km,min}}
-  else{const r=parseInt($('#g_r').value);if(!(r>0)){toast('Введи кількість повторів');return}g={t:'ex',e:$('#g_e').value,w:+$('#g_w').value,r}}
+  else{const r=parseInt($('#g_r').value);if(!(r>0)){toast('Введи кількість повторів');return}g={t:'ex',e:goalEx(),w:goalW(),r}}
   g.id='g'+Date.now();PROF.goals=[...(PROF.goals||[]),g];saveProf(1);renderProf()}
  else if(d.gdel){if(b.dataset.armed){PROF.goals=(PROF.goals||[]).filter(g=>g.id!==d.gdel);saveProf(1);renderProf()}else{b.dataset.armed=1;b.textContent='Видалити?'}}
  else if(d.hcx!==undefined){S.hc=null;reSet()}
@@ -60,6 +60,9 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.restorerep!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Замінюю…';const keep=new Set(R.workouts.map(w=>w.id)),gone=hist.filter(w=>!keep.has(w.id)).map(w=>w.id);const ok=await addMany(R.workouts);if(ok===null){reSet();return}await delMany(gone);if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}if(R.feel)feelMerge(R.feel);toast('Історію замінено: '+ok+' тренувань, прибрано '+gone.length);reSet()}
  else if(d.restorego!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Відновлюю…';const ok=await addMany(R.workouts);if(ok===null){reSet();return}if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}if(R.feel)feelMerge(R.feel);toast('Відновлено тренувань: '+ok);reSet()}
  else if(d.info){S.back=S.open;S.open='detail';S.detail=d.info;renderDetail();$('#sheet').scrollTo(0,0)}
+ else if(d.sel){selOpen(d.sel)}
+ else if(d.selv!==undefined){selPick(d.selv)}
+ else if(d.selclose!==undefined){selClose()}
  else if(d.pre){renderPre(d.pre)}
  else if(d.prego){if(!preGet(d.prego))return;if(s&&!b.dataset.armed){b.dataset.armed=1;b.textContent='Є незавершена програма. Натисни ще раз — почати цю';return}S.sess=preSess(d.prego);saveSess();S.open='sess';btAuto();renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.start){if(!s||s.day!==d.start){if(s&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершена програма. Натисни ще раз, щоб почати нову');return}S.sess=newSess(d.start);saveSess()}S.open='sess';btAuto();renderSession();$('#sheet').scrollTo(0,0)}
@@ -104,8 +107,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
 document.addEventListener('toggle',ev=>{const d=ev.target;if(!d.open||!d.classList||!d.classList.contains('hrow'))return;const sl=d.querySelector('.insslot');if(!sl||sl.childElementCount)return;
  const w=hist.find(x=>x.id===sl.dataset.wid);if(w)sl.innerHTML=insCard(w,insights(w,null,prevSame(w)))},true);
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d.dataset&&d.dataset.how)S.how=Object.assign({},S.how,{[d.dataset.how]:d.open})},true);
-document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='pe'){S.pe=t.value;drawProg();return}
- if(t.id==='g_e'){S.ge=t.value;renderProf();return}
+document.addEventListener('change',ev=>{const t=ev.target;
  if(t.dataset.pf){setTimeout(()=>renderProf(true),0);return}
  if(t.id==='hcfile'&&t.files&&t.files[0]){hcLoad(t.files[0]);return}
  if(t.id==='restore'&&t.files&&t.files[0]){const f=t.files[0];t.value='';if(f.size>20*1024*1024){toast('Файл завеликий для копії тренувань');return}f.text().then(x=>{let j;try{j=JSON.parse(x)}catch(e){toast('Це не файл копії');return}
@@ -129,6 +131,7 @@ wSync();document.addEventListener('visibilitychange',()=>{if(document.visibility
 // попередня вкладка → головна → «натисни ще раз, щоб вийти»
 function goBack(){const sh=$('#sheet');
  if(S.menu){menu(false);return}                                   // п.30: спершу закривається меню ☰
+ if(S.sel){selClose();return}                                     // п.52: панель вибору
  if(S.open==='sess'&&S.sess&&S.wp!=null){S.wp=null;renderSession();return}
  const pk=$('#picker');if(S.open==='sess'&&pk&&!pk.hidden){pk.hidden=true;pk.innerHTML='';return}
  if(sh&&!sh.hidden&&S.open==='add'){addBack();return}   // «Назад» у майстрі — крок назад, це не згода

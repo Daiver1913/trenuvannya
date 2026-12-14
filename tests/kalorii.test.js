@@ -4,7 +4,7 @@
 // Вигадані дані.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, launch, openApp, tick, hist } from './helpers.js';
+import { startServer, launch, openApp, tick, hist, finishSess } from './helpers.js';
 import { NOW } from './fixtures/history.js';
 
 let srv, browser;
@@ -116,17 +116,22 @@ test('п.39: 30 → 20 повторів виконаного підходу зм
   await ctx.close();
 });
 
-test('п.39: відновлення м\'язів бере нові повтори виконаного підходу', async () => {
-  const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', profile: PROF });
-  await start(page);
-  await page.locator('#sheet #r0').fill('20');
-  await tick(page, 0);
-  const p20 = await page.evaluate(() => window.__T.recovery().chest.p);
-  await page.locator('#sheet #r0').fill('10');
-  const p10 = await page.evaluate(() => window.__T.recovery().chest.p);
+test('п.39: відновлення м\'язів бере нові повтори виконаного підходу (після «Завершити», пункт 41)', async () => {
+  const chestAfter = async reps => {
+    const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', profile: PROF });
+    await start(page);
+    await page.locator('#sheet #r0').fill('20');
+    await tick(page, 0);
+    if (reps !== 20) await page.locator('#sheet #r0').fill(String(reps));   // змінив повтори вже виконаного підходу
+    await finishSess(page);
+    await page.waitForSelector('#sheet :text("Зроблено")');
+    const p = await page.evaluate(() => window.__T.recovery().chest.p);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+    return p;
+  };
+  const p20 = await chestAfter(20), p10 = await chestAfter(10);
   assert.ok(p10 > p20, `менше повторів — менша втома грудей: ${p10} > ${p20}`);
-  assert.deepEqual(errors, []);
-  await ctx.close();
 });
 
 test('п.40: зміна відпочинку вправи не змінює калорій уже виконаних підходів; новий підхід — з новим відпочинком', async () => {

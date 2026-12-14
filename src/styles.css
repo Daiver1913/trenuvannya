@@ -368,6 +368,7 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 .card .vzl{align-self:flex-start;margin:-2px 4px 0}
 .howw{margin-top:12px;border-top:1px solid var(--line)}
 .how{border-bottom:1px solid var(--line)}
+.exgoal{margin-top:2px;font-size:14px}
 .how summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-weight:600;padding-right:4px}
 .how summary::after{content:"›";flex:none;font-size:20px;line-height:1;width:1em;height:1em;text-align:center;color:var(--neo);transform:rotate(90deg);transition:transform .2s}
 .how[open] summary::after{transform:rotate(-90deg)}

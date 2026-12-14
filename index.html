@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Os32E+gpv2onhHo62TM3lrDIruXxc/gPdpmq04v3lUQ=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oHsTUrk9lOW+pG6It8R03hUEwls20jqpiMMG9GMta2c=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -375,6 +375,7 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 .card .vzl{align-self:flex-start;margin:-2px 4px 0}
 .howw{margin-top:12px;border-top:1px solid var(--line)}
 .how{border-bottom:1px solid var(--line)}
+.exgoal{margin-top:2px;font-size:14px}
 .how summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-weight:600;padding-right:4px}
 .how summary::after{content:"›";flex:none;font-size:20px;line-height:1;width:1em;height:1em;text-align:center;color:var(--neo);transform:rotate(90deg);transition:transform .2s}
 .how[open] summary::after{transform:rotate(-90deg)}
@@ -1475,7 +1476,7 @@ function noteBox(id){const n=NOTE[id];if(!n)return'';const o=S.noteOpen&&S.noteO
 // пункт 36 (варіант А, рішення Daiver 14.12.2026): усі заплановані підходи видно одразу, «+ Підхід» — понад план;
 // біля назви — ціль «Підходи: 3 з 6». План — з програми; вільна програма чи додана вправа — скільки підходів у вправі
 function exGoal(s,x){const P=s.day!=='F'&&DAYS[s.day]&&DAYS[s.day].x,plan=P&&P[x.id]?P[x.id]:x.sets.length,d=x.sets.filter(t=>t.done).length,ex=d-plan;
- return`<div class="tag exgoal">Підходи: <b class="num">${Math.min(d,plan)} з ${plan}</b>${ex>0?` · <b style="color:var(--neo2)">+${ex} понад план</b>`:d>=plan?' · <b style="color:var(--neo2)">✓ ціль</b>':''}</div>`}
+ return`<div class="tag exgoal">Підходи: <b style="color:var(--ink)">${Math.min(d,plan)} з ${plan}</b>${ex>0?` · <b style="color:var(--neo2)">+${ex} понад план</b>`:d>=plan?' · <b style="color:var(--neo2)">✓ ціль</b>':''}</div>`}
 // відпочинок між підходами — свій для кожної вправи (запам’ятовується в профілі), інакше — загальний
 const restFor=id=>{const v=PROF.restEx&&+PROF.restEx[id];return v>0?v:(S.sess&&S.sess.restLen)||+PROF.rest||90};
 // пункти 37, 39, 40: калорії рахуються лише для ВИКОНАНИХ підходів (формула — kcalSet у 22-insights.js), тож на старті 0

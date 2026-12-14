@@ -160,6 +160,10 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .rv,.cw{display:flex;flex-direction:column;align-items:center;min-width:0;position:relative}.rv small,.cw small{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:11px;color:var(--mute);line-height:1;white-space:nowrap}.rv small b,.cw small b{color:var(--amb);font-weight:600}
 .set:has(.rv small,.cw small){padding-bottom:22px}
 .extime .kc,.hrow .kc{color:var(--neo2);font-weight:600;white-space:nowrap}
+/* пункт 37: калорії за програму біля прогресу й «+N ккал» під ✓ виконаного підходу (як «було» під полем) */
+#prkc{color:var(--neo2);font-weight:600;white-space:nowrap}
+.tk{display:flex;flex-direction:column;align-items:center;position:relative;min-width:0}.tk small{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:11px;line-height:1;white-space:nowrap;color:var(--neo2);font-weight:600}
+.set:has(.tk small){padding-bottom:22px}
 .set select.in{padding:9px 4px;font-family:Oswald,sans-serif;font-size:18px;text-align:center;text-align-last:center;min-width:0;width:100%}
 .wbtn{background:var(--glass2);border:1px solid var(--line);border-radius:12px;padding:9px 4px;font-family:Oswald,sans-serif;font-size:18px;text-align:center;min-width:0;width:100%;height:42px;box-sizing:border-box;padding-top:0;padding-bottom:0;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wbtn::after{content:" ▾";font-size:12px;color:var(--mute)}

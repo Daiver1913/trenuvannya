@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kTlRH/Fyy0XESnJQc8lf0AkZ/JCZzKrKtkmeYrjAcos=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-g+nHnyBs0saGg9B43zDUBgojv5TEj4ZCJskiQDYIaag=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -167,6 +167,10 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .rv,.cw{display:flex;flex-direction:column;align-items:center;min-width:0;position:relative}.rv small,.cw small{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:11px;color:var(--mute);line-height:1;white-space:nowrap}.rv small b,.cw small b{color:var(--amb);font-weight:600}
 .set:has(.rv small,.cw small){padding-bottom:22px}
 .extime .kc,.hrow .kc{color:var(--neo2);font-weight:600;white-space:nowrap}
+/* пункт 37: калорії за програму біля прогресу й «+N ккал» під ✓ виконаного підходу (як «було» під полем) */
+#prkc{color:var(--neo2);font-weight:600;white-space:nowrap}
+.tk{display:flex;flex-direction:column;align-items:center;position:relative;min-width:0}.tk small{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:11px;line-height:1;white-space:nowrap;color:var(--neo2);font-weight:600}
+.set:has(.tk small){padding-bottom:22px}
 .set select.in{padding:9px 4px;font-family:Oswald,sans-serif;font-size:18px;text-align:center;text-align-last:center;min-width:0;width:100%}
 .wbtn{background:var(--glass2);border:1px solid var(--line);border-radius:12px;padding:9px 4px;font-family:Oswald,sans-serif;font-size:18px;text-align:center;min-width:0;width:100%;height:42px;box-sizing:border-box;padding-top:0;padding-bottom:0;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wbtn::after{content:" ▾";font-size:12px;color:var(--mute)}
@@ -1334,7 +1338,7 @@ async function delMany(ids){const set=new Set(ids);if(store==='db'&&col){for(con
 const SAN=(()=>{const T0=946684800000,txt=(v,n)=>typeof v==='string'?v.replace(/[<>`\u0000-\u001f\u007f\u2028\u2029]/g,'').trim().slice(0,n):'';
  const num=(v,a,b,int)=>{if(typeof v==='string'&&v.trim()!=='')v=+v;if(typeof v!=='number'||!isFinite(v)||v<a||v>b)return null;return int?Math.round(v):v};
  const ts=v=>num(v,T0,Date.now()+864e5,1),ID=/^[\w-]{1,60}$/;
- function set(t){if(!t||typeof t!=='object')return null;const w=num(t.w,0,500),r=num(t.r,0,1000,1);if(w===null||r===null)return null;const o={w,r};const k=txt(t.k,40);if(k)o.k=k;const at=num(t.at,0,864e2,1);if(at!==null)o.at=at;if(t.bad===1||t.bad===true)o.bad=1;return o}
+ function set(t){if(!t||typeof t!=='object')return null;const w=num(t.w,0,500),r=num(t.r,0,1000,1);if(w===null||r===null)return null;const o={w,r};const k=txt(t.k,40);if(k)o.k=k;const at=num(t.at,0,864e2,1);if(at!==null)o.at=at;const rs=num(t.rs,0,900,1);if(rs!==null)o.rs=rs;if(t.bad===1||t.bad===true)o.bad=1;return o}
  function ex(z){if(!z||typeof z!=='object'||typeof z.id!=='string'||!Object.hasOwn(EX,z.id)||!Array.isArray(z.sets))return null;const sets=z.sets.slice(0,100).map(set).filter(Boolean);return sets.length?{id:z.id,sets}:null}
  function workout(w){if(!w||typeof w!=='object'||Array.isArray(w)||typeof w.id!=='string'||!ID.test(w.id))return null;const fin=ts(w.finished);if(fin===null)return null;
   const o={id:w.id,title:txt(w.title,80),day:/^[A-Z]{1,3}$/.test(w.day)?w.day:'',started:ts(w.started)??fin,finished:fin,dur:num(w.dur,0,864e2,1)??0,volume:num(w.volume,0,1e7)??0,ex:Array.isArray(w.ex)?w.ex.slice(0,60).map(ex).filter(Boolean):[]};
@@ -1371,16 +1375,18 @@ const saveSess=()=>LS.set('gym2.sess',S.sess);
 // перерва між завершенням і продовженням у час не йде; після завершення запис замінюється, а не дублюється
 function contSess(w){const gap=Math.max(0,Date.now()-w.finished),st=w.started+gap,plan=w.day!=='F'&&DAYS[w.day]?DAYS[w.day].x:{},ids=[...Object.keys(plan)];
  (w.ex||[]).forEach(x=>{if(!ids.includes(x.id)&&EX[x.id])ids.push(x.id)});
- const ex=ids.filter(id=>EX[id]).map(id=>{const z=(w.ex||[]).find(x=>x.id===id),dn=(z&&z.sets||[]).map(t=>({w:+t.w||0,k:t.k||String(t.w||''),r:t.r,done:true,...(t.at!=null&&t.at!==''&&isFinite(+t.at)?{at:st+ +t.at*1000}:{})})),n=plan[id]||0;
+ const ex=ids.filter(id=>EX[id]).map(id=>{const z=(w.ex||[]).find(x=>x.id===id),dn=(z&&z.sets||[]).map(t=>({w:+t.w||0,k:t.k||String(t.w||''),r:t.r,done:true,...(+t.rs>0||+w.rest>0?{rs:+t.rs>0?+t.rs:+w.rest}:{}),...(t.at!=null&&t.at!==''&&isFinite(+t.at)?{at:st+ +t.at*1000}:{})})),n=plan[id]||0;
   return{id,sets:dn.length<n?[...dn,...setsFor(id,n).slice(dn.length)]:dn.length?dn:setsFor(id,n||3)}});
  const i=ex.findIndex(z=>z.sets.some(t=>!t.done));return{day:w.day,started:st,idx:i<0?0:i,ex,cont:w.id,restLen:w.rest||undefined}}
 // відпочинок між підходами — свій для кожної вправи (запам’ятовується в профілі), інакше — загальний
 const restFor=id=>{const v=PROF.restEx&&+PROF.restEx[id];return v>0?v:(S.sess&&S.sess.restLen)||+PROF.rest||90};
-// калорії підходу (оцінка): повтори × темп з MET роботи з гирею + відпочинок після підходу з MET відпочинку, × вага тіла.
-// Пульсу наживо немає — точніше рахує «Аналіз програми» після тренування, якщо годинник передав пульс.
-function setKcal(id,r){const kg=insKg();if(!kg)return null;return Math.max(1,Math.round((MET_WORK*(parseInt(r)||0)*TEMPO+MET_REST*restFor(id))*kg/3600))}
-// пункт 21: калорії всієї вправи — сума оцінок усіх її підходів (за поточними повтореннями)
-const exKcal=x=>x.sets.reduce((a,t)=>a+(setKcal(x.id,t.r)||0),0);
+// пункти 37, 39, 40: калорії рахуються лише для ВИКОНАНИХ підходів (формула — kcalSet у 22-insights.js), тож на старті 0
+// і цифра лише росте; зменшується тільки, коли сам змінив повтори чи вагу виконаного підходу. Відпочинок — зафіксований
+// у мить виконання (t.rs). Пульсу наживо немає — точніше рахує «Аналіз програми», якщо годинник передав пульс.
+const setKcal=(id,t)=>t&&t.done?kcalSet(id,t,+t.rs>0?+t.rs:restFor(id),insKg())||0:0;
+const exKcal=x=>x.sets.reduce((a,t)=>a+setKcal(x.id,t),0);
+const sessKcal=s=>s.ex.reduce((a,x)=>a+exKcal(x),0);
+const kcTxt=k=>(k?'≈ ':'')+k+' ккал',KC_T='калорії — орієнтовна оцінка, не точний вимір';
 function setRestEx(id,v){PROF.restEx=Object.assign({},PROF.restEx,{[id]:Math.max(15,Math.min(600,Math.round(v/5)*5))});saveProf()}
 const reSet=()=>S.open==='prof'?renderProf(true):render();
 // захист: якщо екран тренування не вдалося показати — не чорний екран, а пояснення й кнопки «Згорнути» / «Скинути»
@@ -1389,19 +1395,19 @@ function renderSess0(){const s=S.sess,sh=$('#sheet');sh.hidden=false;wakeSync();
  if(s.day==='R'){renderRun(s,sh);return}
  const x=s.ex[s.idx];const done=s.ex.reduce((a,z)=>a+z.sets.filter(t=>t.done).length,0),all=Math.max(1,s.ex.reduce((a,z)=>a+z.sets.length,0));const bw=x&&EX[x.id].eq==='bw',prev=x?lastSets(x.id)||[]:[];
  sh.innerHTML=`<div class="wrap"><div class="bar"><button class="ghost" data-pause>‹ Згорнути</button><div class="grow"><div class="prog"><i style="width:${done/all*100}%"></i></div></div>${btChip()}<span class="num" style="font-size:20px" id="clock"></span></div>
- <div class="hs"><div><div class="eyebrow">${title.toUpperCase()}</div><div class="tag">${done} з ${all} підходів</div></div><button class="ghost" data-add>+ Вправа</button></div>
+ <div class="hs"><div><div class="eyebrow">${title.toUpperCase()}</div><div class="tag">${done} з ${all} підходів${insKg()?` · <b class="kc" id="prkc" title="за всю програму; ${KC_T}">${kcTxt(sessKcal(s))}</b>`:''}</div></div><button class="ghost" data-add>+ Вправа</button></div>
  <div class="exnav">${s.ex.map((z,i)=>`<button data-jump="${i}" aria-current="${i===s.idx}"${z.sets.every(t=>t.done)?' class="ok"':''}>${EX[z.id].n}<span class="c">${z.sets.filter(t=>t.done).length}/${z.sets.length}${z.sets.every(t=>t.done)?' · '+fmtT(exSecNow(s,i)||0):''}</span></button>`).join('')}</div>
  ${x?`<div class="layout"><div>${media(x.id)}${EX[x.id].h||TECH[x.id]?`<div class="glass pad" style="margin-top:12px">${EX[x.id].h?`<p class="tag" style="margin:0"><b style="color:var(--ink)">Початок:</b> ${EX[x.id].h[0]}<br><b style="color:var(--ink)">Кінець:</b> ${EX[x.id].h[1]}</p>`:''}${TECH[x.id]?`<button class="ghost vzbtn" data-info="${x.id}">Як виконувати й поради ›</button>`:''}</div>`:''}</div>
- <div><div class="hs" style="align-items:flex-start"><div style="min-width:0"><div class="vzrow">${eqb(x.id)}${lvlTag(x.id)}</div><h2 style="font-size:26px">${EX[x.id].n}</h2>${(()=>{const p=prevExTime(x.id,s.started);return`<div class="tag extime"><span>Час вправи <b class="num" id="exclock">${fmtT(exSecNow(s,s.idx)||0)}</b>${insKg()?` · <b class="kc" id="exkc" title="оцінка за всі підходи вправи: робота + відпочинок">≈ ${exKcal(x)} ккал</b>`:''}</span>${p?`<span>минулого разу <b>${fmtT(p.sec)}</b> · ${p.n} ${pl(p.n,'підхід','підходи','підходів')}</span>`:''}</div>`})()}</div><button class="ghost" style="flex:none" data-rmex>Прибрати</button></div>${exWarn(x.id)}${insKg()?'':'<div class="tag" style="margin-top:6px">Щоб бачити калорії вправи — вкажи вагу тіла в профілі.</div>'}
- ${x.sets.map((t,i)=>`<div class="set ${bw?'bw':''} ${t.done?'done':''}"><div class="i">${i+1}</div>${bw?'':`<div class="cw"><button class="in wbtn" data-wp="${i}" aria-label="Вага, підхід ${i+1}: ${esc(wtxt(t))}">${esc(wtxt(t))}</button>${prev[i]&&prev[i].w!==t.w?`<small>було <b>${esc(wlabel(prev[i]))}</b></small>`:''}</div>`}<div class="reps"><button class="sq" data-rp="${i}|-1" aria-label="Менше">−</button><div class="rv"><input id="r${i}" inputmode="numeric" value="${esc(t.r)}" data-r="${i}" aria-label="Повтори">${prev[i]?`<small>було <b>${esc(prev[i].r)}</b></small>`:''}</div><button class="sq" data-rp="${i}|1" aria-label="Більше">+</button></div><button class="tick" data-tick="${i}" aria-pressed="${t.done}" aria-label="Підхід виконано">✓</button></div>`).join('')}
+ <div><div class="hs" style="align-items:flex-start"><div style="min-width:0"><div class="vzrow">${eqb(x.id)}${lvlTag(x.id)}</div><h2 style="font-size:26px">${EX[x.id].n}</h2>${(()=>{const p=prevExTime(x.id,s.started);return`<div class="tag extime"><span>Час вправи <b class="num" id="exclock">${fmtT(exSecNow(s,s.idx)||0)}</b>${insKg()?` · <b class="kc" id="exkc" title="за виконані підходи вправи; ${KC_T}">${kcTxt(exKcal(x))}</b>`:''}</span>${p?`<span>минулого разу <b>${fmtT(p.sec)}</b> · ${p.n} ${pl(p.n,'підхід','підходи','підходів')}</span>`:''}</div>`})()}</div><button class="ghost" style="flex:none" data-rmex>Прибрати</button></div>${exWarn(x.id)}${insKg()?'':'<div class="tag" style="margin-top:6px">Щоб бачити калорії вправи — вкажи вагу тіла в профілі.</div>'}
+ ${x.sets.map((t,i)=>`<div class="set ${bw?'bw':''} ${t.done?'done':''}"><div class="i">${i+1}</div>${bw?'':`<div class="cw"><button class="in wbtn" data-wp="${i}" aria-label="Вага, підхід ${i+1}: ${esc(wtxt(t))}">${esc(wtxt(t))}</button>${prev[i]&&prev[i].w!==t.w?`<small>було <b>${esc(wlabel(prev[i]))}</b></small>`:''}</div>`}<div class="reps"><button class="sq" data-rp="${i}|-1" aria-label="Менше">−</button><div class="rv"><input id="r${i}" inputmode="numeric" value="${esc(t.r)}" data-r="${i}" aria-label="Повтори">${prev[i]?`<small>було <b>${esc(prev[i].r)}</b></small>`:''}</div><button class="sq" data-rp="${i}|1" aria-label="Більше">+</button></div><div class="tk"><button class="tick" data-tick="${i}" aria-pressed="${t.done}" aria-label="Підхід виконано">✓</button>${t.done&&insKg()?`<small class="kc" id="skc${i}" title="${KC_T}">+${setKcal(x.id,t)} ккал</small>`:''}</div></div>`).join('')}
  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="ghost" data-addset>+ Підхід</button><button class="ghost" data-rmset ${x.sets.length>1?'':'disabled'}>− Підхід</button><button class="ghost" data-restlen>Відпочинок ${restFor(x.id)} с</button></div>
  ${exDone(s)}${(()=>{const nx=nextEx(s);return done===all?`<div style="margin-top:16px"><button class="neo-btn" data-finish>ЗАВЕРШИТИ ПРОГРАМУ</button></div>`:nx!=null?`<div style="margin-top:16px"><button class="neo-btn" data-jump="${nx}" data-next>НАСТУПНА ВПРАВА ›</button></div>`:''})()}${exList(s)}${done<all?`<div style="margin-top:16px"><button class="fin-btn" data-finish>ЗАВЕРШИТИ ПРОГРАМУ · ${done}/${all}</button><div class="tag" style="margin-top:6px;text-align:center">Завершує всю програму на сьогодні</div></div>`:''}</div></div>`:`<div class="glass empty">Додай вправу кнопкою «+ Вправа».</div>`}
  <div id="picker" hidden></div>${x&&S.wp!=null&&x.sets[S.wp]?wpick(x,S.wp,prev):''}</div>`;clock()}
 // наступна незавершена вправа після поточної (по колу)
 function nextEx(s){const n=s.ex.length;for(let k=1;k<n;k++){const j=(s.idx+k)%n;if(s.ex[j].sets.some(t=>!t.done))return j}return null}
 // картка «вправу завершено» над великою кнопкою (замість спливаючого повідомлення)
-function exDone(s){const x=s.ex[s.idx];if(!x||!x.sets.every(t=>t.done))return'';const sec=exSecNow(s,s.idx)||0,p=prevExTime(x.id,s.started),k=exKcalNow(s,s.idx);
- return`<div class="exdone"><span class="ok">✓</span><div><b>Вправу завершено</b><div class="tag"><b class="num">${fmtT(sec)}</b>${p?` · минулого разу ${fmtT(p.sec)} <b style="color:${sec<p.sec?'var(--neo2)':'var(--mute)'}">${sgnT(Math.round(sec-p.sec))}</b>`:''}${k?` · ≈ ${k.kcal} ккал`:''}</div></div></div>`}
+function exDone(s){const x=s.ex[s.idx];if(!x||!x.sets.every(t=>t.done))return'';const sec=exSecNow(s,s.idx)||0,p=prevExTime(x.id,s.started),k=exKcal(x);
+ return`<div class="exdone"><span class="ok">✓</span><div><b>Вправу завершено</b><div class="tag"><b class="num">${fmtT(sec)}</b>${p?` · минулого разу ${fmtT(p.sec)} <b style="color:${sec<p.sec?'var(--neo2)':'var(--mute)'}">${sgnT(Math.round(sec-p.sec))}</b>`:''}${k?` · ≈ ${k} ккал`:''}</div></div></div>`}
 // вага: підпис і панель вибору в стилі застосунку
 const wtxt=t=>(t.k||String(t.w)).replace(' гантеля','')+(t.w?' кг':'');
 function wpick(x,i,prev){const t=x.sets[i],pv=prev[i]||prev[prev.length-1];
@@ -1429,7 +1435,7 @@ function drawRest(){const el=$('#rest');if(!rest){el.hidden=true;document.body.c
  const C=2*Math.PI*29,f=ms/(rest.total*1000);el.hidden=false;el.innerHTML=`<div class="rring"><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="29" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="35" cy="35" r="29" fill="none" stroke="var(--hot)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 35 35)" style="filter:drop-shadow(0 0 5px var(--hot))"/></svg><b class="num">${fmtT(left)}</b></div><div class="rctl"><div class="tag">Відпочинок${rest.ex&&EX[rest.ex]?' · '+restFor(rest.ex)+' с для цієї вправи':''}</div><div class="rbtn"><button class="ghost" data-rest="-15">−15</button><button class="ghost" data-rest="15">+15</button><button class="ghost" data-rest="0">Далі</button></div></div>`;document.body.classList.toggle('resting',!el.hidden)}
 async function finish(){const s=S.sess,fin=Date.now();let w;
  if(s.day==='R'){w=runRec(s,fin);if(!w)return}
- else{let vol=0;const ex=s.ex.map(z=>({id:z.id,sets:z.sets.filter(t=>t.done).map(t=>{const r=parseInt(t.r)||0;vol+=t.w*r;const o={w:t.w,k:t.k,r};if(t.at)o.at=Math.max(0,Math.round((t.at-s.started)/1000));return o})})).filter(z=>z.sets.length);
+ else{let vol=0;const ex=s.ex.map(z=>({id:z.id,sets:z.sets.filter(t=>t.done).map(t=>{const r=parseInt(t.r)||0;vol+=t.w*r;const o={w:t.w,k:t.k,r};if(t.at)o.at=Math.max(0,Math.round((t.at-s.started)/1000));if(+t.rs>0)o.rs=+t.rs;return o})})).filter(z=>z.sets.length);
   if(!ex.length){finEmpty(s);return}
   w={id:s.cont||'a'+fin,title:s.day==='F'?'Вільна програма':DAYS[s.day].n,day:s.day,started:s.started,finished:fin,dur:Math.round((fin-s.started)/1000),volume:Math.round(vol),ex,rest:s.restLen||+PROF.rest||90};if(Array.isArray(s.hr)&&s.hr.length>=6)w.hr=s.hr.slice()}   // пульс наживо з Bluetooth-пульсометра
  const orig=s.cont?hist.find(h=>h.id===s.cont):null;   // продовжена програма: «Не зберігати» повертає попередній запис
@@ -1495,7 +1501,8 @@ function runRec(s,fin){const r=s.run,km=parseFloat(String(r.km).replace(',','.')
  if(isNaN(st)||isNaN(f2)){st=fin-sec0*1000;f2=fin}
  if(f2>fin+6e4){toast('Пробіжка ще не закінчилась — перевір дату й початок');return null}
  return{id:'a'+f2,title:'Біг',day:'R',started:st,finished:f2,dur:sec0,volume:0,ex:[],run:{km,sec:sec0,hr,kg}}}
-const exKc=s=>{const kc=$('#exkc');if(kc)kc.textContent='≈ '+exKcal(s.ex[s.idx])+' ккал'};
+// пункт 39: змінив повтори — одразу перераховуються позначка підходу, сума вправи й програми, відновлення м'язів (REC)
+const exKc=s=>{const x=s.ex[s.idx],put=(q,v)=>{const e=$(q);if(e)e.textContent=v};REC=null;put('#exkc',kcTxt(exKcal(x)));put('#prkc',kcTxt(sessKcal(s)));x.sets.forEach((t,i)=>{if(t.done)put('#skc'+i,'+'+setKcal(x.id,t)+' ккал')})};
 /* ---------- events ---------- */
 document.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset,s=S.sess;
  if(d.menu!==undefined)menu(!S.menu);
@@ -1570,7 +1577,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.pause!==undefined){S.open=null;$('#sheet').hidden=true;render()}
  else if(d.cancel!==undefined){if(b.dataset.armed){S.sess=null;saveSess();closeSheet()}else{b.dataset.armed=1;b.textContent='Точно скасувати?'}}
  else if(d.close!==undefined){if(S.open==='day'&&S.dayBack){S.dayBack=false;renderCal(true)}else if(S.open==='detail'&&S.back==='sess'&&s){S.open='sess';S.detail=null;renderSession()}else closeSheet()}
- else if(d.tick!==undefined){const z=s.ex[s.idx],t=z.sets[+d.tick];t.done=!t.done;if(t.done)t.at=Date.now();else delete t.at;saveSess();REC=null;if(t.done)startRest(restFor(z.id),z.id);
+ else if(d.tick!==undefined){const z=s.ex[s.idx],t=z.sets[+d.tick];t.done=!t.done;if(t.done){t.at=Date.now();t.rs=restFor(z.id)}else{delete t.at;delete t.rs}saveSess();REC=null;if(t.done)startRest(restFor(z.id),z.id);
   const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y;if(t.done&&z.sets.every(q=>q.done)){const c=$('#sheet .exdone');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})}}
  else if(d.rp){const[i,k]=d.rp.split('|');const t=s.ex[s.idx].sets[+i];t.r=Math.max(0,(parseInt(t.r)||0)+ +k);saveSess();const inp=$('#r'+i);if(inp)inp.value=t.r;exKc(s)}
  else if(d.addset!==undefined){const z=s.ex[s.idx],l=z.sets[z.sets.length-1];z.sets.push({w:l.w,k:l.k,r:l.r,done:false});saveSess();renderSession()}
@@ -1581,7 +1588,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.addex){if(!s)return;s.ex.push({id:d.addex,sets:setsFor(d.addex,3)});s.idx=s.ex.length-1;saveSess();renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.nav){s.idx=Math.max(0,Math.min(s.ex.length-1,s.idx+ +d.nav));saveSess();renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.jump!==undefined){s.idx=+d.jump;S.wp=null;saveSess();renderSession();if(d.next!==undefined)$('#sheet').scrollTo(0,0)}
- else if(d.wp!==undefined||d.wpclose!==undefined||d.wsel){if(d.wsel){const[i,w,...k]=d.wsel.split('|'),z=s.ex[s.idx].sets[+i];z.w=+w;z.k=k.join('|');saveSess()}S.wp=d.wp!==undefined?+d.wp:null;const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y}
+ else if(d.wp!==undefined||d.wpclose!==undefined||d.wsel){if(d.wsel){const[i,w,...k]=d.wsel.split('|'),z=s.ex[s.idx].sets[+i];z.w=+w;z.k=k.join('|');saveSess();REC=null}S.wp=d.wp!==undefined?+d.wp:null;const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y}
  else if(d.restlen!==undefined){const id=s.ex[s.idx].id,o=[60,90,120,150,180],c=restFor(id);setRestEx(id,o.find(v=>v>c)||o[0]);b.textContent='Відпочинок '+restFor(id)+' с'}
  else if(d.rest){if(!rest)return;if(+d.rest===0)rest.end=0;else{rest.end+=+d.rest*1000;rest.total=Math.max(rest.total,(rest.end-Date.now())/1000);if(rest.ex&&EX[rest.ex]){setRestEx(rest.ex,restFor(rest.ex)+ +d.rest);const rb=$('#sheet [data-restlen]');if(rb&&s&&s.ex&&s.ex[s.idx]&&s.ex[s.idx].id===rest.ex)rb.textContent='Відпочинок '+restFor(rest.ex)+' с'}}drawRest()}
  else if(d.rstart!==undefined){const n=Date.now();Object.assign(s.run,{t0:n,go:n,acc:0,end:0,m:''});S.rkgx=false;saveSess();renderSession();$('#sheet').scrollTo(0,0)}   // біг (пункт 24): таймер — мітки часу
@@ -1639,6 +1646,14 @@ function goBack(){const sh=$('#sheet');
 const TEMPO=3,STEP=5;                        // секунд на повтор; крок підрахунку, с
 const MET_WORK=8,MET_REST=2;                 // робота з гирею / відпочинок між підходами
 const BWF={decline_pushup:.65};              // частка ваги тіла у вправах з власною вагою
+// пункти 37, 39, 40: калорії ОДНОГО ВИКОНАНОГО підходу (оцінка, ккал) — одна формула і під час тренування, і в «Аналізі програми»
+// без пульсу: вага тіла × (MET 8 × повтори × 3 с × важкість гирі + MET 2 × відпочинок після підходу) ÷ 3600.
+// Важкість = (вага в одній руці ÷ 16 кг)^1,5: 8 кг → 0,35; 16 кг → 1; 24 кг → 1,84; 32 кг → 2,83 (важча гиря — і більше кілограмів,
+// і кожен повтор важчий), тож 24 кг × 12 не менше за 16 кг × 20. Дві гирі («2×24», «16+24») — вага на одну руку. Власна вага — 1.
+// Відпочинок — той, що був у мить виконання підходу (t.rs): зміна відпочинку вправи на виконані підходи не впливає.
+const KB_REF=16;
+const kgHeavy=(id,t)=>{const E=EX[id];if(E&&E.eq==='bw')return 1;const w=Math.max(0,+t.w||0)/(/[×+]/.test(t.k||'')?2:1);return Math.pow(w/KB_REF,1.5)};
+function kcalSet(id,t,rest,kg){if(!kg||!t)return null;return Math.max(1,Math.round((MET_WORK*(parseInt(t.r)||0)*TEMPO*kgHeavy(id,t)+MET_REST*(+rest||0))*kg/3600))}
 const insKg=()=>{const b=PROF.bw||[];return b.length?+b[b.length-1].kg||null:null};
 const insProf=()=>({sex:PROF.sex==='f'?'f':PROF.sex==='m'?'m':null,age:age(),kg:insKg(),hrmax:hrMax(),rest:+PROF.rest||90});
 // ккал/хв за пульсом (Keytel 2005): вага кг, вік роки
@@ -1664,6 +1679,9 @@ function insights(w,p,prev){if(!w||w.run||!(w.ex||[]).length)return null;p=p||in
   const kk=k===null?0:k*dt/60;kcal+=kk;carb+=kk*carbFr(useHr?pc:null)/4;
   if(h){hs+=h*dt;hn+=dt;hmax=Math.max(hmax,h);if(pc>=50){let z=0;ZN.forEach((x,i)=>{if(pc>=x[0])z=i});zones[z]+=dt}}
   const o=hasT?owner(t):null;if(o&&per[o]){const e=per[o];e.sec+=dt;e.kcal+=kk;if(h){e.hs+=h*dt;e.hn+=dt;e.hmax=Math.max(e.hmax,h)}}}
+ // без пульсу — та сама оцінка, що й під час тренування: сума калорій виконаних підходів (пункт 40)
+ if(p.kg&&!useHr){kcal=0;const by={};(w.ex||[]).forEach(x=>(x.sets||[]).forEach(s=>{const k=kcalSet(x.id,s,+s.rs>0?+s.rs:+w.rest||p.rest,p.kg);kcal+=k;by[x.id]=(by[x.id]||0)+k}));
+  carb=kcal*carbFr(null)/4;Object.values(per).forEach(e=>{e.kcal=by[e.id]||0})}
  const T=exTimes(w),perEx=order.map(id=>{const e=per[id];return{id,sec:Math.round(T.per[id]!=null?T.per[id]:e.sec),n:T.n[id]||0,kcal:p.kg?Math.round(e.kcal):null,avgHr:e.hn?Math.round(e.hs/e.hn):null,maxHr:e.hmax?Math.round(e.hmax):null}});
  // навантаження на м'язи: кг×повтори (допоміжні — половина) і час під навантаженням
  const mus={};sets.forEach(s=>{const E=EX[s.id];if(!E)return;const kg=s.w||(E.eq==='bw'&&p.kg?(BWF[s.id]||.6)*p.kg:0),L=kg*s.r,T=s.r*TEMPO;
@@ -1681,10 +1699,6 @@ function insights(w,p,prev){if(!w||w.run||!(w.ex||[]).length)return null;p=p||in
  if(prev){const q=insights(prev,p,null);if(q)o.cmp={title:prev.title,t:prev.finished,dVol:vol-(prev.volume||0),dDur:dur-q.dur,dDensity:o.density-q.density,dKcal:(o.src==='hr'||o.src==='watch')&&o.src===q.src?o.kcal-q.kcal:null}}
  return o}
 const prevSame=w=>hist.filter(x=>x.id!==w.id&&x.day===w.day&&!x.run&&x.finished<w.finished).sort((a,b)=>b.finished-a.finished)[0]||null;
-// оцінка ккал для щойно завершеної вправи під час тренування (пульсу наживо немає — за часом)
-function exKcalNow(s,i){const p=insProf();if(!p.kg)return null;const x=s.ex[i],ats=x.sets.map(t=>t.at).filter(Boolean).sort((a,b)=>a-b);if(!ats.length)return null;
- const all=s.ex.flatMap(z=>z.sets.map(t=>t.at)).filter(a=>a&&a<ats[0]),from=all.length?Math.max(...all):s.started,sec=(ats[ats.length-1]-from)/1000,
-  work=x.sets.filter(t=>t.done).reduce((a,t)=>a+(parseInt(t.r)||0)*TEMPO,0);return{sec,kcal:Math.round((MET_WORK*work+MET_REST*Math.max(0,sec-work))*p.kg/3600)}}
 /* --- вигляд --- */
 const sgn=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString('uk-UA');
 // навантаження на м'язи: card — окрема помітна картка (екран «Зроблено»), інакше — розділ усередині «Аналізу»
@@ -1694,7 +1708,7 @@ function insMus(a,card){if(!a)return'';const mx=a.muscles.slice(0,6);if(!mx.leng
 function insCard(w,a,noMus){if(!a)return'';const zt=a.zones.reduce((x,y)=>x+y,0),ex=a.perEx.filter(e=>e.sec>0),tsp=a.carbs!=null?Math.round(a.carbs/4):null;
  const kpi=(t,v,u,c,sub)=>`<div class="glass"><div class="tag">${t}</div><div class="num" style="${c?'color:'+c:''}">${v}<small>${u}</small></div>${sub?`<div class="tag" style="font-size:11px">${sub}</div>`:''}</div>`;
  return`<div class="glass pad ins"><h3 style="margin:0 0 10px">Аналіз програми</h3>
- <div class="kpi">${a.kcal!=null?kpi('Спалено',a.kcal,'ккал','var(--hot)',a.src==='watch'?'з годинника':a.src==='hr'?'за пульсом':'за часом і вправами'):''}${a.carbs!=null?kpi('Глікоген («цукор»)',a.carbs,'г','var(--amb)','≈ '+tsp+' '+pl(tsp,'ложка','ложки','ложок')+' цукру'):''}${a.avgHr?kpi('Пульс',a.avgHr,'сер.','var(--neo)','макс '+a.maxHr):''}${kpi('Щільність',a.density.toLocaleString('uk-UA'),'кг/хв','','обсяг за хвилину')}</div>
+ <div class="kpi">${a.kcal!=null?kpi('Спалено',a.kcal,'ккал','var(--hot)',a.src==='watch'?'з годинника':a.src==='hr'?'за пульсом':'за вагою, повторами й відпочинком'):''}${a.carbs!=null?kpi('Глікоген («цукор»)',a.carbs,'г','var(--amb)','≈ '+tsp+' '+pl(tsp,'ложка','ложки','ложок')+' цукру'):''}${a.avgHr?kpi('Пульс',a.avgHr,'сер.','var(--neo)','макс '+a.maxHr):''}${kpi('Щільність',a.density.toLocaleString('uk-UA'),'кг/хв','','обсяг за хвилину')}</div>
  ${a.missing.length?`<div class="tag" style="margin-top:8px">Для калорій вкажи в профілі: ${a.missing.join(', ')}.</div>`:''}
  ${zt?`<h4 class="insh">Пульсові зони</h4><div class="zbar">${a.zones.map((s,i)=>s?`<i style="flex:${s};background:${ZN[i][2]}" title="${ZN[i][3]}"></i>`:'').join('')}</div><div class="zleg">${a.zones.map((s,i)=>s?`<span><b style="background:${ZN[i][2]}"></b>${ZN[i][3]} · ${Math.round(s/60)} хв</span>`:'').join('')}</div>`:''}
  ${ex.length?`<h4 class="insh">Час по вправах</h4><div class="insx">${ex.map(e=>`<div><b>${esc(EX[e.id]?EX[e.id].n:e.id)}<small class="tag">${e.n} ${pl(e.n,'підхід','підходи','підходів')}${cmpT(e.sec,e.n,prevExTime(e.id,w.finished))}</small></b><span class="tv">${fmtT(e.sec)}</span><span style="color:var(--hot)">${e.kcal!=null?e.kcal+' ккал':''}</span><span style="color:var(--neo)">${e.avgHr?'♥ '+e.avgHr+(e.maxHr?' / '+e.maxHr:''):''}</span></div>`).join('')}</div>`:''}

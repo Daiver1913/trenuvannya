@@ -109,10 +109,10 @@ test('контраст кольорів у темній і світлій тем
       const rgb = v => { const d = document.createElement('i'); d.style.color = `var(${v})`; document.body.append(d); const c = getComputedStyle(d).color.match(/[\d.]+/g).map(Number); d.remove(); return c; };
       const lum = ([r, g, b]) => [r, g, b].map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((a, x, i) => a + x * [0.2126, 0.7152, 0.0722][i], 0);
       const cr = (a, b) => { const [x, y] = [lum(rgb(a)), lum(rgb(b))].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-      return Object.fromEntries(['--ink', '--mute', '--neo', '--neo2', '--hot', '--amb'].map(v => [v, +cr(v, '--bg').toFixed(2)]));
+      return Object.fromEntries(['--ink', '--mute', '--neo', '--neo2', '--hot', '--amb', '--rec'].map(v => [v, +cr(v, '--bg').toFixed(2)]));
     }, theme);
     for (const [v, c] of Object.entries(r)) {
-      const need = v === '--ink' ? 7 : v === '--mute' ? 4.5 : 3;
+      const need = v === '--ink' ? 7 : v === '--mute' || v === '--rec' ? 4.5 : 3;   // --rec: «Новий рекорд» — звичайний текст
       if (c < need) problems.push(`${theme} ${v}: ${c} < ${need}`);
     }
   }

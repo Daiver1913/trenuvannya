@@ -54,7 +54,7 @@ test('під час тренування: таймер вправи й «мин�
   // друга вправа: таймер іде від останнього підходу першої
   await page.locator('#sheet .exnav [data-jump="1"]').click();
   await page.waitForTimeout(1100);
-  assert.match(await ex(), /Час вправи\s*1:00\s*минулого разу 9:00 · 6 підходів/);
+  assert.match(await ex(), /Час вправи\s*1:00( · [\d\s]+кг)?\s*минулого разу 9:00 · 6 підходів/);
   await page.clock.setFixedTime(new Date(t0 + 500_000));
   await page.locator('#sheet [data-tick="0"]').click();
   await page.clock.setFixedTime(new Date(t0 + 600_000));

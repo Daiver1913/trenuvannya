@@ -9,14 +9,14 @@ const SEL_DEF={
 };
 // вправа й вага для нової цілі: вибір користувача або перша доступна
 const goalEx=()=>{const c=Object.keys(EX).filter(e=>!EX[e].old&&e!=='run');return S.ge&&c.includes(S.ge)?S.ge:c[0]};
-// вага цілі (п.52, варіант Б Daiver): будь-яка від 2 до 60 кг кроком 2; швидкий вибір — свої гирі з профілю + 32 кг
+// вага цілі (п.52, варіант Б Daiver): будь-яка від 2 до 60 кг кроком 2; швидкий вибір — 8, 16, 24, 32 кг в один ряд (Daiver)
 const GW_MIN=2,GW_MAX=60,GW_ST=2,gwBw=()=>EX[goalEx()].eq==='bw';
 const gwOk=w=>Number.isFinite(w)&&w>=GW_MIN&&w<=GW_MAX;
 const goalW=()=>gwBw()?0:gwOk(S.gw)?S.gw:(optsFor(goalEx()).find(o=>o.w>0)||{w:16}).w;
-const gwQuick=()=>[...new Set([...optsFor(goalEx()).map(o=>o.w).filter(gwOk),32])].sort((a,b)=>a-b);
+const gwQuick=()=>[8,16,24,32];
 function gwPanel(){const v=S.gwTmp;return`<div class="gwst"><button class="wt" data-gwst="-1" aria-label="Менше на ${GW_ST} кг"${v<=GW_MIN?' disabled':''}>−</button><div class="num" aria-live="polite">${v}<small> кг</small></div><button class="wt" data-gwst="1" aria-label="Більше на ${GW_ST} кг"${v>=GW_MAX?' disabled':''}>+</button></div>
- <div class="tag" style="text-align:center">Крок ${GW_ST} кг · від ${GW_MIN} до ${GW_MAX} кг</div><div class="tag" style="margin-top:14px">Твої гирі — швидкий вибір</div>
- <div class="seg" style="margin-top:8px">${gwQuick().map(w=>`<button data-gwq="${w}" aria-pressed="${w===v}">${w} кг</button>`).join('')}</div><button class="neo-btn" data-gwok style="width:100%;margin-top:16px">ГОТОВО</button>`}
+ <div class="tag" style="text-align:center">Крок ${GW_ST} кг · від ${GW_MIN} до ${GW_MAX} кг</div><div class="tag" style="margin-top:14px">Швидкий вибір</div>
+ <div class="seg gwq" style="margin-top:8px">${gwQuick().map(w=>`<button data-gwq="${w}" aria-pressed="${w===v}">${w} кг</button>`).join('')}</div><button class="neo-btn" data-gwok style="width:100%;margin-top:16px">ГОТОВО</button>`}
 function gwStep(d){const v=S.gwTmp,n=d>0?Math.floor(v/GW_ST)*GW_ST+GW_ST:Math.ceil(v/GW_ST)*GW_ST-GW_ST;S.gwTmp=Math.min(GW_MAX,Math.max(GW_MIN,n));selOpen('gw',1)}
 function selBtn(k,id){const D=SEL_DEF[k],v=D.v(),o=D.o().find(x=>x[0]===String(v??''));
  return`<button type="button" class="selb"${id?` id="${id}"`:''} data-sel="${k}" aria-haspopup="dialog"><span>${esc(o?o[1]:'—')}</span><i aria-hidden="true">›</i></button>`}

@@ -48,12 +48,14 @@ test('п.52: профіль — стать, вправа й вага цілі ч
   await page.locator('#g_e').click();
   await page.locator('#selp [data-selv="row"]').click();
   assert.match(await page.locator('#g_e').innerText(), /Тяга/);
-  // вага (варіант Б): − / + кроком 2 кг, швидкий вибір — свої гирі + 32 кг, «Готово»
+  // вага (варіант Б): − / + кроком 2 кг, швидкий вибір — 8, 16, 24, 32 кг в один ряд, «Готово»
   assert.match(await page.locator('#g_w').innerText(), /8 кг/, 'за замовчуванням — найменша своя гиря');
   await page.locator('#g_w').click();
   const num = () => page.locator('#selp .gwst .num').innerText().then(t => t.replace(/\s+/g, ' '));
   assert.equal(await num(), '8 кг');
-  assert.deepEqual(await page.locator('#selp [data-gwq]').allInnerTexts(), ['8 кг', '12 кг', '16 кг', '32 кг']);
+  assert.deepEqual(await page.locator('#selp [data-gwq]').allInnerTexts(), ['8 кг', '16 кг', '24 кг', '32 кг']);
+  const tops = await page.locator('#selp [data-gwq]').evaluateAll(a => a.map(b => Math.round(b.getBoundingClientRect().top)));
+  assert.equal(new Set(tops).size, 1, 'швидкий вибір — в один ряд');
   await page.locator('#selp [data-gwq="32"]').click();
   assert.equal(await num(), '32 кг');
   await page.locator('#selp [data-gwst="1"]').click();

@@ -8,10 +8,10 @@ function contSess(w){const gap=Math.max(0,Date.now()-w.finished),st=w.started+ga
  (w.ex||[]).forEach(x=>{if(!ids.includes(x.id)&&EX[x.id])ids.push(x.id)});
  const ex=ids.filter(id=>EX[id]).map(id=>{const z=(w.ex||[]).find(x=>x.id===id),dn=(z&&z.sets||[]).map(t=>({w:+t.w||0,k:t.k||String(t.w||''),r:t.r,done:true,...(+t.rs>0||+w.rest>0?{rs:+t.rs>0?+t.rs:+w.rest}:{}),...(t.at!=null&&t.at!==''&&isFinite(+t.at)?{at:st+ +t.at*1000}:{})})),n=plan[id]||0;
   return{id,sets:dn.length<n?[...dn,...setsFor(id,n).slice(dn.length)]:dn.length?dn:setsFor(id,n||3)}});
- const i=ex.findIndex(z=>z.sets.some(t=>!t.done));return{day:w.day,started:st,idx:i<0?0:i,ex,cont:w.id,restLen:w.rest||undefined}}
+ const i=ex.findIndex(z=>z.sets.some(t=>!t.done));return{day:w.day,started:st,idx:i<0?0:i,ex,cont:w.id,restLen:w.rest||undefined,...(w.day==='F'&&w.title&&w.title!=='Вільна програма'?{ttl:String(w.title).slice(0,60)}:{})}}
 // пункт 49: «Завершив випадково? Продовжити» — лише якщо зроблено не все. Нові записи знають, скільки підходів лишилось (left);
 // старі — порівнюємо з планом програми (кожна вправа плану — щонайменше стільки підходів, скільки в плані). Вільна — без плану, кнопка є.
-function wFull(w){if(!w||w.day==='F')return false;if('left' in w)return!(w.left>0);const p=DAYS[w.day]&&DAYS[w.day].x;if(!p)return false;
+function wFull(w){if(!w)return false;if('left' in w)return!(w.left>0);if(w.day==='F')return false;const p=DAYS[w.day]&&DAYS[w.day].x;if(!p)return false;
  return Object.entries(p).every(([id,n])=>{const z=(w.ex||[]).find(x=>x.id===id);return z&&(z.sets||[]).length>=n})}
 // пункт 43: примітка «Як правильно» — згорнута; поки тренування на екрані, відкрита лишається відкритою (екран перемальовується після підходу)
 function noteBox(id){const n=NOTE[id];if(!n)return'';const o=S.noteOpen&&S.noteOpen[id];
@@ -20,6 +20,8 @@ function noteBox(id){const n=NOTE[id];if(!n)return'';const o=S.noteOpen&&S.noteO
 // біля назви — ціль «Підходи: 3 з 6». План — з програми; вільна програма чи додана вправа — скільки підходів у вправі
 function exGoal(s,x){const P=s.day!=='F'&&DAYS[s.day]&&DAYS[s.day].x,plan=P&&P[x.id]?P[x.id]:x.sets.length,d=x.sets.filter(t=>t.done).length,ex=d-plan;
  return`<div class="tag exgoal">Підходи: <b style="color:var(--ink)">${Math.min(d,plan)} з ${plan}</b>${ex>0?` · <b style="color:var(--neo2)">+${ex} понад план</b>`:d>=plan?' · <b style="color:var(--neo2)">✓ ціль</b>':''}</div>`}
+// назва програми: з розкладу (A, B, C), вільна або готова (пункт 50: s.ttl, напр. «Гиря · Легкий»)
+const sessTtl=s=>s.day==='F'?(typeof s.ttl==='string'&&s.ttl?s.ttl.slice(0,60):'Вільна програма'):DAYS[s.day]?DAYS[s.day].n:'Тренування';
 // відпочинок між підходами — свій для кожної вправи (запам’ятовується в профілі), інакше — загальний
 const restFor=id=>{const v=PROF.restEx&&+PROF.restEx[id];return v>0?v:(S.sess&&S.sess.restLen)||+PROF.rest||90};
 // пункти 37, 39, 40: калорії рахуються лише для ВИКОНАНИХ підходів (формула — kcalSet у 22-insights.js), тож на старті 0
@@ -35,7 +37,7 @@ function setRestEx(id,v){PROF.restEx=Object.assign({},PROF.restEx,{[id]:Math.max
 const reSet=()=>S.open==='prof'?renderProf(true):render();
 // захист: якщо екран тренування не вдалося показати — не чорний екран, а пояснення й кнопки «Згорнути» / «Скинути»
 function renderSession(){try{renderSess0()}catch(e){const sh=$('#sheet');sh.hidden=false;sh.innerHTML=`<div class="wrap" style="max-width:680px"><div class="glass pad" style="margin-top:24px"><h2 style="margin-top:0">Не вдалося відкрити тренування</h2><p class="tag">Можливо, після оновлення змінилась програма чи вправа. Можна згорнути й спробувати ще раз або скинути незавершене тренування.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="ghost" data-pause>‹ Згорнути</button><button class="ghost" data-cancel>Скинути тренування</button></div></div></div>`}}
-function renderSess0(){const s=S.sess,sh=$('#sheet');sh.hidden=false;wakeSync();const title=s.day==='F'?'Вільна програма':DAYS[s.day].n;
+function renderSess0(){const s=S.sess,sh=$('#sheet');sh.hidden=false;wakeSync();const title=sessTtl(s);
  if(s.day==='R'){renderRun(s,sh);return}
  const x=s.ex[s.idx];const done=s.ex.reduce((a,z)=>a+z.sets.filter(t=>t.done).length,0),all=Math.max(1,s.ex.reduce((a,z)=>a+z.sets.length,0));const bw=x&&EX[x.id].eq==='bw',prev=x?lastSets(x.id)||[]:[];
  sh.innerHTML=`<div class="wrap"><div class="bar"><button class="ghost" data-pause>‹ Згорнути</button><div class="grow"><div class="prog"><i style="width:${done/all*100}%"></i></div></div>${btChip()}<span class="num" style="font-size:20px" id="clock"></span></div>
@@ -86,7 +88,7 @@ async function finish(){const s=S.sess,fin=Date.now();let w;
  if(s.day==='R'){w=runRec(s,fin);if(!w)return}
  else{let vol=0;const ex=s.ex.map(z=>({id:z.id,sets:z.sets.filter(t=>t.done).map(t=>{const r=parseInt(t.r)||0;vol+=t.w*r;const o={w:t.w,k:t.k,r};if(t.at)o.at=Math.max(0,Math.round((t.at-s.started)/1000));if(+t.rs>0)o.rs=+t.rs;return o})})).filter(z=>z.sets.length);
   if(!ex.length){finEmpty(s);return}
-  w={id:s.cont||'a'+fin,title:s.day==='F'?'Вільна програма':DAYS[s.day].n,day:s.day,started:s.started,finished:fin,dur:Math.round((fin-s.started)/1000),volume:Math.round(vol),ex,rest:s.restLen||+PROF.rest||90};w.left=s.ex.reduce((a,z)=>a+z.sets.filter(t=>!t.done).length,0);if(Array.isArray(s.hr)&&s.hr.length>=6)w.hr=s.hr.slice()}   // пульс наживо з Bluetooth-пульсометра
+  w={id:s.cont||'a'+fin,title:sessTtl(s),day:s.day,started:s.started,finished:fin,dur:Math.round((fin-s.started)/1000),volume:Math.round(vol),ex,rest:s.restLen||+PROF.rest||90};w.left=s.ex.reduce((a,z)=>a+z.sets.filter(t=>!t.done).length,0);if(Array.isArray(s.hr)&&s.hr.length>=6)w.hr=s.hr.slice()}   // пульс наживо з Bluetooth-пульсометра
  const orig=s.cont?hist.find(h=>h.id===s.cont):null;   // продовжена програма: «Не зберігати» повертає попередній запис
  if(orig&&Number.isInteger(orig.rpe))w.rpe=orig.rpe;  // продовжив програму — попередня відповідь «Наскільки важко?» лишається (можна змінити)
  const before=w.ex.map(z=>[z.id,best(z.id)]);if(!(await saveW(w)))return;S.saved={id:w.id,orig:orig?JSON.parse(JSON.stringify(orig)):null};
@@ -98,7 +100,7 @@ function doneScreen(w,prs){const v=tn(w.volume),sh=$('#sheet');sh.hidden=false;s
 const finBtns=()=>`<div class="finch"><button class="neo-btn" data-close>✓ ЗБЕРЕГТИ ТРЕНУВАННЯ</button><button class="ghost" data-nosave>Не зберігати</button><div class="tag" id="nosavetag">«Не зберігати» — тренування не потрапить в історію, статистику й план.</div></div>`;
 // жодного підходу не позначено: програму все одно можна закрити (напр. відкрив лише подивитись) або повернутись до неї
 function finEmpty(s){S.lastSess=s;S.sess=null;saveSess();rest=null;drawRest();wakeSync();S.open='empty';
- const sh=$('#sheet');sh.innerHTML=`<div class="wrap" style="max-width:680px"><div class="glass pad" style="margin-top:24px;text-align:center"><div class="eyebrow">${esc(s.day==='F'?'Вільна програма':DAYS[s.day].n).toUpperCase()}</div><h1 style="margin-top:8px">Програму закрито</h1><p class="tag" style="margin-top:10px">Жодного підходу не позначено — зберігати нічого. В історію, статистику й план нічого не записано.</p></div>
+ const sh=$('#sheet');sh.innerHTML=`<div class="wrap" style="max-width:680px"><div class="glass pad" style="margin-top:24px;text-align:center"><div class="eyebrow">${esc(sessTtl(s)).toUpperCase()}</div><h1 style="margin-top:8px">Програму закрито</h1><p class="tag" style="margin-top:10px">Жодного підходу не позначено — зберігати нічого. В історію, статистику й план нічого не записано.</p></div>
  <div class="finch"><button class="neo-btn" data-close>ГОТОВО — НЕ ЗБЕРІГАТИ</button><button class="ghost" data-backsess>↺ Повернутися до програми</button></div></div>`;sh.scrollTo(0,0)}
 function closeSheet(){const sh=$('#sheet');sh.hidden=true;sh.innerHTML='';S.open=null;S.detail=null;render()}
 

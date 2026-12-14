@@ -13,6 +13,9 @@
 --line:light-dark(rgba(20,50,70,.14),rgba(150,195,225,.13));--ink:light-dark(#0a1218,#eaf3f8);--mute:light-dark(#4d6272,#8aa1b2);
 --neo:light-dark(#0090c0,#2de2ff);--neo2:light-dark(#0a9b57,#3dffa0);--hot:light-dark(#d23b2c,#ff5a4a);--muscle:light-dark(#b9473d,#7d3a36);
 --body:light-dark(#c3ced6,#1c2a35);--bodyline:light-dark(#9fb0bc,#2f4250);--amb:light-dark(#a86a00,#ffb547)}
+/* пункт 48: колір рекорду — один токен (екран «Зроблено», «Рекорди» у Статистиці, найкращий підхід у картці вправи).
+   Зразки для Daiver: фіолетовий (нижче) або зелений — замінити на --rec:var(--neo2). Контраст до фону ≥ 4.5 в обох темах. */
+:root{--rec:light-dark(#6d3cc4,#b78cff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}

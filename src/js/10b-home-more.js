@@ -12,7 +12,7 @@ function homeAll(){if(!hist.length)return'';
  ${t('Дистанція бігу',Math.round(km).toLocaleString('uk-UA'),'км','var(--neo2)')}
  ${t('Піднято',tn(kg)[0],'кг','var(--neo)')}
  ${t('Час тренувань',h.toLocaleString('uk-UA'),'год','',`${h?'':fmtDur(sec)}`)}
- ${t('Калорії',kc?Math.round(kc).toLocaleString('uk-UA'):'—','ккал','var(--hot)',kc?'орієнтовна оцінка':'вкажи вагу тіла в профілі')}
+ ${t('Калорії',kc?Math.round(kc).toLocaleString('uk-UA'):'—','ккал','var(--neo2)',kc?'орієнтовна оцінка':'вкажи вагу тіла в профілі')}
  </div></div>`}
 function homeCal(){const n=new Date();return`<div class="glass hcal" style="margin-top:16px;padding:14px 0 16px">${calMonth(n.getFullYear(),n.getMonth(),calMap(),dk(Date.now()))}<div style="text-align:center;margin-top:10px"><button class="ghost" data-calall>Увесь календар ›</button></div></div>`}
 // готові програми (пункт 50): гиря і власна вага × 3 рівні. Склад підібрано з наявних вправ; рівень — орієнтовно.

@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-r+gOBl6z8Xyb+u/9grfdZtM1B5Sv/hlgn3su0dURd6A=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-g4/qPQv2vge2Fm16GnDwmM/HhuOR4GBCd88E/nvvufg=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -100,6 +100,7 @@ button{cursor:pointer;border:0;background:none}
 .mc.r2{color:var(--neo2);border-color:color-mix(in srgb,var(--neo2) 45%,transparent);background:color-mix(in srgb,var(--neo2) 8%,transparent)}
 .warn{margin-top:10px;padding:10px 12px;border-radius:14px;font-size:14px;border:1px solid;line-height:1.4}
 .warn.r0{color:var(--hot);border-color:color-mix(in srgb,var(--hot) 60%,transparent);background:color-mix(in srgb,var(--hot) 8%,transparent)}
+.warn.wsm{margin-top:8px;padding:5px 10px;border-radius:10px;font-size:13px;line-height:1.35}
 .warn.r1{color:var(--amb);border-color:color-mix(in srgb,var(--amb) 60%,transparent);background:color-mix(in srgb,var(--amb) 8%,transparent)}
 .day h2{font-size:21px}
 .day .go{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--neo) 16%,transparent);color:var(--neo);border:1px solid color-mix(in srgb,var(--neo) 40%,transparent);font-size:20px}
@@ -846,10 +847,12 @@ function rpeRow(w){const v=Number.isInteger(w.rpe)?w.rpe:null,near=v?Math.min(10
  return`<div class="glass pad feel rpeq" id="rpeq"><div class="tag">${w.run?'Наскільки важко було бігти?':'Наскільки важко було загалом?'}${v?` <span class="fv">${v*10}% — ${RPE_W[v]} · враховано</span>`:' <span class="fo">(необов’язково)</span>'}</div><div class="fsc f5">${[2,4,6,8,10].map(i=>`<button data-rpe="${i}" aria-pressed="${near===i}" aria-label="${i*10} відсотків — ${RPE_W[i]}">${i*10}%</button>`).join('')}</div><div class="fends"><span>20% — легко</span><span>100% — максимально важко</span></div></div>`}
 const trainF=now=>{const n=hist.filter(w=>!w.run&&w.finished<=now&&now-w.finished<28*864e5).length;return n>=8?.85:n>=4?1:1.2};
 function recovery(now){now=now||Date.now();const ev=[],tf=trainF(now),setEv=(t,E,r,k)=>{const d=rpeD(D_SET*(.7+.03*Math.min(Math.max(+r||0,0),20))*tf,k||1);E.pr.forEach(m=>ev.push([t,m,d]));E.se.forEach(m=>ev.push([t,m,d/2]))};
- hist.filter(w=>w.finished<=now&&now-w.finished<7*864e5).forEach(w=>{
+ // пункт 41 (рішення Daiver 13.12.2026): програма враховується лише після «Завершити» — підходи поточної програми (і її
+ // попередня частина, якщо продовжив випадково завершену) у відсоток не входять, тож попередження в середині програми не з'являється
+ const cur=S.sess&&S.sess.cont;
+ hist.filter(w=>w.finished<=now&&now-w.finished<7*864e5&&w.id!==cur).forEach(w=>{
   const k=RPE_K(w.rpe);if(w.run){const d=rpeD(runFat(runLoad(w)),k),E=EX.run;E.pr.forEach(m=>ev.push([w.finished,m,d]));E.se.forEach(m=>ev.push([w.finished,m,1-Math.sqrt(1-d)]));return}  // біг: основні — квадрицепс і литки, сідниці й задня поверхня — наполовину
   (w.ex||[]).forEach(x=>{const E=EX[x.id];if(!E)return;(x.sets||[]).forEach(t=>{const a=+t.at,tt=t.at!=null&&t.at!==''&&isFinite(a)&&w.started?Math.min(w.finished,w.started+a*1000):w.finished;setEv(tt,E,t.r,k)})})});
- const s=S.sess;if(s&&s.ex)s.ex.forEach(x=>{const E=EX[x.id];if(E)x.sets.forEach(t=>{if(t.done&&t.at&&t.at<=now)setEv(t.at,E,t.r)})});
  ev.sort((a,b)=>a[0]-b[0]);const Fs={},Ff={},L={};
  // стан м'яза на момент t: повільна частина спадає рівномірно, швидка — експоненційно
  const at=(m,t)=>{const h=(t-L[m])/36e5;return[Math.max(0,Fs[m]-h/recT(m)),Ff[m]*Math.pow(.5,h/FAST_HL)]};
@@ -903,7 +906,9 @@ function recNote(r){if(!r||r.why==='order')return'';const f=r.first,m=dayWeak(f)
 const rchips=ms=>{const R=rec();return`<div class="mchips">${ms.slice().sort((a,b)=>R[a].p-R[b].p).map(m=>`<span class="mc ${rcls(R[m].p)}">${MN[m]} ${R[m].p}%</span>`).join('')}</div>`};
 const rbar=(p,m)=>`<div class="rd"><span>готовність м'язів${m&&p<100?` · <b>${MN[m]}</b>`:''}${m&&rec()[m]&&rec()[m].felt!=null?' · з твоєю оцінкою':''}</span><div class="t"><i style="width:${p}%;background:${rcol(p)};box-shadow:0 0 8px ${rcol(p)}"></i></div><b style="color:${rcol(p)};font-family:Oswald,sans-serif;font-size:16px">${p}%</b></div>`;
 function exWarn(e){const R=rec(),pr=EX[e].pr.filter(m=>R[m]),low=pr.filter(m=>R[m].p<RD_HEAVY);if(!low.length)return'';const worst=Math.min(...low.map(m=>R[m].p)),c=rcls(worst);
- return`<div class="warn ${c}">${c==='r0'?'⚠':'◔'} ${low.map(m=>`${MN[m]} — ${R[m].p}%`).join(', ')}. ${c==='r0'?'М’язи ще втомлені (нижче 65 %): краще інші м’язи, або зменш вагу й кількість підходів.':'Помірно (65–84 %): можна, але без рекордів — слухай відчуття.'} Повне відновлення приблизно через ${Math.max(...low.map(m=>R[m].left))} год.</div>`}
+ // пункт 41: компактно, одним рядком — лише втома від ПОПЕРЕДНІХ тренувань; пояснення — у підказці (title)
+ const h=Math.max(...low.map(m=>R[m].left)),why=c==='r0'?'М’язи ще втомлені після минулих тренувань (нижче 65 %): можна легше — менша вага чи менше підходів.':'Помірно (65–84 %): можна, але без рекордів — слухай відчуття.';
+ return`<div class="warn wsm ${c}" title="${why} Повне відновлення приблизно через ${h} год.">${c==='r0'?'⚠':'◔'} ${low.map(m=>`${MN[m]} ${R[m].p} %`).join(', ')} · ${c==='r0'?'ще втомлені':'без рекордів'} · ≈ ${h} год</div>`}
 function ringSvg(v,max,col,mid=''){const C=2*Math.PI*26,f=Math.min(1,v/max);return`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 4px ${col})"/>${max>0&&v>max?`<circle cx="32" cy="32" r="26" fill="none" stroke="#ffd166" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,(v-max)/max))}" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 5px #ffd166)"/>`:''}${mid}</svg>`}
 
 /* ---------- views ---------- */

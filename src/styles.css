@@ -93,6 +93,7 @@ button{cursor:pointer;border:0;background:none}
 .mc.r2{color:var(--neo2);border-color:color-mix(in srgb,var(--neo2) 45%,transparent);background:color-mix(in srgb,var(--neo2) 8%,transparent)}
 .warn{margin-top:10px;padding:10px 12px;border-radius:14px;font-size:14px;border:1px solid;line-height:1.4}
 .warn.r0{color:var(--hot);border-color:color-mix(in srgb,var(--hot) 60%,transparent);background:color-mix(in srgb,var(--hot) 8%,transparent)}
+.warn.wsm{margin-top:8px;padding:5px 10px;border-radius:10px;font-size:13px;line-height:1.35}
 .warn.r1{color:var(--amb);border-color:color-mix(in srgb,var(--amb) 60%,transparent);background:color-mix(in srgb,var(--amb) 8%,transparent)}
 .day h2{font-size:21px}
 .day .go{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--neo) 16%,transparent);color:var(--neo);border:1px solid color-mix(in srgb,var(--neo) 40%,transparent);font-size:20px}

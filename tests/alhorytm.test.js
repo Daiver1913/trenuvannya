@@ -100,7 +100,7 @@ test('крок 2: після 10 км «Груди, руки» не стає че
 });
 
 // Крок 3: «Як м’язи?» — оцінка 0–10 перед програмою; діє сьогодні, доки не почнеш тренування
-test('крок 3: оцінка 2/5 (= 25 %) — головні м’язи програми = половина застосунку + половина твоєї; порада переходить на іншу', async () => {
+test('крок 3: оцінка 25 % — головні м’язи програми = половина застосунку + половина твоєї; порада переходить на іншу', async () => {
   const D = await dayX();
   const hist = [P('b', 'B', 3 * 24, D.B), P('a', 'A', 40, D.A), P('c', 'C', 6 * 24, D.C)];
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: hist });
@@ -109,9 +109,9 @@ test('крок 3: оцінка 2/5 (= 25 %) — головні м’язи пр�
   assert.match(await page.locator('.hero .feel').innerText(), /Як почуваються м’язи — прес, сідниці\?[\s\S]*необов’язково/);
   await page.locator('.hero .feel [data-feel="C|2"]').click();
   await page.waitForSelector('.hero .feel .fv');
-  assert.match(await page.locator('.hero .feel').innerText(), /Твоя оцінка 2\/5 — враховано/);
-  assert.equal(await page.locator('.hero .feel [aria-pressed="true"]').innerText(), '2');
-  assert.equal(await page.locator('.hero .feel [data-feel]').count(), 5, 'шкала 1–5, без 0');
+  assert.match(await page.locator('.hero .feel').innerText(), /Твоя оцінка 25% — враховано/);
+  assert.equal(await page.locator('.hero .feel [aria-pressed="true"]').innerText(), '25%');
+  assert.equal(await page.locator('.hero .feel [data-feel]').count(), 5, 'п’ять кнопок 0–100 %');
   const p = await page.evaluate(() => window.__T.dayRead('C'));
   assert.equal(p, Math.round((Math.min(model.glutes.p, model.abs.p) + 25) / 2), `сідниці/прес: (застосунок + 25) / 2 = ${p}`);
   const r = await page.evaluate(() => window.__T.recDay());

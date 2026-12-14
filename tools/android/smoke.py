@@ -239,12 +239,19 @@ def no_update():
     tap(wait_for(r'^Налаштування(\s|$)', '4p-nalashtuvannya'))
     wait_for(r'Тренування|Вигляд|Резервна копія', '4p-nalashtuvannya')
     W, H = map(int, re.findall(r'(\d+)x(\d+)', adb('shell', 'wm', 'size'))[-1])
-    seen = []
+    seen, opened = [], False
     for k in range(14):
         root = snap(f'4p-nalashtuvannya-{k}')
         seen += [t for t in texts(root) if t]
         if any(re.search(r'Політика конфіденційності|не є медичним виробом', t) for t in seen):
             break
+        # п.35: розділи Налаштувань згорнуті — розгортаємо «Про застосунок», щоб побачити політику
+        ab = None if opened else next((n for n in root.iter('node') if re.search(r'^Про застосунок', (n.get('text') or n.get('content-desc') or '').strip())), None)
+        if ab is not None and center(ab) != (0, 0):
+            opened = True
+            tap(ab)
+            time.sleep(1.5)
+            continue
         adb('shell', 'input', 'swipe', str(W // 2), str(int(H * .75)), str(W // 2), str(int(H * .3)), '400')
         time.sleep(1.5)
     else:

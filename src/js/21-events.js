@@ -116,6 +116,8 @@ document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.p
  if(t.id==='rkgx'){s.run.kg=runKgV(t.value);saveSess();runLive()}});
 const pro=new ResizeObserver(()=>{if(S.view==='stats')drawProg()});pro.observe(document.body);
 function route(){const h=location.hash.slice(1);if(TN[h])S.view=h}
+// пункт 35: запам'ятати (поки на екрані), які розділи Налаштувань відкриті — подія toggle не спливає, тож ловимо на захопленні
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.sec&&S.setOpen)S.setOpen[d.dataset.sec]=d.open},true);
 addEventListener('hashchange',()=>{if(S.menu)menu(false);route();render()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&S.menu)menu(false,true)});route();render();initStore();PLAT.init();updInit();PLAT.back.on(goBack);
 // годинник: дані з Health Connect — при запуску й коли повертаєшся в застосунок (не частіше ніж раз на 5 хв)

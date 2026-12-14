@@ -214,6 +214,12 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .recwhy.r0{border-color:color-mix(in srgb,var(--hot) 50%,transparent);background:color-mix(in srgb,var(--hot) 8%,transparent)}
 .setw{max-width:760px;display:grid;gap:14px;margin-top:14px}
 .setw h3{margin-top:0}
+.sdet>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.sdet>summary>span{flex:1;min-width:0;overflow-wrap:anywhere}.sdet>summary h3{margin:0}.sdet>summary .tag{display:block;margin-top:2px}
+.sdet>summary::after{content:"›";flex:none;font-size:24px;line-height:1;color:var(--neo);transform:rotate(90deg);transition:transform .2s}
+.sdet[open]>summary::after{transform:rotate(-90deg)}
+.sdet .sbody{margin-top:14px}
+.smore{margin:6px 0 4px}.smore summary{min-height:48px;color:var(--neo);font-weight:600}.smore .tag{margin:0 0 12px}
 .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sa-bottom));z-index:20;width:min(520px,calc(100% - 24px));padding:6px;border-radius:24px}
 .tabs nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 4px}
 .tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:calc(clamp(10px,3vw,12px) / var(--tz,1));padding:7px 2px;white-space:nowrap;border-radius:18px;color:var(--mute)}

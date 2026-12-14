@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Og+6gSQTLyJjy5djMta9M/AMIcUhLmOydGgPWPOvSqQ=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RHHWXt7wdUhFWoG9NruvwtON6QFJDUKisaIrcPTgYpE=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -224,7 +224,7 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .setw h3{margin-top:0}
 .sdet>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
 .sdet>summary>span{flex:1;min-width:0;overflow-wrap:anywhere}.sdet>summary h3{margin:0}.sdet>summary .tag{display:block;margin-top:2px}
-.sdet>summary::after{content:"›";flex:none;font-size:24px;line-height:1;color:var(--neo);transform:rotate(90deg);transition:transform .2s}
+.sdet>summary::after{content:"›";flex:none;font-size:24px;line-height:1;width:1em;height:1em;text-align:center;color:var(--neo);transform:rotate(90deg);transition:transform .2s}
 .sdet[open]>summary::after{transform:rotate(-90deg)}
 .sdet .sbody{margin-top:14px}
 .smore{margin:6px 0 4px}.smore summary{min-height:48px;color:var(--neo);font-weight:600}.smore .tag{margin:0 0 12px}
@@ -367,11 +367,12 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 .card .vzl{align-self:flex-start;margin:-2px 4px 0}
 .howw{margin-top:12px;border-top:1px solid var(--line)}
 .how{border-bottom:1px solid var(--line)}
-.how summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-weight:600}
-.how summary::after{content:"›";flex:none;font-size:20px;line-height:1;color:var(--neo);transform:rotate(90deg);transition:transform .2s}
+.how summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-weight:600;padding-right:4px}
+.how summary::after{content:"›";flex:none;font-size:20px;line-height:1;width:1em;height:1em;text-align:center;color:var(--neo);transform:rotate(90deg);transition:transform .2s}
 .how[open] summary::after{transform:rotate(-90deg)}
 .how ol,.how ul{margin:0 0 10px;padding-left:22px}.how li{margin:5px 0;line-height:1.45}.how li::marker{color:var(--neo)}
 .how .tag{margin:0 0 12px}
+.enote{margin-top:8px}.enote summary{min-height:48px;color:var(--neo)}.enote dl{margin:0 0 8px}.enote dt{font-weight:600;margin-top:6px}.enote dd{margin:2px 0 0;line-height:1.45}
 .vzbtn{display:block;width:100%;text-align:center}p+.vzbtn{margin-top:12px}
 
 /* Пункт 30: меню ☰ зверху зліва на головних екранах — «Історія» й «Налаштування»; панель виїжджає зліва, фон затемнений */
@@ -586,6 +587,14 @@ R:{n:'Біг',x:{}}};
 // l — рівень важкості вправи (власна оцінка вправи, не залежить від ваги чи відчуттів): 1 легка, 2 середня, 3 важка;
 // k — «Як виконувати» (кроки: положення, рух, дихання); p — «Як робити правильно» (типові помилки, що відчувати).
 const LVL={1:'Легка',2:'Середня',3:'Важка'};
+// пункт 43: коротка примітка «Як правильно» біля назви вправи (на екрані тренування), згорнута. Власними словами за порадами
+// тренерів (джерела — у ZAVDANNYA.md, п.43), не копія. Поки пробна — лише для жиму вгору; після схвалення Daiver — для інших.
+// s — початок, m — рух, e — типові помилки. Дихання не вказуємо, доки не знайдемо надійне правило.
+const NOTE={
+side_press:{s:'Гиря на плечі, лікоть притиснутий до корпусу (не вбік і не високо), зап’ясток прямий, плечі опущені. Сідниці, прес і хват напружені — тіло зібране.',
+ m:'Тисни гирю вгору майже по прямій. Нагорі рука біля вуха, гиря над плечем, зап’ясток прямий.',
+ e:'Прогин у попереку чи відхилення назад (тоді вага завелика — зменш); зігнутий зап’ясток; гиря «тікає» вперед; кидати гирю вниз — повертай на плече повільно, під контролем.'}
+};
 const TECH={
 decline_pushup:{l:2,k:['Стопи на лавці (30–40 см), долоні на підлозі трохи ширше плечей.','Напруж прес і сідниці — тіло від п’ят до голови пряме.','Вдих — опускайся, доки груди майже торкнуться підлоги; лікті під кутом близько 45° до тулуба.','Видих — відштовхнись угору до прямих рук.'],p:['Таз не провисає й не задирається вгору.','Лікті не розводь убік «буквою Т» — так перевантажуються плечі.','Відчуття — у грудях і трицепсах; біль у плечі — зупинись.']},
 floor_press:{l:1,k:['Ляж на спину, гиря збоку; перекотись до неї й візьми обома руками до грудей.','Ноги зігнуті, стопи на підлозі; лікоть робочої руки на підлозі під кутом близько 45° до тулуба.','Видих — вичави гирю вгору до прямої руки над плечем.','Вдих — повільно опусти, доки лікоть легко торкнеться підлоги.'],p:['Зап’ястя пряме: гиря лежить на передпліччі, кисть не заломлюється назад.','Лікоть не «падає» на підлогу — опускай під контролем.','Відчуття — у грудях і трицепсі. Закінчивши, клади гирю перекатом убік, не над обличчям.']},
@@ -1427,6 +1436,9 @@ function contSess(w){const gap=Math.max(0,Date.now()-w.finished),st=w.started+ga
 // старі — порівнюємо з планом програми (кожна вправа плану — щонайменше стільки підходів, скільки в плані). Вільна — без плану, кнопка є.
 function wFull(w){if(!w||w.day==='F')return false;if('left' in w)return!(w.left>0);const p=DAYS[w.day]&&DAYS[w.day].x;if(!p)return false;
  return Object.entries(p).every(([id,n])=>{const z=(w.ex||[]).find(x=>x.id===id);return z&&(z.sets||[]).length>=n})}
+// пункт 43: примітка «Як правильно» — згорнута; поки тренування на екрані, відкрита лишається відкритою (екран перемальовується після підходу)
+function noteBox(id){const n=NOTE[id];if(!n)return'';const o=S.noteOpen&&S.noteOpen[id];
+ return`<details class="how enote" data-note="${id}"${o?' open':''}><summary>Як правильно</summary><dl><dt>Початок</dt><dd>${n.s}</dd><dt>Рух</dt><dd>${n.m}</dd><dt>Типові помилки</dt><dd>${n.e}</dd></dl><div class="tag">Орієнтовні поради, не замінюють тренера. При болю зупинись і порадься з лікарем.</div></details>`}
 // відпочинок між підходами — свій для кожної вправи (запам’ятовується в профілі), інакше — загальний
 const restFor=id=>{const v=PROF.restEx&&+PROF.restEx[id];return v>0?v:(S.sess&&S.sess.restLen)||+PROF.rest||90};
 // калорії підходу (оцінка): повтори × темп з MET роботи з гирею + відпочинок після підходу з MET відпочинку, × вага тіла.
@@ -1445,7 +1457,7 @@ function renderSess0(){const s=S.sess,sh=$('#sheet');sh.hidden=false;wakeSync();
  <div class="hs"><div><div class="eyebrow">${title.toUpperCase()}</div><div class="tag">${done} з ${all} підходів</div></div><button class="ghost" data-add>+ Вправа</button></div>
  <div class="exnav">${s.ex.map((z,i)=>`<button data-jump="${i}" aria-current="${i===s.idx}"${z.sets.every(t=>t.done)?' class="ok"':''}>${EX[z.id].n}<span class="c">${z.sets.filter(t=>t.done).length}/${z.sets.length}${z.sets.every(t=>t.done)?' · '+fmtT(exSecNow(s,i)||0):''}</span></button>`).join('')}</div>
  ${x?`<div class="layout"><div>${media(x.id)}${EX[x.id].h||TECH[x.id]?`<div class="glass pad" style="margin-top:12px">${EX[x.id].h?`<p class="tag" style="margin:0"><b style="color:var(--ink)">Початок:</b> ${EX[x.id].h[0]}<br><b style="color:var(--ink)">Кінець:</b> ${EX[x.id].h[1]}</p>`:''}${TECH[x.id]?`<button class="ghost vzbtn" data-info="${x.id}">Як виконувати й поради ›</button>`:''}</div>`:''}</div>
- <div><div class="hs" style="align-items:flex-start"><div style="min-width:0"><div class="vzrow">${eqb(x.id)}${lvlTag(x.id)}</div><h2 style="font-size:26px">${EX[x.id].n}</h2>${(()=>{const p=prevExTime(x.id,s.started);return`<div class="tag extime"><span>Час вправи <b class="num" id="exclock">${fmtT(exSecNow(s,s.idx)||0)}</b>${insKg()?` · <b class="kc" id="exkc" title="оцінка за всі підходи вправи: робота + відпочинок">≈ ${exKcal(x)} ккал</b>`:''}</span>${p?`<span>минулого разу <b>${fmtT(p.sec)}</b> · ${p.n} ${pl(p.n,'підхід','підходи','підходів')}</span>`:''}</div>`})()}</div><button class="ghost" style="flex:none" data-rmex>Прибрати</button></div>${exWarn(x.id)}${insKg()?'':'<div class="tag" style="margin-top:6px">Щоб бачити калорії вправи — вкажи вагу тіла в профілі.</div>'}
+ <div><div class="hs" style="align-items:flex-start"><div style="min-width:0"><div class="vzrow">${eqb(x.id)}${lvlTag(x.id)}</div><h2 style="font-size:26px">${EX[x.id].n}</h2>${(()=>{const p=prevExTime(x.id,s.started);return`<div class="tag extime"><span>Час вправи <b class="num" id="exclock">${fmtT(exSecNow(s,s.idx)||0)}</b>${insKg()?` · <b class="kc" id="exkc" title="оцінка за всі підходи вправи: робота + відпочинок">≈ ${exKcal(x)} ккал</b>`:''}</span>${p?`<span>минулого разу <b>${fmtT(p.sec)}</b> · ${p.n} ${pl(p.n,'підхід','підходи','підходів')}</span>`:''}</div>`})()}</div><button class="ghost" style="flex:none" data-rmex>Прибрати</button></div>${noteBox(x.id)}${exWarn(x.id)}${insKg()?'':'<div class="tag" style="margin-top:6px">Щоб бачити калорії вправи — вкажи вагу тіла в профілі.</div>'}
  ${x.sets.map((t,i)=>`<div class="set ${bw?'bw':''} ${t.done?'done':''}"><div class="i">${i+1}</div>${bw?'':`<div class="cw"><button class="in wbtn" data-wp="${i}" aria-label="Вага, підхід ${i+1}: ${esc(wtxt(t))}">${esc(wtxt(t))}</button>${prev[i]&&prev[i].w!==t.w?`<small>було <b>${esc(wlabel(prev[i]))}</b></small>`:''}</div>`}<div class="reps"><button class="sq" data-rp="${i}|-1" aria-label="Менше">−</button><div class="rv"><input id="r${i}" inputmode="numeric" value="${esc(t.r)}" data-r="${i}" aria-label="Повтори">${prev[i]?`<small>було <b>${esc(prev[i].r)}</b></small>`:''}</div><button class="sq" data-rp="${i}|1" aria-label="Більше">+</button></div><button class="tick" data-tick="${i}" aria-pressed="${t.done}" aria-label="Підхід виконано">✓</button></div>`).join('')}
  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="ghost" data-addset>+ Підхід</button><button class="ghost" data-rmset ${x.sets.length>1?'':'disabled'}>− Підхід</button><button class="ghost" data-restlen>Відпочинок ${restFor(x.id)} с</button></div>
  ${exDone(s)}${(()=>{const nx=nextEx(s);return done===all?`<div style="margin-top:16px"><button class="neo-btn" data-finish>ЗАВЕРШИТИ ПРОГРАМУ</button></div>`:nx!=null?`<div style="margin-top:16px"><button class="neo-btn" data-jump="${nx}" data-next>НАСТУПНА ВПРАВА ›</button></div>`:''})()}${exList(s)}${done<all?`<div style="margin-top:16px"><button class="fin-btn" data-finish>ЗАВЕРШИТИ ПРОГРАМУ · ${done}/${all}</button><div class="tag" style="margin-top:6px;text-align:center">Завершує всю програму на сьогодні</div></div>`:''}</div></div>`:`<div class="glass empty">Додай вправу кнопкою «+ Вправа».</div>`}
@@ -1672,7 +1684,7 @@ document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.p
 const pro=new ResizeObserver(()=>{if(S.view==='stats')drawProg()});pro.observe(document.body);
 function route(){const h=location.hash.slice(1);if(TN[h])S.view=h}
 // пункт 35: запам'ятати (поки на екрані), які розділи Налаштувань відкриті — подія toggle не спливає, тож ловимо на захопленні
-document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.sec&&S.setOpen)S.setOpen[d.dataset.sec]=d.open},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset)return;if(d.dataset.sec&&S.setOpen)S.setOpen[d.dataset.sec]=d.open;if(d.dataset.note)(S.noteOpen=S.noteOpen||{})[d.dataset.note]=d.open},true);
 addEventListener('hashchange',()=>{if(S.menu)menu(false);route();render()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&S.menu)menu(false,true)});route();render();initStore();PLAT.init();updInit();PLAT.back.on(goBack);
 // годинник: дані з Health Connect — при запуску й коли повертаєшся в застосунок (не частіше ніж раз на 5 хв)

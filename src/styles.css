@@ -217,7 +217,7 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .setw h3{margin-top:0}
 .sdet>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
 .sdet>summary>span{flex:1;min-width:0;overflow-wrap:anywhere}.sdet>summary h3{margin:0}.sdet>summary .tag{display:block;margin-top:2px}
-.sdet>summary::after{content:"›";flex:none;font-size:24px;line-height:1;color:var(--neo);transform:rotate(90deg);transition:transform .2s}
+.sdet>summary::after{content:"›";flex:none;font-size:24px;line-height:1;width:1em;height:1em;text-align:center;color:var(--neo);transform:rotate(90deg);transition:transform .2s}
 .sdet[open]>summary::after{transform:rotate(-90deg)}
 .sdet .sbody{margin-top:14px}
 .smore{margin:6px 0 4px}.smore summary{min-height:48px;color:var(--neo);font-weight:600}.smore .tag{margin:0 0 12px}
@@ -360,11 +360,12 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 .card .vzl{align-self:flex-start;margin:-2px 4px 0}
 .howw{margin-top:12px;border-top:1px solid var(--line)}
 .how{border-bottom:1px solid var(--line)}
-.how summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-weight:600}
-.how summary::after{content:"›";flex:none;font-size:20px;line-height:1;color:var(--neo);transform:rotate(90deg);transition:transform .2s}
+.how summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-weight:600;padding-right:4px}
+.how summary::after{content:"›";flex:none;font-size:20px;line-height:1;width:1em;height:1em;text-align:center;color:var(--neo);transform:rotate(90deg);transition:transform .2s}
 .how[open] summary::after{transform:rotate(-90deg)}
 .how ol,.how ul{margin:0 0 10px;padding-left:22px}.how li{margin:5px 0;line-height:1.45}.how li::marker{color:var(--neo)}
 .how .tag{margin:0 0 12px}
+.enote{margin-top:8px}.enote summary{min-height:48px;color:var(--neo)}.enote dl{margin:0 0 8px}.enote dt{font-weight:600;margin-top:6px}.enote dd{margin:2px 0 0;line-height:1.45}
 .vzbtn{display:block;width:100%;text-align:center}p+.vzbtn{margin-top:12px}
 
 /* Пункт 30: меню ☰ зверху зліва на головних екранах — «Історія» й «Налаштування»; панель виїжджає зліва, фон затемнений */

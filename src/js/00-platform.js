@@ -31,6 +31,7 @@ const PLAT=(()=>{
  // пульсометр по Bluetooth (стандартний сервіс Heart Rate 0x180D, характеристика 0x2A37)
  // сайт — Web Bluetooth (браузер сам показує вікно вибору); застосунок — плагін BluetoothLe (@capacitor-community/bluetooth-le):
  // дозвіл «Пристрої поблизу» (BLUETOOTH_SCAN з neverForLocation + BLUETOOTH_CONNECT), без геолокації; пошук лише пульсометрів
+ // (на Android 11 і старіших пошук BLE без геолокації неможливий, а її застосунок не оголошує — там пульсометр недоступний)
  const BLE='BluetoothLe',HRS='0000180d-0000-1000-8000-00805f9b34fb',HRC='00002a37-0000-1000-8000-00805f9b34fb';
  // значення 0x2A37: прапорець, далі пульс 8 або 16 біт (DataView у браузері, hex-рядок «16 48» від плагіна)
  const bpmOf=v=>{try{let b;if(v&&typeof v.getUint8==='function')b=[...Array(v.byteLength)].map((_,i)=>v.getUint8(i));else if(typeof v==='string')b=(v.replace(/[^0-9a-f]/gi,'').match(/../g)||[]).map(x=>parseInt(x,16));else return null;
@@ -49,7 +50,7 @@ const PLAT=(()=>{
    const ch=await(await(await dev.gatt.connect()).getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
    ch.addEventListener('characteristicvaluechanged',e=>{const v=bpmOf(e.target.value);if(v)bpm(v)});
    await ch.startNotifications();return{off(){try{if(dev.gatt.connected)dev.gatt.disconnect()}catch(e){}}}}};
- // Health Connect напряму — власний плагін «Health» у застосунку Android (Kotlin, наступний крок пункту 26). ЛИШЕ ЧИТАННЯ:
+ // Health Connect напряму — власний плагін «Health» у застосунку Android (tools/android/java/HealthPlugin.java). ЛИШЕ ЧИТАННЯ:
  // жодного запису в Health Connect і жодної передачі з телефона. Запис (час — мс від 1970):
  //  HeartRate {t,bpm} · RestingHeartRate {t,bpm} · SleepSession {s,e} · Steps {s,e,n} · TotalCaloriesBurned, ActiveCaloriesBurned {s,e,kcal}
  //  ExerciseSession {s,e,t,title,app} (t — тип вправи Health Connect, як у файлі експорту) · Distance {s,e,m,app}

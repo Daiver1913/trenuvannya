@@ -87,19 +87,43 @@ test('п.25: після 10 км програми з ногами й картка
   await ctx.close();
 });
 
-test('п.16: під час програми відсоток падає після кожної вправи (зроблені підходи враховуються одразу)', async () => {
+test('п.41: під час програми відсоток не змінюється (поточна програма враховується лише після «Завершити»), потім — одразу', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [] });
   const chest = () => page.evaluate(() => window.__T.recovery().chest.p);
   assert.equal(await chest(), 100);
   await page.locator('.hero [data-start]').click();
-  await tick(page, 0);
-  const p1 = await chest();
-  assert.ok(p1 < 100 && p1 > 85, `після 1 підходу: ${p1}%`);
   const n = await page.locator('#sheet [data-tick]').count();
-  for (let i = 1; i < n; i++) await tick(page, i);
-  const p4 = await chest();
-  assert.ok(p4 < p1 && p4 > 50, `після всієї вправи: ${p4}%`);
+  for (let i = 0; i < n; i++) await tick(page, i);
+  assert.equal(await chest(), 100, 'у середині програми — без втоми від неї');
+  assert.equal(await page.locator('#sheet .warn.wsm').count(), 0, 'і без попередження');
   assert.equal(await page.locator('#sheet .exdone .exrec').count(), 0, 'під час програми м’язи не показуються (пункт 8)');
+  await page.locator('#sheet [data-finish]').click();
+  if (await page.locator('#sheet [data-finish]').getAttribute('data-armed')) await page.locator('#sheet [data-finish]').click();
+  await page.waitForSelector('#sheet :text("Зроблено")');
+  const p = await chest();
+  assert.ok(p < 100 && p > 50, `після «Завершити» — враховано: ${p}%`);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('п.41: попередження — лише за втомою від минулих тренувань, компактне, одним рядком', async () => {
+  // учора — повна «Груди, руки»: груди втомлені; сьогодні знову «Груди, руки»
+  const t = Date.parse(NOW) - 20 * 36e5, sets = n => Array.from({ length: n }, () => ({ w: 24, k: '24', r: 12 }));
+  const w = { id: 'y1', title: 'Груди, руки', day: 'A', started: t - 3000e3, finished: t, dur: 3000, volume: 1, rpe: 10,
+    ex: [['decline_pushup', 6], ['floor_press', 8], ['oh_ext', 8], ['calf_shrug', 4], ['deadlift', 4]].map(([id, n]) => ({ id, sets: sets(n) })) };
+  const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [w] });
+  await page.locator('[data-pick="A"]').click().catch(() => {});
+  await page.locator('.hero [data-start]').click();
+  await page.locator('#sheet .exnav [data-jump="1"]').click();   // жим лежачи — груди
+  const wr = page.locator('#sheet .warn.wsm');
+  assert.equal(await wr.count(), 1, 'є попередження від учорашнього тренування');
+  const box = await wr.boundingBox();
+  assert.ok(box.height < 40, `один рядок: ${box.height}px`);
+  assert.match(await wr.innerText(), /груди \d+ % · (ще втомлені|без рекордів) · ≈ \d+ год/);
+  assert.match(await wr.getAttribute('title'), /Повне відновлення приблизно через \d+ год/);
+  const before = await wr.innerText();
+  for (let i = 0; i < 3; i++) await tick(page, i);
+  assert.equal(await page.locator('#sheet .warn.wsm').innerText(), before, 'зроблені сьогодні підходи відсоток не змінюють');
   assert.deepEqual(errors, []);
   await ctx.close();
 });

@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = lambda *a: os.path.join(ROOT, *a)
 
 # функції, які тести викликають напряму (є лише в _test.html)
-TEST_API = ['BUILD', 'PLAT', 'SAN', 'insights', 'exTimes', 'prevExTime', 'exSecNow', 'keytel', 'hrAt', 'monthPlan', 'dk', 'ago', 'weekStart', 'nextDay', 'hcIsRun', 'pl', 'goBack', 'recovery', 'DAYS', 'EX', 'dayRead', 'rcls', 'recDay', 'recCal', 'dayMain', 'feelSet', 'calReset', 'feelSan', 'RPE_K', 'saveW', 'delW', 'addMany', 'sessFix', 'hcReadFile', 'rpeRow', 'TECH', 'LVL']
+TEST_API = ['BUILD', 'PLAT', 'SAN', 'insights', 'exTimes', 'prevExTime', 'exSecNow', 'keytel', 'hrAt', 'monthPlan', 'dk', 'ago', 'weekStart', 'nextDay', 'hcIsRun', 'pl', 'goBack', 'recovery', 'DAYS', 'EX', 'dayRead', 'rcls', 'recDay', 'recCal', 'dayMain', 'feelSet', 'calReset', 'feelSan', 'RPE_K', 'saveW', 'delW', 'addMany', 'sessFix', 'hcReadFile', 'rpeRow', 'TECH', 'LVL', 'kcalSet', 'runKcal']
 
 # --- що відрізняє сайт від версії для Claude -------------------------------
 VID_RE = (r"const VID=\{decline_pushup:'[^']*'\};", "const VID={decline_pushup:'video/decline_pushup_k1.mp4'};")
@@ -82,8 +82,9 @@ def write(path, text):
         f.write(text)
 
 
-# файли, які потрібні застосунку поруч з index.html (без sw.js: у телефонному застосунку все й так локально)
-APP_FILES = ['manifest.webmanifest', 'icons', 'fig', 'lib', 'video', 'fonts']
+# файли, які потрібні застосунку поруч з index.html (без sw.js: у телефонному застосунку все й так локально);
+# privacy.html — для екрана пояснення дозволів Health Connect (tools/android/java/HealthRationaleActivity.java), працює без інтернету
+APP_FILES = ['manifest.webmanifest', 'privacy.html', 'icons', 'fig', 'lib', 'video', 'fonts']
 
 
 def write_app(html):

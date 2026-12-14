@@ -100,25 +100,26 @@ test('крок 2: після 10 км «Груди, руки» не стає че
 });
 
 // Крок 3: «Як м’язи?» — оцінка 0–10 перед програмою; діє сьогодні, доки не почнеш тренування
-test('крок 3: оцінка 3/10 — головні м’язи програми = половина застосунку + половина твоєї; порада переходить на іншу', async () => {
+test('крок 3: оцінка 25 % — головні м’язи програми = половина застосунку + половина твоєї; порада переходить на іншу', async () => {
   const D = await dayX();
   const hist = [P('b', 'B', 3 * 24, D.B), P('a', 'A', 40, D.A), P('c', 'C', 6 * 24, D.C)];
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: hist });
   assert.equal(await page.evaluate(() => window.__T.recDay().k), 'C');
   const model = await page.evaluate(() => window.__T.recovery());
   assert.match(await page.locator('.hero .feel').innerText(), /Як почуваються м’язи — прес, сідниці\?[\s\S]*необов’язково/);
-  await page.locator('.hero .feel [data-feel="C|3"]').click();
+  await page.locator('.hero .feel [data-feel="C|2"]').click();
   await page.waitForSelector('.hero .feel .fv');
-  assert.match(await page.locator('.hero .feel').innerText(), /Твоя оцінка 3\/10 — враховано/);
-  assert.equal(await page.locator('.hero .feel [aria-pressed="true"]').innerText(), '3');
+  assert.match(await page.locator('.hero .feel').innerText(), /Твоя оцінка 25% — враховано/);
+  assert.equal(await page.locator('.hero .feel [aria-pressed="true"]').innerText(), '25%');
+  assert.equal(await page.locator('.hero .feel [data-feel]').count(), 5, 'п’ять кнопок 0–100 %');
   const p = await page.evaluate(() => window.__T.dayRead('C'));
-  assert.equal(p, Math.round((Math.min(model.glutes.p, model.abs.p) + 30) / 2), `сідниці/прес: (застосунок + 30) / 2 = ${p}`);
+  assert.equal(p, Math.round((Math.min(model.glutes.p, model.abs.p) + 25) / 2), `сідниці/прес: (застосунок + 25) / 2 = ${p}`);
   const r = await page.evaluate(() => window.__T.recDay());
   assert.notEqual(r.k, 'C', 'порада перейшла на іншу програму');
   assert.match(await page.locator('.hero .eyebrow').first().innerText(), /ТВІЙ ВИБІР/, 'екран лишився на оціненій програмі');
   assert.match(await page.locator('#app .recwhy').innerText(), /«Прес, передпліччя, ноги», але м’язи ще не готові/);
   const log = await page.evaluate(() => JSON.parse(localStorage.getItem('gym2.feelLog')));
-  assert.equal(log.length, 1); assert.equal(log[0].v, 3); assert.equal(log[0].m.glutes, model.glutes.p, 'у журналі — оцінка застосунку на той момент (для кроку 4)');
+  assert.equal(log.length, 1); assert.equal(log[0].v, 2.5); assert.equal(log[0].m.glutes, model.glutes.p, 'у журналі — оцінка застосунку на той момент (для кроку 4)');
   await page.reload(); await page.waitForSelector('.hero .feel .fv');
   assert.equal(await page.evaluate(() => window.__T.dayRead('C')), p, 'після перезапуску оцінка діє');
   assert.deepEqual(errors, []);
@@ -134,7 +135,7 @@ test('крок 3: оцінка вчорашня або після початку
   await old.ctx.close();
   const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: hist });
   await page.locator('[data-pick="A"]').click();
-  await page.locator('.hero .feel [data-feel="A|0"]').click();
+  await page.locator('.hero .feel [data-feel="A|1"]').click();
   const low = await page.evaluate(() => window.__T.dayRead('A'));
   await page.clock.setFixedTime(new Date(T + 60e3));
   await page.locator('.hero [data-start]').click();
@@ -190,10 +191,10 @@ test('крок 4: передумав і натиснув іншу оцінку �
   const D = await dayX();
   const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [P('a', 'A', 40, D.A)] });
   await page.locator('[data-pick="A"]').click();
+  await page.locator('.hero .feel [data-feel="A|2"]').click();
   await page.locator('.hero .feel [data-feel="A|3"]').click();
-  await page.locator('.hero .feel [data-feel="A|6"]').click();
   const log = await page.evaluate(() => JSON.parse(localStorage.getItem('gym2.feelLog')));
-  assert.equal(log.length, 1); assert.equal(log[0].v, 6);
+  assert.equal(log.length, 1); assert.equal(log[0].v, 5);
   await ctx.close();
 });
 
@@ -237,10 +238,10 @@ test('крок 4: журнал відповідей — у резервній к
   const r = await page.evaluate(() => window.__T.feelSan([
     { t: 1, k: 'A', v: 4, m: { chest: 70, evil: 5 }, c: [1, 1.1, 3, 4] },
     { t: 2, k: 'X', v: 4, m: { chest: 70 } }, { t: 3, k: 'A', v: 11, m: { chest: 70 } }, { t: 4, k: 'A', v: 4.5, m: { chest: 70 } },
-    { t: 5, k: 'B', v: 5, m: { lats: 500 } }, { t: 6, k: 'B', v: 5, m: { lats: 60 }, c: [9, 1, 0, 0] }, null, 'x']));
-  assert.deepEqual(r, [{ t: 1, k: 'A', v: 4, m: { chest: 70 }, c: [1, 1.1, 3, 4] }, { t: 6, k: 'B', v: 5, m: { lats: 60 } }]);
+    { t: 5, k: 'B', v: 5, m: { lats: 500 } }, { t: 6, k: 'B', v: 5, m: { lats: 60 }, c: [9, 1, 0, 0] }, { t: 7, k: 'C', v: 7.5, m: { abs: 50 } }, null, 'x']));
+  assert.deepEqual(r, [{ t: 1, k: 'A', v: 4, m: { chest: 70 }, c: [1, 1.1, 3, 4] }, { t: 6, k: 'B', v: 5, m: { lats: 60 } }, { t: 7, k: 'C', v: 7.5, m: { abs: 50 } }]);
   await ctx.close();
   const src = (await import('node:fs')).readFileSync(new URL('../src/js/21-events.js', import.meta.url), 'utf8');
-  assert.match(src, /workouts:hist,feel:LS\.get\('gym2\.feelLog'/, 'копія містить журнал');
+  assert.match(src, /workouts:hist,feel:LSlist\('gym2\.feelLog'\)/, 'копія містить журнал');
   assert.equal((src.match(/if\(R\.feel\)feelMerge\(R\.feel\)/g) || []).length, 2, 'і «Додати», і «Замінити» повертають журнал');
 });

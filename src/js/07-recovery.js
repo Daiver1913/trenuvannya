@@ -26,7 +26,7 @@ let CAL=null;
 // Кеш у пам'яті: скидається лише коли журнал змінюється (feelSet, скидання, відновлення з копії), щоб recT не
 // розбирав журнал на кожну подію. Кожен запис зберігає стан налаштування перед ним (x.c = [u,l,nu,nl]), тож коли
 // найстаріші записи відрізаються (ліміт 300), повтор починається з їхнього підсумку, а не з нуля.
-function recCal(){if(CAL)return CAL;const L=(LS.get('gym2.feelLog',[])||[]).slice().sort((a,b)=>a.t-b.t),s0=L.length&&Array.isArray(L[0].c)?L[0].c:[1,1,0,0];
+function recCal(){if(CAL)return CAL;const L=LSlist('gym2.feelLog').filter(x=>isFinite(x.t)&&isFinite(x.v)&&x.m&&typeof x.m==='object').sort((a,b)=>a.t-b.t),s0=L.length&&Array.isArray(L[0].c)?L[0].c:[1,1,0,0];
  const c={u:+s0[0]||1,l:+s0[1]||1,nu:+s0[2]||0,nl:+s0[3]||0};L.forEach(x=>{const g={u:[],l:[]};
   Object.entries(x.m||{}).forEach(([m,p])=>g[LOWER.has(m)?'l':'u'].push(x.v*10-p));
   ['u','l'].forEach(r=>{if(!g[r].length)return;c['n'+r]++;if(c['n'+r]<CAL_MIN)return;const e=g[r].reduce((a,b)=>a+b,0)/g[r].length;
@@ -36,10 +36,10 @@ const calReset=()=>{CAL=null;REC=null};
 const calSnap=()=>{const c=recCal();return[c.u,c.l,c.nu,c.nl]};
 // журнал із файлу копії — лише перевірені поля (файл може бути чужим чи пошкодженим)
 function feelSan(a){if(!Array.isArray(a))return[];const K=new Set(['A','B','C','R']),M=new Set(ALLM),num=(x,lo,hi)=>typeof x==='number'&&isFinite(x)&&x>=lo&&x<=hi;
- return a.slice(-300).filter(x=>x&&num(x.t,0,9e15)&&K.has(x.k)&&Number.isInteger(x.v)&&num(x.v,0,10)&&x.m&&typeof x.m==='object').map(x=>{
+ return a.slice(-300).filter(x=>x&&num(x.t,0,9e15)&&K.has(x.k)&&(Number.isInteger(x.v)||x.v===2.5||x.v===7.5)&&num(x.v,0,10)&&x.m&&typeof x.m==='object').map(x=>{
   const m=Object.fromEntries(Object.entries(x.m).filter(([k,p])=>M.has(k)&&num(p,0,100))),e={t:x.t,k:x.k,v:x.v,m};
   if(Array.isArray(x.c)&&x.c.length===4&&num(x.c[0],CAL_LO,CAL_HI)&&num(x.c[1],CAL_LO,CAL_HI)&&num(x.c[2],0,1e6)&&num(x.c[3],0,1e6))e.c=x.c;return e}).filter(x=>Object.keys(x.m).length)}
-function feelMerge(a){const L=LS.get('gym2.feelLog',[])||[],have=new Set(L.map(x=>x.t+'|'+x.k));
+function feelMerge(a){const L=LSlist('gym2.feelLog'),have=new Set(L.map(x=>x.t+'|'+x.k));
  const out=L.concat(feelSan(a).filter(x=>!have.has(x.t+'|'+x.k))).sort((x,y)=>x.t-y.t).slice(-300);LS.set('gym2.feelLog',out);CAL=null;REC=null;return out.length-L.length}
 // профіль: що дізнався застосунок з твоїх відповідей
 function calInfo(){const c=recCal(),row=(r,n)=>{const k=c[r],N=c['n'+r],d=Math.round((k-1)*100);
@@ -65,14 +65,18 @@ const RPE_K=v=>!Number.isInteger(v)||v<1||v>10?1:v<=4?.85:v<=7?1:1.15;
 const rpeD=(d,k)=>k===1?d:1-Math.pow(1-Math.min(Math.max(d,0),.999),k);  // k=1 — рівно те саме число, що й без бала
 const RPE_W=['','дуже легко','легко','помірно','трохи важко','важко','важко','дуже важко','дуже важко','майже максимально','максимально'];
 // блок на екрані «Зроблено»: один дотик, можна змінити; повторний дотик на тому ж балі — прибрати відповідь
-function rpeRow(w){const v=Number.isInteger(w.rpe)?w.rpe:null,k=RPE_K(v);
- return`<div class="glass pad feel rpeq" id="rpeq"><div class="tag">${w.run?'Наскільки важко було бігти?':'Наскільки важко було загалом?'}${v?` <span class="fv">${v}/10 — ${RPE_W[v]} · враховано</span>`:' <span class="fo">(необов’язково)</span>'}</div><div class="fsc f10">${[...Array(10).keys()].map(i=>i+1).map(i=>`<button data-rpe="${i}" aria-pressed="${v===i}" aria-label="${i} з 10 — ${RPE_W[i]}">${i}</button>`).join('')}</div><div class="fends"><span>1 — дуже легко</span><span>10 — максимально важко</span></div><div class="tag rpenote">${v?`Втома від цього тренування у відновленні — ${k<1?'трохи менша (×0,85)':k>1?'трохи більша (×1,15)':'як звичайно'}. Можна змінити; повторний дотик — прибрати.`:'Один бал за все тренування — так точніше рахується відновлення. Зберігається лише на телефоні.'}</div></div>`}
+// шкала у відсотках 20·40·60·80·100 % (рішення Daiver 14.12.2026, як «Як почуваються м'язи»); у записі — як раніше 1–10
+// (кнопка 20 % → 2 … 100 % → 10); текст-пояснення під шкалою прибрано (Daiver 14.12.2026); старий запис з непарним балом (напр. 7) показується як 70 %, підсвічено найближчу кнопку
+function rpeRow(w){const v=Number.isInteger(w.rpe)?w.rpe:null,near=v?Math.min(10,Math.max(2,Math.round(v/2)*2)):null;
+ return`<div class="glass pad feel rpeq" id="rpeq"><div class="tag">${w.run?'Наскільки важко було бігти?':'Наскільки важко було загалом?'}${v?` <span class="fv">${v*10}% — ${RPE_W[v]} · враховано</span>`:' <span class="fo">(необов’язково)</span>'}</div><div class="fsc f5">${[2,4,6,8,10].map(i=>`<button data-rpe="${i}" aria-pressed="${near===i}" aria-label="${i*10} відсотків — ${RPE_W[i]}">${i*10}%</button>`).join('')}</div><div class="fends"><span>20% — легко</span><span>100% — максимально важко</span></div></div>`}
 const trainF=now=>{const n=hist.filter(w=>!w.run&&w.finished<=now&&now-w.finished<28*864e5).length;return n>=8?.85:n>=4?1:1.2};
 function recovery(now){now=now||Date.now();const ev=[],tf=trainF(now),setEv=(t,E,r,k)=>{const d=rpeD(D_SET*(.7+.03*Math.min(Math.max(+r||0,0),20))*tf,k||1);E.pr.forEach(m=>ev.push([t,m,d]));E.se.forEach(m=>ev.push([t,m,d/2]))};
- hist.filter(w=>w.finished<=now&&now-w.finished<7*864e5).forEach(w=>{
+ // пункт 41 (рішення Daiver 13.12.2026): програма враховується лише після «Завершити» — підходи поточної програми (і її
+ // попередня частина, якщо продовжив випадково завершену) у відсоток не входять, тож попередження в середині програми не з'являється
+ const cur=S.sess&&S.sess.cont;
+ hist.filter(w=>w.finished<=now&&now-w.finished<7*864e5&&w.id!==cur).forEach(w=>{
   const k=RPE_K(w.rpe);if(w.run){const d=rpeD(runFat(runLoad(w)),k),E=EX.run;E.pr.forEach(m=>ev.push([w.finished,m,d]));E.se.forEach(m=>ev.push([w.finished,m,1-Math.sqrt(1-d)]));return}  // біг: основні — квадрицепс і литки, сідниці й задня поверхня — наполовину
   (w.ex||[]).forEach(x=>{const E=EX[x.id];if(!E)return;(x.sets||[]).forEach(t=>{const a=+t.at,tt=t.at!=null&&t.at!==''&&isFinite(a)&&w.started?Math.min(w.finished,w.started+a*1000):w.finished;setEv(tt,E,t.r,k)})})});
- const s=S.sess;if(s&&s.ex)s.ex.forEach(x=>{const E=EX[x.id];if(E)x.sets.forEach(t=>{if(t.done&&t.at&&t.at<=now)setEv(t.at,E,t.r)})});
  ev.sort((a,b)=>a[0]-b[0]);const Fs={},Ff={},L={};
  // стан м'яза на момент t: повільна частина спадає рівномірно, швидка — експоненційно
  const at=(m,t)=>{const h=(t-L[m])/36e5;return[Math.max(0,Fs[m]-h/recT(m)),Ff[m]*Math.pow(.5,h/FAST_HL)]};
@@ -85,11 +89,11 @@ function recovery(now){now=now||Date.now();const ev=[],tf=trainF(now),setEv=(t,E
    10 — повністю свіжі) для головних м'язів програми. Діє сьогодні, доки не почнеш чи не збережеш тренування.
    Відсоток м'яза = половина оцінки застосунку + половина твоєї (оцінка × 10). Відповіді зберігаються лише на телефоні
    (gym2.feelLog) — для самоналаштування (крок 4). */
-function feelGet(){const f=LS.get('gym2.feel',null);if(!f||f.d!==dk(Date.now())||!f.m)return null;
+function feelGet(){const f=LSobj('gym2.feel');if(f.d!==dk(Date.now())||!f.m||typeof f.m!=='object'||Array.isArray(f.m))return null;if(!f.ks||typeof f.ks!=='object')f.ks={};
  if(hist.some(w=>w.finished>f.t)||(S.sess&&S.sess.started>f.t))return null;return f}
 function feelSet(k,v){const now=Date.now(),M=dayMain(k),R0=recovery(now),f=feelGet()||{d:dk(now),m:{},ks:{},t0:now};
  M.forEach(m=>f.m[m]=v);f.ks[k]=v;f.t=now;LS.set('gym2.feel',f);
- const L=LS.get('gym2.feelLog',[])||[],e={t:now,k,v,m:Object.fromEntries(M.map(m=>[m,R0[m].p])),c:calSnap()};
+ const L=LSlist('gym2.feelLog'),e={t:now,k,v,m:Object.fromEntries(M.map(m=>[m,R0[m].p])),c:calSnap()};
  // передумав (та сама програма, ще до тренування) — виправляємо ту відповідь, а не додаємо нову; час, оцінку застосунку
  // й стан налаштування лишаємо першими. Шукаємо серед усіх відповідей цього ранку (A→3, B→5, A→6 — один запис A).
  const i=L.findIndex(x=>x.k===k&&x.t>=(f.t0||now)&&dk(x.t)===dk(now));
@@ -97,8 +101,11 @@ function feelSet(k,v){const now=Date.now(),M=dayMain(k),R0=recovery(now),f=feelG
  LS.set('gym2.feelLog',L.slice(-300));CAL=null;REC=null}
 const rec=()=>{const f=feelGet(),fk=f?f.t:0;if(!REC||Date.now()-REC.t>6e4||REC.fk!==fk){const r=recovery();
   if(f)Object.entries(f.m).forEach(([m,v])=>{if(r[m])r[m]=Object.assign({},r[m],{model:r[m].p,p:Math.round((r[m].p+v*10)/2),felt:v})});REC={t:Date.now(),r,fk}}return REC.r};  // fk: оцінка змінилась чи перестала діяти — перерахувати одразу
-function feelRow(k){if(!DAYS[k])return'';const M=dayMain(k),f=feelGet(),v=f&&f.ks&&f.ks[k]!=null?f.ks[k]:null;
- return`<div class="feel"><div class="tag">Як почуваються м’язи — <b>${M.map(m=>esc(MN[m])).join(', ')}</b>?${v!=null?` <span class="fv">Твоя оцінка ${v}/10 — враховано</span>`:' <span class="fo">(необов’язково)</span>'}</div><div class="fsc">${[...Array(11).keys()].map(i=>`<button data-feel="${k}|${i}" aria-pressed="${v===i}" aria-label="${i} з 10">${i}</button>`).join('')}</div><div class="fends"><span>втомлені, болять</span><span>повністю свіжі</span></div></div>`}
+// шкала з відсотками 0·25·50·75·100 % (рішення Daiver 14.12.2026: п'ять кнопок, без цифр 0–10; як «груди 88 %»);
+// усередині — як раніше 0–10: кнопка i (1–5) → (i−1)·2,5
+const F5V=i=>(i-1)*2.5,F5=v=>Math.min(5,Math.max(1,Math.round(v/2.5)+1)),F5P=i=>(i-1)*25;
+function feelRow(k){if(!DAYS[k])return'';const M=dayMain(k),f=feelGet(),v=f&&f.ks&&f.ks[k]!=null?F5(f.ks[k]):null;
+ return`<div class="feel"><div class="tag">Як почуваються м’язи — <b>${M.map(m=>esc(MN[m])).join(', ')}</b>?${v!=null?` <span class="fv">Твоя оцінка ${F5P(v)}% — враховано</span>`:' <span class="fo">(необов’язково)</span>'}</div><div class="fsc f5">${[1,2,3,4,5].map(i=>`<button data-feel="${k}|${i}" aria-pressed="${v===i}" aria-label="${F5P(i)} відсотків">${F5P(i)}%</button>`).join('')}</div><div class="fends"><span>0% — втомлені, болять</span><span>100% — повністю свіжі</span></div></div>`}
 const RD_HEAVY=85,RD_MOD=65;  // пороги: 85+ — можна важко, 65–84 — помірно, нижче 65 — краще інші м'язи
 const rcls=p=>p<RD_MOD?'r0':p<RD_HEAVY?'r1':'r2',rcol=p=>p<RD_MOD?'var(--hot)':p<RD_HEAVY?'var(--amb)':'var(--neo2)';
 const dayPr=d=>d==='R'?['quads','calves','hamstrings','glutes']:[...new Set(Object.keys(DAYS[d].x).flatMap(e=>EX[e].pr))];
@@ -123,6 +130,8 @@ function recNote(r){if(!r||r.why==='order')return'';const f=r.first,m=dayWeak(f)
 const rchips=ms=>{const R=rec();return`<div class="mchips">${ms.slice().sort((a,b)=>R[a].p-R[b].p).map(m=>`<span class="mc ${rcls(R[m].p)}">${MN[m]} ${R[m].p}%</span>`).join('')}</div>`};
 const rbar=(p,m)=>`<div class="rd"><span>готовність м'язів${m&&p<100?` · <b>${MN[m]}</b>`:''}${m&&rec()[m]&&rec()[m].felt!=null?' · з твоєю оцінкою':''}</span><div class="t"><i style="width:${p}%;background:${rcol(p)};box-shadow:0 0 8px ${rcol(p)}"></i></div><b style="color:${rcol(p)};font-family:Oswald,sans-serif;font-size:16px">${p}%</b></div>`;
 function exWarn(e){const R=rec(),pr=EX[e].pr.filter(m=>R[m]),low=pr.filter(m=>R[m].p<RD_HEAVY);if(!low.length)return'';const worst=Math.min(...low.map(m=>R[m].p)),c=rcls(worst);
- return`<div class="warn ${c}">${c==='r0'?'⚠':'◔'} ${low.map(m=>`${MN[m]} — ${R[m].p}%`).join(', ')}. ${c==='r0'?'М’язи ще втомлені (нижче 65 %): краще інші м’язи, або зменш вагу й кількість підходів.':'Помірно (65–84 %): можна, але без рекордів — слухай відчуття.'} Повне відновлення приблизно через ${Math.max(...low.map(m=>R[m].left))} год.</div>`}
+ // пункт 41: компактно, одним рядком — лише втома від ПОПЕРЕДНІХ тренувань; пояснення — у підказці (title)
+ const h=Math.max(...low.map(m=>R[m].left)),why=c==='r0'?'М’язи ще втомлені після минулих тренувань (нижче 65 %): можна легше — менша вага чи менше підходів.':'Помірно (65–84 %): можна, але без рекордів — слухай відчуття.';
+ return`<div class="warn wsm ${c}" title="${why} Повне відновлення приблизно через ${h} год.">${c==='r0'?'⚠':'◔'} ${low.map(m=>`${MN[m]} ${R[m].p} %`).join(', ')} · ${c==='r0'?'ще втомлені':'без рекордів'} · ≈ ${h} год</div>`}
 function ringSvg(v,max,col,mid=''){const C=2*Math.PI*26,f=Math.min(1,v/max);return`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 4px ${col})"/>${max>0&&v>max?`<circle cx="32" cy="32" r="26" fill="none" stroke="#ffd166" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,(v-max)/max))}" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 5px #ffd166)"/>`:''}${mid}</svg>`}
 

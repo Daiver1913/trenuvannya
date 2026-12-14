@@ -13,11 +13,11 @@ const WUSE=[['hr','Пульс і калорії на тренуванні й п�
  ['rest','Пульс у спокої вранці',['RestingHeartRate'],'чи відпочив організм — для відновлення'],
  ['day','Кроки й калорії за день',['Steps','TotalCaloriesBurned'],'активність поза тренуваннями — у Статистиці']];
 const wTypes=k=>(WUSE.find(x=>x[0]===k)||[,,[]])[2];
-const wCfg=()=>{const o=LS.get('gym2.watch',null)||{};return{on:!!o.on,at:+o.at||0,err:o.err||'',granted:Array.isArray(o.granted)?o.granted:[],skip:Array.isArray(o.skip)?o.skip:[],
- use:Object.assign({hr:true,runs:true,sleep:true,rest:true,day:true},o.use)}};
+const wCfg=()=>{const o=LSobj('gym2.watch');return{on:!!o.on,at:+o.at||0,err:o.err||'',granted:Array.isArray(o.granted)?o.granted:[],skip:Array.isArray(o.skip)?o.skip:[],
+ use:Object.assign({hr:true,runs:true,sleep:true,rest:true,day:true},o.use&&typeof o.use==='object'?o.use:{})}};
 const wSet=p=>{const w=Object.assign(wCfg(),p);LS.set('gym2.watch',w);return w};
-const wD=()=>LS.get('gym2.wdata',null)||{};
-const DEVS=()=>LS.get('gym2.devs',null)||{};
+const wD=()=>{const D=LSobj('gym2.wdata');for(const k of ['runs','week'])if(k in D)D[k]=Array.isArray(D[k])?D[k].filter(x=>x&&typeof x==='object'):[];if('apps' in D&&!Array.isArray(D.apps))D.apps=[];return D};
+const DEVS=()=>{const d=LSobj('gym2.devs');if('bt' in d&&!(d.bt&&typeof d.bt==='object'))delete d.bt;return d};
 const nUA=v=>Math.round(v).toLocaleString('uk-UA'),kmUA=v=>(+v||0).toLocaleString('uk-UA',{minimumFractionDigits:1,maximumFractionDigits:2});
 const wWhen=t=>{if(!t)return'—';const d=ago(t),hm=new Date(t).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});return(d==='сьогодні'||d==='вчора'?d:fmtD(t))+' о '+hm};
 const wName=()=>(wD().apps||[]).some(a=>/ohealth|oneplus/i.test(a))?'OnePlus Watch':'Годинник';
@@ -67,7 +67,7 @@ function wHrOf(w){if(w.run)return w.run.hr?{avg:+w.run.hr,max:+w.run.hrmax||null
 function wDoneSlot(w){const u=wCfg();return wHas(w)||(u.on&&u.use.hr&&PLAT.health.can())?'<div id="wdone"></div>':''}
 async function wDoneFill(w){const el=()=>document.getElementById('wdone');if(!el())return;
  const show=x=>{const e=el();if(!e)return;const h=wHrOf(x),k=x.wkcal;if(x.run&&k!=null){const kc=document.querySelector('#runtime .kc');if(kc)kc.remove()}   // одне число калорій: з годинника
-  e.innerHTML=`<div class="glass pad dvdone"><div class="hs"><h3 style="margin:0">З годинника</h3><span class="devchip ok">${esc(x.app&&!/ohealth|oneplus/i.test(x.app)?x.app:wName())}</span></div><div class="kpi" style="margin-top:12px">${h?`<div class="glass"><div class="tag">Пульс</div><div class="num" style="color:var(--neo)">${h.avg}<small>сер.</small></div>${h.max?`<div class="tag" style="font-size:11px">макс ${h.max}</div>`:''}</div>`:''}${k!=null?`<div class="glass"><div class="tag">Калорії</div><div class="num" style="color:var(--hot)">${nUA(k)}<small>ккал</small></div><div class="tag" style="font-size:11px">активні, за годинником</div></div>`:''}</div><div class="tag" style="margin-top:8px">Дані з Health Connect — лише на цьому телефоні.</div></div>`};
+  e.innerHTML=`<div class="glass pad dvdone"><div class="hs"><h3 style="margin:0">З годинника</h3><span class="devchip ok">${esc(x.app&&!/ohealth|oneplus/i.test(x.app)?x.app:wName())}</span></div><div class="kpi" style="margin-top:12px">${h?`<div class="glass"><div class="tag">Пульс</div><div class="num" style="color:var(--neo)">${esc(h.avg)}<small>сер.</small></div>${h.max?`<div class="tag" style="font-size:11px">макс ${esc(h.max)}</div>`:''}</div>`:''}${k!=null?`<div class="glass"><div class="tag">Калорії</div><div class="num" style="color:var(--hot)">${nUA(k)}<small>ккал</small></div><div class="tag" style="font-size:11px">активні, за годинником</div></div>`:''}</div><div class="tag" style="margin-top:8px">Дані з Health Connect — лише на цьому телефоні.</div></div>`};
  if(wHas(w)){show(w);return}
  el().innerHTML='<div class="tag dvwait">Підтягую пульс з годинника…</div>';const x=await wAttach(w);
  if(x){show(x);const fi=document.getElementById('finins');if(fi&&!x.run){const a=insights(x,null,prevSame(x));fi.innerHTML=insMus(a,true)+insCard(x,a,true)}return}
@@ -77,11 +77,11 @@ async function wDoneFill(w){const el=()=>document.getElementById('wdone');if(!el
 // головний екран: сон і пульс у спокої (у відсоток відновлення поки не входять — це крок 6 алгоритму)
 function wNight(){const u=wCfg();if(!u.on)return'';const D=wD(),t0=day0(Date.now()),sl=u.use.sleep&&D.sleep&&D.sleep.e>=t0-6*36e5?D.sleep:null,rs=u.use.rest&&D.rest&&D.rest.t>=t0?D.rest:null;if(!sl&&!rs)return'';
  const d=rs&&rs.base?rs.bpm-rs.base:null,dc=d==null?'':d>=3?'var(--amb)':d<=-2?'var(--neo2)':'var(--mute)';
- return`<div class="glass dvnight"><span class="dvmoon" aria-hidden="true">☾</span><div><div>${sl?`Сон <b>${fmtDur((sl.e-sl.s)/1000)}</b>`:''}${sl&&rs?' · ':''}${rs?`Пульс у спокої <b>${rs.bpm}</b>${d!=null?` <span style="color:${dc}">(${d>0?'+':d<0?'−':'±'}${Math.abs(d)} від звичного)</span>`:''}`:''}</div><div class="tag">з годинника · у відсоток відновлення поки не входить</div></div></div>`}
+ return`<div class="glass dvnight"><span class="dvmoon" aria-hidden="true">☾</span><div><div>${sl?`Сон <b>${fmtDur((sl.e-sl.s)/1000)}</b>`:''}${sl&&rs?' · ':''}${rs?`Пульс у спокої <b>${esc(rs.bpm)}</b>${d!=null?` <span style="color:${dc}">(${d>0?'+':d<0?'−':'±'}${Math.abs(d)} від звичного)</span>`:''}`:''}</div><div class="tag">з годинника · у відсоток відновлення поки не входить</div></div></div>`}
 // пропозиція додати пробіжку з годинника одним дотиком
 function wRunOffer(sess){const r=wRunsNew()[0];if(!r)return'';
- return`<div class="glass pad dvrun"><div class="devh"><i class="devi" style="color:var(--neo2);background:color-mix(in srgb,var(--neo2) 12%,transparent)"><svg viewBox="0 0 24 24">${ICON.dev}</svg></i><div><b>Пробіжка з годинника: ${kmUA(r.km)} км · ${fmtT((r.e-r.s)/1000)} — додати?</b><div class="tag">${wWhen(r.s)}${r.hr?' · пульс '+r.hr:''}${r.kcal?' · '+nUA(r.kcal)+' ккал':''}${sess?' · без ручного введення':''}</div></div></div>
- <div class="dvrb"><button class="neo-btn" data-wrun="${r.s}" style="background:linear-gradient(135deg,var(--neo2),#18c6a0)">+ ДОДАТИ</button><button class="ghost" data-wrunno="${r.s}">Ні</button></div></div>`}
+ return`<div class="glass pad dvrun"><div class="devh"><i class="devi" style="color:var(--neo2);background:color-mix(in srgb,var(--neo2) 12%,transparent)"><svg viewBox="0 0 24 24">${ICON.dev}</svg></i><div><b>Пробіжка з годинника: ${kmUA(r.km)} км · ${fmtT((r.e-r.s)/1000)} — додати?</b><div class="tag">${wWhen(r.s)}${r.hr?' · пульс '+esc(r.hr):''}${r.kcal?' · '+nUA(r.kcal)+' ккал':''}${sess?' · без ручного введення':''}</div></div></div>
+ <div class="dvrb"><button class="neo-btn" data-wrun="${esc(r.s)}" style="background:linear-gradient(135deg,var(--neo2),#18c6a0)">+ ДОДАТИ</button><button class="ghost" data-wrunno="${esc(r.s)}">Ні</button></div></div>`}
 async function wAddRun(s){const r=(wD().runs||[]).find(x=>x.s===+s);if(!r||wDup(r))return;const w=hcWork(r);if(r.hrmax)w.run.hrmax=r.hrmax;if(r.kcal)w.wkcal=r.kcal;
  if(!(await saveW(w)))return;if(S.sess&&S.sess.day==='R'){S.sess=null;saveSess()}S.saved={id:w.id,orig:null};S.open=null;wakeSync();doneScreen(w,[])}
 // Статистика: кроки й калорії за день
@@ -89,7 +89,7 @@ function wDayCard(){const u=wCfg();if(!u.on||!u.use.day)return'';const D=wD(),d=
  const wk=D.week||[],past=wk.filter(x=>x.d!==d.d&&x.n>0),avg=past.length?past.reduce((a,x)=>a+x.n,0)/past.length:0,mx=Math.max(1,...wk.map(x=>x.n));
  return`<div class="glass pad dvday"><div class="hs"><h3 style="margin:0">Активність за день</h3><span class="tag">з годинника</span></div>
  <div class="dvdg"><div><div class="num" style="color:var(--neo2)">${nUA(d.steps)}<small>кроків</small></div><div class="tag">сьогодні${avg?'<br>звичайно '+nUA(avg):''}</div></div><div><div class="num" style="color:var(--hot)">${nUA(d.kcal)}<small>ккал</small></div><div class="tag">за день${d.akcal?'<br>з них активні '+nUA(d.akcal):''}</div></div>
- <div class="dvsp" aria-label="Кроки за 7 днів">${wk.map(x=>`<i style="height:${Math.max(4,x.n/mx*100)}%${x.d===d.d?';background:var(--neo2)':''}" title="${x.d}: ${nUA(x.n)}"></i>`).join('')}</div></div></div>`}
+ <div class="dvsp" aria-label="Кроки за 7 днів">${wk.map(x=>`<i style="height:${Math.max(4,x.n/mx*100)}%${x.d===d.d?';background:var(--neo2)':''}" title="${esc(x.d)}: ${nUA(x.n)}"></i>`).join('')}</div></div></div>`}
 
 /* --- пульсометр по Bluetooth --- */
 const btBpm=v=>document.querySelectorAll('.btbpm').forEach(el=>el.textContent=v);
@@ -97,7 +97,7 @@ function btRedraw(){if(S.open==='add')renderAdd();else if(!S.open)render();else 
 const btChip=()=>BT.st==='on'?`<span class="btchip on" title="${esc(BT.name)}">♥ <b class="btbpm">${BT.bpm??'—'}</b></span>`:BT.st==='conn'?'<span class="btchip">♥ …</span>':BT.st==='lost'?'<span class="btchip lost">♥ немає зв’язку</span>':'';
 // пульс наживо під час силової програми — у ряд [секунда від початку, пульс], не частіше ніж раз на 5 с
 function btRec(v){const s=S.sess;if(!s||!s.ex)return;const t=Math.round((Date.now()-s.started)/1000),h=s.hr||(s.hr=[]);if(h.length&&t-h[h.length-2]<5)return;h.push(t,v);saveSess()}
-async function btConnect(dv,quiet){if(!PLAT.hrm.can()){if(!quiet)toast(PLAT.native?'Bluetooth-пульсометр у застосунку з’явиться разом із плагіном Bluetooth.':'Bluetooth тут недоступний. Відкрий сайт у Chrome на телефоні.',6000);return false}
+async function btConnect(dv,quiet){if(!PLAT.hrm.can()){if(!quiet)toast(PLAT.native?'Bluetooth-пульсометр у цій збірці застосунку недоступний. Пульс з годинника можна отримати через Health Connect.':'Bluetooth тут недоступний. Відкрий сайт у Chrome на телефоні.',6000);return false}
  if(BT.st==='on'||BT.st==='conn')return BT.st==='on';BT.st='conn';BT.name=dv&&dv.name||'';BT.id=dv&&dv.id||'';btRedraw();
  try{BT.con=await PLAT.hrm.connect({id:BT.id,picked:(n,id)=>{BT.name=n||'Пульсометр';BT.id=id||BT.name;btRedraw()},
    gone:()=>{BT.st='lost';BT.bpm=null;BT.con=null;btRedraw()},bpm:v=>{const first=BT.bpm==null;BT.bpm=v;btBpm(v);btRec(v);if(first&&S.open==='add')renderAdd()}});
@@ -154,7 +154,7 @@ async function hcAllow(){const A=S.add,types=[...new Set(WUSE.filter(x=>A.use[x[
  A.st='sys';renderAdd();let g=[];try{g=await PLAT.health.request(types)}catch(e){}if(S.add!==A)return;
  if(!g.length){A.st='denied';renderAdd();return}wSet({on:true,use:A.use,granted:g,err:''});await wSync();if(S.add!==A)return;A.st='done';A.got=g;renderAdd()}
 function addHc(A){const st=A.st;let b='';
- if(st==='na')b=`<div class="glass pad"><h3>Пряме підключення — у застосунку Android</h3><div class="tag">${PLAT.native?'У цій версії застосунку ще немає модуля Health Connect — він з’явиться в наступній.':'На сайті Health Connect недоступний (він є лише в Android). Тут дані годинника можна додати з файлу експорту: «Пристрої» → «Запасний спосіб».'}</div><div style="margin-top:12px"><button class="ghost" data-addclose>Зрозуміло</button></div></div>`;
+ if(st==='na')b=`<div class="glass pad"><h3>${PLAT.native?'Health Connect недоступний':'Пряме підключення — у застосунку Android'}</h3><div class="tag">${PLAT.native?'Модуль Health Connect у цій збірці застосунку недоступний. Дані годинника можна додати з файлу експорту: «Пристрої» → «Запасний спосіб».':'На сайті Health Connect недоступний (він є лише в Android). Тут дані годинника можна додати з файлу експорту: «Пристрої» → «Запасний спосіб».'}</div><div style="margin-top:12px"><button class="ghost" data-addclose>Зрозуміло</button></div></div>`;
  else if(st==='check')b='<div class="glass pad"><div class="tag dvwait">Перевіряю, чи встановлено Health Connect…</div></div>';
  else if(st==='none')b=`<div class="glass pad"><h3>${A.upd?'Health Connect треба оновити':'Health Connect не встановлено'}</h3><div class="tag">Health Connect — безкоштовний застосунок Google: через нього OHealth передає дані годинника іншим застосункам.</div>
   <div class="dvbtns"><button class="neo-btn" data-hcinst>${A.upd?'ОНОВИТИ':'ВСТАНОВИТИ'} З GOOGLE PLAY</button><button class="ghost" data-addk="hc">Я встановив — перевірити ще раз</button></div><div class="tag" style="margin-top:8px">Відкриється сторінка в Google Play; сам застосунок нічого не завантажує.</div></div>`;
@@ -173,7 +173,7 @@ function addHc(A){const st=A.st;let b='';
 const pl2=n=>n+' '+pl(n,'пробіжка','пробіжки','пробіжок');
 // Bluetooth: пояснення й згода → пошук → підключаю → підключено
 function btStart(){const A=S.add;A.st=PLAT.hrm.can()?'why':'na';A.found=[];renderAdd()}
-async function btAllow(){const A=S.add;try{await PLAT.hrm.allow()}catch(e){A.st='err';A.msg='Без дозволу «Пристрої поблизу» пульсометр не знайти.';renderAdd();return}
+async function btAllow(){const A=S.add;try{await PLAT.hrm.allow()}catch(e){A.st='err';A.msg=/LOCATION/.test((e&&e.message)||'')?'На Android 11 і старіших пошук Bluetooth-пульсометра потребує доступу до геолокації, а застосунок його не запитує. Пульсометр працює на Android 12 і новіших; пульс з годинника — через Health Connect.':'Без дозволу «Пристрої поблизу» пульсометр не знайти.';renderAdd();return}
  if(PLAT.hrm.mode()==='pick'){A.st='conn';renderAdd();const ok=await btConnect(null);if(S.add!==A)return;A.st=ok?'ok':'why';renderAdd();return}btScan()}
 async function btScan(){const A=S.add;A.st='scan';A.found=[];A.busy=true;renderAdd();
  try{S.scan=await PLAT.hrm.scan(d=>{if(S.add!==A||A.st!=='scan'||A.found.some(x=>x.id===d.id))return;A.found.push(d);renderAdd()})}catch(e){A.st='err';A.msg='Не вдалося почати пошук: '+((e&&e.message)||'помилка');renderAdd();return}
@@ -181,7 +181,7 @@ async function btScan(){const A=S.add;A.st='scan';A.found=[];A.busy=true;renderA
 async function btPick(id){const A=S.add,d=(A.found||[]).find(x=>x.id===id);if(!d)return;if(S.scan){S.scan.stop();S.scan=null}A.st='conn';A.dev=d;renderAdd();
  if(BT.con)btOff();const ok=await btConnect(d,true);if(S.add!==A)return;A.st=ok?'ok':'err';A.msg=ok?'':'Не вдалося під’єднатися до «'+d.name+'». Перевір, що пульсометр на тобі й поруч.';renderAdd()}
 function addBt(A){const st=A.st,sig=r=>{const n=r==null?2:r>-60?3:r>-75?2:1;return`<span class="dvsig" aria-label="сигнал ${n} з 3">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`};let b='';
- if(st==='na')b=`<div class="glass pad"><div class="tag">${PLAT.native?'Bluetooth-пульсометр у застосунку з’явиться разом із плагіном Bluetooth (наступний крок).':'Bluetooth тут недоступний. Відкрий сайт у Chrome на телефоні.'}</div><div style="margin-top:12px"><button class="ghost" data-addclose>Зрозуміло</button></div></div>`;
+ if(st==='na')b=`<div class="glass pad"><div class="tag">${PLAT.native?'Bluetooth-пульсометр у цій збірці застосунку недоступний. Пульс з годинника можна отримати через Health Connect.':'Bluetooth тут недоступний. Відкрий сайт у Chrome на телефоні.'}</div><div style="margin-top:12px"><button class="ghost" data-addclose>Зрозуміло</button></div></div>`;
  else if(st==='why')b=`<div class="glass pad dvwhy"><h3>Пульс наживо по Bluetooth</h3><div class="tag">Нагрудний пульсометр передає пульс щосекунди — для точніших калорій і пульсових зон під час тренування й бігу.</div>
   <div class="dvsafe" style="margin-top:12px">${PLAT.native?'Android попросить дозвіл <b>«Пристрої поблизу»</b> — лише щоб знайти пульсометр і під’єднатися до нього. <b>Геолокацію застосунок не запитує й не визначає.</b>':'Браузер покаже вікно вибору пристрою — обери в ньому пульсометр.'} Пульс лишається на цьому телефоні й нікуди не передається.</div>
   <div class="tag" style="margin-top:8px">Надягни пульсометр (зволож ремінь — він прокидається від дотику до шкіри) і тримай телефон поруч.</div>

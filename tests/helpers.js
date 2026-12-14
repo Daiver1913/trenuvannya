@@ -33,7 +33,7 @@ export const launch = () => chromium.launch(process.env.PW_CHROMIUM ? { executab
  */
 // textZoom — збільшений системний шрифт Android (Налаштування → Розмір шрифту): WebView збільшує лише текст, не розміри блоків;
 // у Chromium те саме дає мобільний режим + text-size-adjust (напр. 130 — шрифт 130 %)
-export async function openApp(browser, base, { file = 'index.html', hash = 'train', history = makeHistory(), profile = { name: 'Тест', bkr: 'off' }, width = 390, now = NOW, init = null, textZoom = null } = {}) {
+export async function openApp(browser, base, { file = 'index.html', hash = 'train', history = makeHistory(), profile = { name: 'Тест', bkr: 'off' }, width = 390, now = NOW, init = null, textZoom = null, secs = true } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, timezoneId: 'Europe/Kyiv', locale: 'uk-UA', serviceWorkers: 'block', colorScheme: 'dark',
     ...(textZoom ? { isMobile: true, hasTouch: true } : {}) });
   if (textZoom) await ctx.addInitScript(z => {                     // з самого початку, як на телефоні — до першого малювання
@@ -56,9 +56,13 @@ export async function openApp(browser, base, { file = 'index.html', hash = 'trai
   page.on('console', m => { if (/Content Security Policy/i.test(m.text())) csp.push(m.text()); });
   await page.goto(`${base}/${file}#${hash}`);
   await page.waitForSelector('#app .topbar, #app .top');
+  if (hash === 'set' && secs) await openSecs(page);
   return { page, errors, csp, ctx };
 }
 
+// Пункт 35: розділи Налаштувань за замовчуванням згорнуті. Тести, що відкривають застосунок одразу на Налаштуваннях
+// (hash 'set'), бачать їх розгорнутими (secs: false — як у людини, усе згорнуто). Розгорнуте лишається, доки на екрані.
+export const openSecs = page => page.evaluate(() => document.querySelectorAll('#app details[data-sec]').forEach(d => { d.open = true; }));
 export const hist = page => page.evaluate(() => JSON.parse(localStorage.getItem('gym2.hist') || '[]'));
 export const text = (page, sel) => page.locator(sel).first().innerText();
 

@@ -45,7 +45,7 @@ test('п.31 після: біг 10 км з RPE 9 — втома більша, а�
   await a.ctx.close();
 });
 
-test('п.31 після: екран «Зроблено» — питання 1–10 (необов’язково), один дотик зберігає в запис, можна змінити й прибрати; бал — в Історії', async () => {
+test('п.31 після: екран «Зроблено» — питання 20–100 % (необов’язково), один дотик зберігає в запис, можна змінити й прибрати; бал — в Історії', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html' });
   const ids0 = new Set((await hist(page)).map(w => w.id));
   await page.locator('.hero [data-start]').click();
@@ -53,19 +53,20 @@ test('п.31 після: екран «Зроблено» — питання 1–1
   await finishSess(page);
   const q = page.locator('#sheet #rpeq');
   await q.waitFor();
-  assert.match(await q.innerText(), /Наскільки важко було загалом\?[\s\S]*необов’язково[\s\S]*1 — дуже легко[\s\S]*10 — максимально важко/);
-  assert.equal(await q.locator('[data-rpe]').count(), 10);
+  assert.match(await q.innerText(), /Наскільки важко було загалом\?[\s\S]*необов’язково[\s\S]*20% — легко[\s\S]*100% — максимально важко/);
+  assert.equal(await q.locator('[data-rpe]').count(), 5, 'п’ять кнопок 20–100 %');
   const mine = async () => (await hist(page)).find(w => !ids0.has(w.id));
   assert.equal((await mine()).rpe, undefined, 'без відповіді — поля немає');
   await q.locator('[data-rpe="8"]').click();
   await page.waitForSelector('#rpeq .fv');
   assert.equal((await mine()).rpe, 8);
-  assert.match(await page.locator('#rpeq').innerText(), /8\/10 — дуже важко · враховано[\s\S]*трохи більша \(×1,15\)/);
-  assert.equal(await page.locator('#rpeq [aria-pressed="true"]').innerText(), '8');
-  await page.locator('#rpeq [data-rpe="3"]').click();
-  await page.waitForFunction(() => document.querySelector('#rpeq [aria-pressed="true"]')?.textContent === '3');
-  assert.equal((await mine()).rpe, 3, 'передумав — змінилось');
-  await page.locator('#rpeq [data-rpe="3"]').click();
+  assert.match(await page.locator('#rpeq').innerText(), /80% — дуже важко · враховано/);
+  assert.doesNotMatch(await page.locator('#rpeq').innerText(), /Втома від цього тренування|Один бал/, 'під шкалою без пояснення (Daiver)');
+  assert.equal(await page.locator('#rpeq [aria-pressed="true"]').innerText(), '80%');
+  await page.locator('#rpeq [data-rpe="4"]').click();
+  await page.waitForFunction(() => document.querySelector('#rpeq [aria-pressed="true"]')?.textContent === '40%');
+  assert.equal((await mine()).rpe, 4, 'передумав — змінилось');
+  await page.locator('#rpeq [data-rpe="4"]').click();
   await page.waitForFunction(() => !document.querySelector('#rpeq [aria-pressed="true"]'));
   assert.equal((await mine()).rpe, undefined, 'той самий бал ще раз — прибрано');
   await page.locator('#rpeq [data-rpe="6"]').click();
@@ -75,7 +76,7 @@ test('п.31 після: екран «Зроблено» — питання 1–1
   await page.evaluate(() => { location.hash = 'hist'; });
   const row = page.locator('#app .hrow').first();
   await row.waitFor();
-  assert.match(await row.locator('summary').innerText(), /зусилля 6\/10/);
+  assert.match(await row.locator('summary').innerText(), /зусилля 60%/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -97,13 +98,13 @@ test('п.31 після: після бігу — «Наскільки важко 
   await page.locator('[data-pick="A"]').click();
   await page.locator('.hero [data-start]').click();
   await tick(page, 0); await finishSess(page);
-  await page.locator('#rpeq [data-rpe="7"]').click(); await page.waitForSelector('#rpeq .fv');
+  await page.locator('#rpeq [data-rpe="6"]').click(); await page.waitForSelector('#rpeq .fv');
   await page.locator('#sheet [data-close]').click();
   await page.locator('.hero [data-cont]').click();
   await tick(page, 1); await finishSess(page);
   await page.locator('#rpeq').waitFor();
-  assert.equal(await page.locator('#rpeq [aria-pressed="true"]').innerText(), '7');
-  assert.equal((await hist(page)).find(w => !w.run).rpe, 7);
+  assert.equal(await page.locator('#rpeq [aria-pressed="true"]').innerText(), '60%');
+  assert.equal((await hist(page)).find(w => !w.run).rpe, 6);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

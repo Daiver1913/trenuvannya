@@ -4,7 +4,7 @@
 // Ширини 320/360/412, звичайний і великий шрифт, темна й світла тема. Вигадані дані.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, launch, openApp, tick } from './helpers.js';
+import { startServer, launch, openApp, tick, openSecs } from './helpers.js';
 
 let srv, browser;
 before(async () => { srv = await startServer(); browser = await launch(); });
@@ -21,7 +21,8 @@ const PHONE = ([t, b]) => addEventListener('DOMContentLoaded', () => {
 function overlaps() {
   const W = innerWidth, VH = innerHeight, out = [];
   const nm = e => e.tagName.toLowerCase() + (e.getAttribute('class') ? '.' + e.getAttribute('class').trim().split(/\s+/)[0] : '');
-  const shown = e => { const d = e.closest('details:not([open])'); if (d && !e.closest('summary')) return false;   // вміст згорнутого
+  const shown = e => {   // вміст згорнутого (і вкладеного в згорнутий — п.35: «Як рахується відновлення» всередині «Тренування»)
+    for (let d = e.closest('details:not([open])'); d; d = d.parentElement && d.parentElement.closest('details:not([open])')) { const sm = e.closest('summary'); if (!sm || sm.parentElement !== d) return false; }
     for (let p = e; p && p !== document.body; p = p.parentElement) {
     const s = getComputedStyle(p); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0 || p.hidden || p.getAttribute('aria-hidden') === 'true') return false; } return true; };
   const layer = e => { for (let p = e; p && p !== document.body; p = p.parentElement) { const pos = getComputedStyle(p).position; if (pos === 'fixed' || pos === 'sticky' || pos === 'absolute') return p; } return document.body; };
@@ -108,6 +109,7 @@ for (const { width, fs, theme, textZoom } of CASES) {
       await page.evaluate(h => { location.hash = h; }, v);
       if (v === 'hist') { await page.waitForTimeout(120); await page.locator('details.hrow').first().evaluate(d => { d.open = true; }); }
       await look(page, v, problems);
+      if (v === 'set') { await openSecs(page); await look(page, 'set (розділи розгорнуто)', problems); }   // п.35
       // п.30: кнопка меню ☰ зверху зліва на кожному головному екрані; відкрите меню (на Тренуванні й Налаштуваннях — з позначеним пунктом)
       if (v === 'train' || v === 'set') {
         await page.locator('#app [data-menu]').click(); await page.locator('#menu .mpanel').waitFor();
@@ -166,7 +168,8 @@ test('перевірка накладок ловить зламану розкл
   const nav = page.locator('#sheet .exnav [data-jump]'), nn = await nav.count();
   for (let k = 0; k < nn && !await page.locator('#sheet [data-wp]').count(); k++) await nav.nth(k).click();
   await page.addStyleTag({ content: '#sheet .reps .rv{max-width:none!important;flex:none!important}#sheet .reps input{width:160px!important}' });
-  assert.ok((await page.evaluate(overlaps)).some(x => /input/.test(x)), 'поле повторень на кнопках');
+  // −/+ мають сталі 48 px (не стискаються), тож завелике поле або налазить на них, або виштовхує їх на вагу й ✓
+  assert.ok((await page.evaluate(overlaps)).some(x => /input|button\.sq/.test(x)), 'поле повторень розпирає рядок: налазить на кнопки');
   await ctx.close();
 });
 

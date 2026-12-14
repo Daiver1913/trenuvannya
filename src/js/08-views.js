@@ -3,7 +3,7 @@
 // а зовсім непридатну сесію відкидаємо (інакше «Продовжити» дає чорний екран, який не можна ні завершити, ні скинути)
 function sessFix(s){try{if(!s||typeof s!=='object'||Array.isArray(s)||!(s.day==='F'||s.day==='R'||Object.hasOwn(DAYS,s.day)))return null;
  if(s.day==='R'){if(!s.run||typeof s.run!=='object'||Array.isArray(s.run))s.run={};return s}
- if(s.hr!=null&&!Array.isArray(s.hr))delete s.hr;if(!(+s.started>0))s.started=Date.now();
+ if(s.hr!=null&&!Array.isArray(s.hr))delete s.hr;if(s.ttl!=null&&(typeof s.ttl!=='string'||s.ttl.length>60))delete s.ttl;if(!(+s.started>0))s.started=Date.now();
  s.ex=(Array.isArray(s.ex)?s.ex:[]).filter(z=>z&&typeof z==='object'&&Object.hasOwn(EX,z.id)&&Array.isArray(z.sets)&&(z.sets=z.sets.filter(t=>t&&typeof t==='object')).length);if(!s.ex.length&&s.day!=='F')return null;
  s.idx=Math.min(Math.max(0,parseInt(s.idx)||0),Math.max(0,s.ex.length-1));return s}catch(e){return null}}
 const S={view:'train',sess:sessFix(LS.get('gym2.sess',null)),open:null,detail:null,back:null,pe:'row'};

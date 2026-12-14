@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oHsTUrk9lOW+pG6It8R03hUEwls20jqpiMMG9GMta2c=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zT/XTGSB6+LcCPl5uBI8oZeyUyvj3xZJchBcvtoptaI=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -460,8 +460,6 @@ body.menuon{overflow:hidden}
 .btchip{flex:none;font-size:14px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}.btchip.on{color:var(--hot);border-color:color-mix(in srgb,var(--hot) 50%,transparent)}.btchip.on b{font-family:Oswald,sans-serif}.btchip.lost{color:var(--amb)}
 @media(prefers-reduced-motion:reduce){.dvscan.on i,.dvwait::before{animation:none}.dvscan.on i{opacity:.4}}
 
-/* пункт 50 (макет): нові блоки головної */
-.hall .kpi{margin-top:0}.hpre .prow{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.hpre .prow:first-of-type{border-top:0}.hpre .seg{margin:0}.hpre .seg button[disabled]{opacity:.75}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1000,29 +998,7 @@ ${free?`<div class="meta"><span>Сам додаєш вправи під час �
 ${tdone&&nd===recD&&!(S.sess&&S.sess.day===nd)?`<div class="tag tdone">✓ Сьогодні вже виконано «${esc(DAYS[tdone.day].n)}». Можна відпочити або обрати іншу програму нижче.${S.sess||wFull(tdone)?'':`<button class="ghost tcont" data-cont="${esc(tdone.id)}">↺ Завершив випадково? Продовжити «${esc(DAYS[tdone.day].n)}»</button>`}</div>`:''}<div style="margin-top:16px"><button class="neo-btn" data-start="${nd}">${S.sess&&S.sess.day===nd?'ПРОДОВЖИТИ':'ПОЧАТИ'} ›</button></div></div></div>
  <div class="rings" style="margin-top:14px"><div class="glass ring">${ringSvg(s,pS,'var(--neo)')}<div><div class="tag">Силові цього тижня</div><div class="num">${s}<small class="tag"> / ${pS}</small></div>${s>pS?`<div class="overb">+${s-pS} понад план</div>`:''}</div></div><div class="glass ring">${ringSvg(r,pR,'var(--neo2)')}<div><div class="tag">Пробіжки${km?' · '+km.toLocaleString('uk-UA')+' км':''}</div><div class="num">${r}<small class="tag"> / ${pR}</small></div>${r>pR?`<div class="overb">+${r-pR} понад план</div>`:''}</div></div></div>${monthCard()}</div>
  <div class="side">${S.sess&&S.sess.day!==nd?`<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="ghost" data-resume>Продовжити незавершену програму: ${esc(S.sess.day==='F'?'Вільна':DAYS[S.sess.day]?DAYS[S.sess.day].n:'')}</button></div>`:''}
- ${homeMore()}<p class="tag" style="margin-top:12px">${storeNote()} ${loadNote}</p></div></div>`}
-/* ---------- головна, нові блоки (пункт 50, МАКЕТ на погодження Daiver — у застосунок лише після «так") ---------- */
-// 1) усі дані про тренування; 2) календар поточного місяця; 3) готові програми (поки макет: які саме — підберемо разом).
-function homeAll(){if(!hist.length)return'';
- const str=hist.filter(strength),runs=hist.filter(w=>w.run),first=hist.reduce((a,w)=>Math.min(a,w.finished),Infinity),days=Math.max(1,Math.floor((Date.now()-first)/864e5)),wk=Math.floor(days/7),yr=Math.floor(days/365);
- const km=runs.reduce((a,w)=>a+(+w.run.km||0),0),kg=str.reduce((a,w)=>a+(w.volume||0),0),sec=hist.reduce((a,w)=>a+(w.run?(+w.run.sec||+w.dur||0):(+w.dur||0)),0);
- let kc=0;hist.forEach(w=>{let k=null;try{k=+w.wkcal>0?+w.wkcal:w.run?runKcal(w.run.km,w.run.sec,w.run.kg):(insights(w,null,null)||{}).kcal}catch(e){}if(k>0)kc+=k});
- const since=yr?`${yr} ${pl(yr,'рік','роки','років')}`+(wk-yr*52>0?` ${wk-yr*52} ${pl(wk-yr*52,'тиждень','тижні','тижнів')}`:''):wk?`${wk} ${pl(wk,'тиждень','тижні','тижнів')}`:`${days} ${pl(days,'день','дні','днів')}`;
- const h=Math.floor(sec/3600),t=(l,v,u,c,s)=>`<div class="glass"><div class="tag">${l}</div><div class="num"${c?` style="color:${c}"`:''}>${v}${u?`<small>${u}</small>`:''}</div>${s?`<div class="tag" style="font-size:11px">${s}</div>`:''}</div>`;
- return`<div class="glass pad hall" style="margin-top:16px"><h3 style="margin-top:0">Усе твоє тренування</h3><div class="kpi">
- ${t('Тренувань',`<span style="color:var(--neo)">${str.length}</span><small style="margin:0 4px">/</small><span style="color:var(--neo2)">${runs.length}</span>`,'','','силові / пробіжки')}
- ${t('Тренуєшся',since,'','',`з ${fmtD(first)}`)}
- ${t('Дистанція бігу',Math.round(km).toLocaleString('uk-UA'),'км','var(--neo2)')}
- ${t('Піднято',tn(kg)[0],'кг','var(--neo)')}
- ${t('Час тренувань',h.toLocaleString('uk-UA'),'год','',`${h?'':fmtDur(sec)}`)}
- ${t('Калорії',kc?Math.round(kc).toLocaleString('uk-UA'):'—','ккал','var(--hot)',kc?'орієнтовна оцінка':'вкажи вагу тіла в профілі')}
- </div></div>`}
-function homeCal(){const n=new Date();return`<div class="glass hcal" style="margin-top:16px;padding:14px 0 16px">${calMonth(n.getFullYear(),n.getMonth(),calMap(),dk(Date.now()))}<div style="text-align:center;margin-top:10px"><button class="ghost" data-calall>Увесь календар ›</button></div></div>`}
-// готові програми: обладнання × рівень. МАКЕТ — назви й склад підберемо з Daiver; рівні «орієнтовно», без медичних обіцянок.
-const PRESET=[['kb','Гиря'],['db','Гантелі'],['bb','Штанга'],['bw','Власна вага']];
-function homePresets(){return`<div class="glass pad hpre" style="margin-top:16px"><h3 style="margin-top:0">Готові програми</h3><div class="tag" style="margin:-4px 0 10px">Рівень — орієнтовно, за твоєю підготовкою. Склад програм підберемо пізніше.</div>
- ${PRESET.map(([k,n])=>`<div class="prow"><b>${n}</b><div class="seg">${['Легкий','Середній','Важкий'].map(l=>`<button disabled aria-disabled="true">${l}</button>`).join('')}</div></div>`).join('')}</div>`}
-const homeMore=()=>homeAll()+homeCal()+homePresets();
+ <p class="tag" style="margin-top:12px">${storeNote()} ${loadNote}</p></div></div>`}
 /* ---------- views: statistics ---------- */
 function bars(rows,fmt,cols){const mx=Math.max(1,...rows.map(r=>r.v.reduce((a,b)=>a+b,0)));
  return`<div class="bars">${rows.map(r=>{const tot=r.v.reduce((a,b)=>a+b,0);return`<div class="r"><span>${r.l}</span><div class="t"><div style="display:flex;width:${Math.max(1.5,tot/mx*100)}%">${r.v.map((v,i)=>`<i style="width:${tot?v/tot*100:0}%;background:${cols[i]};box-shadow:0 0 10px ${cols[i]}"></i>`).join('')}</div></div><span>${fmt(r)}</span></div>`}).join('')}</div>`}
@@ -1615,7 +1591,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.menuclose!==undefined)menu(false,true);
  else if(d.tab){if(S.menu)menu(false);if(S.view!==d.tab){S.tabs=(S.tabs||[]).concat(S.view).slice(-20)}S.view=d.tab;location.hash=d.tab;render();scrollTo(0,0)}
  else if(d.cday)renderDay(d.cday);
- else if(d.calopen!==undefined||d.calall!==undefined){S.open=null;renderCal()}
+ else if(d.calopen!==undefined){S.open=null;renderCal()}
  else if(d.prof!==undefined){S.open=null;$('#sheet').hidden=true;renderProf()}
  else if(d.eqdel){const[k,v]=d.eqdel.split('|');PROF[k]=(PROF[k]||[]).filter(x=>+x!==+v);saveProf(1);renderProf()}
  else if(d.eqadd){const el=$('#new_'+d.eqadd),v=parseFloat(String(el.value).replace(',','.'));if(!(v>0&&v<=200)){toast('Введи вагу в кг');return}PROF[d.eqadd]=[...new Set([...(PROF[d.eqadd]||[]),v])];saveProf(1);renderProf()}

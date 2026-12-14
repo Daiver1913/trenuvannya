@@ -453,5 +453,3 @@ body.menuon{overflow:hidden}
 .btchip{flex:none;font-size:14px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}.btchip.on{color:var(--hot);border-color:color-mix(in srgb,var(--hot) 50%,transparent)}.btchip.on b{font-family:Oswald,sans-serif}.btchip.lost{color:var(--amb)}
 @media(prefers-reduced-motion:reduce){.dvscan.on i,.dvwait::before{animation:none}.dvscan.on i{opacity:.4}}
 
-/* пункт 50 (макет): нові блоки головної */
-.hall .kpi{margin-top:0}.hpre .prow{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.hpre .prow:first-of-type{border-top:0}.hpre .seg{margin:0}.hpre .seg button[disabled]{opacity:.75}

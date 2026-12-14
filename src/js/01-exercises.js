@@ -20,7 +20,7 @@ run:{v:'f',n:'Біг',eq:'run',pr:['quads','calves'],se:['hamstrings','glutes']}
 conc_curl:{v:'f',n:'Концентроване згинання на біцепс',eq:'kb',pr:['biceps'],se:['forearms'],old:1},
 swing:{v:'b',n:'Махи гирею',eq:'kb',pr:['glutes','hamstrings'],se:['lowerback','shoulders'],old:1},
 upright_row:{v:'f',n:'Тяга гирі до підборіддя',eq:'kb',pr:['shoulders','traps'],se:['biceps'],old:1},
-low_fly:{v:'f',n:'Розведення гир лежачи',eq:'kb2',pr:['chest'],se:['shoulders'],old:1},
+low_fly:{v:'f',n:'Розведення гир лежачи на лавці',eq:'kb2',pr:['chest'],se:['shoulders'],old:1},
 alt_curl:{v:'f',n:'Почергове згинання на біцепс',eq:'kb2',pr:['biceps'],se:['forearms'],old:1},
 arnold:{v:'f',n:'Жим Арнольда',eq:'kb',pr:['shoulders'],se:['triceps'],old:1},
 bottoms_up:{v:'f',n:'Взяття гирі дном догори з вису',eq:'kb',pr:['shoulders','forearms'],se:['biceps','abs'],old:1},

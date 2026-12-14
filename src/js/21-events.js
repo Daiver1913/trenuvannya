@@ -6,7 +6,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.menuclose!==undefined)menu(false,true);
  else if(d.tab){if(S.menu)menu(false);if(S.view!==d.tab){S.tabs=(S.tabs||[]).concat(S.view).slice(-20)}S.view=d.tab;location.hash=d.tab;render();scrollTo(0,0)}
  else if(d.cday)renderDay(d.cday);
- else if(d.calopen!==undefined){S.open=null;renderCal()}
+ else if(d.calopen!==undefined||d.calall!==undefined){S.open=null;renderCal()}
  else if(d.prof!==undefined){S.open=null;$('#sheet').hidden=true;renderProf()}
  else if(d.eqdel){const[k,v]=d.eqdel.split('|');PROF[k]=(PROF[k]||[]).filter(x=>+x!==+v);saveProf(1);renderProf()}
  else if(d.eqadd){const el=$('#new_'+d.eqadd),v=parseFloat(String(el.value).replace(',','.'));if(!(v>0&&v<=200)){toast('Введи вагу в кг');return}PROF[d.eqadd]=[...new Set([...(PROF[d.eqadd]||[]),v])];saveProf(1);renderProf()}

@@ -48,14 +48,39 @@ test('п.52: профіль — стать, вправа й вага цілі ч
   await page.locator('#g_e').click();
   await page.locator('#selp [data-selv="row"]').click();
   assert.match(await page.locator('#g_e').innerText(), /Тяга/);
+  // вага (варіант Б): − / + кроком 2 кг, швидкий вибір — свої гирі + 32 кг, «Готово»
+  assert.match(await page.locator('#g_w').innerText(), /8 кг/, 'за замовчуванням — найменша своя гиря');
   await page.locator('#g_w').click();
-  assert.equal(await page.locator('#selp .wt').count(), 3, 'плитки ваги — з гир у профілі');
-  await page.locator('#selp [data-selv="12"]').click();
-  assert.match(await page.locator('#g_w').innerText(), /12 кг/);
+  const num = () => page.locator('#selp .gwst .num').innerText().then(t => t.replace(/\s+/g, ' '));
+  assert.equal(await num(), '8 кг');
+  assert.deepEqual(await page.locator('#selp [data-gwq]').allInnerTexts(), ['8 кг', '12 кг', '16 кг', '32 кг']);
+  await page.locator('#selp [data-gwq="32"]').click();
+  assert.equal(await num(), '32 кг');
+  await page.locator('#selp [data-gwst="1"]').click();
+  assert.equal(await num(), '34 кг');
+  for (let i = 0; i < 3; i++) await page.locator('#selp [data-gwst="-1"]').click();
+  assert.equal(await num(), '28 кг');
+  await page.locator('#selp [data-gwok]').click();
+  assert.equal(await page.locator('#selp').isHidden(), true);
+  assert.match(await page.locator('#g_w').innerText(), /28 кг/);
   await page.locator('#g_r').fill('15');
   await page.locator('[data-gadd]').click();
   const g = (await prof(page)).goals.at(-1);
-  assert.deepEqual([g.e, g.w, g.r], ['row', 12, 15]);
+  assert.deepEqual([g.e, g.w, g.r], ['row', 28, 15]);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('п.52: вага цілі — межі 2…60 кг; «Закрити» не змінює вибране', async () => {
+  const { page, errors, ctx } = await openApp(browser, srv.url, { profile: { name: 'Тест', bkr: 'off', kb: [16] } });
+  await page.locator('[data-prof]').first().click();
+  await page.locator('#g_e').click(); await page.locator('#selp [data-selv="row"]').click();
+  await page.locator('#g_w').click();
+  for (let i = 0; i < 30; i++) { const b = page.locator('#selp [data-gwst="1"]'); if (await b.isDisabled()) break; await b.click(); }
+  assert.match(await page.locator('#selp .gwst .num').innerText(), /^60/);
+  assert.equal(await page.locator('#selp [data-gwst="1"]').isDisabled(), true);
+  await page.locator('#selp .hs [data-selclose]').click();
+  assert.match(await page.locator('#g_w').innerText(), /16 кг/, 'без «Готово» вага не міняється');
   assert.deepEqual(errors, []);
   await ctx.close();
 });

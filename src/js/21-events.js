@@ -63,6 +63,9 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.sel){selOpen(d.sel)}
  else if(d.selv!==undefined){selPick(d.selv)}
  else if(d.selclose!==undefined){selClose()}
+ else if(d.gwst){gwStep(+d.gwst)}
+ else if(d.gwq){S.gwTmp=+d.gwq;selOpen('gw',1)}
+ else if(d.gwok!==undefined){gwDone(S.gwTmp)}
  else if(d.pre){renderPre(d.pre)}
  else if(d.prego){if(!preGet(d.prego))return;if(s&&!b.dataset.armed){b.dataset.armed=1;b.textContent='Є незавершена програма. Натисни ще раз — почати цю';return}S.sess=preSess(d.prego);saveSess();S.open='sess';btAuto();renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.start){if(!s||s.day!==d.start){if(s&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершена програма. Натисни ще раз, щоб почати нову');return}S.sess=newSess(d.start);saveSess()}S.open='sess';btAuto();renderSession();$('#sheet').scrollTo(0,0)}

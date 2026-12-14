@@ -9,6 +9,10 @@ function contSess(w){const gap=Math.max(0,Date.now()-w.finished),st=w.started+ga
  const ex=ids.filter(id=>EX[id]).map(id=>{const z=(w.ex||[]).find(x=>x.id===id),dn=(z&&z.sets||[]).map(t=>({w:+t.w||0,k:t.k||String(t.w||''),r:t.r,done:true,...(t.at!=null&&t.at!==''&&isFinite(+t.at)?{at:st+ +t.at*1000}:{})})),n=plan[id]||0;
   return{id,sets:dn.length<n?[...dn,...setsFor(id,n).slice(dn.length)]:dn.length?dn:setsFor(id,n||3)}});
  const i=ex.findIndex(z=>z.sets.some(t=>!t.done));return{day:w.day,started:st,idx:i<0?0:i,ex,cont:w.id,restLen:w.rest||undefined}}
+// пункт 49: «Завершив випадково? Продовжити» — лише якщо зроблено не все. Нові записи знають, скільки підходів лишилось (left);
+// старі — порівнюємо з планом програми (кожна вправа плану — щонайменше стільки підходів, скільки в плані). Вільна — без плану, кнопка є.
+function wFull(w){if(!w||w.day==='F')return false;if('left' in w)return!(w.left>0);const p=DAYS[w.day]&&DAYS[w.day].x;if(!p)return false;
+ return Object.entries(p).every(([id,n])=>{const z=(w.ex||[]).find(x=>x.id===id);return z&&(z.sets||[]).length>=n})}
 // відпочинок між підходами — свій для кожної вправи (запам’ятовується в профілі), інакше — загальний
 const restFor=id=>{const v=PROF.restEx&&+PROF.restEx[id];return v>0?v:(S.sess&&S.sess.restLen)||+PROF.rest||90};
 // калорії підходу (оцінка): повтори × темп з MET роботи з гирею + відпочинок після підходу з MET відпочинку, × вага тіла.
@@ -71,7 +75,7 @@ async function finish(){const s=S.sess,fin=Date.now();let w;
  if(s.day==='R'){w=runRec(s,fin);if(!w)return}
  else{let vol=0;const ex=s.ex.map(z=>({id:z.id,sets:z.sets.filter(t=>t.done).map(t=>{const r=parseInt(t.r)||0;vol+=t.w*r;const o={w:t.w,k:t.k,r};if(t.at)o.at=Math.max(0,Math.round((t.at-s.started)/1000));return o})})).filter(z=>z.sets.length);
   if(!ex.length){finEmpty(s);return}
-  w={id:s.cont||'a'+fin,title:s.day==='F'?'Вільна програма':DAYS[s.day].n,day:s.day,started:s.started,finished:fin,dur:Math.round((fin-s.started)/1000),volume:Math.round(vol),ex,rest:s.restLen||+PROF.rest||90};if(Array.isArray(s.hr)&&s.hr.length>=6)w.hr=s.hr.slice()}   // пульс наживо з Bluetooth-пульсометра
+  w={id:s.cont||'a'+fin,title:s.day==='F'?'Вільна програма':DAYS[s.day].n,day:s.day,started:s.started,finished:fin,dur:Math.round((fin-s.started)/1000),volume:Math.round(vol),ex,rest:s.restLen||+PROF.rest||90};w.left=s.ex.reduce((a,z)=>a+z.sets.filter(t=>!t.done).length,0);if(Array.isArray(s.hr)&&s.hr.length>=6)w.hr=s.hr.slice()}   // пульс наживо з Bluetooth-пульсометра
  const orig=s.cont?hist.find(h=>h.id===s.cont):null;   // продовжена програма: «Не зберігати» повертає попередній запис
  if(orig&&Number.isInteger(orig.rpe))w.rpe=orig.rpe;  // продовжив програму — попередня відповідь «Наскільки важко?» лишається (можна змінити)
  const before=w.ex.map(z=>[z.id,best(z.id)]);if(!(await saveW(w)))return;S.saved={id:w.id,orig:orig?JSON.parse(JSON.stringify(orig)):null};

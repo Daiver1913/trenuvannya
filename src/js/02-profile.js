@@ -5,6 +5,7 @@ function profFix(p){const o=Object.assign({},PDEF,p&&typeof p==='object'&&!Array
  for(const k of ['kb','db','clOk'])if(k in o&&!Array.isArray(o[k]))o[k]=Array.isArray(PDEF[k])?PDEF[k].slice():[];
  for(const k of ['bw','meas','goals'])o[k]=Array.isArray(o[k])?o[k].filter(obj):[];
  if(!obj(o.plan))o.plan=Object.assign({},PDEF.plan);if('restEx' in o&&!obj(o.restEx))o.restEx={};
+ for(const g of o.goals)if(g.t==='ex')g.e=exA(g.e);if(o.restEx)for(const k in EXA)if(Object.hasOwn(o.restEx,k)){if(!Object.hasOwn(o.restEx,EXA[k]))o.restEx[EXA[k]]=o.restEx[k];delete o.restEx[k]}
  return o}
 let PROF=profFix(LSget('gym2.prof',{}));
 const HOST_THEME=document.documentElement.getAttribute('data-theme');

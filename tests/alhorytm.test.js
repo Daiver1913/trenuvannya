@@ -108,14 +108,14 @@ test('крок 3: оцінка 25 % — головні м’язи програ�
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: hist });
   assert.equal(await page.evaluate(() => window.__T.recDay().k), 'C');
   const model = await page.evaluate(() => window.__T.recovery());
-  assert.match(await page.locator('.hero .feel').innerText(), /Як почуваються м’язи — прес, сідниці\?[\s\S]*необов’язково/);
+  assert.match(await page.locator('.hero .feel').innerText(), /Як почуваються м’язи — прес, сідниці, біцепс стегна\?[\s\S]*необов’язково/);
   await page.locator('.hero .feel [data-feel="C|2"]').click();
   await page.waitForSelector('.hero .feel .fv');
   assert.match(await page.locator('.hero .feel').innerText(), /Твоя оцінка 25% — враховано/);
   assert.equal(await page.locator('.hero .feel [aria-pressed="true"]').innerText(), '25%');
   assert.equal(await page.locator('.hero .feel [data-feel]').count(), 5, 'п’ять кнопок 0–100 %');
   const p = await page.evaluate(() => window.__T.dayRead('C'));
-  assert.equal(p, Math.round((Math.min(model.glutes.p, model.abs.p) + 25) / 2), `сідниці/прес: (застосунок + 25) / 2 = ${p}`);
+  assert.equal(p, Math.round((Math.min(model.glutes.p, model.abs.p, model.hamstrings.p) + 25) / 2), `сідниці/прес/біцепс стегна (у «валізі» з 15.12.2026): (застосунок + 25) / 2 = ${p}`);
   const r = await page.evaluate(() => window.__T.recDay());
   assert.notEqual(r.k, 'C', 'порада перейшла на іншу програму');
   assert.match(await page.locator('.hero .eyebrow').first().innerText(), /ТВІЙ ВИБІР/, 'екран лишився на оціненій програмі');

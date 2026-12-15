@@ -5,7 +5,7 @@ const T = s => Date.parse(s + '+02:00');
 
 const PLAN = {
   A: { title: 'Груди, руки', ex: { decline_pushup: 4, floor_press: 6, oh_ext: 6, calf_shrug: 4, deadlift: 4 } },
-  B: { title: 'Спина, плечі, ноги', ex: { row: 6, halo: 4, side_press: 6, gorilla: 4, goblet_mob: 4 } },
+  B: { title: 'Спина, плечі, ноги', ex: { row: 6, halo: 4, side_press: 6, gorilla: 4, goblet: 4 } },
   C: { title: 'Прес, передпліччя, ноги', ex: { windmill: 6, wrist: 6, twist: 4, snatch: 6, suitcase: 6 } },
 };
 

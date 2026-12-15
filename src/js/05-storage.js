@@ -1,6 +1,6 @@
 /* ---------- storage ---------- */
 let hist=[],store='local',col=null,loadNote='',pdoc=null;
-function setHist(a){hist=a.slice().sort((x,y)=>y.finished-x.finished);REC=null;render()}
+function setHist(a){hist=a.map(exAW).sort((x,y)=>y.finished-x.finished);REC=null;render()}
 // історія з пам'яті телефону: [] — ще немає; null — запис є, але не читається (пошкоджений). Тоді НІЧОГО не перезаписуємо,
 // інакше одне нове тренування стерло б усю історію
 function histLS(){let v;try{v=localStorage.getItem('gym2.hist')}catch(e){return null}if(v==null)return[];try{const a=JSON.parse(v);return Array.isArray(a)?a:null}catch(e){return null}}

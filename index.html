@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bjeNa5zbwAwYleu/iNgSqk3IvpQIaqgAFBuh2XSUsUU=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HSg17DXvuU6UjX5Lqyl+QInw+upNqVH/iVtbadVKYOM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -326,6 +326,10 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 .zleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12px;color:var(--mute)}.zleg b{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .insx>div{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:13px}.insx>div:first-child{border-top:0}.insx b{font-weight:600;min-width:0}
 .insm{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:start}.insf .afig{width:100%;height:auto}
+/* п.72: дві фігури (спереду й ззаду) — над списком м'язів */
+.insm.insm2{grid-template-columns:1fr;gap:6px}.hfigs{display:flex;justify-content:center;gap:4px}.insf .hfigs .afig{width:min(46%,170px)}
+/* темне тло картинок Gemini м'яко зникає до країв — без видимих прямокутників на картці */
+.hfig{-webkit-mask-image:radial-gradient(ellipse 62% 54% at 50% 50%,#000 72%,transparent 100%);mask-image:radial-gradient(ellipse 62% 54% at 50% 50%,#000 72%,transparent 100%)}
 .mrow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:baseline;font-size:12.5px;margin:7px 0}.mrow .t{grid-column:1/-1;height:7px;border-radius:4px;background:var(--line);overflow:hidden}.mrow .t i{display:block;height:100%;background:var(--hot);box-shadow:0 0 8px var(--hot)}.mrow small{color:var(--mute);white-space:nowrap}
 .cmp{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px}
 /* під нижньою панеллю нічого не просвічує: тло від краю екрана до верху панелі */
@@ -359,7 +363,7 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
  .big .set{grid-template-columns:20px 72px minmax(0,1fr) 43px;gap:6px;padding:8px}.big .set.bw{grid-template-columns:20px minmax(0,1fr) 43px}.big .tick{width:43px;height:43px}
  .big .reps{gap:3px}.big .sq{width:43px;height:43px}.big .sq::before{inset:0 7px}.big .wbtn,.big .reps input{height:43px}.big .reps .rv{flex:1 1 0;min-width:0;max-width:48px}.big .reps input{width:100%}
  .big .mrings .ring{flex-direction:column;align-items:flex-start;gap:6px}
- .big .insm{grid-template-columns:1fr}.big .insf{width:110px;margin:0 auto}
+ .big .insm{grid-template-columns:1fr}.big .insf{width:110px;margin:0 auto}.big .insm2 .insf{width:auto}
 }
 @media(max-width:370px){
  .big .set{grid-template-columns:14px 56px minmax(0,1fr) 43px;gap:3px;padding:8px 6px}.big .set.bw{grid-template-columns:14px minmax(0,1fr) 43px}.big .reps{gap:0}.big .sq::before{inset:0 8px}.big .wbtn{font-size:15px}
@@ -780,6 +784,16 @@ function anatomy(pr,se,view){if(view!=='f'&&view!=='b')view=figView(pr,se);const
  const any=cp[2]||cp[1],lay=(L,cls)=>cp[L]?`<clipPath id="${id}k${L}">${cp[L]}</clipPath><image href="${src}" width="460" height="1060" class="${cls}" clip-path="url(#${id}k${L})"/>`:'';
  return`<svg class="afig" viewBox="0 0 460 1060" role="img" aria-label="Робочі м'язи, вигляд ${view==='f'?'спереду':'ззаду'}"><defs><filter id="${id}g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 <image href="${src}" width="460" height="1060" class="${any?'dim':''}"/>${lay(1,'hot1')}${lay(2,'hot2')}<g filter="url(#${id}g)"><g class="os">${ol[1]}</g><g class="op">${ol[2]}</g></g></svg>`}
+// п.72 (15.12.2026, Daiver: «показуй дві — і спереду, і ззаду»): «наша» бірюзова фігура (Gemini, fig/holo). М'яз світиться
+// помаранчевою фігурою (…_hot) крізь свою маску: головні — повністю, допоміжні — слабше. У версії для Claude файлів
+// fig/holo немає — там лишається стара фігура (anatomy).
+const HOLO={f:['chest','shoulders','biceps','triceps','forearms','abs','traps','quads','calves'],b:['shoulders','triceps','forearms','abs','traps','lats','lowerback','glutes','hamstrings','calves']};
+function holo1(pr,se,v){const id='hf'+(++FIGN),base='fig/holo/'+(v==='f'?'front':'back');let d='',o='';
+ for(const m of HOLO[v]){const a=pr.includes(m)?1:se.includes(m)?.55:0;if(!a)continue;
+  d+=`<mask id="${id+m}" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="1200"><image href="fig/holo/${v}_${m}.png" width="600" height="1200"/></mask>`;
+  o+=`<image href="${base}_hot.webp" width="600" height="1200" mask="url(#${id+m})" opacity="${a}"/>`}
+ return`<svg class="afig hfig" viewBox="0 0 600 1200" role="img" aria-label="Робочі м'язи, вигляд ${v==='f'?'спереду':'ззаду'}"><defs>${d}</defs><image href="${base}.webp" width="600" height="1200"/>${o}</svg>`}
+const muscFig=(pr,se)=>BUILD==='claude'?anatomy(pr,se):`<div class="hfigs">${holo1(pr,se,'f')}${holo1(pr,se,'b')}</div>`;
 const dayMus=d=>{const p=new Set(),s=new Set();Object.keys(DAYS[d].x).forEach(e=>{EX[e].pr.forEach(m=>p.add(m));EX[e].se.forEach(m=>s.add(m))});if(d==='R'){EX.run.pr.forEach(m=>p.add(m));EX.run.se.forEach(m=>s.add(m))}return{pr:[...p],se:[...s].filter(m=>!p.has(m))}};
 const mchips=(pr,se,max)=>`<div class="mchips">${pr.slice(0,max||9).map(m=>`<span class="mc p">${MN[m]}</span>`).join('')}${se.slice(0,max?Math.max(0,max-pr.length):9).map(m=>`<span class="mc">${MN[m]}</span>`).join('')}</div>`;
 function noVid(e,t){const q=EQN[(EX[e]||{}).eq]||EQN.kb;return`<div class="nov"><i>${q[1]}</i>${t?`<span>${t}</span>`:''}</div>`}
@@ -2043,7 +2057,7 @@ const prevSame=w=>hist.filter(x=>x.id!==w.id&&x.day===w.day&&!x.run&&x.finished<
 const sgn=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString('uk-UA');
 // навантаження на м'язи: card — окрема помітна картка (екран «Зроблено»), інакше — розділ усередині «Аналізу»
 function insMus(a,card){if(!a)return'';const mx=a.muscles.slice(0,6);if(!mx.length)return'';const ml=Math.max(1,...mx.map(m=>m.load)),top=mx.slice(0,3).map(m=>m.m),rest=mx.slice(3).map(m=>m.m);
- const b=`<div class="insm"><div class="insf">${anatomy(top,rest)}</div><div>${mx.map(m=>`<div class="mrow"><span>${MN[m.m]}</span><small>${m.load?tns(m.load):''}${m.tut?' · '+Math.round(m.tut)+' с':''}</small><div class="t"><i style="width:${m.load/ml*100}%"></i></div></div>`).join('')}<div class="tag" style="margin-top:6px">кг × повтори (допоміжні м'язи — половина) · час під навантаженням. Датчика напруги м'язів немає, тому це розрахунок.</div></div></div>`;
+ const b=`<div class="insm${BUILD==='claude'?'':' insm2'}"><div class="insf">${muscFig(top,rest)}</div><div>${mx.map(m=>`<div class="mrow"><span>${MN[m.m]}</span><small>${m.load?tns(m.load):''}${m.tut?' · '+Math.round(m.tut)+' с':''}</small><div class="t"><i style="width:${m.load/ml*100}%"></i></div></div>`).join('')}<div class="tag" style="margin-top:6px">кг × повтори (допоміжні м'язи — половина) · час під навантаженням. Датчика напруги м'язів немає, тому це розрахунок.</div></div></div>`;
  return card?`<div class="glass pad ins mus" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Навантаження на м'язи</h3>${b}</div>`:`<h4 class="insh">Навантаження на м'язи</h4>${b}`}
 function insCard(w,a,noMus){if(!a)return'';const zt=a.zones.reduce((x,y)=>x+y,0),ex=a.perEx.filter(e=>e.sec>0),tsp=a.carbs!=null?Math.round(a.carbs/4):null;
  const kpi=(t,v,u,c,sub)=>`<div class="glass"><div class="tag">${t}</div><div class="num" style="${c?'color:'+c:''}">${v}<small>${u}</small></div>${sub?`<div class="tag" style="font-size:11px">${sub}</div>`:''}</div>`;

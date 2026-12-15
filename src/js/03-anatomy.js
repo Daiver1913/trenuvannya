@@ -11,6 +11,16 @@ function anatomy(pr,se,view){if(view!=='f'&&view!=='b')view=figView(pr,se);const
  const any=cp[2]||cp[1],lay=(L,cls)=>cp[L]?`<clipPath id="${id}k${L}">${cp[L]}</clipPath><image href="${src}" width="460" height="1060" class="${cls}" clip-path="url(#${id}k${L})"/>`:'';
  return`<svg class="afig" viewBox="0 0 460 1060" role="img" aria-label="Робочі м'язи, вигляд ${view==='f'?'спереду':'ззаду'}"><defs><filter id="${id}g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 <image href="${src}" width="460" height="1060" class="${any?'dim':''}"/>${lay(1,'hot1')}${lay(2,'hot2')}<g filter="url(#${id}g)"><g class="os">${ol[1]}</g><g class="op">${ol[2]}</g></g></svg>`}
+// п.72 (15.12.2026, Daiver: «показуй дві — і спереду, і ззаду»): «наша» бірюзова фігура (Gemini, fig/holo). М'яз світиться
+// помаранчевою фігурою (…_hot) крізь свою маску: головні — повністю, допоміжні — слабше. У версії для Claude файлів
+// fig/holo немає — там лишається стара фігура (anatomy).
+const HOLO={f:['chest','shoulders','biceps','triceps','forearms','abs','traps','quads','calves'],b:['shoulders','triceps','forearms','abs','traps','lats','lowerback','glutes','hamstrings','calves']};
+function holo1(pr,se,v){const id='hf'+(++FIGN),base='fig/holo/'+(v==='f'?'front':'back');let d='',o='';
+ for(const m of HOLO[v]){const a=pr.includes(m)?1:se.includes(m)?.55:0;if(!a)continue;
+  d+=`<mask id="${id+m}" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="1200"><image href="fig/holo/${v}_${m}.png" width="600" height="1200"/></mask>`;
+  o+=`<image href="${base}_hot.webp" width="600" height="1200" mask="url(#${id+m})" opacity="${a}"/>`}
+ return`<svg class="afig hfig" viewBox="0 0 600 1200" role="img" aria-label="Робочі м'язи, вигляд ${v==='f'?'спереду':'ззаду'}"><defs>${d}</defs><image href="${base}.webp" width="600" height="1200"/>${o}</svg>`}
+const muscFig=(pr,se)=>BUILD==='claude'?anatomy(pr,se):`<div class="hfigs">${holo1(pr,se,'f')}${holo1(pr,se,'b')}</div>`;
 const dayMus=d=>{const p=new Set(),s=new Set();Object.keys(DAYS[d].x).forEach(e=>{EX[e].pr.forEach(m=>p.add(m));EX[e].se.forEach(m=>s.add(m))});if(d==='R'){EX.run.pr.forEach(m=>p.add(m));EX.run.se.forEach(m=>s.add(m))}return{pr:[...p],se:[...s].filter(m=>!p.has(m))}};
 const mchips=(pr,se,max)=>`<div class="mchips">${pr.slice(0,max||9).map(m=>`<span class="mc p">${MN[m]}</span>`).join('')}${se.slice(0,max?Math.max(0,max-pr.length):9).map(m=>`<span class="mc">${MN[m]}</span>`).join('')}</div>`;
 function noVid(e,t){const q=EQN[(EX[e]||{}).eq]||EQN.kb;return`<div class="nov"><i>${q[1]}</i>${t?`<span>${t}</span>`:''}</div>`}

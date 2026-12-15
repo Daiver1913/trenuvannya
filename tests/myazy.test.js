@@ -23,7 +23,7 @@ test('п.8: на екрані вправи немає м’язів (підка�
   await page.waitForSelector('#sheet .mus');
   const cards = await sh.locator('.ins h3').allInnerTexts();
   assert.deepEqual(cards.map(s => s.trim()), ["Навантаження на м'язи", 'Аналіз програми'], 'м’язи — окрема картка перед аналізом');
-  assert.equal(await sh.locator('.mus .afig').count(), 1, 'фігура з м’язами є');
+  assert.equal(await sh.locator('.mus .afig').count(), 2, 'п.72: дві фігури з м’язами — спереду й ззаду');
   assert.ok(await sh.locator('.mus .mrow').count() >= 1, 'смужки навантаження є');
   assert.doesNotMatch(await sh.locator('.ins:not(.mus)').innerText(), /Навантаження на м/, 'в аналізі не повторюється');
   const y = await page.evaluate(() => [document.querySelector('#sheet .mus').getBoundingClientRect().top, document.querySelector('#sheet .ins:not(.mus)').getBoundingClientRect().top]);

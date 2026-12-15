@@ -96,7 +96,6 @@ button{cursor:pointer;border:0;background:none}
 .mc.r2{color:var(--neo2);border-color:color-mix(in srgb,var(--neo2) 45%,transparent);background:color-mix(in srgb,var(--neo2) 8%,transparent)}
 .warn{margin-top:10px;padding:10px 12px;border-radius:14px;font-size:14px;border:1px solid;line-height:1.4}
 .warn.r0{color:var(--hot);border-color:color-mix(in srgb,var(--hot) 60%,transparent);background:color-mix(in srgb,var(--hot) 8%,transparent)}
-.warn.wsm{margin-top:8px;padding:5px 10px;border-radius:10px;font-size:13px;line-height:1.35}
 .warn.r1{color:var(--amb);border-color:color-mix(in srgb,var(--amb) 60%,transparent);background:color-mix(in srgb,var(--amb) 8%,transparent)}
 .day h2{font-size:21px}
 .day .go{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--neo) 16%,transparent);color:var(--neo);border:1px solid color-mix(in srgb,var(--neo) 40%,transparent);font-size:20px}
@@ -476,3 +475,10 @@ body.menuon{overflow:hidden}
 /* пункт 58: поки відкритий вибір ваги або вводиш число — панель відпочинку схована, таймер іде далі */
 body:has(#sheet .wpanel) #rest,body:has(#sheet input:focus) #rest{display:none}
 .wox{display:flex;gap:8px;margin-top:12px}.wox input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--glass2);color:var(--ink)}.wox button{flex:none}
+/* пункт 60: «+ Підхід», «− Підхід» і «Відпочинок» — завжди в одному рядку; вузький рядок — замість слова «Відпочинок» значок ⏱ */
+.setbtns{display:flex;gap:6px;margin-top:12px;container-type:inline-size}.setbtns button{flex:1 1 auto;min-width:0;padding-left:8px;padding-right:8px;white-space:nowrap}
+.setbtns .rli{display:none}
+@container (max-width:340px){.setbtns .rlw{display:none}.setbtns .rli{display:inline}}
+.xcard small .pw{font-weight:600;color:var(--ink)}
+/* пункт 59: загальний час програми закріплений угорі, коли прокручуєш вниз */
+.sheet .bar.ptop{position:sticky;top:var(--sa-top);z-index:5;margin:0 0 10px;padding:4px 0;background:linear-gradient(var(--bg) 80%,transparent)}

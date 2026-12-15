@@ -18,7 +18,7 @@ function homeCal(){const n=new Date();return`<div class="glass hcal" style="marg
 // готові програми (пункт 50): гиря і власна вага × 3 рівні. Склад підібрано з наявних вправ; рівень — орієнтовно.
 const PRE_EQ={kb:'Гиря',bw:'Власна вага'},PRE_LV=['Легкий','Середній','Важкий'];
 const PRE={
- kb:[{goblet_mob:3,floor_press:3,row:3,halo:3,suitcase:3},{goblet_mob:4,side_press:5,row:5,suitcase:4,twist:4},{snatch:5,windmill:5,side_press:6,row:6,suitcase:6,twist:5}],
+ kb:[{goblet:3,floor_press:3,row:3,halo:3,suitcase:3},{goblet:4,side_press:5,row:5,suitcase:4,twist:4},{snatch:5,windmill:5,side_press:6,row:6,suitcase:6,twist:5}],
  bw:[{squat:3,pushup:3,glute_bridge:3,superman:3,crunch:3},{squat:4,pushup:5,lunge:4,glute_bridge:4,crunch:5},{jump_squat:5,decline_pushup:6,lunge:6,pike_pushup:5,burpee:5,superman:5}]};
 const PRE_TIP=['Для початку або легкого дня: 5 вправ по 3 підходи, простіші рухи.','Звичайне тренування: 5 вправ по 4–5 підходів.','Для підготовлених: 5–6 вправ по 5–6 підходів, є складні вправи.'];
 // 'kb|0' → {k,l,ex,ttl}; чужий чи зіпсований ключ → null

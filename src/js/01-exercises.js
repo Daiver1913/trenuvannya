@@ -23,12 +23,12 @@ row:{v:'b',n:'Тяга гирі однією рукою в нахилі',eq:'kb'
 halo:{v:'b',n:'Обертання гирі навколо голови',eq:'kb',pr:['shoulders'],se:['traps','triceps','abs'],h:['Гиря дном догори перед грудьми','Гиря за головою, коло навколо голови']},
 side_press:{v:'f',n:'Жим гирі однією рукою вгору',eq:'kb',ua:1,pr:['shoulders'],se:['triceps','abs'],h:['Гиря на плечі, лікоть унизу','Рука пряма вгору, біля вуха']},
 gorilla:{v:'b',n:'Тяга «горила»',eq:'kb2',pr:['lats'],se:['traps','biceps','shoulders','abs'],h:['Глибокий нахил, обидві гирі на підлозі','Одна гиря біля пояса, друга на підлозі']},
-goblet_mob:{v:'f',n:'Гоблет-присідання (мобільність)',eq:'kb',pr:['quads','glutes'],se:['abs'],h:['Стоячи, гиря біля грудей','Глибокий присід, лікті розводять коліна']},
+goblet:{v:'f',n:'Гоблет-присідання',eq:'kb',pr:['quads','glutes'],se:['abs'],h:['Стоячи, гиря біля грудей','Глибокий присід, лікті розводять коліна']},
 windmill:{v:'f',n:'Низький млин з гирею',eq:'kb',ua:1,pr:['abs'],se:['hamstrings','glutes','shoulders'],h:['Гиря в опущеній руці, друга рука вгорі','Нахил у бік, гиря біля стопи']},
 wrist:{v:'f',n:'Згинання зап’ястя',eq:'db',ua:1,pr:['forearms'],se:[],h:['Сидячи, передпліччя на стегнах, кисті опущені','Кисті зігнуті вгору']},
 twist:{v:'f',n:'Скручування з поворотами з гирею',eq:'kb',pr:['abs'],se:[],h:['Лежачи на спині, ноги підняті, гиря на грудях','Тулуб піднятий, поворот вправо й уліво']},
 snatch:{v:'b',n:'Ривок гирі однією рукою',eq:'kb',ty:'m',ua:1,pr:['glutes','hamstrings','shoulders'],se:['traps','quads','abs','forearms'],h:['Гиря між ногами в замаху, таз назад','Гиря над головою на прямій руці']},
-suitcase:{v:'b',n:'Станова тяга «валіза»',eq:'kb',ua:1,pr:['glutes','quads'],se:['hamstrings','abs','forearms'],h:['Гиря збоку від стопи, присід','Стоячи прямо, гиря збоку в опущеній руці']},
+suitcase:{v:'b',n:'Станова тяга «валіза»',eq:'kb',ua:1,pr:['glutes','hamstrings','abs'],se:['quads','forearms','traps'],h:['Гиря збоку від стопи, присід','Стоячи прямо, гиря збоку в опущеній руці']},
 run:{v:'f',n:'Біг',eq:'run',ty:'c',pr:['quads','calves'],se:['hamstrings','glutes']},
 conc_curl:{v:'f',n:'Концентроване згинання на біцепс',eq:'kb',ua:1,pr:['biceps'],se:['forearms'],old:1},
 swing:{v:'b',n:'Махи гирею',eq:'kb',ty:'m',pr:['glutes','hamstrings'],se:['lowerback','shoulders'],old:1},
@@ -37,14 +37,13 @@ low_fly:{v:'f',n:'Розведення гир лежачи на лавці',eq:'
 alt_curl:{v:'f',n:'Почергове згинання на біцепс',eq:'kb2',pr:['biceps'],se:['forearms'],old:1},
 arnold:{v:'f',n:'Жим Арнольда',eq:'kb',ua:1,pr:['shoulders'],se:['triceps'],old:1},
 bottoms_up:{v:'f',n:'Взяття гирі дном догори з вису',eq:'kb',ua:1,pr:['shoulders','forearms'],se:['biceps','abs'],old:1},
-figure8:{v:'f',n:'«Вісімка» з гирею',eq:'kb',pr:['abs'],se:['glutes','forearms'],old:1},
+figure8:{v:'f',n:'«Вісімка» з гирею',eq:'kb',pr:['abs'],se:['glutes','hamstrings','lowerback','forearms'],old:1},
 dbl_clean:{v:'b',n:'Почергове взяття двох гир з вису',eq:'kb2',ty:'m',pr:['glutes','hamstrings'],se:['shoulders','traps','forearms'],old:1},
 two_arm_row:{v:'b',n:'Тяга двох гир у нахилі',eq:'kb2',pr:['lats'],se:['traps','biceps'],old:1},
 hammer:{v:'f',n:'Молоткові згинання',eq:'db',pr:['biceps','forearms'],se:[],old:1},
 curl:{v:'f',n:'Згинання на біцепс з гирею',eq:'kb',pr:['biceps'],se:['forearms'],old:1},
 deep_pushup:{v:'f',n:'Глибокі віджимання на гирях',eq:'bw',pr:['chest'],se:['triceps','shoulders'],old:1},
 oh_ext2:{v:'b',n:'Розгинання з-за голови двома руками',eq:'kb',pr:['triceps'],se:[],old:1},
-goblet:{v:'f',n:'Гоблет-присідання',eq:'kb',pr:['quads','glutes'],se:['abs'],old:1},
 renegade:{v:'b',n:'Тяга «ренегат» у планці',eq:'kb2',pr:['lats'],se:['abs','triceps'],old:1},
 seated_press:{v:'f',n:'Жим двох гир сидячи',eq:'kb2',pr:['shoulders'],se:['triceps'],old:1},
 side_bend:{n:'Нахили в бік з гирею',eq:'kb',pr:['abs'],se:[],old:1},
@@ -54,7 +53,10 @@ sumo:{n:'Сумо-присідання з гирею',eq:'kb',pr:['quads','glute
 const TYN={s:'силова',c:'кардіо',m:'силово-кардіо'},exTy=e=>(EX[e]&&EX[e].ty)||'s';
 const tyTag=e=>{const t=exTy(e);return`<span class="tyt ty-${t}">${TYN[t]}</span>`};
 const UA=e=>EX[e]&&EX[e].ua?2:1;
+// об'єднані вправи (15.12.2026, Daiver — варіант В): старий id у збереженій історії, копії, сесії й цілях → новий
+const EXA={goblet_mob:'goblet'},exA=id=>typeof id==='string'&&Object.hasOwn(EXA,id)?EXA[id]:id;
+const exAW=w=>{if(w&&typeof w==='object'&&Array.isArray(w.ex))for(const z of w.ex)if(z&&typeof z==='object')z.id=exA(z.id);return w};
 const DAYS={A:{n:'Груди, руки',x:{decline_pushup:4,floor_press:6,oh_ext:6,calf_shrug:4,deadlift:4}},
-B:{n:'Спина, плечі, ноги',x:{row:6,halo:4,side_press:6,gorilla:4,goblet_mob:4}},
+B:{n:'Спина, плечі, ноги',x:{row:6,halo:4,side_press:6,gorilla:4,goblet:4}},
 C:{n:'Прес, передпліччя, ноги',x:{windmill:6,wrist:6,twist:4,snatch:6,suitcase:6}},
 R:{n:'Біг',x:{}}};

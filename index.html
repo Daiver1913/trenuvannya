@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IOukkb4y2zRrEizgicaUPJuzW+VyNnulAFB+fE6aRZ4=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bjeNa5zbwAwYleu/iNgSqk3IvpQIaqgAFBuh2XSUsUU=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -601,7 +601,7 @@ const PLAT=(()=>{
 /* ---------- exercises ---------- */
 const VID={decline_pushup:'video/decline_pushup_k1.mp4'};
 // картинки «початок / кінець» (п.44, Gemini) — лише в збірці з GitHub; шляхи підставляє tools/build.py, у збірці для Google Play файлів немає
-const IMG={alt_curl:'kartynky/alt_curl.webp',arnold:'kartynky/arnold.webp',bottoms_up:'kartynky/bottoms_up.webp',burpee:'kartynky/burpee.webp',calf_shrug:'kartynky/calf_shrug.webp',conc_curl:'kartynky/conc_curl.webp',crunch:'kartynky/crunch.webp',curl:'kartynky/curl.webp',dbl_clean:'kartynky/dbl_clean.webp',deadlift:'kartynky/deadlift.webp',decline_pushup:'kartynky/decline_pushup.webp',deep_pushup:'kartynky/deep_pushup.webp',figure8:'kartynky/figure8.webp',floor_press:'kartynky/floor_press.webp',glute_bridge:'kartynky/glute_bridge.webp',goblet:'kartynky/goblet.webp',goblet_mob:'kartynky/goblet_mob.webp',gorilla:'kartynky/gorilla.webp',halo:'kartynky/halo.webp',hammer:'kartynky/hammer.webp',jump_squat:'kartynky/jump_squat.webp',low_fly:'kartynky/low_fly.webp',lunge:'kartynky/lunge.webp',oh_ext:'kartynky/oh_ext.webp',oh_ext2:'kartynky/oh_ext2.webp',pike_pushup:'kartynky/pike_pushup.webp',pushup:'kartynky/pushup.webp',renegade:'kartynky/renegade.webp',row:'kartynky/row.webp',run:'kartynky/run.webp',seated_press:'kartynky/seated_press.webp',side_press:'kartynky/side_press.webp',snatch:'kartynky/snatch.webp',squat:'kartynky/squat.webp',suitcase:'kartynky/suitcase.webp',superman:'kartynky/superman.webp',swing:'kartynky/swing.webp',twist:'kartynky/twist.webp',two_arm_row:'kartynky/two_arm_row.webp',upright_row:'kartynky/upright_row.webp',windmill:'kartynky/windmill.webp',wrist:'kartynky/wrist.webp'};
+const IMG={alt_curl:'kartynky/alt_curl.webp',arnold:'kartynky/arnold.webp',bottoms_up:'kartynky/bottoms_up.webp',burpee:'kartynky/burpee.webp',calf_shrug:'kartynky/calf_shrug.webp',conc_curl:'kartynky/conc_curl.webp',crunch:'kartynky/crunch.webp',curl:'kartynky/curl.webp',dbl_clean:'kartynky/dbl_clean.webp',deadlift:'kartynky/deadlift.webp',decline_pushup:'kartynky/decline_pushup.webp',deep_pushup:'kartynky/deep_pushup.webp',figure8:'kartynky/figure8.webp',floor_press:'kartynky/floor_press.webp',glute_bridge:'kartynky/glute_bridge.webp',goblet:'kartynky/goblet.webp',gorilla:'kartynky/gorilla.webp',halo:'kartynky/halo.webp',hammer:'kartynky/hammer.webp',jump_squat:'kartynky/jump_squat.webp',low_fly:'kartynky/low_fly.webp',lunge:'kartynky/lunge.webp',oh_ext:'kartynky/oh_ext.webp',oh_ext2:'kartynky/oh_ext2.webp',pike_pushup:'kartynky/pike_pushup.webp',pushup:'kartynky/pushup.webp',renegade:'kartynky/renegade.webp',row:'kartynky/row.webp',run:'kartynky/run.webp',seated_press:'kartynky/seated_press.webp',side_press:'kartynky/side_press.webp',snatch:'kartynky/snatch.webp',squat:'kartynky/squat.webp',suitcase:'kartynky/suitcase.webp',superman:'kartynky/superman.webp',swing:'kartynky/swing.webp',twist:'kartynky/twist.webp',two_arm_row:'kartynky/two_arm_row.webp',upright_row:'kartynky/upright_row.webp',windmill:'kartynky/windmill.webp',wrist:'kartynky/wrist.webp'};
 // ua:1 — вправа на одну руку (пункт 63): повтори й вага — на кожну руку, у підході дві галочки (ліва / права);
 // піднята вага, час роботи й калорії рахуються за обидві руки (× 2)
 const EX={
@@ -623,12 +623,12 @@ row:{v:'b',n:'Тяга гирі однією рукою в нахилі',eq:'kb'
 halo:{v:'b',n:'Обертання гирі навколо голови',eq:'kb',pr:['shoulders'],se:['traps','triceps','abs'],h:['Гиря дном догори перед грудьми','Гиря за головою, коло навколо голови']},
 side_press:{v:'f',n:'Жим гирі однією рукою вгору',eq:'kb',ua:1,pr:['shoulders'],se:['triceps','abs'],h:['Гиря на плечі, лікоть унизу','Рука пряма вгору, біля вуха']},
 gorilla:{v:'b',n:'Тяга «горила»',eq:'kb2',pr:['lats'],se:['traps','biceps','shoulders','abs'],h:['Глибокий нахил, обидві гирі на підлозі','Одна гиря біля пояса, друга на підлозі']},
-goblet_mob:{v:'f',n:'Гоблет-присідання (мобільність)',eq:'kb',pr:['quads','glutes'],se:['abs'],h:['Стоячи, гиря біля грудей','Глибокий присід, лікті розводять коліна']},
+goblet:{v:'f',n:'Гоблет-присідання',eq:'kb',pr:['quads','glutes'],se:['abs'],h:['Стоячи, гиря біля грудей','Глибокий присід, лікті розводять коліна']},
 windmill:{v:'f',n:'Низький млин з гирею',eq:'kb',ua:1,pr:['abs'],se:['hamstrings','glutes','shoulders'],h:['Гиря в опущеній руці, друга рука вгорі','Нахил у бік, гиря біля стопи']},
 wrist:{v:'f',n:'Згинання зап’ястя',eq:'db',ua:1,pr:['forearms'],se:[],h:['Сидячи, передпліччя на стегнах, кисті опущені','Кисті зігнуті вгору']},
 twist:{v:'f',n:'Скручування з поворотами з гирею',eq:'kb',pr:['abs'],se:[],h:['Лежачи на спині, ноги підняті, гиря на грудях','Тулуб піднятий, поворот вправо й уліво']},
 snatch:{v:'b',n:'Ривок гирі однією рукою',eq:'kb',ty:'m',ua:1,pr:['glutes','hamstrings','shoulders'],se:['traps','quads','abs','forearms'],h:['Гиря між ногами в замаху, таз назад','Гиря над головою на прямій руці']},
-suitcase:{v:'b',n:'Станова тяга «валіза»',eq:'kb',ua:1,pr:['glutes','quads'],se:['hamstrings','abs','forearms'],h:['Гиря збоку від стопи, присід','Стоячи прямо, гиря збоку в опущеній руці']},
+suitcase:{v:'b',n:'Станова тяга «валіза»',eq:'kb',ua:1,pr:['glutes','hamstrings','abs'],se:['quads','forearms','traps'],h:['Гиря збоку від стопи, присід','Стоячи прямо, гиря збоку в опущеній руці']},
 run:{v:'f',n:'Біг',eq:'run',ty:'c',pr:['quads','calves'],se:['hamstrings','glutes']},
 conc_curl:{v:'f',n:'Концентроване згинання на біцепс',eq:'kb',ua:1,pr:['biceps'],se:['forearms'],old:1},
 swing:{v:'b',n:'Махи гирею',eq:'kb',ty:'m',pr:['glutes','hamstrings'],se:['lowerback','shoulders'],old:1},
@@ -637,14 +637,13 @@ low_fly:{v:'f',n:'Розведення гир лежачи на лавці',eq:'
 alt_curl:{v:'f',n:'Почергове згинання на біцепс',eq:'kb2',pr:['biceps'],se:['forearms'],old:1},
 arnold:{v:'f',n:'Жим Арнольда',eq:'kb',ua:1,pr:['shoulders'],se:['triceps'],old:1},
 bottoms_up:{v:'f',n:'Взяття гирі дном догори з вису',eq:'kb',ua:1,pr:['shoulders','forearms'],se:['biceps','abs'],old:1},
-figure8:{v:'f',n:'«Вісімка» з гирею',eq:'kb',pr:['abs'],se:['glutes','forearms'],old:1},
+figure8:{v:'f',n:'«Вісімка» з гирею',eq:'kb',pr:['abs'],se:['glutes','hamstrings','lowerback','forearms'],old:1},
 dbl_clean:{v:'b',n:'Почергове взяття двох гир з вису',eq:'kb2',ty:'m',pr:['glutes','hamstrings'],se:['shoulders','traps','forearms'],old:1},
 two_arm_row:{v:'b',n:'Тяга двох гир у нахилі',eq:'kb2',pr:['lats'],se:['traps','biceps'],old:1},
 hammer:{v:'f',n:'Молоткові згинання',eq:'db',pr:['biceps','forearms'],se:[],old:1},
 curl:{v:'f',n:'Згинання на біцепс з гирею',eq:'kb',pr:['biceps'],se:['forearms'],old:1},
 deep_pushup:{v:'f',n:'Глибокі віджимання на гирях',eq:'bw',pr:['chest'],se:['triceps','shoulders'],old:1},
 oh_ext2:{v:'b',n:'Розгинання з-за голови двома руками',eq:'kb',pr:['triceps'],se:[],old:1},
-goblet:{v:'f',n:'Гоблет-присідання',eq:'kb',pr:['quads','glutes'],se:['abs'],old:1},
 renegade:{v:'b',n:'Тяга «ренегат» у планці',eq:'kb2',pr:['lats'],se:['abs','triceps'],old:1},
 seated_press:{v:'f',n:'Жим двох гир сидячи',eq:'kb2',pr:['shoulders'],se:['triceps'],old:1},
 side_bend:{n:'Нахили в бік з гирею',eq:'kb',pr:['abs'],se:[],old:1},
@@ -654,8 +653,11 @@ sumo:{n:'Сумо-присідання з гирею',eq:'kb',pr:['quads','glute
 const TYN={s:'силова',c:'кардіо',m:'силово-кардіо'},exTy=e=>(EX[e]&&EX[e].ty)||'s';
 const tyTag=e=>{const t=exTy(e);return`<span class="tyt ty-${t}">${TYN[t]}</span>`};
 const UA=e=>EX[e]&&EX[e].ua?2:1;
+// об'єднані вправи (15.12.2026, Daiver — варіант В): старий id у збереженій історії, копії, сесії й цілях → новий
+const EXA={goblet_mob:'goblet'},exA=id=>typeof id==='string'&&Object.hasOwn(EXA,id)?EXA[id]:id;
+const exAW=w=>{if(w&&typeof w==='object'&&Array.isArray(w.ex))for(const z of w.ex)if(z&&typeof z==='object')z.id=exA(z.id);return w};
 const DAYS={A:{n:'Груди, руки',x:{decline_pushup:4,floor_press:6,oh_ext:6,calf_shrug:4,deadlift:4}},
-B:{n:'Спина, плечі, ноги',x:{row:6,halo:4,side_press:6,gorilla:4,goblet_mob:4}},
+B:{n:'Спина, плечі, ноги',x:{row:6,halo:4,side_press:6,gorilla:4,goblet:4}},
 C:{n:'Прес, передпліччя, ноги',x:{windmill:6,wrist:6,twist:4,snatch:6,suitcase:6}},
 R:{n:'Біг',x:{}}};
 /* ---------- technique (ZAVDANNYA.md п.32): difficulty level, how to do it, how to do it right ---------- */
@@ -689,7 +691,7 @@ row:{l:2,k:['Вільна рука на коліні чи лавці, нахил
 halo:{l:1,k:['Стань рівно, тримай гирю обома руками за ручку дном догори перед грудьми.','Напруж прес і сідниці.','Поведи гирю навколо голови: біля вуха, за потилицею, біля другого вуха — назад до грудей.','Дихай рівно; зроби кола в один бік, потім в інший.'],p:['Гиря йде близько до голови, але не торкається її.','Корпус не прогинається й не крутиться — рухаються лише руки.','Відчуття — розминка плечей і верху спини; починай з легкої гирі.']},
 side_press:{l:2,k:['Візьми гирю на плече: лікоть унизу біля тулуба, зап’ястя пряме.','Стопи трохи ширше плечей, прес напружений.','Видих — вичави гирю прямо вгору; корпус рівний, не відхиляється.','Угорі рука пряма, біля вуха; вдих — під контролем опусти гирю на плече.'],p:['Корпус не нахиляй і не відхиляй убік, поперек не прогинається.','Зап’ястя пряме — гиря не тягне кисть назад.','Не підкидай гирю ногами — жми рукою й плечем; біль у плечі — зупинись.']},
 gorilla:{l:2,k:['Дві гирі між стопами, стопи ширше плечей.','Глибокий нахил: таз назад, коліна зігнуті, спина рівна, руки на ручках гир.','Видих — потягни одну гирю до пояса, другою рукою спираючись на свою гирю.','Вдих — опусти гирю на підлогу й повтори іншою рукою.'],p:['Спина рівна й майже паралельна підлозі, не округлюй.','Корпус не розвертай на тязі.','Відчуття — у спині й задній частині плеча.']},
-goblet_mob:{l:1,k:['Тримай гирю за «роги» біля грудей, стопи трохи ширше плечей.','Вдих — повільно сідай у глибокий присід, груди підняті.','Унизу лікті м’яко розводять коліна; затримайся на 2–3 вдихи.','Видих — встань, штовхаючи підлогу всією стопою.'],p:['П’яти на підлозі, коліна йдуть у бік пальців ніг.','Спина рівна — не «складайся» вперед.','Відчуття — розтягнення в стегнах і тазі; не тисни до болю.']},
+goblet:{l:1,k:['Тримай гирю за «роги» біля грудей, стопи трохи ширше плечей.','Вдих — повільно сідай у глибокий присід, груди підняті.','Унизу лікті м’яко розводять коліна; затримайся на 2–3 вдихи.','Видих — встань, штовхаючи підлогу всією стопою.'],p:['П’яти на підлозі, коліна йдуть у бік пальців ніг.','Спина рівна — не «складайся» вперед.','Відчуття — розтягнення в стегнах і тазі; не тисни до болю.']},
 windmill:{l:3,k:['Стопи трохи ширше плечей, обидві розвернуті приблизно на 45° у бік опущеної руки.','Гиря в опущеній руці, друга рука пряма вгорі, погляд на верхню руку.','Вдих — відведи таз у бік верхньої руки й нахиляйся вбік-униз, ведучи гирю вздовж ноги до стопи.','Видих — підведись тим самим шляхом; верхня рука весь час вертикальна.'],p:['Нахил іде від таза, спина рівна, без скручування.','Нога з боку верхньої руки пряма, друга може трохи згинатися.','Відчуття — у бічних м’язах живота й задній поверхні стегна.','Починай з легкої гирі; біль у спині чи плечі — зупинись.']},
 wrist:{l:1,k:['Сядь, передпліччя на стегнах долонями вгору, кисті з вагою звисають за коліна.','Вдих — опусти кисті вниз.','Видих — зігни кисті вгору, наскільки можеш.','Повільно повернись униз.'],p:['Рухається лише кисть, передпліччя лежать на стегнах.','Рух повільний, без ривків.','Відчуття — печіння в передпліччях; біль у зап’ясті — зменш вагу.']},
 twist:{l:2,k:['Ляж на спину, ноги зігнуті й підняті, гиря обома руками на грудях.','Видих — підніми тулуб, відірвавши лопатки від підлоги.','Поверни корпус управо, потім уліво, тримаючи гирю біля грудей.','Вдих — повільно опустись.'],p:['Піднімайся силою преса, без ривка; шию не тягни руками.','Поперек притиснутий до підлоги, ноги не розгойдуються.','Відчуття — у прямих і бічних м’язах живота.']},
@@ -709,7 +711,6 @@ hammer:{l:1,k:['Стань рівно, вага в опущених руках, 
 curl:{l:1,k:['Стань рівно, тримай гирю за ручку, руки опущені, лікті біля тулуба.','Видих — зігни руки, піднімаючи гирю до грудей.','Вдих — повільно опусти до прямих рук.'],p:['Не розгойдуйся й не допомагай спиною.','Лікті не виходять уперед.','Відчуття — у біцепсі.']},
 deep_pushup:{l:2,k:['Дві гирі на підлозі на ширині плечей, долоні на ручках, упор лежачи.','Напруж прес і сідниці — тіло пряме.','Вдих — опускайся нижче рівня рук, наскільки комфортно.','Видих — відштовхнись угору до прямих рук.'],p:['Гирі стоять стійко, зап’ястя прямі.','Не опускайся глибше, ніж дозволяє плече; біль у плечі — зупинись.','Поперек не провисає.']},
 oh_ext2:{l:1,k:['Сядь або стань рівно, тримай гирю обома руками за «роги» над головою.','Лікті дивляться вгору, тримаються біля голови.','Вдих — опусти гирю за голову, згинаючи лише лікті.','Видих — розігни руки.'],p:['Лікті не розходяться широко.','Не прогинайся в попереку.','Тримай гирю міцно — вона над головою; біль у лікті — зупинись.']},
-goblet:{l:2,k:['Тримай гирю за «роги» біля грудей, стопи трохи ширше плечей.','Вдих — сідай униз, таз між п’ятами, груди підняті.','Опустись, доки стегна паралельні підлозі (або нижче, якщо зручно).','Видих — встань, штовхаючи підлогу.'],p:['Коліна йдуть у бік пальців ніг, не всередину.','П’яти не відриваються від підлоги.','Спина рівна; відчуття — у стегнах і сідницях.']},
 renegade:{l:3,k:['Упор лежачи на двох гирях, руки на ручках, ноги ширше плечей для стійкості.','Напруж прес і сідниці.','Видих — потягни одну гирю до пояса, тримаючи тіло рівно.','Вдих — постав гирю й повтори іншою рукою.'],p:['Таз не розвертається й не піднімається.','Став гирі рівно — перекинута гиря б’є по зап’ястю.','Відчуття — у спині, пресі й плечах; починай з легких гир.']},
 seated_press:{l:2,k:['Сядь рівно, гирі на плечах, лікті внизу.','Напруж прес.','Видих — вичави обидві гирі вгору до прямих рук.','Вдих — повільно опусти на плечі.'],p:['Не відхиляйся назад і не прогинайся в попереку.','Зап’ястя прямі, гирі лежать на передпліччях.','Біль у плечі — зменш вагу або зупинись.']},
 side_bend:{l:1,k:['Стань рівно, гиря в одній руці, друга рука на поясі.','Вдих — нахилися в бік гирі.','Видих — повернись у вертикальне положення силою бічних м’язів живота.','Зроби підходи на обидва боки.'],p:['Нахиляйся лише вбік — не вперед і не назад.','Рух повільний, без ривків.','Відчуття — у бічних м’язах живота.']},
@@ -727,6 +728,7 @@ function profFix(p){const o=Object.assign({},PDEF,p&&typeof p==='object'&&!Array
  for(const k of ['kb','db','clOk'])if(k in o&&!Array.isArray(o[k]))o[k]=Array.isArray(PDEF[k])?PDEF[k].slice():[];
  for(const k of ['bw','meas','goals'])o[k]=Array.isArray(o[k])?o[k].filter(obj):[];
  if(!obj(o.plan))o.plan=Object.assign({},PDEF.plan);if('restEx' in o&&!obj(o.restEx))o.restEx={};
+ for(const g of o.goals)if(g.t==='ex')g.e=exA(g.e);if(o.restEx)for(const k in EXA)if(Object.hasOwn(o.restEx,k)){if(!Object.hasOwn(o.restEx,EXA[k]))o.restEx[EXA[k]]=o.restEx[k];delete o.restEx[k]}
  return o}
 let PROF=profFix(LSget('gym2.prof',{}));
 const HOST_THEME=document.documentElement.getAttribute('data-theme');
@@ -811,7 +813,7 @@ function toast(m,ms){const t=$('#toast');t.textContent=m;t.hidden=false;clearTim
 
 /* ---------- storage ---------- */
 let hist=[],store='local',col=null,loadNote='',pdoc=null;
-function setHist(a){hist=a.slice().sort((x,y)=>y.finished-x.finished);REC=null;render()}
+function setHist(a){hist=a.map(exAW).sort((x,y)=>y.finished-x.finished);REC=null;render()}
 // історія з пам'яті телефону: [] — ще немає; null — запис є, але не читається (пошкоджений). Тоді НІЧОГО не перезаписуємо,
 // інакше одне нове тренування стерло б усю історію
 function histLS(){let v;try{v=localStorage.getItem('gym2.hist')}catch(e){return null}if(v==null)return[];try{const a=JSON.parse(v);return Array.isArray(a)?a:null}catch(e){return null}}
@@ -1020,7 +1022,7 @@ function ringSvg(v,max,col,mid=''){const C=2*Math.PI*26,f=Math.min(1,v/max);retu
 function sessFix(s){try{if(!s||typeof s!=='object'||Array.isArray(s)||!(s.day==='F'||s.day==='R'||Object.hasOwn(DAYS,s.day)))return null;
  if(s.day==='R'){if(!s.run||typeof s.run!=='object'||Array.isArray(s.run))s.run={};return s}
  if(s.hr!=null&&!Array.isArray(s.hr))delete s.hr;if(s.ttl!=null&&(typeof s.ttl!=='string'||s.ttl.length>60))delete s.ttl;if(!(+s.started>0))s.started=Date.now();
- s.ex=(Array.isArray(s.ex)?s.ex:[]).filter(z=>z&&typeof z==='object'&&Object.hasOwn(EX,z.id)&&Array.isArray(z.sets)&&(z.sets=z.sets.filter(t=>t&&typeof t==='object')).length);if(!s.ex.length&&s.day!=='F')return null;
+ exAW(s);s.ex=(Array.isArray(s.ex)?s.ex:[]).filter(z=>z&&typeof z==='object'&&Object.hasOwn(EX,z.id)&&Array.isArray(z.sets)&&(z.sets=z.sets.filter(t=>t&&typeof t==='object')).length);if(!s.ex.length&&s.day!=='F')return null;
  s.idx=Math.min(Math.max(0,parseInt(s.idx)||0),Math.max(0,s.ex.length-1));return s}catch(e){return null}}
 const S={view:'train',sess:sessFix(LS.get('gym2.sess',null)),open:null,detail:null,back:null,pe:'row'};
 const ICON={dev:'<rect x="6.5" y="6" width="11" height="12" rx="3.2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9 6l.8-3h4.4l.8 3M9 18l.8 3h4.4l.8-3M12 9.5V12l1.6 1.2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',train:'<path d="M9 7a3 3 0 0 1 6 0M6.5 10h11l1.2 10H5.3z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',stats:'<path d="M4 20V12M10 20V5M16 20v-8M22 20H2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',hist:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>',lib:'<circle cx="12" cy="5" r="2.5" fill="currentColor"/><path d="M12 8v6m0 0-3 7m3-7 3 7M7 10l5 1 5-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>',set:'<circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="6.6" stroke="currentColor" stroke-width="2" fill="none"/>'};
@@ -1112,7 +1114,7 @@ function homeCal(){const n=new Date();return`<div class="glass hcal" style="marg
 // готові програми (пункт 50): гиря і власна вага × 3 рівні. Склад підібрано з наявних вправ; рівень — орієнтовно.
 const PRE_EQ={kb:'Гиря',bw:'Власна вага'},PRE_LV=['Легкий','Середній','Важкий'];
 const PRE={
- kb:[{goblet_mob:3,floor_press:3,row:3,halo:3,suitcase:3},{goblet_mob:4,side_press:5,row:5,suitcase:4,twist:4},{snatch:5,windmill:5,side_press:6,row:6,suitcase:6,twist:5}],
+ kb:[{goblet:3,floor_press:3,row:3,halo:3,suitcase:3},{goblet:4,side_press:5,row:5,suitcase:4,twist:4},{snatch:5,windmill:5,side_press:6,row:6,suitcase:6,twist:5}],
  bw:[{squat:3,pushup:3,glute_bridge:3,superman:3,crunch:3},{squat:4,pushup:5,lunge:4,glute_bridge:4,crunch:5},{jump_squat:5,decline_pushup:6,lunge:6,pike_pushup:5,burpee:5,superman:5}]};
 const PRE_TIP=['Для початку або легкого дня: 5 вправ по 3 підходи, простіші рухи.','Звичайне тренування: 5 вправ по 4–5 підходів.','Для підготовлених: 5–6 вправ по 5–6 підходів, є складні вправи.'];
 // 'kb|0' → {k,l,ex,ttl}; чужий чи зіпсований ключ → null
@@ -1614,7 +1616,7 @@ const SAN=(()=>{const T0=946684800000,txt=(v,n)=>typeof v==='string'?v.replace(/
  const num=(v,a,b,int)=>{if(typeof v==='string'&&v.trim()!=='')v=+v;if(typeof v!=='number'||!isFinite(v)||v<a||v>b)return null;return int?Math.round(v):v};
  const ts=v=>num(v,T0,Date.now()+864e5,1),ID=/^[\w-]{1,60}$/;
  function set(t){if(!t||typeof t!=='object')return null;const w=num(t.w,0,500),r=num(t.r,0,1000,1);if(w===null||r===null)return null;const o={w,r};const k=txt(t.k,40);if(k)o.k=k;const at=num(t.at,0,864e2,1);if(at!==null)o.at=at;const rs=num(t.rs,0,900,1);if(rs!==null)o.rs=rs;if(t.bad===1||t.bad===true)o.bad=1;return o}
- function ex(z){if(!z||typeof z!=='object'||typeof z.id!=='string'||!Object.hasOwn(EX,z.id)||!Array.isArray(z.sets))return null;const sets=z.sets.slice(0,100).map(set).filter(Boolean);return sets.length?{id:z.id,sets}:null}
+ function ex(z){if(!z||typeof z!=='object'||typeof z.id!=='string'||!Object.hasOwn(EX,exA(z.id))||!Array.isArray(z.sets))return null;const sets=z.sets.slice(0,100).map(set).filter(Boolean);return sets.length?{id:exA(z.id),sets}:null}
  function workout(w){if(!w||typeof w!=='object'||Array.isArray(w)||typeof w.id!=='string'||!ID.test(w.id))return null;const fin=ts(w.finished);if(fin===null)return null;
   const o={id:w.id,title:txt(w.title,80),day:/^[A-Z]{1,3}$/.test(w.day)?w.day:'',started:ts(w.started)??fin,finished:fin,dur:num(w.dur,0,864e2,1)??0,volume:num(w.volume,0,1e7)??0,ex:Array.isArray(w.ex)?w.ex.slice(0,60).map(ex).filter(Boolean):[]};
   if(typeof w.src==='string'&&/^[a-z]{1,12}$/.test(w.src))o.src=w.src;const app=txt(w.app,60);if(app)o.app=app;const hct=num(w.hct,0,999,1);if(hct!==null)o.hct=hct;const rest=num(w.rest,0,900,1);if(rest!==null)o.rest=rest;const wk=num(w.wkcal,0,2e4,1);if(wk!==null)o.wkcal=wk;if(Number.isInteger(w.rpe)&&w.rpe>=1&&w.rpe<=10)o.rpe=w.rpe;const lf=num(w.left,0,999,1);if(lf!==null)o.left=lf;

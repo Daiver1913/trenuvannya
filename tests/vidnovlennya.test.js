@@ -80,9 +80,13 @@ test('п.25: після 10 км програми з ногами й картка
   assert.ok(run >= 30 && run <= 45, `ноги після 10 км: ${run}%`);
   const days = await page.evaluate(() => Object.keys(window.__T.DAYS || {}));
   const legDays = await page.evaluate(() => { const D = window.__T.DAYS, E = window.__T.EX, R = window.__T.recovery(); const L = ['quads', 'calves', 'hamstrings', 'glutes'];
-    return Object.keys(D).filter(d => Object.keys(D[d].x).some(e => E[e].pr.some(m => L.includes(m)))).map(d => [d, Math.min(...[...new Set(Object.keys(D[d].x).flatMap(e => E[e].pr))].map(m => R[m].p))]); });
+    return Object.keys(D).filter(d => Object.keys(D[d].x).some(e => E[e].pr.some(m => L.includes(m)))).map(d => { const M = [...new Set(Object.keys(D[d].x).flatMap(e => E[e].pr))];
+      return [d, Math.min(...M.map(m => R[m].p)), Math.min(...M.filter(m => L.includes(m)).map(m => R[m].p))]; }); });
   assert.ok(legDays.length >= 1, `є програми з ногами: ${days}`);
-  for (const [d, p] of legDays) assert.ok(p <= run + 1, `програма ${d} з ногами: ${p}% — не вище за ноги після бігу (${run}%)`);
+  // кожна програма — не вище за ті м'язи ніг, які в ній головні (з 15.12.2026 у «валізі» головні сідниці й біцепс стегна,
+  // а не квадрицепс, — після бігу вони свіжіші за найвтомленіший м'яз ніг); хоч одна — так само, як найвтомленіший
+  for (const [d, p, leg] of legDays) assert.ok(p <= leg + 1, `програма ${d}: ${p}% — не вище за свої м’язи ніг після бігу (${leg}%)`);
+  assert.ok(legDays.some(([, p]) => p <= run + 1), `хоч одна програма з ногами — як ноги після бігу (${run}%): ${JSON.stringify(legDays)}`);
   assert.equal(r.chest.p, 100, 'груди бігом не втомлюються');
   await ctx.close();
 });

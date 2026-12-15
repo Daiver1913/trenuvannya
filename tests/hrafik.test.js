@@ -16,15 +16,15 @@ const mids = page => page.locator('.mon .mrings svg .rmid').evaluateAll(a => a.m
 test('п.17: графік на сьогодні — минулі тижні + частина поточного', async () => {
   const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', now: NOW, history: [] });
   const M = await page.evaluate(t => window.__T.monthPlan(t), Date.parse(NOW));
-  assert.equal(M.dueS, 3 + 1, '1–6 груд.: 3; 7–13: 3 × 4/7 → 1');
-  assert.equal(M.dueR, 2 + 1);
+  assert.equal(M.dueS, 2 + 1, '1–6 груд.: 2 (п.69: місяць = 4 тижні); 7–13: 3 × 4/7 → 1');
+  assert.equal(M.dueR, 1 + 1);
   await ctx.close();
 });
 
 test('п.17/20/51: відстаю — «−2» червоним усередині кільця; за графіком без ✓', async () => {
-  const { page, errors, ctx } = await openApp(browser, srv.url, { now: NOW, history: [S(2, 'A'), S(4, 'B'), Rn(3), Rn(5), Rn(8)] });
+  const { page, errors, ctx } = await openApp(browser, srv.url, { now: NOW, history: [S(4, 'B'), Rn(3), Rn(8)] });
   const t = await rings(page);
-  assert.match(t, /Силові за місяць 2 \/ 1[0-9]/);
+  assert.match(t, /Силові за місяць 1 \/ 12/);
   assert.doesNotMatch(t, /від графіка|за графіком/, 'підпису під числом немає (п.20)');
   assert.deepEqual(await mids(page), [['−2', 'bh', 'Відстаєш від графіка на 2']], 'біг за графіком, але план місяця не виконано — без ✓ (п.51)');
   assert.deepEqual(errors, []);
@@ -32,7 +32,7 @@ test('п.17/20/51: відстаю — «−2» червоним усередин
 });
 
 test('п.17/20: випереджаю — «+2» зеленим усередині кільця', async () => {
-  const { page, ctx } = await openApp(browser, srv.url, { now: NOW, history: [S(1, 'A'), S(3, 'B'), S(5, 'C'), S(7, 'A'), S(8, 'B'), S(9, 'C'), Rn(2), Rn(4), Rn(7), Rn(9)] });
+  const { page, ctx } = await openApp(browser, srv.url, { now: NOW, history: [S(3, 'B'), S(5, 'C'), S(7, 'A'), S(8, 'B'), S(9, 'C'), Rn(4), Rn(7), Rn(9)] });
   assert.deepEqual((await mids(page)).map(m => m.slice(0, 2)), [['+2', 'ah'], ['+1', 'ah']]);
   await ctx.close();
 });

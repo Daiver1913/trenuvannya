@@ -70,11 +70,13 @@ test('тренування: виконані вправи зникають зі 
 });
 
 test('картка місяця показує борг з минулих тижнів', async () => {
-  const { page, ctx } = await open();
+  // п.69: план 1–6 груд. — 2 силових і 1 пробіжка (місяць = 4 тижні: 12 і 8); прибираємо силове 4 груд. → «не встиг: 1 силове»
+  const T = s => Date.parse(s + '+02:00');
+  const { page, ctx } = await open({ history: makeHistory().filter(w => w.finished !== T('2026-12-04T18:00:00')) });
   const t = await text(page, '.mon');
   assert.match(t, /Грудень/i);
   assert.match(t, /Не встиг з минулих тижнів:\s*1 силове/);
-  assert.match(t, /2\s*\/\s*14/); assert.match(t, /2\s*\/\s*9/);
+  assert.match(t, /1\s*\/\s*12/); assert.match(t, /2\s*\/\s*8/);
   await ctx.close();
 });
 

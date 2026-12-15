@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-h33kyvuAhsKCJ3cquek2obeXorTTyPIyqpxIR0UCJFM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dYctCQ/bIgmX+w0OfVQ+YLEAYMOYO7Zpl7lLSow8MHc=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -1543,13 +1543,17 @@ function hcCard(bare){const H=S.hc;let body='';
  return`<div class="glass pad"><h3>Імпорт з Health Connect</h3><div class="tag" style="margin:-4px 0 10px">Старі тренування з інших програм: біг і силові. Файл читається лише на цьому пристрої й нікуди не відправляється.</div>${body}</div>`}
 const wKind=w=>w.run||w.day==='R'||(w.src==='hc'&&RUN_RE.test(w.title||''))?'run':'gym';
 const isWalk=w=>w.src==='hc'&&(HC_WALK.includes(w.hct)||/ходьб|walk|прогулян|пішк|похід/i.test(w.title||''));
-function cleanPlan(){const out=[],keep=S.clKeep||new Set(),kd=w=>wKind(w)+dk(w.started||w.finished),mine=new Set(hist.filter(w=>w.src!=='hc').map(kd)),seen=new Set();
+// дубль — запис з імпорту, що за часом перетинається з іншим (п.53, Daiver 15.12.2026): з твоїм записом або з іншим імпортованим
+// (той самий біг чи силове з двох програм — лишається з більшою дистанцією або довший). Два різні тренування одного дня — не дублі.
+const clIv=w=>{const e=+w.finished||+w.started||0;return{s:+w.started||e-(+w.dur||0)*1000,e}};
+const clOv=(a,b)=>Math.min(a.e,b.e)>Math.max(a.s,b.s)||(a.s===a.e&&a.s>=b.s&&a.s<=b.e)||(b.s===b.e&&b.s>=a.s&&b.s<=a.e);
+function cleanPlan(){const out=[],keep=S.clKeep||new Set(),mine=hist.filter(w=>w.src!=='hc').map(clIv),seen=[];
  const hc=hist.filter(w=>w.src==='hc').sort((a,b)=>((b.run&&b.run.km)||0)-((a.run&&a.run.km)||0)||(b.dur||0)-(a.dur||0));
- const ok=new Set(PROF.clOk||[]);for(const w of hc){const k=kd(w);let why='';if(ok.has(w.id)){seen.add(k);continue}if(isWalk(w))why='ходьба';else if(mine.has(k))why='цього дня вже є запис';else if(seen.has(k))why='дубль з іншої програми';else seen.add(k);
+ const ok=new Set(PROF.clOk||[]);for(const w of hc){const v=clIv(w);let why='';if(ok.has(w.id)){seen.push(v);continue}if(isWalk(w))why='ходьба';else if(mine.some(m=>clOv(m,v)))why='перетинається з твоїм записом';else if(seen.some(m=>clOv(m,v)))why='дубль з іншої програми';else seen.push(v);
   if(why)out.push({w,why,keep:keep.has(w.id)})}
  return out.sort((a,b)=>b.w.finished-a.w.finished)}
 function cleanCard(){const P=cleanPlan();if(!P.length)return'';const go=P.filter(x=>!x.keep),nw=P.filter(x=>x.why==='ходьба').length,nd=P.length-nw;
- return`<div class="glass pad" style="margin-bottom:14px;border-color:color-mix(in srgb,var(--amb) 55%,transparent)"><h3>Зайве з імпорту</h3><div class="tag">Знайдено: ходьба — <b>${nw}</b>, дублі — <b>${nd}</b>. Дубль — це другий запис того самого дня (той самий біг чи силове з іншої програми). Твої власні записи не чіпаю.</div>
+ return`<div class="glass pad" style="margin-bottom:14px;border-color:color-mix(in srgb,var(--amb) 55%,transparent)"><h3>Зайве з імпорту</h3><div class="tag">Знайдено: ходьба — <b>${nw}</b>, дублі — <b>${nd}</b>. Дубль — запис, що за часом перетинається з іншим (той самий біг чи силове з іншої програми або вже записане тобою). Два різні тренування одного дня — не дублі. Твої власні записи не чіпаю.</div>
  <details style="margin-top:8px"><summary class="tag" style="cursor:pointer">▸ Показати список. Натисни рядок, якщо хочеш його залишити</summary><div style="margin-top:6px">${P.map(x=>`<button class="ghost" data-clk="${esc(x.w.id)}" style="display:block;width:100%;text-align:left;margin-top:6px;${x.keep?'opacity:.55':''}">${x.keep?'✓ залишиться':'✕ буде прибрано'} · ${fmtD(x.w.finished)} — ${esc(x.w.title||'')}${x.w.run&&x.w.run.km?' '+esc(x.w.run.km)+' км':''} <small class="tag">(${x.why})</small></button>`).join('')}</div></details>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="ghost" data-clgo ${go.length?'':'disabled'} style="border-color:var(--amb);color:var(--amb)">Прибрати ${go.length}</button></div></div>`}
 async function delMany(ids){const set=new Set(ids);if(store==='db'&&col){for(const id of ids){try{await col.doc(id).delete()}catch(e){}}return}

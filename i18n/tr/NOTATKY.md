@@ -59,12 +59,12 @@ musclewiki.com закриті мережею цієї сесії) — прошу
 | ex.lunge | Випади назад | Geriye lunge | ✓ https://fitwill.app/tr/exercise/1581/bodyweight-rear-lunge/ («Vücut Ağırlığı Ile Geriye Lunge») |
 | ex.glute_bridge | Сідничний міст | Kalça köprüsü | ✓ https://fitwill.app/tr/exercise/0145/butt-bridge/ («Kalça Köprüsü») |
 | ex.superman | «Супермен» лежачи на животі | Superman (yüzüstü) | (*) https://fitwill.app/tr/exercise/3436/superman/ |
-| ex.crunch | Скручування лежачи | Crunch (yarım mekik) | ✓ https://fitwill.app/tr/exercise/3202/half-sit-up/ («Yarım Mekik») ; ✓ https://www.fanatik.com.tr/saglik/crunch-hareketi-nasil-yapilir-bilinmesi-gerekenler-ve-tavsiyeler-2121619 |
+| ex.crunch | Скручування лежачи | Crunch | ✓ https://www.fanatik.com.tr/saglik/crunch-hareketi-nasil-yapilir-bilinmesi-gerekenler-ve-tavsiyeler-2121619 |
 | ex.jump_squat | Присідання з вистрибуванням | Zıplamalı squat | ✓ https://fitwill.app/tr/exercise/3704/double-jump-squat/ («Çift Zıplamalı Squat») ; ✓ https://musclewiki.com/tr-tr/exercise/jump-squats |
 | ex.pike_pushup | Віджимання «гірка» на плечі | Pike şınav | ✓ https://fitwill.app/tr/exercise/1296/exercise-ball-pike-push-up/ («Egzersiz Topu Ile Pike Şınav») |
 | ex.burpee | Берпі | Burpee | (*) https://fitwill.app/tr/exercise/1160/burpee/ |
 | ex.floor_press | Жим гирі однією рукою лежачи | Tek kol kettlebell floor press | (*) https://fitwill.app/tr/exercise/1298/kettlebell-one-arm-floor-press/ |
-| ex.oh_ext | Розгинання з-за голови однією рукою сидячи | Oturarak tek kol dambıl triceps extension | (*) https://fitwill.app/tr/exercise/6158/dumbbell-seated-single-arm-overhead-triceps-extension/ |
+| ex.oh_ext | Розгинання з-за голови однією рукою сидячи | Oturarak tek kol baş üstü triceps extension | (*) https://fitwill.app/tr/exercise/6158/dumbbell-seated-single-arm-overhead-triceps-extension/ |
 | ex.calf_shrug | Підйом навшпиньки + підйом плечей | Kettlebell ile calf raise + shrug | ✓ https://fitwill.app/tr/exercise/5854/kettlebell-standing-calf-raise/ («Kettlebell Ile Ayakta Calf Raise») |
 | ex.deadlift | Станова тяга з гирями | Çift kettlebell deadlift | (*) https://fitwill.app/tr/exercise/3902/kettlebell-deadlift/ |
 | ex.row | Тяга гирі однією рукою в нахилі | Tek kol kettlebell bent-over row | ✓ https://musclewiki.com/tr-tr/exercise/single-arm-row ; (*) https://fitwill.app/tr/exercise/0541/kettlebell-one-arm-row/ |
@@ -73,7 +73,7 @@ musclewiki.com закриті мережею цієї сесії) — прошу
 | ex.gorilla | Тяга «горила» | Gorilla row | ✓ https://musclewiki.com/tr-tr/exercise/kettlebell-gorilla-row |
 | ex.goblet_mob | Гоблет-присідання (мобільність) | Goblet squat (mobilite) | (*) https://fitwill.app/tr/exercise/0534/kettlebell-goblet-squat/ |
 | ex.windmill | Низький млин з гирею | Kettlebell low windmill | (*) https://musclewiki.com/tr-tr/exercise/kettlebell-windmill |
-| ex.wrist | Згинання зап’ястя | Bilek curl | (*) https://fitwill.app/tr/exercise/0364/dumbbell-one-arm-wrist-curl/ |
+| ex.wrist | Згинання зап’ястя | Bilek bükme | (*) https://fitwill.app/tr/exercise/0364/dumbbell-one-arm-wrist-curl/ |
 | ex.twist | Скручування з поворотами з гирею | Kettlebell ile Russian twist | (*) https://fitwill.app/tr/exercise/4393/kettlebell-russian-twist/ |
 | ex.snatch | Ривок гирі однією рукою | Tek kol kettlebell snatch | ✓ https://fitwill.app/tr/exercise/0542/kettlebell-one-arm-snatch/ («Tek Kol Kettlebell Snatch») |
 | ex.suitcase | Станова тяга «валіза» | Suitcase deadlift | (*) https://fitwill.app/tr/exercise/4133/kettlebell-suitcase-deadlift/ |
@@ -151,7 +151,7 @@ musclewiki.com закриті мережею цієї сесії) — прошу
    «◀ / ▶» читається як «назад/вперед». Якщо на кнопці справді вміщається лише 1 символ — питання до Daiver (нижче).
 2. **term.exercise — «hareket»** проти «egzersiz». «Egzersiz» формальніше і довше; «Egzersizler» не влазить у вкладку.
 3. **term.btn.howto — «Nasıl yapılır?»** Повне «Nasıl yapılır ve ipuçları» (26) не вміщається в 16; «ipuçları» (поради) випало.
-4. **ex.crunch — «Crunch (yarım mekik)».** Просто «Mekik» у Туреччині — це й підйом тулуба (sit-up); уточнення відрізняє.
+4. **ex.crunch — «Crunch».** Спершу було «Crunch (yarım mekik)», але у fitwill tr «Yarım Mekik» — окрема вправа (half sit-up); за зауваженням перевіряльника лишив «Crunch». Так само ex.wrist — «Bilek bükme» (як у fitwill tr), ex.oh_ext — з «baş üstü», як і парна oh_ext2.
 5. **Англійські назви силових вправ** (row, curl, press, snatch, swing, windmill) проти калік на кшталт «kürek çekme»
    (тяга), «dik çekiş» (тяга до підборіддя). У турецьких залах і довідниках (fitwill tr) панують англійські.
 6. **mus.lats — «kanat»** («крила», розмовне в залах) проти «sırt» (уся спина — ширше) чи латинського «latissimus».

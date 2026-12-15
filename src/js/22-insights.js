@@ -11,7 +11,7 @@ const BWF={decline_pushup:.65};              // частка ваги тіла �
 // Відпочинок — той, що був у мить виконання підходу (t.rs): зміна відпочинку вправи на виконані підходи не впливає.
 const KB_REF=16;
 const kgHeavy=(id,t)=>{const E=EX[id];if(E&&E.eq==='bw')return 1;const w=Math.max(0,+t.w||0)/(/[×+]/.test(t.k||'')?2:1);return Math.pow(w/KB_REF,1.5)};
-function kcalSet(id,t,rest,kg){if(!kg||!t)return null;return Math.max(1,Math.round((MET_WORK*(parseInt(t.r)||0)*TEMPO*kgHeavy(id,t)+MET_REST*(+rest||0))*kg/3600))}
+function kcalSet(id,t,rest,kg){if(!kg||!t)return null;return Math.max(1,Math.round((MET_WORK*(parseInt(t.r)||0)*UA(id)*TEMPO*kgHeavy(id,t)+MET_REST*(+rest||0))*kg/3600))}
 const insKg=()=>{const b=PROF.bw||[];return b.length?+b[b.length-1].kg||null:null};
 const insProf=()=>({sex:PROF.sex==='f'?'f':PROF.sex==='m'?'m':null,age:age(),kg:insKg(),hrmax:hrMax(),rest:+PROF.rest||90});
 // ккал/хв за пульсом (Keytel 2005): вага кг, вік роки
@@ -25,7 +25,7 @@ function hrAt(P,t){let lo=-1;for(let i=0;i<P.length;i++){if(P[i][0]<=t)lo=i;else
 function durOdd(w,dur){if(dur>3*3600)return true;const typ=typDur(w.day,w.id);return typ>0&&dur>3*typ}
 function insights(w,p,prev){if(!w||w.run||!(w.ex||[]).length)return null;p=p||insProf();
  const dur=Math.max(STEP,w.dur||Math.round((w.finished-w.started)/1000)),P=hrPairs(w);
- const sets=[];(w.ex||[]).forEach(x=>(x.sets||[]).forEach(s=>sets.push({id:x.id,w:+s.w||0,r:+s.r||0,at:Number.isFinite(+s.at)&&s.at!==undefined?+s.at:null})));
+ const sets=[];(w.ex||[]).forEach(x=>(x.sets||[]).forEach(s=>sets.push({id:x.id,w:+s.w||0,r:(+s.r||0)*UA(x.id),at:Number.isFinite(+s.at)&&s.at!==undefined?+s.at:null})));
  const timed=sets.filter(s=>s.at!==null).sort((a,b)=>a.at-b.at),hasT=timed.length>0;
  // покриття пульсом
  let cov=0,n=0;for(let t=0;t<dur;t+=STEP){n++;if(hrAt(P,t)!==null)cov++}

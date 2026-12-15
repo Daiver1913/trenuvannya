@@ -48,15 +48,15 @@ test('тренування: виконані вправи зникають зі 
   await page.locator('.hero [data-start]').click();
   const names = () => page.locator('#sheet .xl [data-jump] b').allInnerTexts();
   assert.equal((await names()).length, 4, 'інші 4 вправи в списку');
-  const n = await page.locator('#sheet [data-tick]').count();
+  const n = await page.locator('#sheet [data-tick], #sheet [data-tick2$="|l"]').count();
   for (let i = 0; i < n; i++) await tick(page, i);
   await page.locator('#sheet .exnav [data-jump="1"]').click();
   assert.ok(!(await names()).includes('Віджимання з ногами на лавці'), 'виконана вправа зникла зі списку');
   for (const j of [1, 2, 3, 4]) {
     await page.locator(`#sheet .exnav [data-jump="${j}"]`).click();
-    const m = await page.locator('#sheet [data-tick]').count();
+    const m = await page.locator('#sheet [data-tick], #sheet [data-tick2$="|l"]').count();
     for (let i = 0; i < m; i++) {
-      const done = await page.locator(`#sheet [data-tick="${i}"]`).evaluate(e => e.closest('.set').classList.contains('done'));
+      const done = await page.locator(`#sheet [data-tick="${i}"], #sheet [data-tick2="${i}|l"]`).evaluate(e => e.closest('.set').classList.contains('done'));
       if (!done) await tick(page, i);
     }
   }

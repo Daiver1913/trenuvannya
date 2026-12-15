@@ -4,7 +4,7 @@
 // Вигадані дані.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, launch, openApp, tick, hist, finishSess } from './helpers.js';
+import { startServer, launch, openApp, tick, hist, finishSess, tickOnly } from './helpers.js';
 import { NOW } from './fixtures/history.js';
 
 let srv, browser;
@@ -15,6 +15,8 @@ const PROF = { name: 'Тест', bkr: 'off', sex: 'm', born: '1990', rest: 90, b
 // формула (пункт 40), незалежно від коду застосунку: вага тіла 80 кг;
 // робота — MET 8 × повтори × 3 с × (вага в руці ÷ 16)^1,5, відпочинок — MET 2 × секунди
 const K = (w, r, rest = 90, bw = false) => Math.max(1, Math.round((8 * r * 3 * (bw ? 1 : (w / 16) ** 1.5) + 2 * rest) * 80 / 3600));
+// вправа однією рукою (пункт 63: жим лежачи, тяга в нахилі) — повтори на кожну руку, тобто роботи вдвічі більше
+const KU = (w, r, rest = 90) => K(w, 2 * r, rest);
 const num = s => +(String(s).match(/\d+/) || [0])[0];
 
 async function start(page) {
@@ -56,8 +58,8 @@ test('п.37: після кожного виконаного підходу — �
     const w = await kgOf(page, i), r = await repsOf(page, i);
     await tick(page, i);
     const mark = await val(page, `#sheet #skc${i}`);
-    assert.equal(mark, `+${K(w, r)} ккал`, `підхід ${i + 1}: ${w} кг × ${r}`);
-    ex += K(w, r); prog += K(w, r);
+    assert.equal(mark, `+${KU(w, r)} ккал`, `підхід ${i + 1}: ${w} кг × ${r}`);
+    ex += KU(w, r); prog += KU(w, r);
     assert.equal(await val(page, '#sheet #exkc'), `≈ ${ex} ккал`);
     assert.equal(await val(page, '#sheet #prkc'), `≈ ${prog} ккал`);
     assert.equal(await page.locator('#sheet .tk small').count(), i + 1, 'позначки лише біля виконаних');
@@ -68,11 +70,11 @@ test('п.37: після кожного виконаного підходу — �
   assert.equal(await val(page, '#sheet #prkc'), `≈ ${prog} ккал`);
   const w = await kgOf(page, 0), r = await repsOf(page, 0);
   await tick(page, 0);
-  assert.equal(await val(page, '#sheet #exkc'), `≈ ${K(w, r)} ккал`);
-  assert.equal(await val(page, '#sheet #prkc'), `≈ ${prog + K(w, r)} ккал`);
+  assert.equal(await val(page, '#sheet #exkc'), `≈ ${KU(w, r)} ккал`);
+  assert.equal(await val(page, '#sheet #prkc'), `≈ ${prog + KU(w, r)} ккал`);
   // «Вправу завершено» — та сама сума, що й у рядку «Час вправи»
   await page.locator('#sheet .exnav [data-jump="1"]').click();
-  for (let i = 3; await page.locator(`#sheet [data-tick="${i}"]`).count(); i++) await tick(page, i);
+  for (let i = 3; await page.locator(`#sheet [data-tick="${i}"], #sheet [data-tick2="${i}|l"]`).count(); i++) await tick(page, i);
   const exAll = num((await val(page, '#sheet #exkc')).replace(/\s/g, ''));
   assert.match(await page.locator('#sheet .exdone').innerText(), new RegExp(`≈ ${exAll} ккал`));
   assert.deepEqual(errors, []);
@@ -87,21 +89,21 @@ test('п.39: 30 → 20 повторів виконаного підходу зм
   const w = await kgOf(page, 1);
   await tick(page, 1);
   const before = { ex: num(await val(page, '#sheet #exkc')), pr: num(await val(page, '#sheet #prkc')) };
-  assert.equal(await val(page, '#sheet #skc1'), `+${K(w, 30)} ккал`);
+  assert.equal(await val(page, '#sheet #skc1'), `+${KU(w, 30)} ккал`);
   // сам змінив повтори вже виконаного підходу — перераховано одразу, без перемальовування екрана
   await page.locator('#sheet #r1').fill('20');
-  assert.equal(await val(page, '#sheet #skc1'), `+${K(w, 20)} ккал`, 'позначка підходу');
-  assert.equal(num(await val(page, '#sheet #exkc')), before.ex - (K(w, 30) - K(w, 20)), 'сума вправи');
-  assert.equal(num(await val(page, '#sheet #prkc')), before.pr - (K(w, 30) - K(w, 20)), 'сума програми');
+  assert.equal(await val(page, '#sheet #skc1'), `+${KU(w, 20)} ккал`, 'позначка підходу');
+  assert.equal(num(await val(page, '#sheet #exkc')), before.ex - (KU(w, 30) - KU(w, 20)), 'сума вправи');
+  assert.equal(num(await val(page, '#sheet #prkc')), before.pr - (KU(w, 30) - KU(w, 20)), 'сума програми');
   // кнопками «−»/«+» — так само
   await page.locator('#sheet [data-rp="1|-1"]').click();
-  assert.equal(await val(page, '#sheet #skc1'), `+${K(w, 19)} ккал`);
+  assert.equal(await val(page, '#sheet #skc1'), `+${KU(w, 19)} ккал`);
   await page.locator('#sheet [data-rp="1|1"]').click();
   // вага виконаного підходу: важча гиря — більше калорій (пункт 39, уточнення: так само перераховувати)
   const heavier = await page.locator('#sheet [data-wp="1"]').click().then(() => page.locator('#sheet .wt:not(.on)').evaluateAll(b => b.map(x => x.dataset.wsel).filter(s => +s.split('|')[1] > 0)));
   const sel = heavier.sort((a, b) => +b.split('|')[1] - +a.split('|')[1])[0], w2 = +sel.split('|')[1];
   await page.locator(`#sheet [data-wsel="${sel}"]`).click();
-  assert.equal(await val(page, '#sheet #skc1'), `+${K(w2, 20)} ккал`, `вага ${w} → ${w2} кг`);
+  assert.equal(await val(page, '#sheet #skc1'), `+${KU(w2, 20)} ккал`, `вага ${w} → ${w2} кг`);
   const shown = num(await val(page, '#sheet #prkc'));
   // завершити: в історії — 20 повторів і нова вага; «Аналіз програми» без пульсу — та сама сума, що була на екрані
   await page.locator('#sheet .fin-btn').click(); await page.locator('#sheet .fin-btn.armed').click();
@@ -138,7 +140,7 @@ test('п.40: зміна відпочинку вправи не змінює ка
   const { page, errors, ctx } = await openApp(browser, srv.url, { profile: PROF });
   await start(page);
   const w = await kgOf(page, 0), r = await repsOf(page, 0);
-  await page.locator('#sheet [data-tick="0"]').click();
+  await tickOnly(page, 0);
   await page.locator('#rest:not([hidden])').waitFor();
   const ex0 = await val(page, '#sheet #exkc');
   // саме так падало 93 → 90 → 86: «−15» на таймері відпочинку зменшував відпочинок вправи для всіх підходів
@@ -146,13 +148,13 @@ test('п.40: зміна відпочинку вправи не змінює ка
   await page.locator('[data-rest="0"]').click();
   await page.locator('#sheet .exnav [data-jump="1"]').click();   // перемалювати екран
   assert.equal(await val(page, '#sheet #exkc'), ex0, 'сума вправи та сама');
-  assert.equal(await val(page, '#sheet #skc0'), `+${K(w, r)} ккал`, 'підхід — з відпочинком 90 с, як у мить виконання');
+  assert.equal(await val(page, '#sheet #skc0'), `+${KU(w, r)} ккал`, 'підхід — з відпочинком 90 с, як у мить виконання');
   const rest = num(await page.locator('#sheet [data-restlen]').innerText());
   assert.equal(rest, 45);
   const w1 = await kgOf(page, 1), r1 = await repsOf(page, 1);
   await tick(page, 1);
-  assert.equal(await val(page, '#sheet #skc1'), `+${K(w1, r1, rest)} ккал`, 'новий підхід — з новим відпочинком');
-  assert.equal(await val(page, '#sheet #skc0'), `+${K(w, r)} ккал`);
+  assert.equal(await val(page, '#sheet #skc1'), `+${KU(w1, r1, rest)} ккал`, 'новий підхід — з новим відпочинком');
+  assert.equal(await val(page, '#sheet #skc0'), `+${KU(w, r)} ккал`);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -171,9 +173,9 @@ test('п.40: формула — 24 кг × 12 не менше, ніж 16 кг ×
   });
   assert.ok(r.h24 >= r.l16, `з відпочинком: 24×12 = ${r.h24}, 16×20 = ${r.l16}`);
   assert.ok(r.h24w >= r.l16w, `лише робота: 24×12 = ${r.h24w}, 16×20 = ${r.l16w}`);
-  assert.equal(r.h24, K(24, 12)); assert.equal(r.l16, K(16, 20));
+  assert.equal(r.h24, KU(24, 12)); assert.equal(r.l16, KU(16, 20));
   assert.equal(r.bw, Math.round((8 * 10 * 3 + 2 * 90) * 80 / 3600), 'власна вага — як у пункті 11');
-  assert.equal(r.kb16, Math.round((8 * 10 * 3 + 2 * 90) * 80 / 3600), 'гиря 16 кг — як було');
+  assert.equal(r.kb16, Math.round((8 * 10 * 2 * 3 + 2 * 90) * 80 / 3600), 'гиря 16 кг — як було (тяга однією рукою — повтори × 2, п.63)');
   assert.equal(r.two, r.one24, 'дві гирі 2×24 — вага на одну руку 24 кг');
   assert.equal(r.none, null, 'без ваги тіла калорій немає');
   assert.ok(r.prog > 100 && r.prog < 400, `типова програма — сотні ккал, не тисячі: ${r.prog}`);
@@ -193,7 +195,7 @@ test('п.40: «Аналіз програми» без пульсу — за ті
     const a = T.insights(w), b = T.insights(Object.assign({}, w, { wkcal: 321 }));
     return { kcal: a.kcal, src: a.src, per: a.perEx.map(e => [e.id, e.kcal]), carbs: a.carbs, wk: b.kcal, wsrc: b.src };
   });
-  const fp = K(24, 12, 90) + K(16, 20, 60), pu = K(0, 15, 120, true);   // без rs — відпочинок програми (120 с)
+  const fp = KU(24, 12, 90) + KU(16, 20, 60), pu = K(0, 15, 120, true);   // без rs — відпочинок програми (120 с)
   assert.equal(r.src, 'met'); assert.equal(r.kcal, fp + pu);
   assert.deepEqual(r.per, [['floor_press', fp], ['decline_pushup', pu]]);
   assert.equal(r.carbs, Math.round((fp + pu) * 0.65 / 4));

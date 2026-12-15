@@ -80,7 +80,8 @@ const P = { sex: 'm', age: 36, kg: 82, hrmax: 183, rest: 90 };
 function synthWorkout({ withHr = true } = {}) {
   const ex = [], hr = []; let t = 240;
   for (const [id, w, r] of [['floor_press', 16, 10], ['oh_ext', 10, 12]]) {
-    const sets = []; for (let i = 0; i < 3; i++) { t += r * 3; sets.push({ w, r, at: t }); t += 95; } ex.push({ id, sets });
+    // обидві вправи — однією рукою (п.63): r повторів на кожну руку → робота 2 × r × 3 с
+    const sets = []; for (let i = 0; i < 3; i++) { t += 2 * r * 3; sets.push({ w, r, at: t }); t += 95; } ex.push({ id, sets });
   }
   const dur = t + 60;
   if (withHr) for (let s = 0; s <= dur; s += 5) hr.push(s, 130);

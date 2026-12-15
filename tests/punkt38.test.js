@@ -20,19 +20,19 @@ test('п.38: піднята вага росте після кожного під
   const set0 = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('gym2.sess')); return s.ex[1].sets[0]; });
   await tick(page, 0);
   const v1 = kg(await page.locator('#exvol').innerText());
-  assert.equal(v1, set0.w * set0.r, 'вага × повтори');
+  assert.equal(v1, set0.w * set0.r * 2, 'вага × повтори × 2 руки (жим однією рукою, п.63)');
   assert.equal(kg(await page.locator('#prvol').innerText()), v1);
   await tick(page, 1);
   const v2 = kg(await page.locator('#exvol').innerText());
   assert.ok(v2 > v1, 'росте');
   await page.locator('#sheet [data-rp="0|-1"]').click();               // мінус один повтор у виконаному підході
-  assert.equal(kg(await page.locator('#exvol').innerText()), v2 - set0.w, 'перераховано одразу');
-  assert.equal(kg(await page.locator('#prvol').innerText()), v2 - set0.w);
+  assert.equal(kg(await page.locator('#exvol').innerText()), v2 - 2 * set0.w, 'перераховано одразу');
+  assert.equal(kg(await page.locator('#prvol').innerText()), v2 - 2 * set0.w);
   assert.doesNotMatch(await page.locator('#sheet').innerText(), /\d\s?т\b/, 'без тонн');
   await finishSess(page);
   await page.waitForSelector('#sheet :text("Зроблено")');
   const w = (await hist(page)).find(x => !ids0.has(x.id));
-  assert.equal(w.volume, v2 - set0.w, 'у записі те саме число');
+  assert.equal(w.volume, v2 - 2 * set0.w, 'у записі те саме число');
   const card = await page.locator('#sheet .glass', { hasText: 'Піднято загалом' }).first().innerText();
   assert.match(card, /минулого разу [\d\s]+кг · −[\d\s]+кг/);
   assert.deepEqual(errors, []);

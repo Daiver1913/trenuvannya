@@ -92,7 +92,7 @@ test('п.41: під час програми відсоток не змінюєт
   const chest = () => page.evaluate(() => window.__T.recovery().chest.p);
   assert.equal(await chest(), 100);
   await page.locator('.hero [data-start]').click();
-  const n = await page.locator('#sheet [data-tick]').count();
+  const n = await page.locator('#sheet [data-tick], #sheet [data-tick2$="|l"]').count();
   for (let i = 0; i < n; i++) await tick(page, i);
   assert.equal(await chest(), 100, 'у середині програми — без втоми від неї');
   assert.equal(await page.locator('#sheet .warn.wsm').count(), 0, 'і без попередження');

@@ -11,7 +11,7 @@ test('п.36: ціль «Підходи: N з M» росте з підходам�
   const { page, errors, ctx } = await openApp(browser, srv.url);
   await page.locator('.hero [data-start]').click();
   const goal = () => page.locator('#sheet .exgoal').innerText();
-  const m = await page.locator('#sheet [data-tick]').count();
+  const m = await page.locator('#sheet [data-tick], #sheet [data-tick2$="|l"]').count();
   assert.ok(m > 1, 'усі заплановані підходи видно одразу');
   assert.equal(await goal(), `Підходи: 0 з ${m}`);
   await tick(page, 0);

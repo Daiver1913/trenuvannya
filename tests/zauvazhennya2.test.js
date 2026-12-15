@@ -2,7 +2,7 @@
 // значення не того типу в пам’яті, розмір кнопок (48 px), кінець відпочинку, коли застосунок згорнутий. Вигадані дані.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, launch, openApp } from './helpers.js';
+import { startServer, launch, openApp, tickOnly } from './helpers.js';
 import { NOW } from './fixtures/history.js';
 
 let srv, browser;
@@ -28,16 +28,16 @@ test('пам’ять заповнена: профіль і тренування
   // тренування (saveSess) одразу після — без нового попередження (не частіше ніж раз на 30 с)
   await page.evaluate(() => { document.getElementById('toast').hidden = true; location.hash = 'train'; });
   await page.locator('.hero [data-start]').click();
-  await page.locator('#sheet [data-tick="0"]').waitFor();
+  await page.locator('#sheet [data-tick="0"], #sheet [data-tick2="0|l"]').waitFor();
   assert.equal(await toastOn(page), '', 'за 30 с удруге не показує');
   assert.equal(await page.evaluate(() => localStorage.getItem('gym2.sess')), null);
   // через 31 с — знову попереджає
   await page.clock.setFixedTime(new Date(T0 + 31e3));
-  await page.locator('#sheet [data-tick="0"]').click();
+  await tickOnly(page, 0);
   assert.match(await toastOn(page), /Пам’ять застосунку заповнена/);
   // місце звільнилось — запис іде як завжди
   await page.evaluate(() => { window.__full = false; document.getElementById('toast').hidden = true; });
-  await page.locator('#sheet [data-tick="1"]').click();
+  await tickOnly(page, 1);
   assert.ok(await page.evaluate(() => JSON.parse(localStorage.getItem('gym2.sess')).ex[0].sets[1].done));
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -102,7 +102,7 @@ for (const [name, kv, profile] of [
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('gym2.feelLog')).length), 1);
     const res = page.locator('#app [data-resume]');            // незавершене тренування з пам’яті (вже виправлене)
     await (await res.count() ? res.first() : page.locator('.hero [data-start]')).click();
-    await page.locator('#sheet [data-tick="0"]').click();
+    await tickOnly(page, 0);
     assert.ok(await page.locator('#sheet .set.done').count());
     assert.deepEqual(errors, []);
     await ctx.close();
@@ -157,7 +157,7 @@ for (const { width, textZoom, fs } of [{ width: 320 }, { width: 360 }, { width: 
     assert.deepEqual(ov.out, [], 'кнопки рядка підходу не налазять');
     assert.ok(ov.right <= ov.box, 'усе в межах рядка');
     // шкала зусилля 1–10 на екрані «Зроблено»
-    await page.locator('#sheet [data-tick="0"]').click(); await page.locator('[data-rest="0"]').first().click().catch(() => {});
+    await tickOnly(page, 0); await page.locator('[data-rest="0"]').first().click().catch(() => {});
     const f = page.locator('#sheet .fin-btn'); await f.click(); await f.click();
     await page.locator('#sheet .rpeq').waitFor();
     need('шкала зусилля 20–100 %', await sizes(page, '#sheet .rpeq .fsc button'), 5);
@@ -175,7 +175,7 @@ const setVis = (page, v) => page.evaluate(v => { Object.defineProperty(document,
 test('відпочинок скінчився, поки застосунок згорнутий: при поверненні одразу «скінчився» і вібрація', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: 'index.html', init: VIB, profile: { name: 'Тест', bkr: 'off', sig: 'vib', rest: 90 } });
   await page.locator('.hero [data-start]').click();
-  await page.locator('#sheet [data-tick="0"]').click();
+  await tickOnly(page, 0);
   await page.locator('#rest:not([hidden])').waitFor();
   // таймери завмирають (як у згорнутому WebView), а час іде: минуло 2 хв
   await page.clock.pauseAt(new Date(T0 + 500));
@@ -196,7 +196,7 @@ test('відпочинок скінчився, поки застосунок з�
 test('відпочинок скінчився у фоні (таймер устиг спрацювати) — при поверненні підказка, вібрація лише одна', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: 'index.html', init: VIB, profile: { name: 'Тест', bkr: 'off', sig: 'vib', rest: 90 } });
   await page.locator('.hero [data-start]').click();
-  await page.locator('#sheet [data-tick="0"]').click();
+  await tickOnly(page, 0);
   await page.locator('#rest:not([hidden])').waitFor();
   await page.clock.pauseAt(new Date(T0 + 500));
   await setVis(page, 'hidden');
@@ -208,7 +208,7 @@ test('відпочинок скінчився у фоні (таймер усти
   assert.equal(await page.evaluate(() => window.__vib.length), 1, 'сигнал не повторюється');
   // відпочинок ще йде — при поверненні просто правильний залишок, без підказки
   await page.evaluate(() => { document.getElementById('toast').hidden = true; });
-  await page.locator('#sheet [data-tick="1"]').click();
+  await tickOnly(page, 1);
   await setVis(page, 'hidden');
   await page.clock.setFixedTime(new Date(T0 + 95e3 + 30e3));
   await setVis(page, 'visible');

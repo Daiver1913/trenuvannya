@@ -2,7 +2,7 @@
 // будь-яку вагу (напр. 12 кг) можна ввести вручну, вона запам'ятовується в «Моє обладнання». Вигадані дані.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, launch, openApp } from './helpers.js';
+import { startServer, launch, openApp, tickOnly } from './helpers.js';
 
 let srv, browser;
 before(async () => { srv = await startServer(); browser = await launch(); });
@@ -19,7 +19,7 @@ async function wristSession(page) {
 test('п.58: під час відпочинку вибір ваги доступний — панель відпочинку схована, таймер іде', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url, { history: [], width: 390 });
   await wristSession(page);
-  await page.locator('#sheet [data-tick="0"]').click();
+  await tickOnly(page, 0);
   await page.locator('#rest:not([hidden])').waitFor();
   await page.locator('#sheet [data-wp="1"]').click();
   await page.locator('#sheet .wpanel').waitFor();

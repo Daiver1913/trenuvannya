@@ -3,7 +3,7 @@
 // найкращий підхід у картці вправи. Червоний --hot в інших місцях (таймер відпочинку) лишається. Вигадані дані.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, launch, openApp, tick } from './helpers.js';
+import { startServer, launch, openApp, tick, tickOnly } from './helpers.js';
 
 let srv, browser;
 before(async () => { srv = await startServer(); browser = await launch(); });
@@ -48,7 +48,7 @@ test('п.48: червоний --hot лишився там, де він не пр
   await page.locator('.hero [data-start]').click();
   const hot = await colorOf(page, '--hot');
   assert.equal(await page.locator('#sheet .fin-btn').evaluate(e => getComputedStyle(e).color), hot);
-  await page.locator('#sheet [data-tick="0"]').click();
+  await tickOnly(page, 0);
   assert.equal(await page.locator('#rest circle').nth(1).getAttribute('stroke'), 'var(--hot)');
   assert.deepEqual(errors, []);
   await ctx.close();

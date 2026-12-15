@@ -16,7 +16,7 @@ test('п.49: зробив усі підходи — кнопки «Продов�
   let k = 0;
   for (let j = 0; j < n; j++) {
     await page.locator(`#sheet .exnav [data-jump="${j}"]`).click();
-    const m = await page.locator('#sheet [data-tick]').count();
+    const m = await page.locator('#sheet [data-tick], #sheet [data-tick2$="|l"]').count();
     for (let i = 0; i < m; i++) { await page.clock.setFixedTime(new Date(t0 + (++k) * 30e3)); await tick(page, i); }
   }
   await finishSess(page);

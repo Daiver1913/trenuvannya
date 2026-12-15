@@ -64,7 +64,7 @@ button{cursor:pointer;border:0;background:none}
 .hero.hasv .in{padding-top:14px}
 .hero.hnov{min-height:0}.hero.hnov .in{padding-top:28px}
 .pkf{width:auto!important;height:auto!important;font-style:normal;color:var(--neo);font-size:16px;line-height:1}
-.hexl{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:14px;color:#dbe7ee}.hexl span{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:4px}.hexl i{font-style:normal;color:#9fb3c1;white-space:nowrap;flex:none}.hexl span>b{font-weight:inherit;min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
+.hexl{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:14px;color:#dbe7ee}.hexl>span{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:4px}.hexl i{font-style:normal;color:#9fb3c1;white-space:nowrap;flex:none}.hexl span>b{font-weight:inherit;min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
 .mon{margin-top:12px}.mrings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}.mrings .ring{padding:8px 0}
 .warn.mok{color:var(--neo2);border-color:color-mix(in srgb,var(--neo2) 60%,transparent);background:color-mix(in srgb,var(--neo2) 8%,transparent)}
 .mweeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:6px;margin-top:12px}
@@ -483,3 +483,12 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .xcard small .pw{font-weight:600;color:var(--ink)}
 /* пункт 59: загальний час програми закріплений угорі, коли прокручуєш вниз */
 .sheet .bar.ptop{position:sticky;top:var(--sa-top);z-index:5;margin:0 0 10px;padding:4px 0;background:linear-gradient(var(--bg) 80%,transparent)}
+/* пункт 63: вправа на одну руку — дві галочки (ліва / права) одна над одною в колонці ✓; підпис «на кожну руку» */
+.tk2{gap:6px}.tk2 .tick.th,.big .tk2 .tick.th{width:48px;height:48px;font-family:Oswald,sans-serif;font-size:17px}
+.tick.th[aria-pressed="true"]{background:var(--neo2);color:#04140c;border-color:transparent}
+.uat{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink)}
+/* пункт 66: тип вправи */
+.tyt{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);color:var(--mute);vertical-align:middle;white-space:nowrap}
+.tyt.ty-m{color:var(--amb);border-color:color-mix(in srgb,var(--amb) 45%,transparent)}.tyt.ty-c{color:var(--neo2);border-color:color-mix(in srgb,var(--neo2) 45%,transparent)}
+.hexl .tyt{font-size:10px;padding:1px 6px;margin-left:4px;font-family:Inter,system-ui,sans-serif;letter-spacing:0}
+.kcard{margin-top:12px}.kcard .prow{grid-template-columns:minmax(4.5em,auto) auto minmax(0,1fr)}.kcard .prow small{white-space:normal;min-width:0}

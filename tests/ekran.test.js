@@ -1,7 +1,7 @@
 // Екран тренування (ZAVDANNYA.md, пункти 2, 5, 6, 7, 10) — вигадані дані.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, launch, openApp, hist, tick, finishSess } from './helpers.js';
+import { startServer, launch, openApp, hist, tick, finishSess, tickOnly } from './helpers.js';
 
 let srv, browser;
 before(async () => { srv = await startServer(); browser = await launch(); });
@@ -39,7 +39,7 @@ test('п.2: велика кнопка — «Наступна вправа», «�
 test('п.2 і п.6: вправу завершено — картка замість спливаючого повідомлення, вкладка зелена; усе зроблено — «Завершити програму»', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url);
   await page.locator('.hero [data-start]').click();
-  const n = await page.locator('#sheet [data-tick]').count();
+  const n = await page.locator('#sheet [data-tick], #sheet [data-tick2$="|l"]').count();
   for (let i = 0; i < n; i++) await tick(page, i);
   const c = page.locator('#sheet .exdone');
   assert.equal(await c.count(), 1);
@@ -51,7 +51,7 @@ test('п.2 і п.6: вправу завершено — картка заміс�
   // решта вправ — уся програма зроблена
   for (let e = 1; e < 5; e++) {
     await page.locator('#sheet .neo-btn').click();
-    const k = await page.locator('#sheet [data-tick]').count();
+    const k = await page.locator('#sheet [data-tick], #sheet [data-tick2$="|l"]').count();
     for (let i = 0; i < k; i++) await tick(page, i);
   }
   assert.equal(await page.locator('#sheet .neo-btn').innerText(), 'ЗАВЕРШИТИ ПРОГРАМУ');
@@ -75,13 +75,13 @@ test('п.10: відпочинок свій для кожної вправи, з�
   assert.equal(await rl.innerText(), 'Відпочинок 90 с', 'інша вправа — свій час');
   await page.locator('#sheet [data-jump="0"]').first().click();
   assert.equal(await rl.innerText(), 'Відпочинок 120 с');
-  await page.locator('#sheet [data-tick="0"]').click();
+  await tickOnly(page, 0);
   assert.match(await page.locator('#rest').innerText(), /2:00[\s\S]*120 с для цієї вправи/);
   await page.locator('[data-rest="15"]').click();
   assert.match(await page.locator('#rest').innerText(), /135 с для цієї вправи/);
   assert.equal(await rl.innerText(), 'Відпочинок 135 с');
   await page.locator('[data-rest="0"]').click();
-  await page.locator('#sheet [data-tick="1"]').click();
+  await tickOnly(page, 1);
   assert.match(await page.locator('#rest').innerText(), /2:15/, 'наступний підхід цієї вправи — з новим часом');
   await page.locator('[data-rest="0"]').click();
   const p = await page.evaluate(() => JSON.parse(localStorage.getItem('gym2.prof')).restEx);

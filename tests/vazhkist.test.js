@@ -86,7 +86,7 @@ test('п.32: під час тренування — мітка біля назв
   assert.equal((await sh.locator('h1').innerText()).trim(), name, 'відкрилась та сама вправа');
   assert.equal(await sh.locator('details.how').count(), 2);
   await sh.locator('[data-close]').click();
-  assert.ok(await sh.locator('[data-tick="0"]').count(), 'повернулись до тренування');
+  assert.ok(await sh.locator('[data-tick="0"], [data-tick2="0|l"]').count(), 'повернулись до тренування');
   assert.deepEqual(errors, []);
   await ctx.close();
 });

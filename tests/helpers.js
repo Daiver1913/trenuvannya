@@ -66,9 +66,17 @@ export const openSecs = page => page.evaluate(() => document.querySelectorAll('#
 export const hist = page => page.evaluate(() => JSON.parse(localStorage.getItem('gym2.hist') || '[]'));
 export const text = (page, sel) => page.locator(sel).first().innerText();
 
+/** Відмітити підхід i поточної вправи (вправа на одну руку, п.63 — обидві галочки: ліва й права). */
+export async function tickOnly(page, i) {
+  const one = page.locator(`#sheet [data-tick="${i}"]`);
+  if (await one.count()) { await one.click(); return; }
+  await page.locator(`#sheet [data-tick2="${i}|l"]`).click();
+  await page.locator(`#sheet [data-tick2="${i}|r"]`).click();
+}
+
 /** Відмітити підхід i поточної вправи й закрити таймер відпочинку, якщо він з’явився. */
 export async function tick(page, i) {
-  await page.locator(`#sheet [data-tick="${i}"]`).click();
+  await tickOnly(page, i);
   const rest = page.locator('[data-rest="0"]');
   if (await rest.count() && await rest.first().isVisible()) await rest.first().click();
 }

@@ -19,7 +19,7 @@ test('жоден підхід не позначено: «Точно заверш
   assert.equal(await sess(page), null, 'програма закрита');
   assert.equal((await hist(page)).length, n0, 'нічого не записано');
   await page.locator('#sheet [data-backsess]').click();
-  assert.equal(await page.locator('#sheet [data-tick="0"]').count(), 1, 'повернувся до програми');
+  assert.equal(await page.locator('#sheet [data-tick="0"], #sheet [data-tick2="0|l"]').count(), 1, 'повернувся до програми');
   assert.ok(await sess(page));
   await finishSess(page);
   await page.locator('#sheet [data-close]').click();

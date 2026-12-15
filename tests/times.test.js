@@ -1,7 +1,7 @@
 // Час тренування й кожної вправи, порівняння з минулим разом (вигадані дані).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, launch, openApp, text, hist, finishSess } from './helpers.js';
+import { startServer, launch, openApp, text, hist, finishSess, tickOnly } from './helpers.js';
 import { NOW, makeHistory } from './fixtures/history.js';
 
 let srv, browser;
@@ -45,7 +45,7 @@ test('під час тренування: таймер вправи й «мин�
   // 4 підходи віджимань по 100 с
   for (let i = 0; i < 4; i++) {
     await page.clock.setFixedTime(new Date(t0 + 100_000 * (i + 1)));
-    await page.locator(`#sheet [data-tick="${i}"]`).click();
+    await tickOnly(page, i);
     const rest = page.locator('[data-rest="0"]'); if (await rest.count() && await rest.first().isVisible()) await rest.first().click();
   }
   await page.clock.setFixedTime(new Date(t0 + 460_000));
@@ -56,14 +56,14 @@ test('під час тренування: таймер вправи й «мин�
   await page.waitForTimeout(1100);
   assert.match(await ex(), /Час вправи\s*1:00( · [\d\s]+кг)?\s*минулого разу 9:00 · 6 підходів/);
   await page.clock.setFixedTime(new Date(t0 + 500_000));
-  await page.locator('#sheet [data-tick="0"]').click();
+  await tickOnly(page, 0);
   await page.clock.setFixedTime(new Date(t0 + 600_000));
   await finishSess(page);
   const done = await text(page, '#sheet');
-  assert.match(done, /Загальний час\s*10:00\s*минулого разу 16:40 · −6:40/);
-  assert.match(done, /Час по вправах[\s\S]*Віджимання з ногами на лавці\s*4 підходи · було 6:00 \+0:40\s*6:40/);
-  assert.match(done, /Жим гирі однією рукою лежачи\s*1 підхід · було 9:00 \(6 підходів\) −7:20\s*1:40/);
-  assert.match(done, /Час\s*−6:40/, 'порівняння часу в секундах, не лише хвилинах');
+  assert.match(done, /Загальний час\s*10:00\s*минулого разу 16:40 · на 6 хв і 40 с швидше/);
+  assert.match(done, /Час по вправах[\s\S]*Віджимання з ногами на лавці\s*4 підходи · було 6:00 на 40 с довше\s*6:40/);
+  assert.match(done, /Жим гирі однією рукою лежачи\s*1 підхід · було 9:00 \(6 підходів\) на 7 хв і 20 с швидше\s*1:40/);
+  assert.match(done, /Час на 6 хв і 40 с швидше/, 'порівняння часу в секундах, не лише хвилинах (п.68 — словами)');
   const w = (await hist(page)).sort((a, b) => b.finished - a.finished)[0];
   assert.deepEqual(w.ex[0].sets.map(s => s.at), [100, 200, 300, 400]);
   assert.deepEqual(errors, []);

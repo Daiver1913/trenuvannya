@@ -2,7 +2,7 @@
 // виріз під годинник зверху й системна смуга знизу (як в Android-застосунку).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, launch, openApp } from './helpers.js';
+import { startServer, launch, openApp, tickOnly } from './helpers.js';
 
 let srv, browser;
 before(async () => { srv = await startServer(); browser = await launch(); });
@@ -127,7 +127,7 @@ for (const width of [360, 412]) for (const fs of ['n', 'l']) {
       profile: { name: 'Тест', bkr: 'off', fs, rest: 90 } });
     await page.setViewportSize({ width, height: 760 });
     await page.locator('.hero [data-start]').click();
-    await page.locator('#sheet [data-tick="0"]').click();
+    await tickOnly(page, 0);
     await page.waitForSelector('#rest:not([hidden])');
     // підкладки не ловлять дотики (pointer-events:none); для перевірки «що видно» робимо їх видимими для elementFromPoint
     await page.addStyleTag({ content: '.tabs::before,.nbar,.sbar{pointer-events:auto!important}' });

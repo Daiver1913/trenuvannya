@@ -4,7 +4,7 @@
 // Ширини 320/360/412, звичайний і великий шрифт, темна й світла тема. Вигадані дані.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, launch, openApp, tick, openSecs } from './helpers.js';
+import { startServer, launch, openApp, tick, openSecs, tickOnly } from './helpers.js';
 
 let srv, browser;
 before(async () => { srv = await startServer(); browser = await launch(); });
@@ -134,10 +134,10 @@ for (const { width, fs, theme, textZoom } of CASES) {
     assert.ok(await page.locator('#sheet [data-wp]').count(), 'є вправа з вагою');
     await page.locator('#sheet [data-wp]').first().click(); await look(page, 'панель ваги', problems);
     await page.locator('#sheet .wpanel [data-wpclose]').click();
-    await page.locator('#sheet [data-tick="0"]').click();
+    await tickOnly(page, 0);
     if (await page.locator('#rest:not([hidden])').count()) await look(page, 'відпочинок', problems);
     await page.locator('[data-rest="0"]').first().click().catch(() => {});
-    for (let i = 1; await page.locator(`#sheet [data-tick="${i}"]`).count(); i++) await tick(page, i);
+    for (let i = 1; await page.locator(`#sheet [data-tick="${i}"], #sheet [data-tick2="${i}|l"]`).count(); i++) await tick(page, i);
     await page.locator('#sheet .exdone').waitFor();
     await look(page, 'вправу завершено', problems);
     await page.locator('#sheet .fin-btn').click();
@@ -168,6 +168,8 @@ test('перевірка накладок ловить зламану розкл
   const nav = page.locator('#sheet .exnav [data-jump]'), nn = await nav.count();
   for (let k = 0; k < nn && !await page.locator('#sheet [data-wp]').count(); k++) await nav.nth(k).click();
   await page.addStyleTag({ content: '#sheet .reps .rv{max-width:none!important;flex:none!important}#sheet .reps input{width:160px!important}' });
+  // рядок підходу — на екрані (над назвою вправи тепер ще рядок «силова · на кожну руку», п.63/66)
+  await page.locator('#sheet .set').first().evaluate(e => e.scrollIntoView({ block: 'center' }));
   // −/+ мають сталі 48 px (не стискаються), тож завелике поле або налазить на них, або виштовхує їх на вагу й ✓
   assert.ok((await page.evaluate(overlaps)).some(x => /input|button\.sq/.test(x)), 'поле повторень розпирає рядок: налазить на кнопки');
   await ctx.close();

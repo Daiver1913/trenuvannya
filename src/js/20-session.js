@@ -70,7 +70,7 @@ function wOther(i){const s=S.sess,x=s&&s.ex[s.idx],z=x&&x.sets[i],el=$('#wox');i
 // пункт 65: вага минулого разу біля кількості підходів — «· гиря 24 кг», різні ваги — діапазон «24–32 кг»; вправи ще не було — «· нова»
 const PW_EQ={kb:'гиря',db:'гантеля',kb2:'дві гирі',bb:'штанга'};
 function prevW(e){const q=EX[e].eq;if(q==='bw')return'';const l=lastSets(e);if(!l||!l.length)return' · нова';const w=l.map(t=>+t.w).filter(v=>v>0);if(!w.length)return'';
- const a=Math.min(...w),b=Math.max(...w);return` · <b class="pw">${PW_EQ[q]||'вага'} ${a===b?a:a+'–'+b} кг</b>`}
+ const a=Math.min(...w),b=Math.max(...w);return` · <span class="pw">${PW_EQ[q]||'вага'} ${a===b?a:a+'–'+b} кг</span>`}
 function exList(s){const all=s.ex.map((z,i)=>({id:z.id,i,d:z.sets.filter(t=>t.done).length,n:z.sets.length})).filter(o=>o.i!==s.idx);if(!all.length)return'';
  const it=all.filter(o=>o.d<o.n),st=o=>o.d?'part':'todo';
  if(!it.length)return`<div class="glass pad xl"><div class="hs"><h3 style="margin:0">Інші вправи</h3><span class="tag" style="color:var(--neo2)">✓ усі виконано</span></div><button class="ghost" data-add style="margin-top:10px">+ Додати вправу</button></div>`;

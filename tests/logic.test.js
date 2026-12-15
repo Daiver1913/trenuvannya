@@ -49,9 +49,10 @@ test('місячний план: грудень, 10-те число', async () =
   const M = await call('monthPlan', Date.parse('2026-12-10T12:00:00+02:00'));
   assert.equal(M.seg.length, 5, 'тижні: 1–6, 7–13, 14–20, 21–27, 28–31');
   assert.deepEqual(M.seg.map(g => g.st), ['past', 'cur', 'fut', 'fut', 'fut']);
-  assert.deepEqual([M.ts, M.tr], [14, 9], 'план на грудень');
+  assert.deepEqual([M.ts, M.tr], [12, 8], 'план на грудень (п.69: завжди 4 тижні)');
+  assert.deepEqual(M.seg.map(g => g.ps), [2, 3, 3, 3, 1], 'неповні тижні ділять залишок');
   assert.deepEqual([M.s, M.r], [2, 2], 'зроблено');
-  assert.deepEqual([M.owS, M.owR], [1, 0], 'не встиг: 1 силове');
+  assert.deepEqual([M.owS, M.owR], [0, 0], '1–6 груд.: план 2 і 1 — виконано');
   assert.equal(M.left, 22, 'днів до кінця місяця, разом із сьогодні');
 });
 

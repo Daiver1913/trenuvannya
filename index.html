@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YAd5Fw4ZaQd8ylnqRU73iePjqdMzROVo70f2a9Dkumo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+V0Pe19DMBt0arddqBwxUaKBZx29/42g94j4ih6M2NM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -1676,7 +1676,7 @@ function wOther(i){const s=S.sess,x=s&&s.ex[s.idx],z=x&&x.sets[i],el=$('#wox');i
 // пункт 65: вага минулого разу біля кількості підходів — «· гиря 24 кг», різні ваги — діапазон «24–32 кг»; вправи ще не було — «· нова»
 const PW_EQ={kb:'гиря',db:'гантеля',kb2:'дві гирі',bb:'штанга'};
 function prevW(e){const q=EX[e].eq;if(q==='bw')return'';const l=lastSets(e);if(!l||!l.length)return' · нова';const w=l.map(t=>+t.w).filter(v=>v>0);if(!w.length)return'';
- const a=Math.min(...w),b=Math.max(...w);return` · <b class="pw">${PW_EQ[q]||'вага'} ${a===b?a:a+'–'+b} кг</b>`}
+ const a=Math.min(...w),b=Math.max(...w);return` · <span class="pw">${PW_EQ[q]||'вага'} ${a===b?a:a+'–'+b} кг</span>`}
 function exList(s){const all=s.ex.map((z,i)=>({id:z.id,i,d:z.sets.filter(t=>t.done).length,n:z.sets.length})).filter(o=>o.i!==s.idx);if(!all.length)return'';
  const it=all.filter(o=>o.d<o.n),st=o=>o.d?'part':'todo';
  if(!it.length)return`<div class="glass pad xl"><div class="hs"><h3 style="margin:0">Інші вправи</h3><span class="tag" style="color:var(--neo2)">✓ усі виконано</span></div><button class="ghost" data-add style="margin-top:10px">+ Додати вправу</button></div>`;

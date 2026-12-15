@@ -38,7 +38,7 @@
 | `ex.halo` | Обертання гирі навколо голови | Kettlebell Halo | https://www.acefitness.org/resources/everyone/exercise-library/394/halo/ |
 | `ex.side_press` | Жим гирі однією рукою вгору | Single-Arm Kettlebell Overhead Press | https://www.trainwell.net/exercises/single-arm-single-kettlebell-overhead-press |
 | `ex.gorilla` | Тяга «горила» | Kettlebell Gorilla Row | https://experiencelife.lifetime.life/article/break-it-down-the-gorilla-row/ |
-| `ex.goblet_mob` | Гоблет-присідання (мобільність) | Goblet Squat Pry | https://www.aol.com/dan-john-father-goblet-squat-160600518.html |
+| `ex.goblet_mob` | Гоблет-присідання (мобільність) | Prying Goblet Squat | https://www.exercise.com/exercises/prying-goblet-squat/ ; https://www.strongfirst.com/?p=104757 |
 | `ex.windmill` | Низький млин з гирею | Kettlebell Low Windmill | https://www.acefitness.org/resources/everyone/exercise-library/387/low-windmill |
 | `ex.wrist` | Згинання зап’ястя | Wrist Curl | https://exrx.net/WeightExercises/WristFlexors/DBWristCurl |
 | `ex.twist` | Скручування з поворотами з гирею | Kettlebell Russian Twist | https://www.gymreapers.com/blogs/news/kettlebell-russian-twist |
@@ -92,7 +92,7 @@
 | `term.exercise` | вправа | exercise |  |
 | `term.set` | підхід | set |  |
 | `term.rep` | повтор | rep |  |
-| `term.program` | програма тренувань | workout |  |
+| `term.program` | програма тренувань | routine |  |
 | `term.rest` | Відпочинок | Rest |  |
 | `term.weight` | вага | weight |  |
 | `term.per_arm` | на кожну руку | per arm |  |
@@ -127,14 +127,15 @@
 | `term.reps_n` | {n} повтор/повтори/повторів | one: {n} rep · other: {n} reps |  |
 
 ## Спірні терміни (варіанти і чому обрано)
-1. **term.program → «workout»**, не «program». В англомовних застосунках *program* — багатотижневий план,
-   а комплекс вправ на один день («Chest, Arms») — *workout* (Hevy: «routine» для шаблону, Strong/Fitbod: «workout»).
-   Daiver визначає «програму» саме як комплекс на день → «workout». Якщо в застосунку колись з'явиться план на тижні —
-   тоді «program».
+1. **term.program → «routine»** (як у Hevy), не «program» і не «workout». *Program* в англійській — багатотижневий план;
+   *workout* — ще й проведене тренування (запис в історії, екран «Done»). Щоб програма-шаблон дня («Chest, Arms»)
+   і проведене тренування не злилися в одне слово, програма = «routine», проведене тренування = «workout»
+   (зауваження перевіряльника, прийнято).
 2. **mus.shoulders («дельти») → «shoulders»**, не «delts»/«deltoids». Застосунки й ExRx-групи кажуть «shoulders»;
    «delts» — сленг, «deltoids» — анатомія. Ключ у коді теж `shoulders`.
-3. **ex.goblet_mob → «Goblet Squat Pry»**, не дослівне «Goblet Squat (Mobility)». Опис (глибокий присід, лікті
-   розводять коліна) — це саме «prying goblet squat» Дена Джона, автора гоблет-присідання.
+3. **ex.goblet_mob → «Prying Goblet Squat»**, не дослівне «Goblet Squat (Mobility)». Опис (глибокий присід, лікті
+   розводять коліна) — це вправа на мобільність з програми StrongFirst / Дена Джона; усталена назва — «Prying Goblet Squat»
+   (exercise.com, StrongFirst; зауваження перевіряльника, прийнято).
 4. **ex.windmill → «Kettlebell Low Windmill»**: гиря в опущеній руці, друга вгорі — так це називає ACE («Low Windmill»);
    «high windmill» — коли гиря над головою.
 5. **ex.twist → «Kettlebell Russian Twist»**: наша версія лежачи з піднятими ногами й піднятим тулубом — фактично
@@ -155,7 +156,7 @@
 ## Питання до Daiver
 1. У `src/js/01-exercises.js` **44** вправи, а не 42 (є ще `side_bend` «Нахили в бік з гирею» і `sumo`
    «Сумо-присідання з гирею» — старі, без картинки). Переклав усі 44. Чи так?
-2. «Програма тренувань» → «workout» (див. п.1 вище) — згоден?
+2. «Програма тренувань» → «routine», а проведене тренування — «workout» (див. п.1 вище) — згоден?
 3. «Дельти» → «shoulders» чи залишити ближче до українського «delts»?
 4. Одиниці: залишаємо kg/km для англійської, чи колись знадобляться lb/mi для США?
 

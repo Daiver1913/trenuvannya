@@ -1,5 +1,5 @@
-// Пункт 44: картинки «початок / кінець» до вправ (Gemini) — на сайті й у збірці з GitHub; у збірці для Google Play
-// їх немає (setup.py --play прибирає файли, CI перевіряє AAB), тоді показується звичайна заглушка. Вигадані дані.
+// Пункт 44: картинки «початок / кінець» до вправ (Gemini) — на сайті, у збірці з GitHub і (з 15.12.2026, дозвіл Daiver)
+// у збірці для Google Play (CI перевіряє, що вони є в AAB). Вправа без картинки — звичайна заглушка. Вигадані дані.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -26,12 +26,12 @@ test('п.44: файли картинок — webp, невеликі, для на
   assert.match(read('index.html'), new RegExp(`const IMG=\\{[^}]*${IDS[0]}:'kartynky/${IDS[0]}\\.webp'`), 'на сайті є');
 });
 
-test('п.44: у збірці для Google Play картинок Gemini немає (setup.py --play і перевірка AAB у CI)', () => {
+test('п.44: у збірці для Google Play картинки теж є (дозвіл Daiver 15.12.2026; setup.py --play їх не прибирає, CI перевіряє AAB)', () => {
   const setup = read('tools/android/setup.py');
   const play = setup.slice(setup.indexOf('def play()'), setup.indexOf('def main()'));
-  assert.match(play, /shutil\.rmtree\(os\.path\.join\(APP, 'src', 'main', 'assets', 'public', 'kartynky'\)/);
+  assert.doesNotMatch(play, /kartynky/, 'setup.py --play картинки не чіпає');
   const wf = read('.github/workflows/test.yml');
-  assert.match(wf, /unzip -l "play\/trenuvannya-\$\{\{ github\.run_number \}\}\.aab" \| grep -q 'assets\/public\/kartynky\/'/);
+  assert.match(wf, /if ! unzip -l "play\/trenuvannya-\$\{\{ github\.run_number \}\}\.aab" \| grep -q 'assets\/public\/kartynky\/'/);
   assert.ok(wf.indexOf('setup.py --play') < wf.indexOf("assets/public/kartynky/"), 'перевірка — після збирання AAB');
   assert.match(wf, /cp -r [^\n]*\bkartynky\b[^\n]*_site\//, 'на сайт картинки теж копіюються');
 });

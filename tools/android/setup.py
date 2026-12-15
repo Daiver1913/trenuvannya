@@ -46,10 +46,8 @@ def play():
     if os.path.exists(plugin):
         os.remove(plugin)
     main_activity(['HealthPlugin'])
-    # картинки до вправ з Gemini (п.44) — лише для збірки з GitHub, доки не перевірено умови використання Gemini;
-    # без них застосунок показує звичайну заглушку
-    shutil.rmtree(os.path.join(APP, 'src', 'main', 'assets', 'public', 'kartynky'), ignore_errors=True)
-    print('android: збірка для Google Play, без оновлення з GitHub і без картинок Gemini')
+    # картинки до вправ з Gemini (п.44) лишаються: Daiver дозволив їх у Play 15.12.2026 після перевірки умов Gemini
+    print('android: збірка для Google Play, без оновлення з GitHub')
 
 
 def main():

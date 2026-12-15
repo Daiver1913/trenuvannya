@@ -21,8 +21,8 @@ TEST_API = ['BUILD', 'PLAT', 'SAN', 'insights', 'exTimes', 'prevExTime', 'exSecN
 # --- що відрізняє сайт від версії для Claude -------------------------------
 VID_RE = (r"const VID=\{decline_pushup:'[^']*'\};", "const VID={decline_pushup:'video/decline_pushup_k1.mp4'};")
 
-# картинки до вправ (п.44, Gemini): усі файли з kartynky/ — на сайті й у збірці з GitHub; у Play-збірці їх прибирає
-# tools/android/setup.py --play (умови Gemini ще не перевірені), тоді застосунок показує звичайну заглушку
+# картинки до вправ (п.44, Gemini): усі файли з kartynky/ — на сайті, у збірці з GitHub і для Google Play
+# (Daiver дозволив 15.12.2026 після перевірки умов Gemini)
 IMG_DIR = 'kartynky'
 
 

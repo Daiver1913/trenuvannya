@@ -47,7 +47,10 @@ test('п.44: на екрані вправи й у бібліотеці — ка�
   await page.waitForFunction(() => { const i = document.querySelector('#sheet .media img.exi'); return i && i.complete && i.naturalWidth > 0; });
   assert.ok(await loaded(img), 'картинка завантажилась');
   const box = await page.locator('#sheet .media.mimg').boundingBox();
-  assert.ok(Math.abs(box.width - box.height) < 2, 'квадратна, як сама картинка');
+  assert.ok(Math.abs(box.width - box.height) < 2, 'квадратна, як сама картинка — нічого не обрізано');
+  assert.ok(box.width <= 300, 'п.62: плитка менша за ширину екрана');
+  const fit = await img.evaluate(i => getComputedStyle(i).objectFit);
+  assert.equal(fit, 'contain', 'людину не обрізано');
   await page.locator('#sheet [data-close]').click();
   await page.locator('#app .card[data-info="windmill"]').click();
   if (!IDS.includes('windmill')) {

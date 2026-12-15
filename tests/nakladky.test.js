@@ -168,6 +168,8 @@ test('перевірка накладок ловить зламану розкл
   const nav = page.locator('#sheet .exnav [data-jump]'), nn = await nav.count();
   for (let k = 0; k < nn && !await page.locator('#sheet [data-wp]').count(); k++) await nav.nth(k).click();
   await page.addStyleTag({ content: '#sheet .reps .rv{max-width:none!important;flex:none!important}#sheet .reps input{width:160px!important}' });
+  // з картинкою вправи (п.44) рядок підходів нижче — прокрутити до нього, щоб перевірка бачила його на екрані
+  await page.locator('#sheet [data-wp]').first().scrollIntoViewIfNeeded();
   // −/+ мають сталі 48 px (не стискаються), тож завелике поле або налазить на них, або виштовхує їх на вагу й ✓
   assert.ok((await page.evaluate(overlaps)).some(x => /input|button\.sq/.test(x)), 'поле повторень розпирає рядок: налазить на кнопки');
   await ctx.close();

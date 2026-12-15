@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nkRaaTUBePOQtE/7FeUq9Xv/R1a0UbWgrT/61meSPG0=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3SNePPu4wxdOJSdNhQBjCTuwPICKTN2nhbiVGHQLIUM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -144,6 +144,8 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .sheet .wrap{padding-bottom:200px}
 .media{position:relative;border-radius:26px;overflow:hidden;aspect-ratio:16/9;border:1px solid var(--line);background:#081018}
 .media video{width:100%;height:100%;object-fit:cover;display:block}
+.media.mimg{aspect-ratio:1/1;background:#0b1220}
+.exi{width:100%;height:100%;object-fit:contain;display:block;background:#0b1220}
 .media .art{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(60% 70% at 50% 45%,#123247,#071017 75%)}
 .media .art svg{height:92%}
 .afig .dim{filter:brightness(.55) saturate(.6)}
@@ -570,6 +572,8 @@ const PLAT=(()=>{
 
 /* ---------- exercises ---------- */
 const VID={decline_pushup:'video/decline_pushup_k1.mp4'};
+// картинки «початок / кінець» (п.44, Gemini) — лише в збірці з GitHub; шляхи підставляє tools/build.py, у збірці для Google Play файлів немає
+const IMG={side_press:'kartynky/side_press.webp',snatch:'kartynky/snatch.webp',wrist:'kartynky/wrist.webp'};
 const EX={
 decline_pushup:{v:'f',n:'Віджимання з ногами на лавці',eq:'bw',pr:['chest','shoulders'],se:['triceps','abs'],h:['Упор лежачи, ноги на лавці 30–40 см, груди внизу','Руки випрямлені, тіло — пряма лінія']},
 pushup:{v:'f',n:'Віджимання від підлоги',eq:'bw',pr:['chest'],se:['triceps','shoulders'],h:['Упор лежачи, тіло — пряма лінія','Груди майже біля підлоги, лікті ≈45°']},
@@ -741,8 +745,12 @@ function anatomy(pr,se,view){if(view!=='f'&&view!=='b')view=figView(pr,se);const
 const dayMus=d=>{const p=new Set(),s=new Set();Object.keys(DAYS[d].x).forEach(e=>{EX[e].pr.forEach(m=>p.add(m));EX[e].se.forEach(m=>s.add(m))});if(d==='R'){EX.run.pr.forEach(m=>p.add(m));EX.run.se.forEach(m=>s.add(m))}return{pr:[...p],se:[...s].filter(m=>!p.has(m))}};
 const mchips=(pr,se,max)=>`<div class="mchips">${pr.slice(0,max||9).map(m=>`<span class="mc p">${MN[m]}</span>`).join('')}${se.slice(0,max?Math.max(0,max-pr.length):9).map(m=>`<span class="mc">${MN[m]}</span>`).join('')}</div>`;
 function noVid(e,t){const q=EQN[(EX[e]||{}).eq]||EQN.kb;return`<div class="nov"><i>${q[1]}</i>${t?`<span>${t}</span>`:''}</div>`}
+function exImg(e,t){return`<img class="exi" src="${IMG[e]}" alt="${EX[e].n}: початок і кінець" loading="lazy" decoding="async" data-exi="${e}" data-nov="${t||''}">`}
 function media(e){const v=VID[e];if(v)return`<div class="media"><video src="${v}" autoplay loop muted playsinline preload="auto"></video></div>`;
+ if(IMG[e])return`<div class="media mimg">${exImg(e,'Відео як виконувати — скоро')}</div>`;
  return`<div class="media">${noVid(e,'Відео як виконувати — скоро')}</div>`}
+// картинки немає (збірка для Google Play, артефакт Claude) — замість неї звичайна заглушка
+document.addEventListener('error',ev=>{const t=ev.target;if(t&&t.tagName==='IMG'&&t.dataset&&t.dataset.exi){const p=t.parentNode;if(p&&p.classList)p.classList.remove('mimg');t.outerHTML=noVid(t.dataset.exi,t.dataset.nov)}},true);
 
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
@@ -1136,7 +1144,7 @@ const hrow=(w,op)=>`<details class="hrow" ${op?'open':''}><summary><div class="h
 function vHist(){if(!hist.length)return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ІСТОРІЯ</div><h1>Поки порожньо</h1></div></div><div class="sub">${loadNote}</div></div></div>`;
  return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ІСТОРІЯ</div><h1>${hist.length} тренувань</h1></div></div><div class="sub">Календар — на головній, у вкладці «Тренування».</div></div></div>${cleanCard()}<div class="glass">${hist.slice(0,S.hn||120).map(w=>hrow(w,false)).join('')}</div>${hist.length>(S.hn||120)?`<div style="margin-top:12px"><button class="ghost" data-hmore>Показати старіші (ще ${hist.length-(S.hn||120)})</button></div>`:''}`}
 /* ---------- views: exercise library ---------- */
-function vLib(){const card=e=>`<button class="glass card" data-info="${e}"><div class="thumb">${VID[e]?`<video src="${VID[e]}" autoplay loop muted playsinline preload="metadata"></video>`:noVid(e,'Відео скоро')}</div><b>${EX[e].n}</b>${lvlTag(e)}${mchips(EX[e].pr,[],3)}</button>`;
+function vLib(){const card=e=>`<button class="glass card" data-info="${e}"><div class="thumb">${VID[e]?`<video src="${VID[e]}" autoplay loop muted playsinline preload="metadata"></video>`:IMG[e]?exImg(e,'Відео скоро'):noVid(e,'Відео скоро')}</div><b>${EX[e].n}</b>${lvlTag(e)}${mchips(EX[e].pr,[],3)}</button>`;
  const cur=Object.keys(EX).filter(e=>!EX[e].old),old=Object.keys(EX).filter(e=>EX[e].old);
  return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ВПРАВИ</div><h1>Бібліотека</h1></div></div><div class="sub">${Object.keys(VID).filter(k=>VID[k]).length} з ${cur.length} уже з відео. Решту відео додаємо по одному.</div><a class="ghost" href="https://claude.ai/artifact/1hy4dJZp4X2jWJmdgvyzZR" target="_blank" rel="noopener" style="display:inline-flex;margin-top:10px;text-decoration:none;color:var(--neo)">Промпти Gemini ›</a></div></div><h3>Мої вправи</h3><div class="lib">${cur.map(card).join('')}</div><h3 style="margin-top:22px">З історії</h3><div class="lib">${old.map(card).join('')}</div>`}
 /* ---------- render ---------- */
@@ -1641,10 +1649,10 @@ function wpick(x,i,prev){const t=x.sets[i],pv=prev[i]||prev[prev.length-1];
 function exList(s){const all=s.ex.map((z,i)=>({id:z.id,i,d:z.sets.filter(t=>t.done).length,n:z.sets.length})).filter(o=>o.i!==s.idx);if(!all.length)return'';
  const it=all.filter(o=>o.d<o.n),st=o=>o.d?'part':'todo';
  if(!it.length)return`<div class="glass pad xl"><div class="hs"><h3 style="margin:0">Інші вправи</h3><span class="tag" style="color:var(--neo2)">✓ усі виконано</span></div><button class="ghost" data-add style="margin-top:10px">+ Додати вправу</button></div>`;
- const th=o=>`<div class="xt">${VID[o.id]?`<video src="${VID[o.id]}" autoplay loop muted playsinline preload="metadata"></video>`:noVid(o.id)}</div>`;
+ const th=o=>`<div class="xt">${VID[o.id]?`<video src="${VID[o.id]}" autoplay loop muted playsinline preload="metadata"></video>`:IMG[o.id]?exImg(o.id):noVid(o.id)}</div>`;
  return`<div class="glass pad xl"><div class="hs"><h3 style="margin:0">Залишилось вправ</h3><span class="tag">ще ${it.length}</span></div>${it.map(o=>`<button class="xcard ${st(o)}" data-jump="${o.i}">${th(o)}<span class="xn"><b>${EX[o.id].n}</b><span class="xbar"><i style="width:${o.d/o.n*100}%"></i></span><small>${o.d?o.d+' з '+o.n+' підходів':o.n+' '+pl(o.n,'підхід','підходи','підходів')}</small></span></button>`).join('')}<button class="ghost" data-add style="margin-top:10px">+ Додати вправу</button></div>`}
 function picker(){const p=$('#picker'),have=new Set(S.sess.ex.map(z=>z.id));p.hidden=false;
- p.innerHTML=`<div class="glass pad" style="margin-top:16px"><div class="hs"><h2>Додати вправу</h2><button class="ghost" data-pclose>Закрити</button></div><div class="lib" style="margin-top:12px">${Object.keys(EX).filter(e=>e!=='run'&&!have.has(e)).map(e=>`<button class="glass card" data-addex="${e}"><div class="thumb" style="aspect-ratio:1.6/1">${VID[e]?`<video src="${VID[e]}" autoplay loop muted playsinline preload="metadata"></video>`:noVid(e)}</div><b>${EX[e].n}</b></button>`).join('')}</div></div>`;p.scrollIntoView({behavior:'smooth'})}
+ p.innerHTML=`<div class="glass pad" style="margin-top:16px"><div class="hs"><h2>Додати вправу</h2><button class="ghost" data-pclose>Закрити</button></div><div class="lib" style="margin-top:12px">${Object.keys(EX).filter(e=>e!=='run'&&!have.has(e)).map(e=>`<button class="glass card" data-addex="${e}"><div class="thumb" style="aspect-ratio:1.6/1">${VID[e]?`<video src="${VID[e]}" autoplay loop muted playsinline preload="metadata"></video>`:IMG[e]?exImg(e):noVid(e)}</div><b>${EX[e].n}</b></button>`).join('')}</div></div>`;p.scrollIntoView({behavior:'smooth'})}
 function clock(){runTick();const c=$('#clock');if(c&&S.sess)c.textContent=fmtT((Date.now()-S.sess.started)/1000);const e=$('#exclock');if(e&&S.sess&&S.sess.ex){const v=exSecNow(S.sess,S.sess.idx);if(v!=null)e.textContent=fmtT(v)}}
 // скільки триває поточна вправа: від останнього підходу іншої вправи (або старту) до зараз; коли всі підходи виконано — застигає
 function exSecNow(s,i){const x=s.ex&&s.ex[i];if(!x)return null;const ats=x.sets.filter(t=>t.done&&t.at).map(t=>t.at).sort((a,b)=>a-b),first=ats.length?ats[0]:Infinity;

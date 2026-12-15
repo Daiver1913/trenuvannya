@@ -1,5 +1,7 @@
 /* ---------- exercises ---------- */
 const VID={decline_pushup:'/_blob/582bcfd65f697a0296f63632cd64d18c'};
+// картинки «початок / кінець» (п.44, Gemini) — лише в збірці з GitHub; шляхи підставляє tools/build.py, у збірці для Google Play файлів немає
+const IMG={};
 const EX={
 decline_pushup:{v:'f',n:'Віджимання з ногами на лавці',eq:'bw',pr:['chest','shoulders'],se:['triceps','abs'],h:['Упор лежачи, ноги на лавці 30–40 см, груди внизу','Руки випрямлені, тіло — пряма лінія']},
 pushup:{v:'f',n:'Віджимання від підлоги',eq:'bw',pr:['chest'],se:['triceps','shoulders'],h:['Упор лежачи, тіло — пряма лінія','Груди майже біля підлоги, лікті ≈45°']},

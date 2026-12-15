@@ -14,6 +14,10 @@ function anatomy(pr,se,view){if(view!=='f'&&view!=='b')view=figView(pr,se);const
 const dayMus=d=>{const p=new Set(),s=new Set();Object.keys(DAYS[d].x).forEach(e=>{EX[e].pr.forEach(m=>p.add(m));EX[e].se.forEach(m=>s.add(m))});if(d==='R'){EX.run.pr.forEach(m=>p.add(m));EX.run.se.forEach(m=>s.add(m))}return{pr:[...p],se:[...s].filter(m=>!p.has(m))}};
 const mchips=(pr,se,max)=>`<div class="mchips">${pr.slice(0,max||9).map(m=>`<span class="mc p">${MN[m]}</span>`).join('')}${se.slice(0,max?Math.max(0,max-pr.length):9).map(m=>`<span class="mc">${MN[m]}</span>`).join('')}</div>`;
 function noVid(e,t){const q=EQN[(EX[e]||{}).eq]||EQN.kb;return`<div class="nov"><i>${q[1]}</i>${t?`<span>${t}</span>`:''}</div>`}
+function exImg(e,t){return`<img class="exi" src="${IMG[e]}" alt="${EX[e].n}: початок і кінець" loading="lazy" decoding="async" data-exi="${e}" data-nov="${t||''}">`}
 function media(e){const v=VID[e];if(v)return`<div class="media"><video src="${v}" autoplay loop muted playsinline preload="auto"></video></div>`;
+ if(IMG[e])return`<div class="media mimg">${exImg(e,'Відео як виконувати — скоро')}</div>`;
  return`<div class="media">${noVid(e,'Відео як виконувати — скоро')}</div>`}
+// картинки немає (збірка для Google Play, артефакт Claude) — замість неї звичайна заглушка
+document.addEventListener('error',ev=>{const t=ev.target;if(t&&t.tagName==='IMG'&&t.dataset&&t.dataset.exi){const p=t.parentNode;if(p&&p.classList)p.classList.remove('mimg');t.outerHTML=noVid(t.dataset.exi,t.dataset.nov)}},true);
 

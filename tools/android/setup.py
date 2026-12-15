@@ -106,6 +106,10 @@ PERMISSIONS = ''.join(f'    <uses-permission android:name="android.permission.he
     <!-- геолокацію плагін Bluetooth оголошує сам (для Android 11 і старіших) — прибираємо: застосунок її не запитує -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove" />
+    <!-- п.68: нагадування «програма ще не завершена» (@capacitor/local-notifications). Точні будильники плагін оголошує сам —
+         прибираємо (правила Google Play: лише для будильників і календарів); нагадування приходить приблизно вчасно -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
     <queries>
         <!-- Health Connect на Android 13 і нижче — окремий застосунок: перевірка, чи він встановлений -->

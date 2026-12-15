@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+V0Pe19DMBt0arddqBwxUaKBZx29/42g94j4ih6M2NM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aNewLWrEDfKugfOTdp2vw8tGbOLsrpjjZZ7D5+L/bt0=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -580,7 +580,14 @@ const PLAT=(()=>{
  // системна кнопка «Назад» Android (плагін @capacitor/app): поки є слухач, застосунок сам вирішує, куди повертатись
  const back={on(cb){if(!native)return false;try{window.Capacitor.nativeCallback('App','addListener',{eventName:'backButton'},()=>cb());return true}catch(e){return false}},
   exit(){return nat('App','exitApp').catch(()=>{})}};
- return{native,os,kv,files,keepAwake,vibrate,hrm,health,update,back,init}})();
+ // сповіщення (пункт 68, @capacitor/local-notifications): лише нагадування застосунку «програма ще не завершена»;
+ // без точних будильників — дозвіл SCHEDULE_EXACT_ALARM прибрано з маніфесту (правила Google Play), час — приблизний
+ const NTF='LocalNotifications';
+ const notify={can:()=>hasPl(NTF),
+  async ask(){if(!hasPl(NTF))return false;try{let p=await nat(NTF,'checkPermissions');if(/^prompt/.test(p.display))p=await nat(NTF,'requestPermissions');return p.display==='granted'}catch(e){return false}},
+  at(id,t,title,body){return nat(NTF,'schedule',{notifications:[{id,title,body,schedule:{at:new Date(t).toISOString(),allowWhileIdle:true},smallIcon:'ic_stat_trenuvannya',iconColor:'#2FD6FF'}]}).catch(()=>{})},
+  off(ids){return nat(NTF,'cancel',{notifications:ids.map(id=>({id}))}).catch(()=>{})}};
+ return{native,os,kv,files,keepAwake,vibrate,hrm,health,update,back,notify,init}})();
 
 /* ---------- exercises ---------- */
 const VID={decline_pushup:'video/decline_pushup_k1.mp4'};
@@ -825,7 +832,11 @@ function prevExTime(id,before){for(const w of hist){if(w.run||!(w.finished<befor
  const T=exTimes(w);if(T.per[id]>0)return{sec:T.per[id],n:T.n[id],t:w.finished}}return null}
 const sgnT=d=>(d>0?'+':d<0?'−':'±')+fmtT(Math.abs(d));
 // «було 6:40 · −0:35»: швидше — зеленим; кількість підходів, якщо відрізнялась
-const cmpT=(sec,n,p)=>p?` · було ${fmtT(p.sec)}${p.n!==n?` (${p.n} ${pl(p.n,'підхід','підходи','підходів')})`:''} <b style="color:${sec<p.sec?'var(--neo2)':'var(--mute)'}">${sgnT(Math.round(sec-p.sec))}</b>`:'';
+// пункт 68: різниця часу словами — «на 12 хв 23 с швидше» (зеленим) / «на 5 хв 10 с довше» (спокійним кольором)
+const durTxt=s=>{s=Math.round(Math.abs(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return[h?h+' год':'',m?m+' хв':'',c&&!h?c+' с':''].filter(Boolean).join(' ')||'0 с'};
+const dWords=d=>Math.abs(d)<1?'так само':`на ${durTxt(d)} ${d<0?'швидше':'довше'}`;
+const dCol2=d=>d<0?'var(--neo2)':'var(--mute)';
+const cmpT=(sec,n,p)=>p?` · було ${fmtT(p.sec)}${p.n!==n?` (${p.n} ${pl(p.n,'підхід','підходи','підходів')})`:''} <b style="color:${dCol2(sec-p.sec)}">${dWords(Math.round(sec-p.sec))}</b>`:'';
 function best(e){let b=null;const lim=Date.now()-183*864e5;for(const w of hist)if(w.finished>=lim)for(const x of w.ex||[])if(x.id===e)for(const s of x.sets||[]){if(s.bad)continue;const k=s.w*1000+s.r;if(!b||k>b.k)b={k,w:s.w,r:s.r,lbl:wlabel(s),t:w.finished}}return b}
 function lastDay(d){const w=hist.find(x=>x.day===d);return w?w.finished:0}
 function nextDay(){return['A','B','C'].sort((a,b)=>lastDay(a)-lastDay(b))[0]}
@@ -1607,7 +1618,20 @@ async function addMany(ws,prog){if(store==='local'){let h0=histLS();if(h0===null
 /* ---------- session ---------- */
 function setsFor(e,n){const l=lastSets(e),o=optsFor(e);return[...Array(n||(l&&l.length?l.length:3))].map((_,i)=>{const s=l&&l.length?(l[i]||l[l.length-1]):null;const m=s&&(s.k?o.find(x=>x.k===s.k):o.find(x=>x.w===s.w));return{w:s?s.w:o[0].w,k:s?(s.k||(m?m.k:String(s.w))):o[0].k,r:s?s.r:10,done:false}})}
 function newSess(d){if(d==='R'){S.rkgx=false;return{day:'R',started:Date.now(),run:{km:'',min:'',hr:'',kg:lastRunKg()}}}const x=d==='F'?{}:DAYS[d].x;return{day:d,started:Date.now(),idx:0,ex:Object.entries(x).map(([e,n])=>({id:e,sets:setsFor(e,n)}))}}
-const saveSess=()=>{const ok=LS.set('gym2.sess',S.sess);if(!ok)lsFull();return ok};
+const saveSess=()=>{const ok=LS.set('gym2.sess',S.sess);if(!ok)lsFull();remindSync();return ok};
+// пункт 68: програма триває довше, ніж зазвичай, і давно нічого не відмічено — нагадування в телефон «не забув завершити?»
+// (Daiver може закінчити тренування й забути натиснути «Завершити»). Звичний час — медіана останніх 10 разів цієї програми.
+const RM_ID=[6801,6802];let rmAt=0;
+function typDur(day,skip){const d=hist.filter(w=>w.day===day&&w.id!==skip&&+w.dur>0&&+w.dur<3*3600).slice(0,10).map(w=>+w.dur).sort((a,b)=>a-b);return d.length?d[Math.floor(d.length/2)]:0}
+function lastAct(s){let a=+s.started||0;(s.ex||[]).forEach(z=>(z.sets||[]).forEach(t=>{if(+t.at>a)a=+t.at}));return a}
+function remindAt(s){const typ=(typDur(s.day)||3600)*1000;return Math.max(s.started+Math.max(typ*1.3,typ+15*6e4),lastAct(s)+20*6e4)}
+// дозвіл на сповіщення питаємо один раз — на початку першої програми (Android 13+ показує системне вікно)
+let ntfWait=false;
+function ntfAsk(){if(!PLAT.notify.can()||LS.get('gym2.ntfAsk',0))return;LS.set('gym2.ntfAsk',1);ntfWait=true;PLAT.notify.ask().then(()=>{ntfWait=false;rmAt=0;remindSync()})}
+function remindSync(){if(!PLAT.notify.can()||ntfWait)return;const s=S.sess;if(!s||!s.started){if(rmAt){rmAt=0;PLAT.notify.off(RM_ID)}return}
+ const t=remindAt(s);if(Math.abs(t-rmAt)<6e4)return;rmAt=t;const n=sessTtl(s);
+ PLAT.notify.at(RM_ID[0],t,'Програма ще не завершена',`«${n}» триває довше, ніж зазвичай. Уже закінчив? Відкрий і натисни «Завершити».`);
+ PLAT.notify.at(RM_ID[1],t+60*6e4,'Програма все ще відкрита',`Не забудь завершити «${n}», щоб час і калорії були правильні.`)}
 // продовжити вже завершену програму (напр. випадково натиснув «Завершити»): зроблені підходи — як були, решта — за планом;
 // перерва між завершенням і продовженням у час не йде; після завершення запис замінюється, а не дублюється
 function contSess(w){const gap=Math.max(0,Date.now()-w.finished),st=w.started+gap,plan=w.day!=='F'&&DAYS[w.day]?DAYS[w.day].x:{},ids=[...Object.keys(plan)];
@@ -1659,7 +1683,7 @@ function renderSess0(){const s=S.sess,sh=$('#sheet');sh.hidden=false;wakeSync();
 function nextEx(s){const n=s.ex.length;for(let k=1;k<n;k++){const j=(s.idx+k)%n;if(s.ex[j].sets.some(t=>!t.done))return j}return null}
 // картка «вправу завершено» над великою кнопкою (замість спливаючого повідомлення)
 function exDone(s){const x=s.ex[s.idx];if(!x||!x.sets.every(t=>t.done))return'';const sec=exSecNow(s,s.idx)||0,p=prevExTime(x.id,s.started),k=exKcal(x);
- return`<div class="exdone"><span class="ok">✓</span><div><b>Вправу завершено</b><div class="tag"><b class="num">${fmtT(sec)}</b>${p?` · минулого разу ${fmtT(p.sec)} <b style="color:${sec<p.sec?'var(--neo2)':'var(--mute)'}">${sgnT(Math.round(sec-p.sec))}</b>`:''}${EX[x.id].eq==='bw'?'':` · ${volTxt(sxVol(x))}`}${k?` · ≈ ${k} ккал`:''}</div></div></div>`}
+ return`<div class="exdone"><span class="ok">✓</span><div><b>Вправу завершено</b><div class="tag"><b class="num">${fmtT(sec)}</b>${p?` · минулого разу ${fmtT(p.sec)} <b style="color:${dCol2(sec-p.sec)}">${dWords(Math.round(sec-p.sec))}</b>`:''}${EX[x.id].eq==='bw'?'':` · ${volTxt(sxVol(x))}`}${k?` · ≈ ${k} ккал`:''}</div></div></div>`}
 // вага: підпис і панель вибору в стилі застосунку
 const wtxt=t=>(t.k||String(t.w)).replace(' гантеля','')+(t.w?' кг':'');
 function wpick(x,i,prev){const t=x.sets[i],pv=prev[i]||prev[prev.length-1];
@@ -1841,7 +1865,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.gwok!==undefined){gwDone(S.gwTmp)}
  else if(d.pre){renderPre(d.pre)}
  else if(d.prego){if(!preGet(d.prego))return;if(s&&!b.dataset.armed){b.dataset.armed=1;b.textContent='Є незавершена програма. Натисни ще раз — почати цю';return}S.sess=preSess(d.prego);saveSess();S.open='sess';btAuto();renderSession();$('#sheet').scrollTo(0,0)}
- else if(d.start){if(!s||s.day!==d.start){if(s&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершена програма. Натисни ще раз, щоб почати нову');return}S.sess=newSess(d.start);saveSess()}S.open='sess';btAuto();renderSession();$('#sheet').scrollTo(0,0)}
+ else if(d.start){if(!s||s.day!==d.start){if(s&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершена програма. Натисни ще раз, щоб почати нову');return}S.sess=newSess(d.start);ntfAsk();saveSess()}S.open='sess';btAuto();renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.cont){const w=hist.find(x=>x.id===d.cont);if(!w)return;if(s&&s.cont!==w.id&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершена програма. Натисни ще раз, щоб замість неї продовжити цю');return}
   if(!s||s.cont!==w.id){S.sess=contSess(w);saveSess()}S.open='sess';renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.feel){const[k,v]=d.feel.split('|');feelSet(k,F5V(+v));LS.set('gym2.pick',{d:dk(Date.now()),k});render()}  // лишаємось на оціненій програмі; порада (★) може перейти на іншу
@@ -1944,6 +1968,8 @@ const carbFr=pc=>pc==null?.65:pc<50?.35:pc<60?.45:pc<70?.55:pc<80?.7:pc<90?.85:.
 function hrPairs(w){const a=Array.isArray(w.hr)?w.hr:[],o=[];for(let i=0;i+1<a.length;i+=2)o.push([+a[i],+a[i+1]]);return o.sort((x,y)=>x[0]-y[0])}
 function hrAt(P,t){let lo=-1;for(let i=0;i<P.length;i++){if(P[i][0]<=t)lo=i;else break}const a=P[lo],b=P[lo+1];
  if(a&&b&&b[0]-a[0]<=90)return a[1]+(b[1]-a[1])*(t-a[0])/Math.max(1,b[0]-a[0]);if(a&&t-a[0]<=30)return a[1];if(b&&b[0]-t<=30)return b[1];return null}
+// пункт 68: минулий час явно завеликий (понад 3 год або втричі довший за звичний для цієї програми) — не порівнюємо
+function durOdd(w,dur){if(dur>3*3600)return true;const typ=typDur(w.day,w.id);return typ>0&&dur>3*typ}
 function insights(w,p,prev){if(!w||w.run||!(w.ex||[]).length)return null;p=p||insProf();
  const dur=Math.max(STEP,w.dur||Math.round((w.finished-w.started)/1000)),P=hrPairs(w);
  const sets=[];(w.ex||[]).forEach(x=>(x.sets||[]).forEach(s=>sets.push({id:x.id,w:+s.w||0,r:+s.r||0,at:Number.isFinite(+s.at)&&s.at!==undefined?+s.at:null})));
@@ -1977,7 +2003,7 @@ function insights(w,p,prev){if(!w||w.run||!(w.ex||[]).length)return null;p=p||in
   avgHr:hn?Math.round(hs/hn):null,maxHr:hmax?Math.round(hmax):null,zones:zones.map(Math.round),perEx,muscles,
   hrRec:drops.length?Math.round(drops.reduce((a,b)=>a+b,0)/drops.length):null,restAvg:rests.length?Math.round(rests.reduce((a,b)=>a+b,0)/rests.length):null,
   restPlan:+w.rest||p.rest,density:Math.round(vol/(dur/60)),missing:[!p.kg&&'вагу',!p.age&&'рік народження',!p.sex&&'стать'].filter(Boolean)};
- if(prev){const q=insights(prev,p,null);if(q)o.cmp={title:prev.title,t:prev.finished,dVol:vol-(prev.volume||0),dDur:dur-q.dur,dDensity:o.density-q.density,dKcal:(o.src==='hr'||o.src==='watch')&&o.src===q.src?o.kcal-q.kcal:null}}
+ if(prev){const q=insights(prev,p,null);if(q)o.cmp={title:prev.title,t:prev.finished,dVol:vol-(prev.volume||0),dDur:durOdd(prev,q.dur)?null:dur-q.dur,dDensity:o.density-q.density,dKcal:(o.src==='hr'||o.src==='watch')&&o.src===q.src?o.kcal-q.kcal:null}}
  return o}
 const prevSame=w=>hist.filter(x=>x.id!==w.id&&x.day===w.day&&!x.run&&x.finished<w.finished).sort((a,b)=>b.finished-a.finished)[0]||null;
 /* --- вигляд --- */
@@ -1995,7 +2021,7 @@ function insCard(w,a,noMus){if(!a)return'';const zt=a.zones.reduce((x,y)=>x+y,0)
  ${ex.length?`<h4 class="insh">Час по вправах</h4><div class="insx">${ex.map(e=>`<div><b>${esc(EX[e.id]?EX[e.id].n:e.id)}<small class="tag">${e.n} ${pl(e.n,'підхід','підходи','підходів')}${cmpT(e.sec,e.n,prevExTime(e.id,w.finished))}</small></b><span class="tv">${fmtT(e.sec)}</span><span style="color:var(--neo2)">${e.kcal!=null?e.kcal+' ккал':''}</span><span style="color:var(--neo)">${e.avgHr?'♥ '+e.avgHr+(e.maxHr?' / '+e.maxHr:''):''}</span></div>`).join('')}</div>`:''}
  ${noMus?'':insMus(a)}
  ${a.hrRec!=null||a.restAvg!=null?`<h4 class="insh">Відновлення</h4><div class="tag">${a.hrRec!=null?`Пульс за хвилину після підходу падає на <b style="color:var(--neo2)">${a.hrRec}</b> уд/хв — ${a.hrRec>=20?'дуже добре':a.hrRec>=12?'нормально':'повільно, можна відпочивати довше'}. `:''}${a.restAvg!=null?`Відпочинок між підходами: <b>${fmtT(a.restAvg)}</b> (план ${fmtT(a.restPlan)}).`:''}</div>`:''}
- ${a.cmp?`<h4 class="insh">Порівняно з ${fmtD(a.cmp.t)}</h4><div class="cmp"><span>Піднято <b style="color:${a.cmp.dVol>=0?'var(--neo2)':'var(--hot)'}">${sgn(a.cmp.dVol)} кг</b></span><span>Час <b style="color:${a.cmp.dDur<0?'var(--neo2)':'var(--ink)'}">${sgnT(a.cmp.dDur)}</b></span><span>Щільність <b style="color:${a.cmp.dDensity>=0?'var(--neo2)':'var(--hot)'}">${sgn(a.cmp.dDensity)} кг/хв</b></span>${a.cmp.dKcal!=null?`<span>Калорії <b>${sgn(a.cmp.dKcal)}</b></span>`:''}</div>`:''}
+ ${a.cmp?`<h4 class="insh">Порівняно з ${fmtD(a.cmp.t)}</h4><div class="cmp"><span>Піднято <b style="color:${a.cmp.dVol>=0?'var(--neo2)':'var(--hot)'}">${sgn(a.cmp.dVol)} кг</b></span>${a.cmp.dDur==null?`<span class="cmpt">Час — <b style="color:var(--mute)">минулого разу неточний</b> <small class="tag">(програма, мабуть, довго лишалась відкритою)</small></span>`:`<span class="cmpt">Час <b style="color:${dCol2(a.cmp.dDur)}">${dWords(a.cmp.dDur)}, ніж минулого разу</b></span>`}<span>Щільність <b style="color:${a.cmp.dDensity>=0?'var(--neo2)':'var(--hot)'}">${sgn(a.cmp.dDensity)} кг/хв</b></span>${a.cmp.dKcal!=null?`<span>Калорії <b>${sgn(a.cmp.dKcal)}</b></span>`:''}</div>`:''}
  ${a.src!=='hr'&&a.src!=='watch'?`<div class="tag" style="margin-top:10px;opacity:.85">Точніше — за пульсом: запускай на годиннику «Силове тренування», і після тренування застосунок підтягне пульс з Health Connect.</div>`:''}
  <div class="tag" style="margin-top:8px;opacity:.7">Усі цифри — оцінки за формулами, не медичні вимірювання.</div></div>`}
 /* ---------- оновлення застосунку з GitHub (лише Android-збірка з GitHub) ---------- */

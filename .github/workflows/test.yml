@@ -169,6 +169,8 @@ jobs:
             grep -q 'androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE' "$M" || { echo "::error::немає екрана пояснення дозволів Health Connect"; exit 1; }
             grep -q 'android.intent.action.VIEW_PERMISSION_USAGE' "$M" || { echo "::error::немає екрана пояснення дозволів Health Connect (Android 14+)"; exit 1; }
             if grep -qE 'android.permission.ACCESS_(FINE|COARSE|BACKGROUND)_LOCATION' "$M"; then echo "::error::у пакеті для Play дозвіл на геолокацію"; exit 1; fi
+            # п.68: нагадування — без точних будильників (дозвіл лише для будильників і календарів)
+            if grep -qE 'android.permission.(SCHEDULE|USE)_EXACT_ALARM' "$M"; then echo "::error::у пакеті для Play дозвіл на точні будильники"; exit 1; fi
           else echo "::warning::не знайшов зведений маніфест — дозволи не перевірено"; fi
           echo "$KS" | base64 -d > "$RUNNER_TEMP/ks.p12"
           mkdir -p play

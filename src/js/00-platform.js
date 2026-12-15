@@ -74,5 +74,12 @@ const PLAT=(()=>{
  // системна кнопка «Назад» Android (плагін @capacitor/app): поки є слухач, застосунок сам вирішує, куди повертатись
  const back={on(cb){if(!native)return false;try{window.Capacitor.nativeCallback('App','addListener',{eventName:'backButton'},()=>cb());return true}catch(e){return false}},
   exit(){return nat('App','exitApp').catch(()=>{})}};
- return{native,os,kv,files,keepAwake,vibrate,hrm,health,update,back,init}})();
+ // сповіщення (пункт 68, @capacitor/local-notifications): лише нагадування застосунку «програма ще не завершена»;
+ // без точних будильників — дозвіл SCHEDULE_EXACT_ALARM прибрано з маніфесту (правила Google Play), час — приблизний
+ const NTF='LocalNotifications';
+ const notify={can:()=>hasPl(NTF),
+  async ask(){if(!hasPl(NTF))return false;try{let p=await nat(NTF,'checkPermissions');if(/^prompt/.test(p.display))p=await nat(NTF,'requestPermissions');return p.display==='granted'}catch(e){return false}},
+  at(id,t,title,body){return nat(NTF,'schedule',{notifications:[{id,title,body,schedule:{at:new Date(t).toISOString(),allowWhileIdle:true},smallIcon:'ic_stat_trenuvannya',iconColor:'#2FD6FF'}]}).catch(()=>{})},
+  off(ids){return nat(NTF,'cancel',{notifications:ids.map(id=>({id}))}).catch(()=>{})}};
+ return{native,os,kv,files,keepAwake,vibrate,hrm,health,update,back,notify,init}})();
 

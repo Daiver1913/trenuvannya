@@ -1,7 +1,20 @@
 /* ---------- session ---------- */
 function setsFor(e,n){const l=lastSets(e),o=optsFor(e);return[...Array(n||(l&&l.length?l.length:3))].map((_,i)=>{const s=l&&l.length?(l[i]||l[l.length-1]):null;const m=s&&(s.k?o.find(x=>x.k===s.k):o.find(x=>x.w===s.w));return{w:s?s.w:o[0].w,k:s?(s.k||(m?m.k:String(s.w))):o[0].k,r:s?s.r:10,done:false}})}
 function newSess(d){if(d==='R'){S.rkgx=false;return{day:'R',started:Date.now(),run:{km:'',min:'',hr:'',kg:lastRunKg()}}}const x=d==='F'?{}:DAYS[d].x;return{day:d,started:Date.now(),idx:0,ex:Object.entries(x).map(([e,n])=>({id:e,sets:setsFor(e,n)}))}}
-const saveSess=()=>{const ok=LS.set('gym2.sess',S.sess);if(!ok)lsFull();return ok};
+const saveSess=()=>{const ok=LS.set('gym2.sess',S.sess);if(!ok)lsFull();remindSync();return ok};
+// пункт 68: програма триває довше, ніж зазвичай, і давно нічого не відмічено — нагадування в телефон «не забув завершити?»
+// (Daiver може закінчити тренування й забути натиснути «Завершити»). Звичний час — медіана останніх 10 разів цієї програми.
+const RM_ID=[6801,6802];let rmAt=0;
+function typDur(day,skip){const d=hist.filter(w=>w.day===day&&w.id!==skip&&+w.dur>0&&+w.dur<3*3600).slice(0,10).map(w=>+w.dur).sort((a,b)=>a-b);return d.length?d[Math.floor(d.length/2)]:0}
+function lastAct(s){let a=+s.started||0;(s.ex||[]).forEach(z=>(z.sets||[]).forEach(t=>{if(+t.at>a)a=+t.at}));return a}
+function remindAt(s){const typ=(typDur(s.day)||3600)*1000;return Math.max(s.started+Math.max(typ*1.3,typ+15*6e4),lastAct(s)+20*6e4)}
+// дозвіл на сповіщення питаємо один раз — на початку першої програми (Android 13+ показує системне вікно)
+let ntfWait=false;
+function ntfAsk(){if(!PLAT.notify.can()||LS.get('gym2.ntfAsk',0))return;LS.set('gym2.ntfAsk',1);ntfWait=true;PLAT.notify.ask().then(()=>{ntfWait=false;rmAt=0;remindSync()})}
+function remindSync(){if(!PLAT.notify.can()||ntfWait)return;const s=S.sess;if(!s||!s.started){if(rmAt){rmAt=0;PLAT.notify.off(RM_ID)}return}
+ const t=remindAt(s);if(Math.abs(t-rmAt)<6e4)return;rmAt=t;const n=sessTtl(s);
+ PLAT.notify.at(RM_ID[0],t,'Програма ще не завершена',`«${n}» триває довше, ніж зазвичай. Уже закінчив? Відкрий і натисни «Завершити».`);
+ PLAT.notify.at(RM_ID[1],t+60*6e4,'Програма все ще відкрита',`Не забудь завершити «${n}», щоб час і калорії були правильні.`)}
 // продовжити вже завершену програму (напр. випадково натиснув «Завершити»): зроблені підходи — як були, решта — за планом;
 // перерва між завершенням і продовженням у час не йде; після завершення запис замінюється, а не дублюється
 function contSess(w){const gap=Math.max(0,Date.now()-w.finished),st=w.started+gap,plan=w.day!=='F'&&DAYS[w.day]?DAYS[w.day].x:{},ids=[...Object.keys(plan)];
@@ -53,7 +66,7 @@ function renderSess0(){const s=S.sess,sh=$('#sheet');sh.hidden=false;wakeSync();
 function nextEx(s){const n=s.ex.length;for(let k=1;k<n;k++){const j=(s.idx+k)%n;if(s.ex[j].sets.some(t=>!t.done))return j}return null}
 // картка «вправу завершено» над великою кнопкою (замість спливаючого повідомлення)
 function exDone(s){const x=s.ex[s.idx];if(!x||!x.sets.every(t=>t.done))return'';const sec=exSecNow(s,s.idx)||0,p=prevExTime(x.id,s.started),k=exKcal(x);
- return`<div class="exdone"><span class="ok">✓</span><div><b>Вправу завершено</b><div class="tag"><b class="num">${fmtT(sec)}</b>${p?` · минулого разу ${fmtT(p.sec)} <b style="color:${sec<p.sec?'var(--neo2)':'var(--mute)'}">${sgnT(Math.round(sec-p.sec))}</b>`:''}${EX[x.id].eq==='bw'?'':` · ${volTxt(sxVol(x))}`}${k?` · ≈ ${k} ккал`:''}</div></div></div>`}
+ return`<div class="exdone"><span class="ok">✓</span><div><b>Вправу завершено</b><div class="tag"><b class="num">${fmtT(sec)}</b>${p?` · минулого разу ${fmtT(p.sec)} <b style="color:${dCol2(sec-p.sec)}">${dWords(Math.round(sec-p.sec))}</b>`:''}${EX[x.id].eq==='bw'?'':` · ${volTxt(sxVol(x))}`}${k?` · ≈ ${k} ккал`:''}</div></div></div>`}
 // вага: підпис і панель вибору в стилі застосунку
 const wtxt=t=>(t.k||String(t.w)).replace(' гантеля','')+(t.w?' кг':'');
 function wpick(x,i,prev){const t=x.sets[i],pv=prev[i]||prev[prev.length-1];

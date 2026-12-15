@@ -167,4 +167,15 @@ test('Play: плагін Health лише читає й не ходить у ме
   // CI перевіряє зведений маніфест пакета для Play
   const wf = read('.github/workflows/test.yml');
   assert.match(wf, /health\.WRITE_/); assert.match(wf, /ACCESS_\(FINE\|COARSE\|BACKGROUND\)_LOCATION/); assert.match(wf, /ACTION_SHOW_PERMISSIONS_RATIONALE/);
+  assert.match(wf, /\(SCHEDULE\|USE\)_EXACT_ALARM/, 'п.68: CI перевіряє, що точних будильників немає');
+});
+
+test('п.68: нагадування — плагін сповіщень без точних будильників, значок свій, пояснення в політиці', () => {
+  const pk = JSON.parse(read('package.json'));
+  assert.match(pk.dependencies['@capacitor/local-notifications'] || '', /^\d+\.\d+\.\d+$/, 'точна версія плагіна');
+  const setup = read('tools/android/setup.py');
+  for (const p of ['SCHEDULE_EXACT_ALARM', 'USE_EXACT_ALARM']) assert.match(setup, new RegExp(`android\\.permission\\.${p}" tools:node="remove"`), p);
+  assert.ok(fs.existsSync(path.join(root, 'tools/android/res/drawable/ic_stat_trenuvannya.xml')), 'значок сповіщень');
+  assert.match(read('src/js/00-platform.js'), /smallIcon:'ic_stat_trenuvannya'/);
+  assert.match(read('privacy.html'), /<h2 id="notify">/);
 });

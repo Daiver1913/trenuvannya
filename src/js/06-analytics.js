@@ -12,7 +12,11 @@ function prevExTime(id,before){for(const w of hist){if(w.run||!(w.finished<befor
  const T=exTimes(w);if(T.per[id]>0)return{sec:T.per[id],n:T.n[id],t:w.finished}}return null}
 const sgnT=d=>(d>0?'+':d<0?'−':'±')+fmtT(Math.abs(d));
 // «було 6:40 · −0:35»: швидше — зеленим; кількість підходів, якщо відрізнялась
-const cmpT=(sec,n,p)=>p?` · було ${fmtT(p.sec)}${p.n!==n?` (${p.n} ${pl(p.n,'підхід','підходи','підходів')})`:''} <b style="color:${sec<p.sec?'var(--neo2)':'var(--mute)'}">${sgnT(Math.round(sec-p.sec))}</b>`:'';
+// пункт 68: різниця часу словами — «на 12 хв 23 с швидше» (зеленим) / «на 5 хв 10 с довше» (спокійним кольором)
+const durTxt=s=>{s=Math.round(Math.abs(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return[h?h+' год':'',m?m+' хв':'',c&&!h?c+' с':''].filter(Boolean).join(' ')||'0 с'};
+const dWords=d=>Math.abs(d)<1?'так само':`на ${durTxt(d)} ${d<0?'швидше':'довше'}`;
+const dCol2=d=>d<0?'var(--neo2)':'var(--mute)';
+const cmpT=(sec,n,p)=>p?` · було ${fmtT(p.sec)}${p.n!==n?` (${p.n} ${pl(p.n,'підхід','підходи','підходів')})`:''} <b style="color:${dCol2(sec-p.sec)}">${dWords(Math.round(sec-p.sec))}</b>`:'';
 function best(e){let b=null;const lim=Date.now()-183*864e5;for(const w of hist)if(w.finished>=lim)for(const x of w.ex||[])if(x.id===e)for(const s of x.sets||[]){if(s.bad)continue;const k=s.w*1000+s.r;if(!b||k>b.k)b={k,w:s.w,r:s.r,lbl:wlabel(s),t:w.finished}}return b}
 function lastDay(d){const w=hist.find(x=>x.day===d);return w?w.finished:0}
 function nextDay(){return['A','B','C'].sort((a,b)=>lastDay(a)-lastDay(b))[0]}

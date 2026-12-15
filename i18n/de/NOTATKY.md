@@ -13,9 +13,11 @@ FITBOOK (інструкції до вправ на «du»). «Sie» трапля
 ## Правила, яких тримаюсь
 - Назви вправ — як у німецьких залах і журналах. Злічувані — у множині (Liegestütze, Kniebeugen, Hammercurls),
   віддієслівні — в однині (Kreuzheben, Rudern, Schulterdrücken), як у німецьких списках вправ.
-- Англійські назви лишаю там, де німці кажуть саме так (Kettlebell Swings, Goblet Squats, Burpees, Russian Twists,
-  Renegade Rows, Arnold Press). Цілком англійська назва — без дефіса (Kettlebell Swings, Kettlebell Halo);
-  складне слово з німецькою частиною — з дефісом (Kettlebell-Rudern, Kettlebell-Bizepscurls, Suitcase-Kreuzheben).
+- Англійські назви лишаю там, де німці кажуть саме так (Kettlebell-Swings, Goblet Squats, Burpees, Russian Twists,
+  Renegade Rows, Arnold Press). «Kettlebell» + інше слово — **завжди з дефісом** (Kettlebell-Swings, Kettlebell-Halo,
+  Kettlebell-Rudern, Kettlebell-Bizepscurls; правило Duden про складні слова з англійськими частинами), так само
+  Suitcase-Kreuzheben, Pike-Liegestütze. Усталені англійські назви з двох слів (Goblet Squats, Renegade Rows, Russian Twists,
+  Arnold Press, Hang Cleans, Low Windmill) — як пишуть німецькі джерела (FITBOOK), без дефіса.
 - Гиря — «Kettlebell» (так кажуть у залах; «Kugelhantel» — рідко й застаріло).
 - Одне поняття — один переклад: вправа = Übung, підхід = Satz, повтор = Wiederholung, гиря = Kettlebell,
   відпочинок = Pause, відновлення = Erholung.
@@ -26,7 +28,7 @@ FITBOOK (інструкції до вправ на «du»). «Sie» трапля
 ## Спірні терміни (варіанти і чому обрано цей)
 | ключ | обрано | інші варіанти | чому |
 |---|---|---|---|
-| `term.program` | Workout | Trainingsplan, Trainingsprogramm, Trainingseinheit | Trainingsplan — план на тижні; Trainingseinheit — сам факт тренування, не набір вправ. «Workout» — так у Freeletics, Gymondo, adidas для набору вправ на день. |
+| `term.program` | Routine | Workout, Trainingsplan, Trainingseinheit | «Workout» — це ще й проведене тренування (запис в історії), тож плутався б з історією. Trainingsplan — часто план на тижні; Trainingseinheit — сам факт тренування. «Routine» — збережений набір вправ на день, як у Hevy (de); так само обрано в англійському перекладі (routine). |
 | `cat.machine` | Maschinen | Geräte, Kraftgeräte | «Geräte» уже зайняте вкладкою «Пристрої» (`term.tab.devices`) — щоб не було двох однакових слів для різних речей. |
 | `term.tab.devices` | Geräte | Uhren & Sensoren | Коротко (6) і звично для «годинник, пульсометр». |
 | `term.readiness` | Muskelbereitschaft | Muskelerholung, Erholungsstatus | «Erholung» уже = «Відновлення» (`term.recovery`); Bereitschaft = «готовність» точно. |
@@ -40,7 +42,7 @@ FITBOOK (інструкції до вправ на «du»). «Sie» трапля
 | `cat.bands` | Fitnessbänder & Schlingentrainer | Widerstandsbänder, Sling-Trainer | Обидва «Bänder» уживані (FITBOOK); «Fitnessbänder» коротше для кнопки (13). TRX — «Schlingentrainer» (без бренду). |
 | `ex.floor_press` | Einarmige Kettlebell-Floor-Press | Bankdrücken am Boden, Bodendrücken | «Bodendrücken» у німецьких джерелах не знайдено; кажуть «Floor Press». |
 | `ex.oh_ext`, `ex.oh_ext2` | …Trizepsdrücken über Kopf | Trizepsstrecken, French Press | У німецьких джерелах частіше «Trizepsdrücken». |
-| `ex.figure8` | Kettlebell Figure 8 | Kettlebell-Achter | «Figure 8» — звична назва; «Achter» трапляється лише в описах. |
+| `ex.figure8` | Kettlebell-Figure-8 | Kettlebell-Achter | «Figure 8» — звична назва; «Achter» трапляється лише в описах. |
 | `ex.dbl_clean` | Alternierende Hang Cleans mit zwei Kettlebells | …Umsetzen aus dem Hang | «Umsetzen» — термін для штанги / важкої атлетики; з гирями кажуть «Clean». |
 | `ex.windmill` | Low Windmill mit Kettlebell | Kettlebell-Windmühle (tief) | FITBOOK — «Kettlebell Windmill»; «Low» — точна назва варіанта (гиря внизу). |
 | `ex.glute_bridge` | Beckenheben | Glute Bridge | Обидва вживані; «Beckenheben» зрозуміле всім, FITBOOK частіше пише «Glute Bridge». |
@@ -50,7 +52,7 @@ FITBOOK (інструкції до вправ на «du»). «Sie» трапля
 
 ## Питання до Daiver
 1. **Вправ 44, а не 42**: у `src/js/01-exercises.js` 44 вправи (зокрема `side_bend` і `sumo` без поля `v`). Переклав усі 44.
-2. «Програма тренувань» → **Workout**. Влаштовує, чи краще «Trainingsplan»?
+2. «Програма тренувань» → **Routine** (як у Hevy). Влаштовує, чи краще «Trainingsplan»?
 3. Для Швейцарії «ß» → «ss» (Gesäß → Gesäss, Füßen → Füssen). Робити окремий варіант de-CH чи лишити один словник?
 4. `term.btn.done` «Geschafft» (емоційно) чи нейтральне «Fertig»?
 
@@ -96,7 +98,7 @@ FITBOOK (інструкції до вправ на «du»). «Sie» трапля
 | `ex.calf_shrug` | Підйом навшпиньки + підйом плечей | Wadenheben + Shrugs | https://www.fitbook.de/fitness/stehendes-wadenheben ; https://musclewiki.com/de-de/exercise/kettlebell-shrug |
 | `ex.deadlift` | Станова тяга з гирями | Kreuzheben mit Kettlebells | https://www.lyfta.app/de/exercise/kettlebell-kreuzheben-8nm |
 | `ex.row` | Тяга гирі однією рукою в нахилі | Einarmiges Kettlebell-Rudern vorgebeugt | https://www.lyfta.app/de/exercise/einarmiges-vorgebeugtes-rudern-8h |
-| `ex.halo` | Обертання гирі навколо голови | Kettlebell Halo | https://lifefitness.com/de-de/kundendienst/education-hub/blog/die-3-effektivsten-warm-up-ubungen-mit-der-kettlebell |
+| `ex.halo` | Обертання гирі навколо голови | Kettlebell-Halo | https://lifefitness.com/de-de/kundendienst/education-hub/blog/die-3-effektivsten-warm-up-ubungen-mit-der-kettlebell |
 | `ex.side_press` | Жим гирі однією рукою вгору | Einarmiges Kettlebell-Schulterdrücken | https://fitwill.app/de/exercise/3737/kettlebell-seated-one-arm-military-press/ |
 | `ex.gorilla` | Тяга «горила» | Gorilla-Rudern | https://musclewiki.com/de-de/exercise/kettlebell-gorilla-row |
 | `ex.goblet_mob` | Гоблет-присідання (мобільність) | Goblet Squats (Mobilität) | https://www.fitbook.de/fitness/goblet-squat-kraftuebung |
@@ -107,13 +109,13 @@ FITBOOK (інструкції до вправ на «du»). «Sie» трапля
 | `ex.suitcase` | Станова тяга «валіза» | Suitcase-Kreuzheben | https://fitwill.app/de/exercise/4133/kettlebell-suitcase-deadlift/ |
 | `ex.run` | Біг | Laufen | https://www.runnersworld.de/training-basiswissen/pace-wichtige-kennzahl-fuer-dein-lauftraining/ |
 | `ex.conc_curl` | Концентроване згинання на біцепс | Konzentrationscurls | https://www.wikifit.de/fitnessuebungen/bizepstraining/konzentrationscurls |
-| `ex.swing` | Махи гирею | Kettlebell Swings | https://www.fitbook.de/fitness/kettlebell-swing-technik-varianten |
+| `ex.swing` | Махи гирею | Kettlebell-Swings | https://www.fitbook.de/fitness/kettlebell-swing-technik-varianten |
 | `ex.upright_row` | Тяга гирі до підборіддя | Aufrechtes Rudern mit Kettlebell | https://www.lyfta.app/de/exercise/aufrechtes-kettlebell-rudern-9gv |
 | `ex.low_fly` | Розведення гир лежачи на лавці | Fliegende mit Kettlebells auf der Bank | https://www.fitbook.de/fitness/fliegende-mit-kurzhanteln |
 | `ex.alt_curl` | Почергове згинання на біцепс | Alternierende Bizepscurls | https://www.wikifit.de/Wissen/Uebungen/15-Alternierende_Bizepscurls_mit_Handgelenkdrehung/ |
 | `ex.arnold` | Жим Арнольда | Arnold Press | https://fitwill.app/de/exercise/2386/dumbbell-arnold-press/ |
-| `ex.bottoms_up` | Взяття гирі дном догори з вису | Kettlebell Bottoms-up Clean | https://fitwill.app/exercise/0525/kettlebell-bottoms-up-clean-from-the-hang-position/ (англ.; німецької сторінки не знайдено) |
-| `ex.figure8` | «Вісімка» з гирею | Kettlebell Figure 8 | https://de.gymreapers.com/blogs/news/kettlebell-figure-8 |
+| `ex.bottoms_up` | Взяття гирі дном догори з вису | Kettlebell-Bottoms-up-Clean | https://fitwill.app/exercise/0525/kettlebell-bottoms-up-clean-from-the-hang-position/ (англ.; німецької сторінки не знайдено) |
+| `ex.figure8` | «Вісімка» з гирею | Kettlebell-Figure-8 | https://de.gymreapers.com/blogs/news/kettlebell-figure-8 |
 | `ex.dbl_clean` | Почергове взяття двох гир з вису | Alternierende Hang Cleans mit zwei Kettlebells | https://www.lyfta.app/de/exercise/kettlebell-abwechselnd-hang-clean-6nu |
 | `ex.two_arm_row` | Тяга двох гир у нахилі | Vorgebeugtes Rudern mit zwei Kettlebells | https://www.corahealth.app/de/exercises/kettlebell-two-arm-row |
 | `ex.hammer` | Молоткові згинання | Hammercurls | https://www.fitbook.de/fitness/hammercurls |
@@ -141,7 +143,7 @@ FITBOOK (інструкції до вправ на «du»). «Sie» трапля
 | `term.exercise` | вправа | Übung | — |
 | `term.set` | підхід | Satz | https://www.fitbook.de/fitness/anzahl-saetze-krafttraining-studie |
 | `term.rep` | повтор | Wiederholung | https://www.fitbook.de/fitness/effektive-wiederholungen-muskeltraining |
-| `term.program` | програма тренувань | Workout | — |
+| `term.program` | програма тренувань | Routine | — |
 | `term.rest` | Відпочинок | Pause | — |
 | `term.weight` | вага | Gewicht | — |
 | `term.per_arm` | на кожну руку | pro Arm | — |

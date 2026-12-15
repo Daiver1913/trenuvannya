@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rVsbgREv4S3fffKey7Bqgb+s98Hori20kajEjPy9peQ=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fDWPJeWkrC4EyZlT3qJ3118vRm8Pn70stTM5cTBf6VA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -479,6 +479,10 @@ body.menuon{overflow:hidden}
 .selr{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--glass2);color:var(--ink);font:600 16px Inter,sans-serif;text-align:left}
 .selr.on{border-color:var(--neo);color:var(--neo);background:color-mix(in srgb,var(--neo) 12%,transparent)}.selr i{font-style:normal;flex:none}
 .gwst{display:flex;align-items:center;justify-content:center;gap:18px;margin:18px 0 6px}.gwst .wt{width:64px;height:64px;font-size:30px;flex:none;padding:0}.gwst .wt:disabled{opacity:.35}.gwst .num{font-size:56px;min-width:120px;text-align:center}.gwst .num small{font-size:20px}.gwq{flex-wrap:nowrap}.gwq button{flex:none}
+
+/* пункт 58: поки відкритий вибір ваги або вводиш число — панель відпочинку схована, таймер іде далі */
+body:has(#sheet .wpanel) #rest,body:has(#sheet input:focus) #rest{display:none}
+.wox{display:flex;gap:8px;margin-top:12px}.wox input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--glass2);color:var(--ink)}.wox button{flex:none}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -719,7 +723,7 @@ function LSget(k,d){return PLAT.kv.get(k,d)}
 function wopt(){const kb=[...new Set((PROF.kb||[]).map(Number))].filter(x=>x>0).sort((a,b)=>a-b),dbl=[...new Set((PROF.db||[]).map(Number))].filter(x=>x>0).sort((a,b)=>a-b),pairs=[];
  kb.forEach((a,i)=>kb.slice(i).forEach(b=>pairs.push({w:a+b,k:a===b?'2×'+a:a+'+'+b,eq:a===b})));pairs.sort((x,y)=>x.w-y.w||y.eq-x.eq);
  const one=kb.map(w=>({w,k:String(w)}));
- return{bw:[{w:0,k:'власна вага'}],db:[...dbl.map(w=>({w,k:w+' гантеля'})),...one],kb:one.length?one:[{w:16,k:'16'}],kb2:[...pairs,...one]}}
+ return{bw:[{w:0,k:'власна вага'}],db:dbl.length?dbl.map(w=>({w,k:w+' гантеля'})):[{w:10,k:'10 гантеля'}],kb:one.length?one:[{w:16,k:'16'}],kb2:[...pairs,...one]}}
 const KBI='<path d="M8.2 8.4a3.8 3.8 0 1 1 7.6 0h-1.8a2 2 0 1 0-4 0z"/><circle cx="12" cy="14.6" r="5.6"/>';
 const EQN={bw:['Власна вага','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="4.5" r="2.3" fill="currentColor" stroke="none"/><path d="M12 8v7m0 0-3.5 6.5M12 15l3.5 6.5M6 10.5l6 1 6-1"/></svg>'],
  kb:['Гиря',`<svg viewBox="0 0 24 24" fill="currentColor">${KBI}</svg>`],
@@ -727,6 +731,7 @@ const EQN={bw:['Власна вага','<svg viewBox="0 0 24 24" fill="none" str
  db:['Гантеля','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M3 9.5v5M6.5 7v10M17.5 7v10M21 9.5v5M6.5 12h11"/></svg>'],
  bb:['Штанга','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M1.5 12h21M5 7.5v9M8 6v12M16 6v12M19 7.5v9"/></svg>']};
 const eqb=e=>{const q=EQN[EX[e].eq]||EQN.kb;return`<div class="eqb">${q[1]}${q[0]}</div>`};
+// пункт 61: гантельна вправа — лише гантелі, гирьова — лише гирі; будь-яку іншу вагу можна ввести в панелі («Інша вага»)
 const optsFor=e=>{const W=wopt();return W[EX[e].eq]||W.kb};
 const MN={chest:'груди',shoulders:'дельти',triceps:'трицепс',biceps:'біцепс',forearms:'передпліччя',abs:'прес',quads:'квадрицепс',calves:'литки',traps:'трапеція',lats:'найширші',lowerback:'поперек',glutes:'сідниці',hamstrings:'біцепс стегна'};
 
@@ -1638,7 +1643,7 @@ function renderSess0(){const s=S.sess,sh=$('#sheet');sh.hidden=false;wakeSync();
  <div class="exnav">${s.ex.map((z,i)=>`<button data-jump="${i}" aria-current="${i===s.idx}"${z.sets.every(t=>t.done)?' class="ok"':''}>${EX[z.id].n}<span class="c">${z.sets.filter(t=>t.done).length}/${z.sets.length}${z.sets.every(t=>t.done)?' · '+fmtT(exSecNow(s,i)||0):''}</span></button>`).join('')}</div>
  ${x?`<div class="layout"><div>${media(x.id)}${EX[x.id].h||TECH[x.id]?`<div class="glass pad" style="margin-top:12px">${EX[x.id].h?`<p class="tag" style="margin:0"><b style="color:var(--ink)">Початок:</b> ${EX[x.id].h[0]}<br><b style="color:var(--ink)">Кінець:</b> ${EX[x.id].h[1]}</p>`:''}${TECH[x.id]?`<button class="ghost vzbtn" data-info="${x.id}">Як виконувати й поради ›</button>`:''}</div>`:''}</div>
  <div><div class="hs" style="align-items:flex-start"><div style="min-width:0"><div class="vzrow">${eqb(x.id)}${lvlTag(x.id)}</div><h2 style="font-size:26px">${EX[x.id].n}</h2>${exGoal(s,x)}${(()=>{const p=prevExTime(x.id,s.started);return`<div class="tag extime"><span>Час вправи <b class="num" id="exclock">${fmtT(exSecNow(s,s.idx)||0)}</b>${bw?'':` · <b class="vl" id="exvol" title="піднято у вправі: вага × повтори">${volTxt(sxVol(x))}</b>`}${insKg()?` · <b class="kc" id="exkc" title="за виконані підходи вправи; ${KC_T}">${kcTxt(exKcal(x))}</b>`:''}</span>${p?`<span>минулого разу <b>${fmtT(p.sec)}</b> · ${p.n} ${pl(p.n,'підхід','підходи','підходів')}</span>`:''}</div>`})()}</div><button class="ghost" style="flex:none" data-rmex>Прибрати</button></div>${noteBox(x.id)}${exWarn(x.id)}${insKg()?'':'<div class="tag" style="margin-top:6px">Щоб бачити калорії вправи — вкажи вагу тіла в профілі.</div>'}
- ${x.sets.map((t,i)=>`<div class="set ${bw?'bw':''} ${t.done?'done':''}"><div class="i">${i+1}</div>${bw?'':`<div class="cw"><button class="in wbtn" data-wp="${i}" aria-label="Вага, підхід ${i+1}: ${esc(wtxt(t))}">${esc(wtxt(t))}</button>${prev[i]&&prev[i].w!==t.w?`<small>було <b>${esc(wlabel(prev[i]))}</b></small>`:''}</div>`}<div class="reps"><button class="sq" data-rp="${i}|-1" aria-label="Менше">−</button><div class="rv"><input id="r${i}" inputmode="numeric" value="${esc(t.r)}" data-r="${i}" aria-label="Повтори">${prev[i]?`<small>було <b>${esc(prev[i].r)}</b></small>`:''}</div><button class="sq" data-rp="${i}|1" aria-label="Більше">+</button></div><div class="tk"><button class="tick" data-tick="${i}" aria-pressed="${t.done}" aria-label="Підхід виконано">✓</button>${t.done&&insKg()?`<small class="kc" id="skc${i}" title="${KC_T}">+${setKcal(x.id,t)} ккал</small>`:''}</div></div>`).join('')}
+ ${x.sets.map((t,i)=>`<div class="set ${bw?'bw':''} ${t.done?'done':''}"><div class="i">${i+1}</div>${bw?'':`<div class="cw"><button class="in wbtn" data-wp="${i}" aria-label="Вага, підхід ${i+1}: ${esc(wtxt(t))}">${esc(wtxt(t))}</button>${prev[i]&&prev[i].w!==t.w?`<small>було <b>${esc(wlabel(prev[i]))}</b></small>`:''}</div>`}<div class="reps"><button class="sq" data-rp="${i}|-1" aria-label="Менше">−</button><div class="rv"><input id="r${i}" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" value="${esc(t.r)}" data-r="${i}" aria-label="Повтори">${prev[i]?`<small>було <b>${esc(prev[i].r)}</b></small>`:''}</div><button class="sq" data-rp="${i}|1" aria-label="Більше">+</button></div><div class="tk"><button class="tick" data-tick="${i}" aria-pressed="${t.done}" aria-label="Підхід виконано">✓</button>${t.done&&insKg()?`<small class="kc" id="skc${i}" title="${KC_T}">+${setKcal(x.id,t)} ккал</small>`:''}</div></div>`).join('')}
  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="ghost" data-addset>+ Підхід</button><button class="ghost" data-rmset ${x.sets.length>1?'':'disabled'}>− Підхід</button><button class="ghost" data-restlen>Відпочинок ${restFor(x.id)} с</button></div>
  ${exDone(s)}${(()=>{const nx=nextEx(s);return done===all?`<div style="margin-top:16px"><button class="neo-btn" data-finish>ЗАВЕРШИТИ ПРОГРАМУ</button></div>`:nx!=null?`<div style="margin-top:16px"><button class="neo-btn" data-jump="${nx}" data-next>НАСТУПНА ВПРАВА ›</button></div>`:''})()}${exList(s)}${done<all?`<div style="margin-top:16px"><button class="fin-btn" data-finish>ЗАВЕРШИТИ ПРОГРАМУ · ${done}/${all}</button><div class="tag" style="margin-top:6px;text-align:center">Завершує всю програму на сьогодні</div></div>`:''}</div></div>`:`<div class="glass empty">Додай вправу кнопкою «+ Вправа».</div>`}
  <div id="picker" hidden></div>${x&&S.wp!=null&&x.sets[S.wp]?wpick(x,S.wp,prev):''}</div>`;clock()}
@@ -1653,7 +1658,13 @@ function wpick(x,i,prev){const t=x.sets[i],pv=prev[i]||prev[prev.length-1];
  const sub=o=>/гантеля/.test(o.k)?'гантеля':/^\d+(\.\d+)?$/.test(o.k)?'гиря':o.k;
  return`<button class="wpbg" data-wpclose aria-label="Закрити вибір ваги"></button><div class="wpanel glass" role="dialog" aria-label="Вибір ваги"><div class="hs"><h3 style="margin:0">Вага · підхід ${i+1}</h3><button class="ghost" data-wpclose>Закрити</button></div>
  <div class="wgrid">${optsFor(x.id).map(o=>`<button class="wt${o.k===t.k?' on':''}" data-wsel="${i}|${o.w}|${esc(o.k)}" aria-pressed="${o.k===t.k}"><b>${o.w}<small> кг</small></b><span>${esc(sub(o))}</span>${pv&&pv.k===o.k?'<i>було</i>':''}</button>`).join('')}</div>
- <div class="tag" style="margin-top:10px">Ваги гир і гантель — у Налаштуваннях.</div></div>`}
+ <div class="wox"><input id="wox" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="Інша вага, кг" aria-label="Інша вага, кг" data-woxi="${i}"><button class="ghost" data-wox="${i}">Обрати</button></div>
+ <div class="tag" style="margin-top:8px">Нова вага запам’ятається в Налаштуваннях («Моє обладнання»).</div></div>`}
+// пункт 61: будь-яка вага вручну (з комою чи крапкою); запам’ятовується в набір гир або гантель
+function wOther(i){const s=S.sess,x=s&&s.ex[s.idx],z=x&&x.sets[i],el=$('#wox');if(!z||!el)return;const v=Math.round(parseFloat(String(el.value).replace(',','.'))*10)/10,db=EX[x.id].eq==='db',lo=db?.5:1;
+ if(!(v>=lo&&v<=100)){toast(`Вага — від ${lo} до 100 кг`);el.focus();return}
+ const key=db?'db':'kb',L=(PROF[key]||[]).map(Number);if(!L.includes(v)&&L.length<20){PROF[key]=[...L,v].sort((a,b)=>a-b);saveProf()}
+ z.w=v;z.k=db?v+' гантеля':String(v);saveSess();REC=null;S.wp=null;const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y}
 function exList(s){const all=s.ex.map((z,i)=>({id:z.id,i,d:z.sets.filter(t=>t.done).length,n:z.sets.length})).filter(o=>o.i!==s.idx);if(!all.length)return'';
  const it=all.filter(o=>o.d<o.n),st=o=>o.d?'part':'todo';
  if(!it.length)return`<div class="glass pad xl"><div class="hs"><h3 style="margin:0">Інші вправи</h3><span class="tag" style="color:var(--neo2)">✓ усі виконано</span></div><button class="ghost" data-add style="margin-top:10px">+ Додати вправу</button></div>`;
@@ -1843,6 +1854,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.addex){if(!s)return;s.ex.push({id:d.addex,sets:setsFor(d.addex,3)});s.idx=s.ex.length-1;saveSess();renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.nav){s.idx=Math.max(0,Math.min(s.ex.length-1,s.idx+ +d.nav));saveSess();renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.jump!==undefined){s.idx=+d.jump;S.wp=null;saveSess();renderSession();if(d.next!==undefined)$('#sheet').scrollTo(0,0)}
+ else if(d.wox!==undefined)wOther(+d.wox);
  else if(d.wp!==undefined||d.wpclose!==undefined||d.wsel){if(d.wsel){const[i,w,...k]=d.wsel.split('|'),z=s.ex[s.idx].sets[+i];z.w=+w;z.k=k.join('|');saveSess();REC=null}S.wp=d.wp!==undefined?+d.wp:null;const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y}
  else if(d.restlen!==undefined){const id=s.ex[s.idx].id,o=[60,90,120,150,180],c=restFor(id);setRestEx(id,o.find(v=>v>c)||o[0]);b.textContent='Відпочинок '+restFor(id)+' с'}
  else if(d.rest){if(!rest)return;if(+d.rest===0)rest.end=0;else{rest.end+=+d.rest*1000;rest.total=Math.max(rest.total,(rest.end-Date.now())/1000);if(rest.ex&&EX[rest.ex]){setRestEx(rest.ex,restFor(rest.ex)+ +d.rest);const rb=$('#sheet [data-restlen]');if(rb&&s&&s.ex&&s.ex[s.idx]&&s.ex[s.idx].id===rest.ex)rb.textContent='Відпочинок '+restFor(rest.ex)+' с'}}drawRest()}
@@ -1876,7 +1888,7 @@ function route(){const h=location.hash.slice(1);if(TN[h])S.view=h}
 // пункт 35: запам'ятати (поки на екрані), які розділи Налаштувань відкриті — подія toggle не спливає, тож ловимо на захопленні
 document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset)return;if(d.dataset.sec&&S.setOpen)S.setOpen[d.dataset.sec]=d.open;if(d.dataset.note)(S.noteOpen=S.noteOpen||{})[d.dataset.note]=d.open},true);
 addEventListener('hashchange',()=>{if(S.menu)menu(false);route();render()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&S.menu)menu(false,true)});route();render();initStore();PLAT.init();updInit();PLAT.back.on(goBack);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&S.menu)menu(false,true);if(e.key==='Enter'&&e.target&&e.target.dataset&&e.target.dataset.woxi!==undefined){e.preventDefault();wOther(+e.target.dataset.woxi)}});route();render();initStore();PLAT.init();updInit();PLAT.back.on(goBack);
 // годинник: дані з Health Connect — при запуску й коли повертаєшся в застосунок (не частіше ніж раз на 5 хв)
 wSync();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-wCfg().at>3e5)wSync()});
 // «Назад» на телефоні: закрити відкрите (меню ☰, панель ваги, вибір вправи, вікно; тренування згортається й лишається) →

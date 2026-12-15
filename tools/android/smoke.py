@@ -294,6 +294,11 @@ if PLAY:
 # 3. оновлення поверх себе зберігає дані
 tap(wait_for(r'Головна', '3-golovna', last=True))   # п.30: перша вкладка тепер «Головна»
 tap(wait_for(r'ПОЧАТИ', '3-golovna'), r'ПОЧАТИ', '3-golovna')
+# п.68: на початку першої програми застосунок один раз питає дозвіл на сповіщення (Android 13+, системне вікно) —
+# вікно має з'явитись; дозволяємо, інакше воно закриває екран програми
+ntf = wait_for(r'^(Allow|Дозволити)$', '3-dozvil', sec=20, soft=True)
+if ntf is not None:
+    tap(ntf)
 wait_for(r'ЗАВЕРШИТИ|Завершити', '3-trenuvannya')
 time.sleep(2)
 adb('shell', 'am', 'force-stop', PKG)

@@ -299,6 +299,9 @@ tap(wait_for(r'ПОЧАТИ', '3-golovna'), r'ПОЧАТИ', '3-golovna')
 ntf = wait_for(r'^(Allow|Дозволити)$', '3-dozvil', sec=20, soft=True)
 if ntf is not None:
     tap(ntf)
+# п.68: точних будильників немає — системного екрана «Будильники й нагадування» бути не повинно
+if wait_for(r'(?i)alarms and reminders|setting alarms|будильник', '3-budylnyk', sec=4, soft=True) is not None:
+    fail('після дозволу на сповіщення відкрився системний екран точних будильників', '3-budylnyk')
 wait_for(r'ЗАВЕРШИТИ|Завершити', '3-trenuvannya')
 time.sleep(2)
 adb('shell', 'am', 'force-stop', PKG)

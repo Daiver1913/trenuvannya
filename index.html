@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HSg17DXvuU6UjX5Lqyl+QInw+upNqVH/iVtbadVKYOM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MZZ9qm/Q4y5rZKyDjvwlpMVkskjPPV0s8ME6ZMc3YJc=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -595,10 +595,11 @@ const PLAT=(()=>{
   exit(){return nat('App','exitApp').catch(()=>{})}};
  // сповіщення (пункт 68, @capacitor/local-notifications): лише нагадування застосунку «програма ще не завершена»;
  // без точних будильників — дозвіл SCHEDULE_EXACT_ALARM прибрано з маніфесту (правила Google Play), час — приблизний
+ // isExactNotification:false — інакше плагін (типово «точне») на Android 12+ відкриває системний екран «Будильники й нагадування»
  const NTF='LocalNotifications';
  const notify={can:()=>hasPl(NTF),
   async ask(){if(!hasPl(NTF))return false;try{let p=await nat(NTF,'checkPermissions');if(/^prompt/.test(p.display))p=await nat(NTF,'requestPermissions');return p.display==='granted'}catch(e){return false}},
-  at(id,t,title,body){return nat(NTF,'schedule',{notifications:[{id,title,body,schedule:{at:new Date(t).toISOString(),allowWhileIdle:true},smallIcon:'ic_stat_trenuvannya',iconColor:'#2FD6FF'}]}).catch(()=>{})},
+  at(id,t,title,body){return nat(NTF,'schedule',{notifications:[{id,title,body,schedule:{at:new Date(t).toISOString(),allowWhileIdle:true},isExactNotification:false,smallIcon:'ic_stat_trenuvannya',iconColor:'#2FD6FF'}]}).catch(()=>{})},
   off(ids){return nat(NTF,'cancel',{notifications:ids.map(id=>({id}))}).catch(()=>{})}};
  return{native,os,kv,files,keepAwake,vibrate,hrm,health,update,back,notify,init}})();
 

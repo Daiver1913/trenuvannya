@@ -37,6 +37,7 @@ test('п.68: програма довша, ніж зазвичай — нагад
   // звичний час — медіана 40 хв; нагадування — через max(40×1,3; 40 + 15) = 55 хв
   assert.equal(Date.parse(s.schedule.at) - T, 55 * 60e3);
   assert.equal(s.smallIcon, 'ic_stat_trenuvannya'); assert.ok(s.schedule.allowWhileIdle);
+  assert.equal(s.isExactNotification, false, 'не точний будильник — без системного екрана «Будильники й нагадування» (Android 12+)');
   assert.match(s.title, /Програма ще не завершена/); assert.match(s.body, /довше, ніж зазвичай[\s\S]*«Завершити»/);
   const s2 = c.filter(x => x.method === 'schedule').map(x => x.o.notifications[0]).find(n => n.id === 6802);
   assert.equal(Date.parse(s2.schedule.at) - T, 115 * 60e3, 'друге — ще через годину');

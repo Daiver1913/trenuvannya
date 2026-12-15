@@ -30,7 +30,7 @@ https://apps.apple.com/FR/app/id301521403). Але не всі: Freeletics пи�
 | ex.pike_pushup | Віджимання «гірка» на плечі | Pompes piquées | https://conseilsport.decathlon.fr/les-meilleurs-exercices-pour-muscler-ses-deltoides («pompes piquées») · https://fitwill.app/fr/exercise/3818/pike-push-up/ |
 | ex.burpee | Берпі | Burpee | https://conseilsport.decathlon.fr/les-burpees-pourquoi-et-comment-faire |
 | ex.floor_press | Жим гирі однією рукою лежачи | Développé au sol à un bras au kettlebell | https://fitwill.app/fr/exercise/5093/dumbbell-single-arm-floor-press/ · https://fitwill.app/fr/exercise/4846/kettlebell-lying-on-floor-single-arm-bottoms-up-chest-press/ |
-| ex.oh_ext | Розгинання з-за голови однією рукою сидячи | Extension triceps à un bras assis | https://fitwill.app/fr/exercise/6158/dumbbell-seated-single-arm-overhead-triceps-extension/ |
+| ex.oh_ext | Розгинання з-за голови однією рукою сидячи | Extension triceps à un bras au-dessus de la tête, assis | https://fitwill.app/fr/exercise/6158/dumbbell-seated-single-arm-overhead-triceps-extension/ |
 | ex.calf_shrug | Підйом навшпиньки + підйом плечей | Mollets debout + shrugs | https://fitwill.app/fr/exercise/5009/elevated-standing-calf-raise/ · https://nutriandco.com/fr/pages/shrug-musculation (поєднання двох рухів — назва складена) |
 | ex.deadlift | Станова тяга з гирями | Soulevé de terre aux kettlebells | https://support.runna.com/fr/articles/6383735-tutoriel-d-exercice-de-souleve-de-terre-avec-kettlebell · https://vitrinelinguistique.oqlf.gouv.qc.ca/fiche-gdt/fiche/8418825/souleve-de-terre |
 | ex.row | Тяга гирі однією рукою в нахилі | Rowing à un bras au kettlebell | https://conseilsport.decathlon.fr/maitriser-le-rowing-haltere-ou-tirage-bucheron · https://www.corahealth.app/fr/exercises/kettlebell-one-arm-row |
@@ -114,7 +114,7 @@ https://apps.apple.com/FR/app/id301521403). Але не всі: Freeletics пи�
 | term.btn.collapse | Згорнути | Réduire | — |
 | term.btn.next | Далі | Suivant | — |
 | term.btn.howto | Як виконувати й поради | Guide technique | — |
-| term.btn.done | Зроблено | Terminé ! | — |
+| term.btn.done | Зроблено | C’est fait ! | — |
 | term.btn.remove | Прибрати | Retirer | — |
 | term.faster | на {t} швидше | {t} plus vite | — |
 | term.slower | на {t} довше | {t} plus lent | — |
@@ -130,7 +130,8 @@ https://apps.apple.com/FR/app/id301521403). Але не всі: Freeletics пи�
 3. **term.readiness = «forme des muscles»** — «récupération musculaire» вживають фітнес-застосунки, але воно злилося б із term.recovery = «Récupération». Альтернатива — «disponibilité musculaire» (точніше, але канцелярське).
 4. **term.pace = «Allure»** — у французькому бігу темп (хв/км) = «allure»; «rythme» — розмовне, «vitesse» — км/год.
 5. **term.left/right = «G» / «D»** (gauche/droite) — стандартні французькі скорочення.
-6. **term.btn.howto = «Guide technique»** (15 символів) — повне «Comment faire et conseils» не влазить у 16; «Technique» сама по собі губить «поради».
+6. **term.btn.done = «C’est fait !»** — не «Terminé !», щоб не плутати з кнопкою term.btn.finish «Terminer» (зауваження перевіряльника).
+6а. **term.btn.howto = «Guide technique»** (15 символів) — повне «Comment faire et conseils» не влазить у 16; «Technique» сама по собі губить «поради».
 7. **Позичені англійські назви**: «Goblet squat», «Kettlebell swing», «Windmill», «Russian twist», «Gorilla row», «Rowing renegade», «Figure 8», «bottoms-up», «Burpee», «Crunch», «Superman» — так їх реально називають у французьких залах і довідниках (Decathlon, Boxlife, Fitwill). Французькі кальки («moulin», «rotations russes») звучать як машинний переклад. Порядок «Goblet squat» (не «squat goblet») — як у Decathlon/Boxlife.
 8. **«à un bras» замість «unilatéral»** — обидва вживані; скрізь однаково «à un bras» (row, side_press, floor_press, snatch, oh_ext), як у каталозі Fitwill.
 9. **mus.shoulders = «épaules»** (не «deltoïdes») — так у фільтрах популярних застосунків; українське «дельти» ближче до «deltoïdes» — запасний варіант.

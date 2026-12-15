@@ -181,6 +181,8 @@ jobs:
           unzip -p "play/trenuvannya-${{ github.run_number }}.aab" 'base/dex/*.dex' > "$RUNNER_TEMP/dex.bin"
           test -s "$RUNNER_TEMP/dex.bin"
           if grep -aq AppUpdatePlugin "$RUNNER_TEMP/dex.bin"; then echo "::error::у AAB лишився плагін оновлення"; exit 1; fi
+          # картинки Gemini (п.44) — лише в збірці з GitHub, у Play їх бути не може
+          if unzip -l "play/trenuvannya-${{ github.run_number }}.aab" | grep -q 'assets/public/kartynky/'; then echo "::error::у AAB лишились картинки Gemini"; exit 1; fi
           ls -l play/
       # Перевірка саме того, що піде в Google Play: з AAB — універсальний APK (bundletool), підписаний тим самим ключем.
       # bundletool — офіційний випуск google/bundletool, конкретна версія; sha256 звіряється перед запуском

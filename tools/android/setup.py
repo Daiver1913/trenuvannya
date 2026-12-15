@@ -46,7 +46,10 @@ def play():
     if os.path.exists(plugin):
         os.remove(plugin)
     main_activity(['HealthPlugin'])
-    print('android: збірка для Google Play, без оновлення з GitHub')
+    # картинки до вправ з Gemini (п.44) — лише для збірки з GitHub, доки не перевірено умови використання Gemini;
+    # без них застосунок показує звичайну заглушку
+    shutil.rmtree(os.path.join(APP, 'src', 'main', 'assets', 'public', 'kartynky'), ignore_errors=True)
+    print('android: збірка для Google Play, без оновлення з GitHub і без картинок Gemini')
 
 
 def main():

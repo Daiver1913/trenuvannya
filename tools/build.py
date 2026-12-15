@@ -21,6 +21,16 @@ TEST_API = ['BUILD', 'PLAT', 'SAN', 'insights', 'exTimes', 'prevExTime', 'exSecN
 # --- що відрізняє сайт від версії для Claude -------------------------------
 VID_RE = (r"const VID=\{decline_pushup:'[^']*'\};", "const VID={decline_pushup:'video/decline_pushup_k1.mp4'};")
 
+# картинки до вправ (п.44, Gemini): усі файли з kartynky/ — на сайті й у збірці з GitHub; у Play-збірці їх прибирає
+# tools/android/setup.py --play (умови Gemini ще не перевірені), тоді застосунок показує звичайну заглушку
+IMG_DIR = 'kartynky'
+
+
+def img_map():
+    d = P(IMG_DIR)
+    names = sorted(f[:-5] for f in os.listdir(d) if f.endswith('.webp')) if os.path.isdir(d) else []
+    return 'const IMG={' + ','.join(f"{n}:'{IMG_DIR}/{n}.webp'" for n in names) + '};'
+
 PWA_REPS = [
     ('<meta name="claude:viewport-fit-sides" content="cover">\n', '', 1),
     ("const FIGI={f:'/_blob/18b1be8a561a1f1f54c69a544a09b9f5',b:'/_blob/889b2ba891e015eec181ea34dc33a1ab'};",
@@ -61,6 +71,8 @@ def assemble():
 
 def to_pwa(s, test=False, build='web'):
     s = re.sub(VID_RE[0], VID_RE[1], s)
+    assert s.count('const IMG={};') == 1, 'IMG placeholder'
+    s = s.replace('const IMG={};', img_map(), 1)
     for a, b, n in PWA_REPS:
         assert s.count(a) == n, 'PWA replacement not found: ' + a[:70]
         s = s.replace(a, b.replace('@BUILD@', build))
@@ -84,7 +96,7 @@ def write(path, text):
 
 # файли, які потрібні застосунку поруч з index.html (без sw.js: у телефонному застосунку все й так локально);
 # privacy.html — для екрана пояснення дозволів Health Connect (tools/android/java/HealthRationaleActivity.java), працює без інтернету
-APP_FILES = ['manifest.webmanifest', 'privacy.html', 'icons', 'fig', 'lib', 'video', 'fonts']
+APP_FILES = ['manifest.webmanifest', 'privacy.html', 'icons', 'fig', 'lib', 'video', 'fonts', 'kartynky']
 
 
 def write_app(html):

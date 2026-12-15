@@ -1,6 +1,7 @@
 # Перевірка перекладу: de (німецька)
 
-**Вердикт: 🟠** — помилок сенсу немає; 2 зауваження 🟠 + 1 питання до Daiver.
+**Вердикт: ✅** (повторна перевірка, коміт `1521fc5`); лишається 1 питання до Daiver (не блокує).
+Перша перевірка — 🟠, 2 зауваження (нижче).
 Гілка `preview/pereklad-de`, коміт `e42f63b`. Перевірено 15.12.2026.
 
 ## 1. Автоматично — ✅
@@ -27,3 +28,6 @@
 1. 🟠 `term.program` «Workout» — та сама проблема, що була в en: «Workout» — це й проведене тренування (історія). В en уже змінено на «routine». Пропозиція: **«Routine»** (так у Hevy de) або «Trainingsplan», або пояснити в NOTATKY, чому «Workout».
 2. 🟠 Дефіси: **«Kettlebell-Swings», «Kettlebell-Halo», «Kettlebell-Figure-8», «Kettlebell-Bottoms-up-Clean»**.
 3. ❓ Daiver: `term.btn.done` — «Geschafft» (емоційно) чи «Fertig» (нейтрально)?
+
+## Повторна перевірка (коміт `1521fc5`) — ✅
+- `term.program` «Routine»; дефіси: «Kettlebell-Swings», «Kettlebell-Halo», «Kettlebell-Figure-8», «Kettlebell-Bottoms-up-Clean» (правило записано в NOTATKY). Автоматична перевірка ✅.

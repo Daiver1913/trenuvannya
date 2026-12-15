@@ -26,6 +26,8 @@ test('п.58: під час відпочинку вибір ваги доступ
   assert.equal(await page.locator('#rest').isVisible(), false, 'відпочинок не перекриває панель ваги');
   const hit = await page.evaluate(() => [...document.querySelectorAll('#sheet .wpanel .wt')].every(b => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e && b.contains(e); }));
   assert.ok(hit, 'кожну плитку ваги можна натиснути');
+  const low = await page.evaluate(() => { const p = document.querySelector('#sheet .wpanel'), r = p.getBoundingClientRect(), n = document.querySelector('.nbar').getBoundingClientRect(); return { pb: r.bottom, nt: n.top }; });
+  assert.ok(low.nt >= low.pb - 1, `смуга внизу не закриває низ панелі ваги: ${JSON.stringify(low)}`);
   await page.locator('#sheet .wpanel .wt').first().click();
   await page.locator('#rest:not([hidden])').waitFor();
   assert.ok(await page.locator('#rest').isVisible(), 'після вибору — відпочинок знову видно (таймер не скинувся)');

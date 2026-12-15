@@ -474,6 +474,7 @@ body.menuon{overflow:hidden}
 
 /* пункт 58: поки відкритий вибір ваги або вводиш число — панель відпочинку схована, таймер іде далі */
 body:has(#sheet .wpanel) #rest,body:has(#sheet input:focus) #rest{display:none}
+body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(100px + var(--sa-bottom));background:var(--bg)}
 .wox{display:flex;gap:8px;margin-top:12px}.wox input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--glass2);color:var(--ink)}.wox button{flex:none}
 /* пункт 60: «+ Підхід», «− Підхід» і «Відпочинок» — завжди в одному рядку; вузький рядок — замість слова «Відпочинок» значок ⏱ */
 .setbtns{display:flex;gap:6px;margin-top:12px;container-type:inline-size}.setbtns button{flex:1 1 auto;min-width:0;padding-left:8px;padding-right:8px;white-space:nowrap}

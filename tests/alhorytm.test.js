@@ -73,7 +73,7 @@ test('крок 2: перша за чергою не готова — радит�
   hist[3].title = 'Вільна програма';
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: hist });
   const r = await page.evaluate(() => window.__T.recDay());
-  assert.equal(r.why, 'skip'); assert.notEqual(r.k, 'B'); assert.ok(r.p[r.k] >= 85, `радить готову: ${r.k} ${r.p[r.k]}%`);
+  assert.equal(r.why, 'skip'); assert.notEqual(r.k, 'B'); assert.ok(r.p[r.k] >= 65, `радить готову (п.57: дельти після тяги втомлені й у «Груди, руки» — тож «помірно», не «важко»): ${r.k} ${r.p[r.k]}%`);
   const note = await page.locator('#app .recwhy').innerText();
   assert.match(note, /За чергою — «Спина, плечі, ноги», але м’язи ще не готові: найширші — \d+ %\. Тому радимо «[^»]+» — \d+ %/, note);
   assert.match(await page.locator(`.pick [data-pick="${r.k}"]`).innerText(), /радимо/i);
@@ -90,11 +90,13 @@ test('крок 2: усі програми нижче 65 % — найготові
   await ctx.close();
 });
 
-test('крок 2: після 10 км «Груди, руки» не стає червоною через сідниці; біг — основні квадрицепс і литки', async () => {
+test('крок 2 + п.57: після 10 км «Груди, руки» не червона через сідниці, але й не 100 % — другорядні враховано наполовину', async () => {
   const D = await dayX();
   const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [P('a', 'A', 5 * 24, D.A), RUN('r', 1, 10, 3700)] });
   const v = await page.evaluate(() => { const R = window.__T.recovery(); return { A: window.__T.dayRead('A'), q: R.quads.p, g: R.glutes.p, c: R.calves.p }; });
-  assert.equal(v.A, 100, `«Груди, руки» (груди, трицепс): ${v.A}%`);
+  assert.ok(v.A >= 65 && v.A < 100, `«Груди, руки»: ${v.A}% — не червона (≥ 65), але втомлені литки/сідниці помітні (< 100)`);
+  const half = Math.round(100 - (100 - Math.min(v.c, v.g)) * 0.5);
+  assert.ok(Math.abs(v.A - half) <= 1, `другорядний м'яз — половина втоми: ${v.A} ≈ ${half}`);
   assert.ok(v.g > v.q, `сідниці від бігу втомлені менше за квадрицепс: ${v.g} > ${v.q}`);
   await ctx.close();
 });

@@ -133,7 +133,7 @@ for (const { width, fs, theme, textZoom } of CASES) {
     for (let k = 0; k < nn && !await page.locator('#sheet [data-wp]').count(); k++) await nav.nth(k).click();
     assert.ok(await page.locator('#sheet [data-wp]').count(), 'є вправа з вагою');
     await page.locator('#sheet [data-wp]').first().click(); await look(page, 'панель ваги', problems);
-    await page.locator('#sheet [data-wpclose]').first().click();
+    await page.locator('#sheet .wpanel [data-wpclose]').click();
     await page.locator('#sheet [data-tick="0"]').click();
     if (await page.locator('#rest:not([hidden])').count()) await look(page, 'відпочинок', problems);
     await page.locator('[data-rest="0"]').first().click().catch(() => {});

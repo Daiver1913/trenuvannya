@@ -110,13 +110,17 @@ const RD_HEAVY=85,RD_MOD=65;  // пороги: 85+ — можна важко, 65
 const rcls=p=>p<RD_MOD?'r0':p<RD_HEAVY?'r1':'r2',rcol=p=>p<RD_MOD?'var(--hot)':p<RD_HEAVY?'var(--amb)':'var(--neo2)';
 const dayPr=d=>d==='R'?['quads','calves','hamstrings','glutes']:[...new Set(Object.keys(DAYS[d].x).flatMap(e=>EX[e].pr))];
 // головні м'язи програми — ті, на які припадає хоча б чверть підходів (крок 2, 12.12.2026); для бігу — квадрицепс і литки.
-// Готовність програми — за найвтомленішим головним м'язом; втомлені другорядні (напр. сідниці в «Груди, руки») —
-// попередженням у самій вправі. Інакше м'язи, що є в кожній програмі, роблять усі програми однаково «червоними».
 const dayMain=d=>{if(d==='R')return EX.run.pr;const c={},x=DAYS[d].x,n=Object.values(x).reduce((a,b)=>a+b,0);
  Object.entries(x).forEach(([e,k])=>EX[e].pr.forEach(m=>c[m]=(c[m]||0)+k));const M=Object.keys(c).filter(m=>c[m]>=n/4);return M.length?M:dayPr(d)};
-// найвтомленіший головний м'яз програми: його відсоток — готовність програми
-const dayWeak=d=>{const R=rec();return dayMain(d).reduce((a,m)=>R[m].p<R[a].p?m:a)};
-const dayRead=d=>rec()[dayWeak(d)].p;
+// пункт 57 (рішення Daiver 15.12.2026): готовність програми — за найвтомленішим з УСІХ м'язів, що показані в її картці:
+// головні — як є, другорядні (основні м'язи окремих вправ, напр. литки чи сідниці в «Груди, руки») — з поблажкою:
+// їхня втома рахується наполовину (литки 35 % → 68 %). Тож дуже втомлений другорядний м'яз не дає «100 %», а м'язи,
+// що є в кожній програмі, не роблять усі програми однаково «червоними».
+const SEC_K=.5;
+const dayEff=d=>{const R=rec(),M=new Set(dayMain(d));return[...new Set([...M,...dayPr(d)])].filter(m=>R[m]).map(m=>({m,p:M.has(m)?R[m].p:Math.round(100-(100-R[m].p)*SEC_K)}))};
+// м'яз, що «стримує» програму (показується в картці), і готовність програми
+const dayWeak=d=>dayEff(d).reduce((a,b)=>b.p<a.p?b:a).m;
+const dayRead=d=>Math.min(...dayEff(d).map(x=>x.p));
 // Крок 2 (12.12.2026): порада програми — за чергою (що давно не робив), але лише якщо м'язи готові. Перша за чергою
 // з 85 %+ («можна важко»); якщо такої немає — перша з 65 %+ («помірно»); якщо всі нижче 65 % — найготовіша й порада
 // відпочити. why: 'order' — як за чергою; 'skip' — пропущено неготові; 'rest' — усі ще відновлюються.
@@ -129,9 +133,6 @@ function recNote(r){if(!r||r.why==='order')return'';const f=r.first,m=dayWeak(f)
   :`<div class="tag recwhy r0">Усі програми ще відновлюються (нижче 65 %). Краще відпочити або зробити легше: менше підходів чи легша гиря. Найготовіша — «${esc(DAYS[r.k].n)}», ${r.p[r.k]} %.</div>`}
 const rchips=ms=>{const R=rec();return`<div class="mchips">${ms.slice().sort((a,b)=>R[a].p-R[b].p).map(m=>`<span class="mc ${rcls(R[m].p)}">${MN[m]} ${R[m].p}%</span>`).join('')}</div>`};
 const rbar=(p,m)=>`<div class="rd"><span>готовність м'язів${m&&p<100?` · <b>${MN[m]}</b>`:''}${m&&rec()[m]&&rec()[m].felt!=null?' · з твоєю оцінкою':''}</span><div class="t"><i style="width:${p}%;background:${rcol(p)};box-shadow:0 0 8px ${rcol(p)}"></i></div><b style="color:${rcol(p)};font-family:Oswald,sans-serif;font-size:16px">${p}%</b></div>`;
-function exWarn(e){const R=rec(),pr=EX[e].pr.filter(m=>R[m]),low=pr.filter(m=>R[m].p<RD_HEAVY);if(!low.length)return'';const worst=Math.min(...low.map(m=>R[m].p)),c=rcls(worst);
- // пункт 41: компактно, одним рядком — лише втома від ПОПЕРЕДНІХ тренувань; пояснення — у підказці (title)
- const h=Math.max(...low.map(m=>R[m].left)),why=c==='r0'?'М’язи ще втомлені після минулих тренувань (нижче 65 %): можна легше — менша вага чи менше підходів.':'Помірно (65–84 %): можна, але без рекордів — слухай відчуття.';
- return`<div class="warn wsm ${c}" title="${why} Повне відновлення приблизно через ${h} год.">${c==='r0'?'⚠':'◔'} ${low.map(m=>`${MN[m]} ${R[m].p} %`).join(', ')} · ${c==='r0'?'ще втомлені':'без рекордів'} · ≈ ${h} год</div>`}
+// пункт 67 (рішення Daiver): під час програми попередження про втому не показується — втому видно на головній перед вибором програми
 function ringSvg(v,max,col,mid=''){const C=2*Math.PI*26,f=Math.min(1,v/max);return`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 4px ${col})"/>${max>0&&v>max?`<circle cx="32" cy="32" r="26" fill="none" stroke="#ffd166" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,(v-max)/max))}" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 5px #ffd166)"/>`:''}${mid}</svg>`}
 

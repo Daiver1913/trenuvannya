@@ -31,7 +31,7 @@ function LSget(k,d){return PLAT.kv.get(k,d)}
 function wopt(){const kb=[...new Set((PROF.kb||[]).map(Number))].filter(x=>x>0).sort((a,b)=>a-b),dbl=[...new Set((PROF.db||[]).map(Number))].filter(x=>x>0).sort((a,b)=>a-b),pairs=[];
  kb.forEach((a,i)=>kb.slice(i).forEach(b=>pairs.push({w:a+b,k:a===b?'2×'+a:a+'+'+b,eq:a===b})));pairs.sort((x,y)=>x.w-y.w||y.eq-x.eq);
  const one=kb.map(w=>({w,k:String(w)}));
- return{bw:[{w:0,k:'власна вага'}],db:[...dbl.map(w=>({w,k:w+' гантеля'})),...one],kb:one.length?one:[{w:16,k:'16'}],kb2:[...pairs,...one]}}
+ return{bw:[{w:0,k:'власна вага'}],db:dbl.length?dbl.map(w=>({w,k:w+' гантеля'})):[{w:10,k:'10 гантеля'}],kb:one.length?one:[{w:16,k:'16'}],kb2:[...pairs,...one]}}
 const KBI='<path d="M8.2 8.4a3.8 3.8 0 1 1 7.6 0h-1.8a2 2 0 1 0-4 0z"/><circle cx="12" cy="14.6" r="5.6"/>';
 const EQN={bw:['Власна вага','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="4.5" r="2.3" fill="currentColor" stroke="none"/><path d="M12 8v7m0 0-3.5 6.5M12 15l3.5 6.5M6 10.5l6 1 6-1"/></svg>'],
  kb:['Гиря',`<svg viewBox="0 0 24 24" fill="currentColor">${KBI}</svg>`],
@@ -39,6 +39,7 @@ const EQN={bw:['Власна вага','<svg viewBox="0 0 24 24" fill="none" str
  db:['Гантеля','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M3 9.5v5M6.5 7v10M17.5 7v10M21 9.5v5M6.5 12h11"/></svg>'],
  bb:['Штанга','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M1.5 12h21M5 7.5v9M8 6v12M16 6v12M19 7.5v9"/></svg>']};
 const eqb=e=>{const q=EQN[EX[e].eq]||EQN.kb;return`<div class="eqb">${q[1]}${q[0]}</div>`};
+// пункт 61: гантельна вправа — лише гантелі, гирьова — лише гирі; будь-яку іншу вагу можна ввести в панелі («Інша вага»)
 const optsFor=e=>{const W=wopt();return W[EX[e].eq]||W.kb};
 const MN={chest:'груди',shoulders:'дельти',triceps:'трицепс',biceps:'біцепс',forearms:'передпліччя',abs:'прес',quads:'квадрицепс',calves:'литки',traps:'трапеція',lats:'найширші',lowerback:'поперек',glutes:'сідниці',hamstrings:'біцепс стегна'};
 

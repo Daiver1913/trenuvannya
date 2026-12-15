@@ -13,13 +13,13 @@ const Rn = d => { const f = Date.parse(`2026-12-${String(d).padStart(2, '0')}T08
 const card = (page, i) => page.locator('.kplans .kplan').nth(i).innerText().then(t => t.replace(/\s+/g, ' '));
 
 test('п.19: тиждень і місяць — «зроблено з запланованого» по типах і разом, з графіком', async () => {
-  const { page, errors, ctx } = await openApp(browser, srv.url, { hash: 'stats', now: NOW, history: [S(2, 'A'), S(4, 'B'), S(8, 'C'), Rn(3), Rn(5), Rn(8)] });
+  const { page, errors, ctx } = await openApp(browser, srv.url, { hash: 'stats', now: NOW, history: [S(4, 'B'), S(8, 'C'), Rn(5), Rn(8)] });
   // тиждень 7–13 груд., прожито 4 дні з 7: графік — 3×4/7 → 1 силове, 2×4/7 → 1 пробіжка
   assert.equal(await card(page, 0), 'Цього тижня · зроблено з запланованого Силові 1 з 3 Біг 1 з 2 Разом 2 з 5', 'за графіком, але план не виконано — без ✓ (п.51)');
-  // місяць: графік 4 силові (3 + 1) і 3 пробіжки (2 + 1)
+  // місяць (п.69: 12 і 8): графік 3 силові (2 + 1) і 2 пробіжки (1 + 1)
   const m = await card(page, 1);
-  assert.match(m, /^Цього місяця · зроблено з запланованого Силові 3 з (\d+) −1 Біг 3 з (\d+) Разом 6 з (\d+)$/);
-  const [, ts, tr, tt] = m.match(/з (\d+) −1 Біг 3 з (\d+) Разом 6 з (\d+)/);
+  assert.match(m, /^Цього місяця · зроблено з запланованого Силові 2 з 12 −1 Біг 2 з 8 Разом 4 з 20$/);
+  const [, ts, tr, tt] = m.match(/з (\d+) −1 Біг 2 з (\d+) Разом 4 з (\d+)/);
   assert.equal(+ts + +tr, +tt);
   assert.equal(await page.locator('.kplan em.bh').count(), 1);
   assert.match(await page.locator('.kplan em.bh').getAttribute('title'), /Відстаєш від графіка на 1/);
@@ -31,7 +31,8 @@ test('п.19/51: випереджаю графік — «+N» зеленим; п�
   const { page, ctx } = await openApp(browser, srv.url, { hash: 'stats', now: NOW, history: [S(7, 'A'), S(8, 'B'), S(9, 'C'), Rn(7), Rn(9)] });
   assert.equal(await card(page, 0), 'Цього тижня · зроблено з запланованого Силові 3 з 3 ✓ Біг 2 з 2 ✓ Разом 5 з 5');
   const m = await card(page, 1);
-  assert.match(m, /Силові 3 з \d+ −1 Біг 2 з \d+ −1/, 'місяць: план не виконано — без ✓');
+  assert.match(m, /Силові 3 з 12 Біг 2 з 8 Разом 5 з 20/, 'місяць: за графіком, план не виконано — без ✓ (п.69: графік 2 + 1 і 1 + 1)');
+  assert.equal(await page.locator('.kplan').nth(1).locator('em').count(), 0);
   assert.equal(await page.locator('.kplan').first().locator('em.ah').count(), 2);
   await ctx.close();
 });

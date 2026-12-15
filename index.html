@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3SNePPu4wxdOJSdNhQBjCTuwPICKTN2nhbiVGHQLIUM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YAd5Fw4ZaQd8ylnqRU73iePjqdMzROVo70f2a9Dkumo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -103,7 +103,6 @@ button{cursor:pointer;border:0;background:none}
 .mc.r2{color:var(--neo2);border-color:color-mix(in srgb,var(--neo2) 45%,transparent);background:color-mix(in srgb,var(--neo2) 8%,transparent)}
 .warn{margin-top:10px;padding:10px 12px;border-radius:14px;font-size:14px;border:1px solid;line-height:1.4}
 .warn.r0{color:var(--hot);border-color:color-mix(in srgb,var(--hot) 60%,transparent);background:color-mix(in srgb,var(--hot) 8%,transparent)}
-.warn.wsm{margin-top:8px;padding:5px 10px;border-radius:10px;font-size:13px;line-height:1.35}
 .warn.r1{color:var(--amb);border-color:color-mix(in srgb,var(--amb) 60%,transparent);background:color-mix(in srgb,var(--amb) 8%,transparent)}
 .day h2{font-size:21px}
 .day .go{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--neo) 16%,transparent);color:var(--neo);border:1px solid color-mix(in srgb,var(--neo) 40%,transparent);font-size:20px}
@@ -479,6 +478,18 @@ body.menuon{overflow:hidden}
 .selr{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--glass2);color:var(--ink);font:600 16px Inter,sans-serif;text-align:left}
 .selr.on{border-color:var(--neo);color:var(--neo);background:color-mix(in srgb,var(--neo) 12%,transparent)}.selr i{font-style:normal;flex:none}
 .gwst{display:flex;align-items:center;justify-content:center;gap:18px;margin:18px 0 6px}.gwst .wt{width:64px;height:64px;font-size:30px;flex:none;padding:0}.gwst .wt:disabled{opacity:.35}.gwst .num{font-size:56px;min-width:120px;text-align:center}.gwst .num small{font-size:20px}.gwq{flex-wrap:nowrap}.gwq button{flex:none}
+
+/* пункт 58: поки відкритий вибір ваги або вводиш число — панель відпочинку схована, таймер іде далі */
+body:has(#sheet .wpanel) #rest,body:has(#sheet input:focus) #rest{display:none}
+body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(100px + var(--sa-bottom));background:var(--bg)}
+.wox{display:flex;gap:8px;margin-top:12px}.wox input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--glass2);color:var(--ink)}.wox button{flex:none}
+/* пункт 60: «+ Підхід», «− Підхід» і «Відпочинок» — завжди в одному рядку; вузький рядок — замість слова «Відпочинок» значок ⏱ */
+.setbtns{display:flex;gap:6px;margin-top:12px;container-type:inline-size}.setbtns button{flex:1 1 auto;min-width:0;padding-left:8px;padding-right:8px;white-space:nowrap}
+.setbtns .rli{display:none}
+@container (max-width:340px){.setbtns .rlw{display:none}.setbtns .rli{display:inline}}
+.xcard small .pw{font-weight:600;color:var(--ink)}
+/* пункт 59: загальний час програми закріплений угорі, коли прокручуєш вниз */
+.sheet .bar.ptop{position:sticky;top:var(--sa-top);z-index:5;margin:0 0 10px;padding:4px 0;background:linear-gradient(var(--bg) 80%,transparent)}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -719,7 +730,7 @@ function LSget(k,d){return PLAT.kv.get(k,d)}
 function wopt(){const kb=[...new Set((PROF.kb||[]).map(Number))].filter(x=>x>0).sort((a,b)=>a-b),dbl=[...new Set((PROF.db||[]).map(Number))].filter(x=>x>0).sort((a,b)=>a-b),pairs=[];
  kb.forEach((a,i)=>kb.slice(i).forEach(b=>pairs.push({w:a+b,k:a===b?'2×'+a:a+'+'+b,eq:a===b})));pairs.sort((x,y)=>x.w-y.w||y.eq-x.eq);
  const one=kb.map(w=>({w,k:String(w)}));
- return{bw:[{w:0,k:'власна вага'}],db:[...dbl.map(w=>({w,k:w+' гантеля'})),...one],kb:one.length?one:[{w:16,k:'16'}],kb2:[...pairs,...one]}}
+ return{bw:[{w:0,k:'власна вага'}],db:dbl.length?dbl.map(w=>({w,k:w+' гантеля'})):[{w:10,k:'10 гантеля'}],kb:one.length?one:[{w:16,k:'16'}],kb2:[...pairs,...one]}}
 const KBI='<path d="M8.2 8.4a3.8 3.8 0 1 1 7.6 0h-1.8a2 2 0 1 0-4 0z"/><circle cx="12" cy="14.6" r="5.6"/>';
 const EQN={bw:['Власна вага','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="4.5" r="2.3" fill="currentColor" stroke="none"/><path d="M12 8v7m0 0-3.5 6.5M12 15l3.5 6.5M6 10.5l6 1 6-1"/></svg>'],
  kb:['Гиря',`<svg viewBox="0 0 24 24" fill="currentColor">${KBI}</svg>`],
@@ -727,6 +738,7 @@ const EQN={bw:['Власна вага','<svg viewBox="0 0 24 24" fill="none" str
  db:['Гантеля','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M3 9.5v5M6.5 7v10M17.5 7v10M21 9.5v5M6.5 12h11"/></svg>'],
  bb:['Штанга','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M1.5 12h21M5 7.5v9M8 6v12M16 6v12M19 7.5v9"/></svg>']};
 const eqb=e=>{const q=EQN[EX[e].eq]||EQN.kb;return`<div class="eqb">${q[1]}${q[0]}</div>`};
+// пункт 61: гантельна вправа — лише гантелі, гирьова — лише гирі; будь-яку іншу вагу можна ввести в панелі («Інша вага»)
 const optsFor=e=>{const W=wopt();return W[EX[e].eq]||W.kb};
 const MN={chest:'груди',shoulders:'дельти',triceps:'трицепс',biceps:'біцепс',forearms:'передпліччя',abs:'прес',quads:'квадрицепс',calves:'литки',traps:'трапеція',lats:'найширші',lowerback:'поперек',glutes:'сідниці',hamstrings:'біцепс стегна'};
 
@@ -949,13 +961,17 @@ const RD_HEAVY=85,RD_MOD=65;  // пороги: 85+ — можна важко, 65
 const rcls=p=>p<RD_MOD?'r0':p<RD_HEAVY?'r1':'r2',rcol=p=>p<RD_MOD?'var(--hot)':p<RD_HEAVY?'var(--amb)':'var(--neo2)';
 const dayPr=d=>d==='R'?['quads','calves','hamstrings','glutes']:[...new Set(Object.keys(DAYS[d].x).flatMap(e=>EX[e].pr))];
 // головні м'язи програми — ті, на які припадає хоча б чверть підходів (крок 2, 12.12.2026); для бігу — квадрицепс і литки.
-// Готовність програми — за найвтомленішим головним м'язом; втомлені другорядні (напр. сідниці в «Груди, руки») —
-// попередженням у самій вправі. Інакше м'язи, що є в кожній програмі, роблять усі програми однаково «червоними».
 const dayMain=d=>{if(d==='R')return EX.run.pr;const c={},x=DAYS[d].x,n=Object.values(x).reduce((a,b)=>a+b,0);
  Object.entries(x).forEach(([e,k])=>EX[e].pr.forEach(m=>c[m]=(c[m]||0)+k));const M=Object.keys(c).filter(m=>c[m]>=n/4);return M.length?M:dayPr(d)};
-// найвтомленіший головний м'яз програми: його відсоток — готовність програми
-const dayWeak=d=>{const R=rec();return dayMain(d).reduce((a,m)=>R[m].p<R[a].p?m:a)};
-const dayRead=d=>rec()[dayWeak(d)].p;
+// пункт 57 (рішення Daiver 15.12.2026): готовність програми — за найвтомленішим з УСІХ м'язів, що показані в її картці:
+// головні — як є, другорядні (основні м'язи окремих вправ, напр. литки чи сідниці в «Груди, руки») — з поблажкою:
+// їхня втома рахується наполовину (литки 35 % → 68 %). Тож дуже втомлений другорядний м'яз не дає «100 %», а м'язи,
+// що є в кожній програмі, не роблять усі програми однаково «червоними».
+const SEC_K=.5;
+const dayEff=d=>{const R=rec(),M=new Set(dayMain(d));return[...new Set([...M,...dayPr(d)])].filter(m=>R[m]).map(m=>({m,p:M.has(m)?R[m].p:Math.round(100-(100-R[m].p)*SEC_K)}))};
+// м'яз, що «стримує» програму (показується в картці), і готовність програми
+const dayWeak=d=>dayEff(d).reduce((a,b)=>b.p<a.p?b:a).m;
+const dayRead=d=>Math.min(...dayEff(d).map(x=>x.p));
 // Крок 2 (12.12.2026): порада програми — за чергою (що давно не робив), але лише якщо м'язи готові. Перша за чергою
 // з 85 %+ («можна важко»); якщо такої немає — перша з 65 %+ («помірно»); якщо всі нижче 65 % — найготовіша й порада
 // відпочити. why: 'order' — як за чергою; 'skip' — пропущено неготові; 'rest' — усі ще відновлюються.
@@ -968,10 +984,7 @@ function recNote(r){if(!r||r.why==='order')return'';const f=r.first,m=dayWeak(f)
   :`<div class="tag recwhy r0">Усі програми ще відновлюються (нижче 65 %). Краще відпочити або зробити легше: менше підходів чи легша гиря. Найготовіша — «${esc(DAYS[r.k].n)}», ${r.p[r.k]} %.</div>`}
 const rchips=ms=>{const R=rec();return`<div class="mchips">${ms.slice().sort((a,b)=>R[a].p-R[b].p).map(m=>`<span class="mc ${rcls(R[m].p)}">${MN[m]} ${R[m].p}%</span>`).join('')}</div>`};
 const rbar=(p,m)=>`<div class="rd"><span>готовність м'язів${m&&p<100?` · <b>${MN[m]}</b>`:''}${m&&rec()[m]&&rec()[m].felt!=null?' · з твоєю оцінкою':''}</span><div class="t"><i style="width:${p}%;background:${rcol(p)};box-shadow:0 0 8px ${rcol(p)}"></i></div><b style="color:${rcol(p)};font-family:Oswald,sans-serif;font-size:16px">${p}%</b></div>`;
-function exWarn(e){const R=rec(),pr=EX[e].pr.filter(m=>R[m]),low=pr.filter(m=>R[m].p<RD_HEAVY);if(!low.length)return'';const worst=Math.min(...low.map(m=>R[m].p)),c=rcls(worst);
- // пункт 41: компактно, одним рядком — лише втома від ПОПЕРЕДНІХ тренувань; пояснення — у підказці (title)
- const h=Math.max(...low.map(m=>R[m].left)),why=c==='r0'?'М’язи ще втомлені після минулих тренувань (нижче 65 %): можна легше — менша вага чи менше підходів.':'Помірно (65–84 %): можна, але без рекордів — слухай відчуття.';
- return`<div class="warn wsm ${c}" title="${why} Повне відновлення приблизно через ${h} год.">${c==='r0'?'⚠':'◔'} ${low.map(m=>`${MN[m]} ${R[m].p} %`).join(', ')} · ${c==='r0'?'ще втомлені':'без рекордів'} · ≈ ${h} год</div>`}
+// пункт 67 (рішення Daiver): під час програми попередження про втому не показується — втому видно на головній перед вибором програми
 function ringSvg(v,max,col,mid=''){const C=2*Math.PI*26,f=Math.min(1,v/max);return`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 4px ${col})"/>${max>0&&v>max?`<circle cx="32" cy="32" r="26" fill="none" stroke="#ffd166" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,(v-max)/max))}" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 5px #ffd166)"/>`:''}${mid}</svg>`}
 
 /* ---------- views ---------- */
@@ -997,11 +1010,18 @@ function menu(on,refocus){const m=$('#menu');if(!m)return;S.menu=!!on;document.b
 /* ---------- month plan ---------- */
 function monthPlan(now){const n=new Date(now),m0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),m1=new Date(n.getFullYear(),n.getMonth()+1,1).getTime(),wk=weekStart(now),pS=+PROF.plan.s||3,pR=+PROF.plan.r||2,seg=[];
  for(let a=m0;a<m1;){const e=new Date(weekStart(a));e.setDate(e.getDate()+7);const b=Math.min(e.getTime(),m1),days=Math.round((b-a)/864e5),ws=hist.filter(w=>w.finished>=a&&w.finished<b);
-  seg.push({a,b,ps:Math.round(pS*days/7),pr:Math.round(pR*days/7),s:nStr(ws),r:ws.filter(w=>w.run).length,km:ws.reduce((x,w)=>x+(w.run?+w.run.km||0:0),0),st:b<=wk?'past':a<=now?'cur':'fut'});a=b}
+  seg.push({a,b,days,s:nStr(ws),r:ws.filter(w=>w.run).length,km:ws.reduce((x,w)=>x+(w.run?+w.run.km||0:0),0),st:b<=wk?'past':a<=now?'cur':'fut'});a=b}
+ mSplit(seg,pS,'ps');mSplit(seg,pR,'pr');
  const sum=k=>seg.reduce((x,g)=>x+g[k],0),past=seg.filter(g=>g.st==='past'),cur=seg.find(g=>g.st==='cur');
  // графік на сьогодні: минулі тижні повністю + поточний пропорційно прожитим дням (з округленням униз — без поспіху)
  const fr=cur?Math.min(1,(Math.floor((now-cur.a)/864e5)+1)/Math.max(1,Math.round((cur.b-cur.a)/864e5))):0,due=k=>past.reduce((x,g)=>x+g[k],0)+(cur?Math.floor(cur[k]*fr+1e-9):0);
  return{m0,m1,seg,ts:sum('ps'),tr:sum('pr'),s:sum('s'),r:sum('r'),km:Math.round(sum('km')*10)/10,owS:Math.max(0,past.reduce((x,g)=>x+g.ps,0)-sum('s')),owR:Math.max(0,past.reduce((x,g)=>x+g.pr,0)-sum('r')),dueS:due('ps'),dueR:due('pr'),left:Math.round((m1-new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime())/864e5)}}
+// пункт 69 (варіант А, рішення Daiver): план місяця — завжди 4 тижні, тобто 4 × план тижня (3 силових → 12, 2 пробіжки → 8).
+// Повний тиждень пн–нд — повний план тижня; що лишається до 4 тижнів — ділиться між неповними тижнями на межах місяця
+// пропорційно їхнім дням (округлення — за найбільшим залишком, тож сума рівно 4 × план)
+function mSplit(seg,p,k){const full=seg.filter(g=>g.days===7),part=seg.filter(g=>g.days<7),rest=Math.max(0,(4-full.length)*p),dd=part.reduce((x,g)=>x+g.days,0),fr=new Map();
+ full.forEach(g=>{g[k]=p});part.forEach(g=>{const v=dd?rest*g.days/dd:0;g[k]=Math.floor(v+1e-9);fr.set(g,v-g[k])});
+ let left=rest-part.reduce((x,g)=>x+g[k],0);part.slice().sort((x,y)=>fr.get(y)-fr.get(x)||y.days-x.days).forEach(g=>{if(left>0){g[k]++;left--}})}
 // відставання / випередження графіка на сьогодні
 // пункт 20: відставання / випередження графіка — числом усередині кільця (повний текст — у підказці для читалки екрана)
 // пункт 51: ✓ — лише коли виконано весь план (3 з 3); за графіком, але план ще не виконано — нічого не показуємо
@@ -1626,13 +1646,13 @@ function renderSession(){try{renderSess0()}catch(e){const sh=$('#sheet');sh.hidd
 function renderSess0(){const s=S.sess,sh=$('#sheet');sh.hidden=false;wakeSync();const title=sessTtl(s);
  if(s.day==='R'){renderRun(s,sh);return}
  const x=s.ex[s.idx];const done=s.ex.reduce((a,z)=>a+z.sets.filter(t=>t.done).length,0),all=Math.max(1,s.ex.reduce((a,z)=>a+z.sets.length,0));const bw=x&&EX[x.id].eq==='bw',prev=x?lastSets(x.id)||[]:[];
- sh.innerHTML=`<div class="wrap"><div class="bar"><button class="ghost" data-pause>‹ Згорнути</button><div class="grow"><div class="prog"><i style="width:${done/all*100}%"></i></div></div>${btChip()}<span class="num" style="font-size:20px" id="clock"></span></div>
+ sh.innerHTML=`<div class="wrap"><div class="bar ptop"><button class="ghost" data-pause>‹ Згорнути</button><div class="grow"><div class="prog"><i style="width:${done/all*100}%"></i></div></div>${btChip()}<span class="num" style="font-size:20px" id="clock"></span></div>
  <div class="hs"><div><div class="eyebrow">${title.toUpperCase()}</div><div class="tag">${done} з ${all} підходів · <b class="vl" id="prvol" title="піднято за програму: вага × повтори">${volTxt(sessVol(s))}</b>${insKg()?` · <b class="kc" id="prkc" title="за всю програму; ${KC_T}">${kcTxt(sessKcal(s))}</b>`:''}</div></div><button class="ghost" data-add>+ Вправа</button></div>
  <div class="exnav">${s.ex.map((z,i)=>`<button data-jump="${i}" aria-current="${i===s.idx}"${z.sets.every(t=>t.done)?' class="ok"':''}>${EX[z.id].n}<span class="c">${z.sets.filter(t=>t.done).length}/${z.sets.length}${z.sets.every(t=>t.done)?' · '+fmtT(exSecNow(s,i)||0):''}</span></button>`).join('')}</div>
  ${x?`<div class="layout"><div>${media(x.id)}${EX[x.id].h||TECH[x.id]?`<div class="glass pad" style="margin-top:12px">${EX[x.id].h?`<p class="tag" style="margin:0"><b style="color:var(--ink)">Початок:</b> ${EX[x.id].h[0]}<br><b style="color:var(--ink)">Кінець:</b> ${EX[x.id].h[1]}</p>`:''}${TECH[x.id]?`<button class="ghost vzbtn" data-info="${x.id}">Як виконувати й поради ›</button>`:''}</div>`:''}</div>
- <div><div class="hs" style="align-items:flex-start"><div style="min-width:0"><div class="vzrow">${eqb(x.id)}${lvlTag(x.id)}</div><h2 style="font-size:26px">${EX[x.id].n}</h2>${exGoal(s,x)}${(()=>{const p=prevExTime(x.id,s.started);return`<div class="tag extime"><span>Час вправи <b class="num" id="exclock">${fmtT(exSecNow(s,s.idx)||0)}</b>${bw?'':` · <b class="vl" id="exvol" title="піднято у вправі: вага × повтори">${volTxt(sxVol(x))}</b>`}${insKg()?` · <b class="kc" id="exkc" title="за виконані підходи вправи; ${KC_T}">${kcTxt(exKcal(x))}</b>`:''}</span>${p?`<span>минулого разу <b>${fmtT(p.sec)}</b> · ${p.n} ${pl(p.n,'підхід','підходи','підходів')}</span>`:''}</div>`})()}</div><button class="ghost" style="flex:none" data-rmex>Прибрати</button></div>${noteBox(x.id)}${exWarn(x.id)}${insKg()?'':'<div class="tag" style="margin-top:6px">Щоб бачити калорії вправи — вкажи вагу тіла в профілі.</div>'}
- ${x.sets.map((t,i)=>`<div class="set ${bw?'bw':''} ${t.done?'done':''}"><div class="i">${i+1}</div>${bw?'':`<div class="cw"><button class="in wbtn" data-wp="${i}" aria-label="Вага, підхід ${i+1}: ${esc(wtxt(t))}">${esc(wtxt(t))}</button>${prev[i]&&prev[i].w!==t.w?`<small>було <b>${esc(wlabel(prev[i]))}</b></small>`:''}</div>`}<div class="reps"><button class="sq" data-rp="${i}|-1" aria-label="Менше">−</button><div class="rv"><input id="r${i}" inputmode="numeric" value="${esc(t.r)}" data-r="${i}" aria-label="Повтори">${prev[i]?`<small>було <b>${esc(prev[i].r)}</b></small>`:''}</div><button class="sq" data-rp="${i}|1" aria-label="Більше">+</button></div><div class="tk"><button class="tick" data-tick="${i}" aria-pressed="${t.done}" aria-label="Підхід виконано">✓</button>${t.done&&insKg()?`<small class="kc" id="skc${i}" title="${KC_T}">+${setKcal(x.id,t)} ккал</small>`:''}</div></div>`).join('')}
- <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="ghost" data-addset>+ Підхід</button><button class="ghost" data-rmset ${x.sets.length>1?'':'disabled'}>− Підхід</button><button class="ghost" data-restlen>Відпочинок ${restFor(x.id)} с</button></div>
+ <div><div class="hs" style="align-items:flex-start"><div style="min-width:0"><div class="vzrow">${eqb(x.id)}${lvlTag(x.id)}</div><h2 style="font-size:26px">${EX[x.id].n}</h2>${exGoal(s,x)}${(()=>{const p=prevExTime(x.id,s.started);return`<div class="tag extime"><span>Час вправи <b class="num" id="exclock">${fmtT(exSecNow(s,s.idx)||0)}</b>${bw?'':` · <b class="vl" id="exvol" title="піднято у вправі: вага × повтори">${volTxt(sxVol(x))}</b>`}${insKg()?` · <b class="kc" id="exkc" title="за виконані підходи вправи; ${KC_T}">${kcTxt(exKcal(x))}</b>`:''}</span>${p?`<span>минулого разу <b>${fmtT(p.sec)}</b> · ${p.n} ${pl(p.n,'підхід','підходи','підходів')}</span>`:''}</div>`})()}</div><button class="ghost" style="flex:none" data-rmex>Прибрати</button></div>${noteBox(x.id)}${insKg()?'':'<div class="tag" style="margin-top:6px">Щоб бачити калорії вправи — вкажи вагу тіла в профілі.</div>'}
+ ${x.sets.map((t,i)=>`<div class="set ${bw?'bw':''} ${t.done?'done':''}"><div class="i">${i+1}</div>${bw?'':`<div class="cw"><button class="in wbtn" data-wp="${i}" aria-label="Вага, підхід ${i+1}: ${esc(wtxt(t))}">${esc(wtxt(t))}</button>${prev[i]&&prev[i].w!==t.w?`<small>було <b>${esc(wlabel(prev[i]))}</b></small>`:''}</div>`}<div class="reps"><button class="sq" data-rp="${i}|-1" aria-label="Менше">−</button><div class="rv"><input id="r${i}" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" value="${esc(t.r)}" data-r="${i}" aria-label="Повтори">${prev[i]?`<small>було <b>${esc(prev[i].r)}</b></small>`:''}</div><button class="sq" data-rp="${i}|1" aria-label="Більше">+</button></div><div class="tk"><button class="tick" data-tick="${i}" aria-pressed="${t.done}" aria-label="Підхід виконано">✓</button>${t.done&&insKg()?`<small class="kc" id="skc${i}" title="${KC_T}">+${setKcal(x.id,t)} ккал</small>`:''}</div></div>`).join('')}
+ <div class="setbtns"><button class="ghost" data-addset>+ Підхід</button><button class="ghost" data-rmset ${x.sets.length>1?'':'disabled'}>− Підхід</button><button class="ghost" data-restlen aria-label="Відпочинок ${restFor(x.id)} с"><span class="rlw">Відпочинок </span><span class="rli" aria-hidden="true">⏱ </span>${restFor(x.id)} с</button></div>
  ${exDone(s)}${(()=>{const nx=nextEx(s);return done===all?`<div style="margin-top:16px"><button class="neo-btn" data-finish>ЗАВЕРШИТИ ПРОГРАМУ</button></div>`:nx!=null?`<div style="margin-top:16px"><button class="neo-btn" data-jump="${nx}" data-next>НАСТУПНА ВПРАВА ›</button></div>`:''})()}${exList(s)}${done<all?`<div style="margin-top:16px"><button class="fin-btn" data-finish>ЗАВЕРШИТИ ПРОГРАМУ · ${done}/${all}</button><div class="tag" style="margin-top:6px;text-align:center">Завершує всю програму на сьогодні</div></div>`:''}</div></div>`:`<div class="glass empty">Додай вправу кнопкою «+ Вправа».</div>`}
  <div id="picker" hidden></div>${x&&S.wp!=null&&x.sets[S.wp]?wpick(x,S.wp,prev):''}</div>`;clock()}
 // наступна незавершена вправа після поточної (по колу)
@@ -1646,12 +1666,22 @@ function wpick(x,i,prev){const t=x.sets[i],pv=prev[i]||prev[prev.length-1];
  const sub=o=>/гантеля/.test(o.k)?'гантеля':/^\d+(\.\d+)?$/.test(o.k)?'гиря':o.k;
  return`<button class="wpbg" data-wpclose aria-label="Закрити вибір ваги"></button><div class="wpanel glass" role="dialog" aria-label="Вибір ваги"><div class="hs"><h3 style="margin:0">Вага · підхід ${i+1}</h3><button class="ghost" data-wpclose>Закрити</button></div>
  <div class="wgrid">${optsFor(x.id).map(o=>`<button class="wt${o.k===t.k?' on':''}" data-wsel="${i}|${o.w}|${esc(o.k)}" aria-pressed="${o.k===t.k}"><b>${o.w}<small> кг</small></b><span>${esc(sub(o))}</span>${pv&&pv.k===o.k?'<i>було</i>':''}</button>`).join('')}</div>
- <div class="tag" style="margin-top:10px">Ваги гир і гантель — у Налаштуваннях.</div></div>`}
+ <div class="wox"><input id="wox" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="Інша вага, кг" aria-label="Інша вага, кг" data-woxi="${i}"><button class="ghost" data-wox="${i}">Обрати</button></div>
+ <div class="tag" style="margin-top:8px">Нова вага запам’ятається в Налаштуваннях («Моє обладнання»).</div></div>`}
+// пункт 61: будь-яка вага вручну (з комою чи крапкою); запам’ятовується в набір гир або гантель
+function wOther(i){const s=S.sess,x=s&&s.ex[s.idx],z=x&&x.sets[i],el=$('#wox');if(!z||!el)return;const v=Math.round(parseFloat(String(el.value).replace(',','.'))*10)/10,db=EX[x.id].eq==='db',lo=db?.5:1;
+ if(!(v>=lo&&v<=100)){toast(`Вага — від ${lo} до 100 кг`);el.focus();return}
+ const key=db?'db':'kb',L=(PROF[key]||[]).map(Number);if(!L.includes(v)&&L.length<20){PROF[key]=[...L,v].sort((a,b)=>a-b);saveProf()}
+ z.w=v;z.k=db?v+' гантеля':String(v);saveSess();REC=null;S.wp=null;const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y}
+// пункт 65: вага минулого разу біля кількості підходів — «· гиря 24 кг», різні ваги — діапазон «24–32 кг»; вправи ще не було — «· нова»
+const PW_EQ={kb:'гиря',db:'гантеля',kb2:'дві гирі',bb:'штанга'};
+function prevW(e){const q=EX[e].eq;if(q==='bw')return'';const l=lastSets(e);if(!l||!l.length)return' · нова';const w=l.map(t=>+t.w).filter(v=>v>0);if(!w.length)return'';
+ const a=Math.min(...w),b=Math.max(...w);return` · <b class="pw">${PW_EQ[q]||'вага'} ${a===b?a:a+'–'+b} кг</b>`}
 function exList(s){const all=s.ex.map((z,i)=>({id:z.id,i,d:z.sets.filter(t=>t.done).length,n:z.sets.length})).filter(o=>o.i!==s.idx);if(!all.length)return'';
  const it=all.filter(o=>o.d<o.n),st=o=>o.d?'part':'todo';
  if(!it.length)return`<div class="glass pad xl"><div class="hs"><h3 style="margin:0">Інші вправи</h3><span class="tag" style="color:var(--neo2)">✓ усі виконано</span></div><button class="ghost" data-add style="margin-top:10px">+ Додати вправу</button></div>`;
  const th=o=>`<div class="xt">${VID[o.id]?`<video src="${VID[o.id]}" autoplay loop muted playsinline preload="metadata"></video>`:IMG[o.id]?exImg(o.id):noVid(o.id)}</div>`;
- return`<div class="glass pad xl"><div class="hs"><h3 style="margin:0">Залишилось вправ</h3><span class="tag">ще ${it.length}</span></div>${it.map(o=>`<button class="xcard ${st(o)}" data-jump="${o.i}">${th(o)}<span class="xn"><b>${EX[o.id].n}</b><span class="xbar"><i style="width:${o.d/o.n*100}%"></i></span><small>${o.d?o.d+' з '+o.n+' підходів':o.n+' '+pl(o.n,'підхід','підходи','підходів')}</small></span></button>`).join('')}<button class="ghost" data-add style="margin-top:10px">+ Додати вправу</button></div>`}
+ return`<div class="glass pad xl"><div class="hs"><h3 style="margin:0">Залишилось вправ</h3><span class="tag">ще ${it.length}</span></div>${it.map(o=>`<button class="xcard ${st(o)}" data-jump="${o.i}">${th(o)}<span class="xn"><b>${EX[o.id].n}</b><span class="xbar"><i style="width:${o.d/o.n*100}%"></i></span><small>${o.d?o.d+' з '+o.n+' підходів':o.n+' '+pl(o.n,'підхід','підходи','підходів')}${prevW(o.id)}</small></span></button>`).join('')}<button class="ghost" data-add style="margin-top:10px">+ Додати вправу</button></div>`}
 function picker(){const p=$('#picker'),have=new Set(S.sess.ex.map(z=>z.id));p.hidden=false;
  p.innerHTML=`<div class="glass pad" style="margin-top:16px"><div class="hs"><h2>Додати вправу</h2><button class="ghost" data-pclose>Закрити</button></div><div class="lib" style="margin-top:12px">${Object.keys(EX).filter(e=>e!=='run'&&!have.has(e)).map(e=>`<button class="glass card" data-addex="${e}"><div class="thumb" style="aspect-ratio:1.6/1">${VID[e]?`<video src="${VID[e]}" autoplay loop muted playsinline preload="metadata"></video>`:IMG[e]?exImg(e):noVid(e)}</div><b>${EX[e].n}</b></button>`).join('')}</div></div>`;p.scrollIntoView({behavior:'smooth'})}
 function clock(){runTick();const c=$('#clock');if(c&&S.sess)c.textContent=fmtT((Date.now()-S.sess.started)/1000);const e=$('#exclock');if(e&&S.sess&&S.sess.ex){const v=exSecNow(S.sess,S.sess.idx);if(v!=null)e.textContent=fmtT(v)}}
@@ -1836,6 +1866,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.addex){if(!s)return;s.ex.push({id:d.addex,sets:setsFor(d.addex,3)});s.idx=s.ex.length-1;saveSess();renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.nav){s.idx=Math.max(0,Math.min(s.ex.length-1,s.idx+ +d.nav));saveSess();renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.jump!==undefined){s.idx=+d.jump;S.wp=null;saveSess();renderSession();if(d.next!==undefined)$('#sheet').scrollTo(0,0)}
+ else if(d.wox!==undefined)wOther(+d.wox);
  else if(d.wp!==undefined||d.wpclose!==undefined||d.wsel){if(d.wsel){const[i,w,...k]=d.wsel.split('|'),z=s.ex[s.idx].sets[+i];z.w=+w;z.k=k.join('|');saveSess();REC=null}S.wp=d.wp!==undefined?+d.wp:null;const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y}
  else if(d.restlen!==undefined){const id=s.ex[s.idx].id,o=[60,90,120,150,180],c=restFor(id);setRestEx(id,o.find(v=>v>c)||o[0]);b.textContent='Відпочинок '+restFor(id)+' с'}
  else if(d.rest){if(!rest)return;if(+d.rest===0)rest.end=0;else{rest.end+=+d.rest*1000;rest.total=Math.max(rest.total,(rest.end-Date.now())/1000);if(rest.ex&&EX[rest.ex]){setRestEx(rest.ex,restFor(rest.ex)+ +d.rest);const rb=$('#sheet [data-restlen]');if(rb&&s&&s.ex&&s.ex[s.idx]&&s.ex[s.idx].id===rest.ex)rb.textContent='Відпочинок '+restFor(rest.ex)+' с'}}drawRest()}
@@ -1869,7 +1900,7 @@ function route(){const h=location.hash.slice(1);if(TN[h])S.view=h}
 // пункт 35: запам'ятати (поки на екрані), які розділи Налаштувань відкриті — подія toggle не спливає, тож ловимо на захопленні
 document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset)return;if(d.dataset.sec&&S.setOpen)S.setOpen[d.dataset.sec]=d.open;if(d.dataset.note)(S.noteOpen=S.noteOpen||{})[d.dataset.note]=d.open},true);
 addEventListener('hashchange',()=>{if(S.menu)menu(false);route();render()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&S.menu)menu(false,true)});route();render();initStore();PLAT.init();updInit();PLAT.back.on(goBack);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&S.menu)menu(false,true);if(e.key==='Enter'&&e.target&&e.target.dataset&&e.target.dataset.woxi!==undefined){e.preventDefault();wOther(+e.target.dataset.woxi)}});route();render();initStore();PLAT.init();updInit();PLAT.back.on(goBack);
 // годинник: дані з Health Connect — при запуску й коли повертаєшся в застосунок (не частіше ніж раз на 5 хв)
 wSync();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-wCfg().at>3e5)wSync()});
 // «Назад» на телефоні: закрити відкрите (меню ☰, панель ваги, вибір вправи, вікно; тренування згортається й лишається) →

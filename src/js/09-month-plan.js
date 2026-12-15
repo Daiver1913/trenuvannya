@@ -1,11 +1,18 @@
 /* ---------- month plan ---------- */
 function monthPlan(now){const n=new Date(now),m0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),m1=new Date(n.getFullYear(),n.getMonth()+1,1).getTime(),wk=weekStart(now),pS=+PROF.plan.s||3,pR=+PROF.plan.r||2,seg=[];
  for(let a=m0;a<m1;){const e=new Date(weekStart(a));e.setDate(e.getDate()+7);const b=Math.min(e.getTime(),m1),days=Math.round((b-a)/864e5),ws=hist.filter(w=>w.finished>=a&&w.finished<b);
-  seg.push({a,b,ps:Math.round(pS*days/7),pr:Math.round(pR*days/7),s:nStr(ws),r:ws.filter(w=>w.run).length,km:ws.reduce((x,w)=>x+(w.run?+w.run.km||0:0),0),st:b<=wk?'past':a<=now?'cur':'fut'});a=b}
+  seg.push({a,b,days,s:nStr(ws),r:ws.filter(w=>w.run).length,km:ws.reduce((x,w)=>x+(w.run?+w.run.km||0:0),0),st:b<=wk?'past':a<=now?'cur':'fut'});a=b}
+ mSplit(seg,pS,'ps');mSplit(seg,pR,'pr');
  const sum=k=>seg.reduce((x,g)=>x+g[k],0),past=seg.filter(g=>g.st==='past'),cur=seg.find(g=>g.st==='cur');
  // графік на сьогодні: минулі тижні повністю + поточний пропорційно прожитим дням (з округленням униз — без поспіху)
  const fr=cur?Math.min(1,(Math.floor((now-cur.a)/864e5)+1)/Math.max(1,Math.round((cur.b-cur.a)/864e5))):0,due=k=>past.reduce((x,g)=>x+g[k],0)+(cur?Math.floor(cur[k]*fr+1e-9):0);
  return{m0,m1,seg,ts:sum('ps'),tr:sum('pr'),s:sum('s'),r:sum('r'),km:Math.round(sum('km')*10)/10,owS:Math.max(0,past.reduce((x,g)=>x+g.ps,0)-sum('s')),owR:Math.max(0,past.reduce((x,g)=>x+g.pr,0)-sum('r')),dueS:due('ps'),dueR:due('pr'),left:Math.round((m1-new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime())/864e5)}}
+// пункт 69 (варіант А, рішення Daiver): план місяця — завжди 4 тижні, тобто 4 × план тижня (3 силових → 12, 2 пробіжки → 8).
+// Повний тиждень пн–нд — повний план тижня; що лишається до 4 тижнів — ділиться між неповними тижнями на межах місяця
+// пропорційно їхнім дням (округлення — за найбільшим залишком, тож сума рівно 4 × план)
+function mSplit(seg,p,k){const full=seg.filter(g=>g.days===7),part=seg.filter(g=>g.days<7),rest=Math.max(0,(4-full.length)*p),dd=part.reduce((x,g)=>x+g.days,0),fr=new Map();
+ full.forEach(g=>{g[k]=p});part.forEach(g=>{const v=dd?rest*g.days/dd:0;g[k]=Math.floor(v+1e-9);fr.set(g,v-g[k])});
+ let left=rest-part.reduce((x,g)=>x+g[k],0);part.slice().sort((x,y)=>fr.get(y)-fr.get(x)||y.days-x.days).forEach(g=>{if(left>0){g[k]++;left--}})}
 // відставання / випередження графіка на сьогодні
 // пункт 20: відставання / випередження графіка — числом усередині кільця (повний текст — у підказці для читалки екрана)
 // пункт 51: ✓ — лише коли виконано весь план (3 з 3); за графіком, але план ще не виконано — нічого не показуємо

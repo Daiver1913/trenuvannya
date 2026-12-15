@@ -129,8 +129,8 @@ function renderRun(s,sh){const r=s.run;if(r.kg==null){r.kg=lastRunKg();if(r.km||
   <div class="rbtns">${r.go?'<button class="ghost" data-rpause>❚❚ Пауза</button>':'<button class="ghost" data-rgo>▶ Продовжити</button>'}<button class="neo-btn rgo" data-rstop>■ ЗАВЕРШИТИ</button></div>
   <div class="tag" style="margin-top:10px">Після «Завершити» введеш дистанцію — час підставиться з таймера.</div>${noKg}`}
  else{const km=parseFloat(String(r.km).replace(',','.'))||0,sec=runSecIn(r.min);
-  body=`<p class="sub">${man?'Перепиши з годинника після пробіжки. Якщо щойно прибіг — початок можна не вказувати.':'Таймер зупинено. Введи дистанцію — час підставлено з таймера, його можна виправити.'}</p>
-  <div class="g2" style="margin-top:14px"><label class="field">Дистанція, км<input id="rkm" inputmode="decimal" value="${esc(r.km)}" placeholder="10"></label><label class="field">${man?'Час, хвилин':'Час (з таймера), хв:с'}<input id="rmin" inputmode="${man?'decimal':'text'}" value="${esc(r.min)}" placeholder="${man?'62':'31:00'}"></label>${man?`<div class="field">Дата${selBtn('rdt','rdt')}</div><div class="field">Початок${selBtn('rst','rst')}</div>`:''}<label class="field">Середній пульс (необов’язково)<input id="rhr" inputmode="numeric" value="${esc(r.hr)}" placeholder="—"></label><div class="glass pad"><div class="tag">Темп, хв/км</div><div class="num" style="font-size:40px;color:var(--neo2)" id="rpace">${pace(km,sec)}</div><div class="tag" id="rpcmp"></div></div></div>
+  body=`<p class="sub">${man?'Перепиши з годинника дистанцію й час бігу.':'Таймер зупинено. Введи дистанцію — час підставлено з таймера, його можна виправити.'}</p>
+  <div class="g2" style="margin-top:14px"><label class="field">Дистанція, км<input id="rkm" inputmode="decimal" value="${esc(r.km)}" placeholder="10"></label><label class="field">${man?'Час, хвилин':'Час (з таймера), хв:с'}<input id="rmin" inputmode="${man?'decimal':'text'}" value="${esc(r.min)}" placeholder="${man?'62':'31:00'}"></label><label class="field">Середній пульс (необов’язково)<input id="rhr" inputmode="numeric" value="${esc(r.hr)}" placeholder="—"></label><div class="glass pad"><div class="tag">Темп, хв/км</div><div class="num" style="font-size:40px;color:var(--neo2)" id="rpace">${pace(km,sec)}</div><div class="tag" id="rpcmp"></div></div></div>
   <div class="tag extime" id="rsum"></div>${noKg}${runKgPick(kg)}${runLast(p)}
   <div style="margin-top:18px"><button class="neo-btn rgo" data-finish>ЗБЕРЕГТИ ПРОБІЖКУ</button></div>
   <div class="rman">${man?'<button class="ghost" data-rtimer>‹ Бігти з таймером</button>':'<button class="ghost" data-rgo>↺ Продовжити біг</button><span class="tag">Натиснув «Завершити» випадково — таймер піде далі</span>'}</div>`}
@@ -142,7 +142,8 @@ function runTick(){const s=S.sess,e=$('#rclock');if(!e||!s||!s.run)return;const 
 // калорії й додаткова вага на екрані «Зроблено»
 // є калорії з годинника — оцінку за формулою не показуємо (число з годинника — у картці «З годинника»)
 function runKcTag(r,wk){const k=+wk>0?0:runKcal(r.km,r.sec,r.kg),g=+r.kg>0;return k||g?`<div class="tag extime">${k?`<b class="kc">≈ ${k} ккал</b>`:''}${g?`<span>з додатковою вагою +${esc(r.kg)} кг</span>`:''}</div>`:''}
-// запис пробіжки: з таймера (кінець — мить «Завершити», час — з поля) або вручну (дата й початок — як раніше)
+// запис пробіжки: з таймера (кінець — мить «Завершити», час — з поля) або вручну — кінець за часом телефона, початок = кінець − час
+// (п.52, Daiver 15.12.2026: дату й початок не вводимо; dt/st лишились лише в незавершених записах старих версій)
 function runRec(s,fin){const r=s.run,km=parseFloat(String(r.km).replace(',','.'))||0,sec0=runSecIn(r.min),kg=runKgV(r.kg),hr=parseInt(r.hr)||null;
  if(r.end){if(!km){toast('Введи дистанцію');return null}if(!sec0){toast('Введи час');return null}const f2=Math.min(+r.end,fin),st=Math.min(+r.t0||f2,f2-sec0*1000);
   return{id:'a'+f2,title:'Біг',day:'R',started:st,finished:f2,dur:sec0,volume:0,ex:[],run:{km,sec:sec0,hr,kg}}}

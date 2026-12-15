@@ -118,7 +118,7 @@ test('п.24: ручне введення без таймера — як рані
   await openRun(page);
   await page.locator('[data-rkg="10"]').click();
   await page.locator('[data-rman]').click();
-  assert.ok(await page.locator('#rdt').isVisible(), 'дата й початок — як раніше');
+  assert.equal(await page.locator('#rdt, #rst').count(), 0, 'дата й початок — з телефона (п.52, 15.12.2026)');
   await page.locator('#rkm').fill('10');
   await page.locator('#rmin').fill('60');
   // ACSM: 5 ккал/л × (80 + 10 кг) × (0,2 × 10000 м + 3,5 × 60 хв) / 1000 = 994,5

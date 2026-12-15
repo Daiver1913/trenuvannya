@@ -88,54 +88,15 @@ test('п.52: вага цілі — межі 2…60 кг; «Закрити» не
   await ctx.close();
 });
 
-test('п.52: ручне введення пробіжки — дата й початок через нашу панель (Daiver, 15.12.2026)', async () => {
+test('п.52: ручне введення — дату й початок не питає: кінець за часом телефона, початок = кінець − час (Daiver, 15.12.2026)', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [] });
   await page.locator('[data-pick="R"]').click(); await page.locator('.hero [data-start]').click();
   await page.locator('[data-rman]').click();
-  assert.equal(await page.locator('#sheet input[type="date"], #sheet input[type="time"]').count(), 0);
-  assert.equal(await page.locator('#rdt span').innerText(), 'Сьогодні');
-  assert.match(await page.locator('#rst span').innerText(), /не вказано/);
+  assert.equal(await page.locator('#rdt, #rst, #rwhen, [data-rwh], #sheet input[type="date"], #sheet input[type="time"]').count(), 0, 'лише дистанція, час і пульс');
   await page.locator('#rkm').fill('8'); await page.locator('#rmin').fill('45');
-  // дата: «Вчора»; введене не губиться
-  await page.locator('#rdt').click();
-  assert.equal(await page.locator('#selp .selr').count(), 60);
-  assert.equal(await page.locator('#selp .selr.on span').innerText(), 'Сьогодні');
-  await page.locator('#selp .selr', { hasText: 'Вчора' }).click();
-  assert.equal(await page.locator('#rdt span').innerText(), 'Вчора');
-  assert.equal(await page.locator('#rkm').inputValue(), '8');
-  // початок: від поточного часу (12:00) → 07:30: години −5, хвилини +6 кроків по 5
-  await page.locator('#rst').click();
-  assert.match(await page.locator('#selp [data-rtok]').innerText(), /12:00/);
-  for (let i = 0; i < 5; i++) await page.locator('#selp [data-rtst="h|-1"]').click();
-  for (let i = 0; i < 6; i++) await page.locator('#selp [data-rtst="m|1"]').click();
-  await page.locator('#selp [data-rtok]').click();
-  assert.equal(await page.locator('#rst span').innerText(), '07:30');
-  // «Назад» закриває панель і не змінює
-  await page.locator('#rst').click(); await page.locator('#selp [data-rtst="h|1"]').click();
-  await page.evaluate(() => window.__T && window.__T.goBack ? window.__T.goBack() : document.querySelector('#selp [data-selclose]').click());
-  assert.equal(await page.locator('#rst span').innerText(), '07:30');
   await page.locator('#sheet [data-finish]').click();
   const w = (await hist(page))[0];
-  // час застосунку — київський: перевіряю в браузері
-  const [day, h, m] = await page.evaluate(t => { const d = new Date(t); return [d.getDate(), d.getHours(), d.getMinutes()]; }, w.started);
-  assert.deepEqual([day, h, m, w.run.sec], [new Date(Date.parse(NOW)).getUTCDate() - 1, 7, 30, 2700], 'вчора о 07:30');
-  assert.deepEqual(errors, []);
-  await ctx.close();
-});
-
-test('п.52: початок пробіжки — «Без часу» повертає як було; хвилини й години йдуть по колу', async () => {
-  const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [] });
-  await page.locator('[data-pick="R"]').click(); await page.locator('.hero [data-start]').click();
-  await page.locator('[data-rman]').click();
-  await page.locator('#rst').click();
-  await page.locator('#selp [data-rtst="m|-1"]').click();
-  assert.match(await page.locator('#selp [data-rtok]').innerText(), /12:55/, 'хвилини по колу, година та сама');
-  for (let i = 0; i < 12; i++) await page.locator('#selp [data-rtst="h|1"]').click();
-  assert.match(await page.locator('#selp [data-rtok]').innerText(), /00:55/);
-  await page.locator('#selp [data-rtok]').click();
-  assert.equal(await page.locator('#rst span').innerText(), '00:55');
-  await page.locator('#rst').click(); await page.locator('#selp [data-rtnone]').click();
-  assert.match(await page.locator('#rst span').innerText(), /не вказано/);
+  assert.deepEqual([w.finished, w.started, w.run.sec], [Date.parse(NOW), Date.parse(NOW) - 2700e3, 2700]);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

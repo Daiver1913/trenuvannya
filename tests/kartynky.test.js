@@ -33,6 +33,7 @@ test('п.44: у збірці для Google Play картинок Gemini нема
   const wf = read('.github/workflows/test.yml');
   assert.match(wf, /unzip -l "play\/trenuvannya-\$\{\{ github\.run_number \}\}\.aab" \| grep -q 'assets\/public\/kartynky\/'/);
   assert.ok(wf.indexOf('setup.py --play') < wf.indexOf("assets/public/kartynky/"), 'перевірка — після збирання AAB');
+  assert.match(wf, /cp -r [^\n]*\bkartynky\b[^\n]*_site\//, 'на сайт картинки теж копіюються');
 });
 
 test('п.44: на екрані вправи й у бібліотеці — картинка; вправа без картинки — заглушка', async () => {

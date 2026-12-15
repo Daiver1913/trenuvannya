@@ -1,6 +1,7 @@
 # Перевірка перекладу: es (іспанська)
 
-**Вердикт: 🟠** — помилок сенсу немає; 1 зауваження 🟠 і 2 примітки на розсуд.
+**Вердикт: ✅** (повторна перевірка, коміт `8b59571`).
+Перша перевірка — 🟠, 1 зауваження (нижче).
 Гілка `preview/pereklad-es`, коміт `4143b08`. Перевірено 15.12.2026.
 
 ## 1. Автоматично (`perevirka.py es --ref origin/preview/pereklad-es --terms <36 term.* з en>`) — ✅
@@ -29,3 +30,6 @@
 ## Зауваження
 1. 🟠 `ex.gorilla` «Remo gorila con kettlebells» — іспанських джерел із такою назвою немає (пошук дає лише бренд Gorila).
    Пропозиція: **«Remo gorilla con kettlebells»** (як англ. назва) або дати джерело, де вжито «remo gorila».
+
+## Повторна перевірка (коміт `8b59571`) — ✅
+- `ex.gorilla` лишено «Remo gorila con kettlebells» з джерелом fitwill es /exercise/7276/ («Remo Gorila Con Peso De Botella»); та сама сторінка 7276 є в pt («Remada Gorila Com Garrafa»), ro, sl. «gorila» — нормативний іспанський правопис (RAE). Прийнято. Автоматична перевірка ✅.

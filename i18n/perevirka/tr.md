@@ -1,6 +1,7 @@
 # Перевірка перекладу: tr (турецька)
 
-**Вердикт: 🟠** — помилок сенсу немає; 3 зауваження 🟠.
+**Вердикт: ✅** (повторна перевірка, коміт `38e6055`).
+Перша перевірка — 🟠, 3 зауваження (нижче).
 Гілка `preview/pereklad-tr`, коміт `9c9431a`. Перевірено 15.12.2026.
 
 ## 1. Автоматично — ✅
@@ -32,3 +33,6 @@
 1. 🟠 `ex.crunch` → пропозиція **«Crunch (mekik)»** або просто **«Crunch»**: «yarım mekik» у турецьких довідниках — інша вправа (half sit-up).
 2. 🟠 `ex.wrist` → **«Bilek bükme»** (так у fitwill tr).
 3. 🟠 `ex.oh_ext` → **«Oturarak tek kol baş üstü triceps extension»** (як у `oh_ext2`; «dambıl» можна лишити, якщо хочеш).
+
+## Повторна перевірка (коміт `38e6055`) — ✅
+- `ex.crunch` «Crunch», `ex.wrist` «Bilek bükme», `ex.oh_ext` «Oturarak tek kol baş üstü triceps extension». Автоматична перевірка ✅.

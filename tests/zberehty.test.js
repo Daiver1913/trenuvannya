@@ -1,5 +1,5 @@
 // Кінець програми (Daiver, 11.12.2026): програму можна закрити, навіть коли жоден підхід не позначено;
-// у кінці — вибір «Зберегти тренування» / «Не зберігати». Вигадані дані.
+// у кінці — вибір «Відмінити тренування» / «Зберегти тренування» (п.78: «Не зберігати» прибрано). Вигадані дані.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startServer, launch, openApp, hist, tick, finishSess } from './helpers.js';
@@ -31,49 +31,19 @@ test('жоден підхід не позначено: «Точно заверш
   await ctx.close();
 });
 
-test('«Зберегти тренування» — запис в історії; «Не зберігати» (двічі) — запису немає', async () => {
-  for (const save of [true, false]) {
-    const { page, errors, ctx } = await openApp(browser, srv.url);
-    const ids0 = new Set((await hist(page)).map(w => w.id));
-    await page.locator('.hero [data-start]').click();
-    await tick(page, 0);
-    await finishSess(page);
-    await page.waitForSelector('#sheet :text("Зроблено")');
-    assert.equal(await page.locator('#sheet [data-nosave]').count(), 1);
-    if (save) await page.locator('#sheet [data-close]').click();
-    else {
-      const ns = page.locator('#sheet [data-nosave]');
-      await ns.click();
-      assert.equal(await ns.innerText(), 'Точно не зберігати?', 'спершу перепитує');
-      assert.equal((await hist(page)).filter(w => !ids0.has(w.id)).length, 1, 'після першого натискання ще не прибрано');
-      await ns.click();
-      await page.waitForFunction(() => /Тренування не збережено/.test(document.getElementById('toast').textContent));
-    }
-    assert.equal(await page.locator('#sheet').isHidden(), true);
-    assert.equal((await hist(page)).filter(w => !ids0.has(w.id)).length, save ? 1 : 0);
-    assert.deepEqual(errors, []);
-    await ctx.close();
-  }
-});
-
-test('продовжена програма: «Не зберігати» лишає попередній запис, як був', async () => {
-  const { page, ctx } = await openApp(browser, srv.url);
-  const t0 = Date.parse(NOW), ids0 = new Set((await hist(page)).map(w => w.id));
+test('«Зберегти тренування» — запис в історії; «Не зберігати» більше немає', async () => {
+  const { page, errors, ctx } = await openApp(browser, srv.url);
+  const ids0 = new Set((await hist(page)).map(w => w.id));
   await page.locator('.hero [data-start]').click();
-  await tick(page, 0); await tick(page, 1);
-  await page.clock.setFixedTime(new Date(t0 + 120e3));
+  await tick(page, 0);
   await finishSess(page);
+  await page.waitForSelector('#sheet :text("Зроблено")');
+  assert.equal(await page.locator('#sheet [data-nosave]').count(), 0, '«Не зберігати» прибрано (п.78)');
+  assert.doesNotMatch(await page.locator('#sheet').innerText(), /Не зберігати/);
   await page.locator('#sheet [data-close]').click();
-  const w1 = (await hist(page)).find(w => !ids0.has(w.id));
-  await page.evaluate(() => { location.hash = 'hist'; location.hash = 'train'; });
-  await page.locator('.hero [data-cont]').click();
-  await tick(page, 2);
-  await finishSess(page);
-  await page.locator('#sheet [data-nosave]').click(); await page.locator('#sheet [data-nosave]').click();
-  await page.waitForFunction(() => /попередній запис/.test(document.getElementById('toast').textContent));
-  const now = (await hist(page)).filter(w => !ids0.has(w.id));
-  assert.equal(now.length, 1);
-  assert.deepEqual(now[0], w1, 'попередній запис без змін');
+  assert.equal(await page.locator('#sheet').isHidden(), true);
+  assert.equal((await hist(page)).filter(w => !ids0.has(w.id)).length, 1);
+  assert.deepEqual(errors, []);
   await ctx.close();
 });
 
@@ -87,8 +57,8 @@ test('«Відмінити тренування» над «Зберегти»; �
   await tick(page, 0); await tick(page, 1);
   await finishSess(page);
   await page.waitForSelector('#sheet :text("Зроблено")');
-  const order = await page.locator('#sheet .finch button').evaluateAll(b => b.map(x => x.dataset.cancelw !== undefined ? 'cancel' : x.dataset.close !== undefined ? 'save' : 'nosave'));
-  assert.deepEqual(order, ['cancel', 'save', 'nosave'], '«Відмінити» — перед «Зберегти»');
+  const order = await page.locator('#sheet .finch button').evaluateAll(b => b.map(x => x.dataset.cancelw !== undefined ? 'cancel' : x.dataset.close !== undefined ? 'save' : 'other'));
+  assert.deepEqual(order, ['cancel', 'save'], 'дві кнопки: «Відмінити» — перед «Зберегти»');
   const cb = page.locator('#sheet [data-cancelw]');
   await cb.click();
   assert.match(await cb.innerText(), /Точно відмінити/, 'спершу перепитує');

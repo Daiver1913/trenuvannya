@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ok5qUplfgKG+slMVj+aFRgHGojTihbYqwQ4vCKe6fdg=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2zcYNgXzIoZOk9aJgrGYPYtx3KNzA2iWeTmC7ApciFA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -1312,6 +1312,7 @@ function homeAch(){if(!hist.length)return'';const V=achVals(),got=ACH.map(a=>[a,
 function achNew(w){const B=achVals(hist.filter(x=>x.id!==w.id)),A=achVals();return ACH.map(a=>[a,achLvl(a,B[a.k]),achLvl(a,A[a.k])]).filter(x=>x[2]>x[1]).map(([a,,l])=>[a,l])}
 function achDone(w){const N=achNew(w);return N.length?`<div class="glass pad achnew" style="margin-top:14px;text-align:left">${N.map(([a,l])=>`<div class="achh">${medal(a,l,48)}<div class="achn"><span class="tag">🏅 Нове досягнення</span><b style="color:${ACH_LV[l-1][1]}">${a.t[l-1]} · ${ACH_LV[l-1][0]}</b><span class="tag">${a.n} — ${a.k==='kc'?(a.lv[l-1]/1000)+' тис.':a.lv[l-1].toLocaleString('uk-UA')}${a.u?' '+a.u:''}</span></div></div>`).join('')}</div>`:''}
 /* ---------- views: statistics ---------- */
+// пункт 91 (Daiver, 16.12.2026): скрізь, де є пара «тиждень + місяць», тиждень першим («Обсяг за тиждень» над «Тренувань за місяць»)
 // пункт 66: кардіо в статистиці — біг і силово-кардіо вправи: час і калорії за тиждень і місяць
 function cardioSum(a,b){let sec=0,kc=0,n=0;const kg=bodyKg();
  for(const w of hist){if(!(w.finished>=a&&w.finished<b))continue;
@@ -1344,8 +1345,8 @@ function vStats(){if(!hist.length)return`<div class="top"><div><div class="hd">$
  ${planCards()}${cardioCard()}<div class="kpi">${(()=>{const sr=a=>`<span style="color:var(--neo)">${a.filter(strength).length}</span><small style="margin:0 4px">/</small><span style="color:var(--neo2)">${a.filter(w=>w.run).length}</span>`;return`<div class="glass"><div class="tag">Тренувань усього · силові / біг</div><div class="num">${sr(hist)}</div></div>`})()}<div class="glass"><div class="tag">Піднято загалом</div><div class="num" style="color:var(--neo)">${vol[0]}<small>${vol[1]}</small></div></div><div class="glass"><div class="tag">Пробіжки</div><div class="num" style="color:var(--neo2)">${Math.round(km).toLocaleString('uk-UA')}<small>км</small></div></div></div>${wDayCard()}
  ${achStats()}
  <div class="glass pad" style="margin-top:16px"><div class="hs" style="flex-wrap:wrap"><h3 style="margin:0">Прогрес у вправі</h3>${selBtn('pe','pe')}</div><div class="tag" style="margin:6px 0">${EX[S.pe].eq==='bw'?'Сума повторень за тренування':'Обсяг вправи за тренування, кг (вага × повтори)'}</div><div class="chart" id="prog"></div></div>
- <div class="g2" style="margin-top:16px"><div class="glass pad"><h3>Тренувань за місяць</h3><div class="legend"><span><i style="background:var(--neo)"></i>силові</span><span><i style="background:var(--neo2)"></i>біг</span></div>${bars(months,r=>`<b style="color:var(--neo)">${r.v[0]}</b> / <b style="color:var(--neo2)">${r.v[1]}</b>`,['var(--neo)','var(--neo2)'])}</div>
- <div class="glass pad"><h3>Обсяг за тиждень</h3>${bars(weeks,r=>tns(r.v[0]),['var(--neo)'])}</div></div>
+ <div class="g2" style="margin-top:16px"><div class="glass pad"><h3>Обсяг за тиждень</h3>${bars(weeks,r=>tns(r.v[0]),['var(--neo)'])}</div>
+ <div class="glass pad"><h3>Тренувань за місяць</h3><div class="legend"><span><i style="background:var(--neo)"></i>силові</span><span><i style="background:var(--neo2)"></i>біг</span></div>${bars(months,r=>`<b style="color:var(--neo)">${r.v[0]}</b> / <b style="color:var(--neo2)">${r.v[1]}</b>`,['var(--neo)','var(--neo2)'])}</div></div>
  <div class="g2" style="margin-top:16px"><div class="glass pad"><h3>Останні пробіжки</h3><div class="scroll"><table><thead><tr><th>Дата</th><th>км</th><th>Час</th><th>Темп /км</th><th>Пульс</th></tr></thead><tbody>${runs.slice(0,7).map(w=>`<tr><td class="n">${fmtD(w.finished)}</td><td class="n"><b style="color:var(--neo2)">${esc(w.run.km)}</b></td><td class="n">${fmtT(w.run.sec)}</td><td class="n">${pace(w.run.km,w.run.sec)}</td><td class="n">${esc(w.run.hr||'—')}</td></tr>`).join('')}</tbody></table></div></div><div class="glass pad"><h3>Рекорди</h3><div class="tag" style="margin:-4px 0 6px">За останні пів року: старіші записи можуть містити опечатки</div><div class="scroll"><table><thead><tr><th>Вправа</th><th>Найкращий підхід</th><th>Коли</th></tr></thead><tbody>${recs.map(([e,b])=>`<tr><td>${EX[e].n}</td><td class="n"><b style="color:var(--rec)">${esc(b.lbl)}${b.w?' кг':''}</b> × ${esc(b.r)}</td><td class="n">${fmtD(b.t)}</td></tr>`).join('')}</tbody></table></div></div>
  </div>`}
 /* ---------- views: calendar & history ---------- */
@@ -1438,11 +1439,11 @@ function render(){if(S.view!=='set')S.setOpen=null;   // пункт 35: вийш
  applyLook();wakeSync();tabs();$('#app').innerHTML={home:vHome,train:vTrain,stats:vStats,hist:vHist,lib:vLib,dev:vDev,set:vSet}[S.view]();if(S.view==='stats')requestAnimationFrame(drawProg);if(S.view==='train')calSync()}
 
 /* ---------- detail ---------- */
-function renderDetail(){const e=S.detail,E=EX[e],b=best(e),cnt=hist.filter(w=>(w.ex||[]).some(x=>x.id===e)||(e==='run'&&w.run)).length,sh=$('#sheet');sh.hidden=false;
+// п.90 (Daiver, 16.12.2026): блок «Моя статистика» з картки вправи прибрано; дані лишаються в історії, статистиці й рекордах
+function renderDetail(){const e=S.detail,E=EX[e],sh=$('#sheet');sh.hidden=false;
  sh.innerHTML=`<div class="wrap"><div class="bar"><button class="ghost" data-close>‹ Назад</button></div><div class="layout"><div>${media(e)}</div><div class="glass pad"><div class="eyebrow">ВПРАВА</div><h1 style="font-size:clamp(28px,5vw,40px);margin:4px 0 8px">${E.n}</h1><div class="vzrow">${eqb(e)}${lvlTag(e)}</div>
  <div style="margin-top:14px"><div class="tag">Яскраві — основні м'язи, приглушені — допоміжні</div>${mchips(E.pr,E.se)}</div>
- ${E.h&&E.h[0]||TECH[e]?`<h3 style="margin-top:18px">Техніка</h3>${E.h&&E.h[0]?`<p style="margin:0"><b>Початок:</b> ${E.h[0]}</p>${E.h[1]?`<p style="margin:6px 0 0"><b>Кінець:</b> ${E.h[1]}</p>`:''}`:''}${howBlocks(e)}`:''}
- <h3 style="margin-top:18px">Моя статистика</h3><p style="margin:0">Тренувань з цією вправою: <b>${cnt}</b>${b?`<br>Найкращий підхід за пів року: <b style="color:var(--rec)">${esc(b.lbl)}${b.w?' кг':''} × ${esc(b.r)}</b> (${fmtD(b.t)})`:''}</p></div></div></div>`}
+ ${E.h&&E.h[0]||TECH[e]?`<h3 style="margin-top:18px">Техніка</h3>${E.h&&E.h[0]?`<p style="margin:0"><b>Початок:</b> ${E.h[0]}</p>${E.h[1]?`<p style="margin:6px 0 0"><b>Кінець:</b> ${E.h[1]}</p>`:''}`:''}${howBlocks(e)}`:''}</div></div></div>`}
 
 /* ---------- profile view ---------- */
 const age=()=>{const b=parseInt(PROF.born);return b>1900?new Date().getFullYear()-b:null};

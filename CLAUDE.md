@@ -150,6 +150,10 @@ Daiver (12.12.2026): можу сам шукати скіли/плагіни, а�
 - `npm test` (Playwright, усі тести мають пройти) і `python3 tools/build.py --check`.
 - CI «Тести»: test → deploy (Pages) → android (APK + AAB) → android-smoke (емулятор) → release (`v0.1.N`).
 - CI «Залежності»: `npm audit` щопонеділка.
+- **Перед пушем нової версії — перевірка агентом кібербезпеки** (Daiver, 16.12.2026: «Перевіряй перед кожним виходом нової версії»).
+  Після «збирай» і зелених тестів надіслати сесії «Безпека — Тренування» (send_message): хеш origin/main, хеш локального main,
+  `git diff origin/main..main -- . ':!index.html' ':!kartynky' ':!i18n'` (понад 60 КБ — частинами «частина N/M») і `git diff --stat` (бінарні файли).
+  Пушити лише після її «✅ можна пушити». 🔴 — пуш чекає виправлення; 🟠/🟢 — вирішує Daiver. Після пушу агент звіряє код на GitHub і збірку CI.
 
 ## Підпис Android
 Тестовий ключ: секрет `ANDROID_KEYSTORE` (base64 PKCS12, alias `trenuvannya`).

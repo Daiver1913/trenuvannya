@@ -62,7 +62,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.restorecancel!==undefined){S.restore=null;reSet()}
  else if(d.restorerep!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Замінюю…';const keep=new Set(R.workouts.map(w=>w.id)),gone=hist.filter(w=>!keep.has(w.id)).map(w=>w.id);const ok=await addMany(R.workouts);if(ok===null){reSet();return}await delMany(gone);if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}if(R.feel)feelMerge(R.feel);toast('Історію замінено: '+ok+' тренувань, прибрано '+gone.length);reSet()}
  else if(d.restorego!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Відновлюю…';const ok=await addMany(R.workouts);if(ok===null){reSet();return}if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}if(R.feel)feelMerge(R.feel);toast('Відновлено тренувань: '+ok);reSet()}
- else if(d.libm||d.libe||d.libclr!==undefined){if(d.libclr!==undefined){S.libM=S.libE=null;S.libQ=''}else if(d.libm)S.libM=S.libM===d.libm?null:d.libm;else S.libE=S.libE===d.libe?null:d.libe;
+ else if(d.libm||d.libe||d.libv||d.libclr!==undefined){if(d.libclr!==undefined){S.libM=S.libE=null;S.libQ='';S.libV=[]}else if(d.libv){const l=+d.libv,V=S.libV||[];S.libV=V.includes(l)?V.filter(x=>x!==l):[...V,l]}else if(d.libm)S.libM=S.libM===d.libm?null:d.libm;else S.libE=S.libE===d.libe?null:d.libe;
   const y=scrollY;render();scrollTo(0,y)}
  else if(d.info){S.back=S.open;S.open='detail';S.detail=d.info;renderDetail();$('#sheet').scrollTo(0,0)}
  else if(d.sel){selOpen(d.sel)}

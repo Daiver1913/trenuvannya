@@ -23,7 +23,7 @@ test('п.76: у застосунку — 7 бірюзових фігур гру�
 test('п.76: фігури м\'язів і снаряди фільтрують вправи; повторний натиск і «Скинути» знімають фільтр', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', hash: 'lib', width: 390 });
   const all = await cards(page);
-  assert.deepEqual(await page.$$eval('.leqs .leq b', b => b.map(x => x.textContent)), ['Штанга', 'Гантелі', 'Гиря', 'Тренажер']);
+  assert.deepEqual(await page.$$eval('.lrows .lmain b', b => b.map(x => x.textContent)), ['Штанга', 'Гантелі', 'Гиря', 'Тренажер']);
   assert.ok(await page.locator('.lrows .lrow').count() >= 5, 'інші снаряди — списком');
 
   await page.locator('[data-libm="chest"]').click();

@@ -35,7 +35,7 @@ function recCal(){if(CAL)return CAL;const L=LSlist('gym2.feelLog').filter(x=>isF
 const calReset=()=>{CAL=null;REC=null};
 const calSnap=()=>{const c=recCal();return[c.u,c.l,c.nu,c.nl]};
 // журнал із файлу копії — лише перевірені поля (файл може бути чужим чи пошкодженим)
-function feelSan(a){if(!Array.isArray(a))return[];const K=new Set(['A','B','C','R']),M=new Set(ALLM),num=(x,lo,hi)=>typeof x==='number'&&isFinite(x)&&x>=lo&&x<=hi;
+function feelSan(a){if(!Array.isArray(a))return[];const K={has:k=>typeof k==='string'&&/^[A-Za-z0-9_-]{1,24}$/.test(k)&&k!=='F'},M=new Set(ALLM),num=(x,lo,hi)=>typeof x==='number'&&isFinite(x)&&x>=lo&&x<=hi;   // п.89: K — ключі й своїх програм
  return a.slice(-300).filter(x=>x&&num(x.t,0,9e15)&&K.has(x.k)&&(Number.isInteger(x.v)||x.v===2.5||x.v===7.5)&&num(x.v,0,10)&&x.m&&typeof x.m==='object').map(x=>{
   const m=Object.fromEntries(Object.entries(x.m).filter(([k,p])=>M.has(k)&&num(p,0,100))),e={t:x.t,k:x.k,v:x.v,m};
   if(Array.isArray(x.c)&&x.c.length===4&&num(x.c[0],CAL_LO,CAL_HI)&&num(x.c[1],CAL_LO,CAL_HI)&&num(x.c[2],0,1e6)&&num(x.c[3],0,1e6))e.c=x.c;return e}).filter(x=>Object.keys(x.m).length)}
@@ -124,11 +124,12 @@ const dayRead=d=>Math.min(...dayEff(d).map(x=>x.p));
 // Крок 2 (12.12.2026): порада програми — за чергою (що давно не робив), але лише якщо м'язи готові. Перша за чергою
 // з 85 %+ («можна важко»); якщо такої немає — перша з 65 %+ («помірно»); якщо всі нижче 65 % — найготовіша й порада
 // відпочити. why: 'order' — як за чергою; 'skip' — пропущено неготові; 'rest' — усі ще відновлюються.
-function recDay(){const q=['A','B','C'].sort((a,b)=>lastDay(a)-lastDay(b)),p=Object.fromEntries(q.map(k=>[k,dayRead(k)]));
+function recDay(){const q=mypStr().sort((a,b)=>lastDay(a)-lastDay(b)),p=Object.fromEntries(q.map(k=>[k,dayRead(k)]));   // п.89: силові з «Моїх програм»
+ if(!q.length)return{k:'F',why:'order',first:null,p};   // жодної силової програми — лише «Вільна»
  const k=q.find(k=>p[k]>=RD_HEAVY)||q.find(k=>p[k]>=RD_MOD);
  if(k)return{k,why:k===q[0]?'order':'skip',first:q[0],p};
  return{k:q.slice().sort((a,b)=>p[b]-p[a])[0],why:'rest',first:q[0],p}}
-function recNote(r){if(!r||r.why==='order')return'';const f=r.first,m=dayWeak(f);
+function recNote(r){if(!r||r.why==='order'||!r.first)return'';const f=r.first,m=dayWeak(f);
  return r.why==='skip'?`<div class="tag recwhy">За чергою — «${esc(DAYS[f].n)}», але м’язи ще не готові: ${esc(MN[m])} — ${r.p[f]} %. Тому радимо «${esc(DAYS[r.k].n)}» — ${r.p[r.k]} %.</div>`
   :`<div class="tag recwhy r0">Усі програми ще відновлюються (нижче 65 %). Краще відпочити або зробити легше: менше підходів чи легша гиря. Найготовіша — «${esc(DAYS[r.k].n)}», ${r.p[r.k]} %.</div>`}
 const rchips=ms=>{const R=rec();return`<div class="mchips">${ms.slice().sort((a,b)=>R[a].p-R[b].p).map(m=>`<span class="mc ${rcls(R[m].p)}">${MN[m]} ${R[m].p}%</span>`).join('')}</div>`};

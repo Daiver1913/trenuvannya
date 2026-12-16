@@ -19,7 +19,7 @@ const dCol2=d=>d<0?'var(--neo2)':'var(--mute)';
 const cmpT=(sec,n,p)=>p?` · було ${fmtT(p.sec)}${p.n!==n?` (${p.n} ${pl(p.n,'підхід','підходи','підходів')})`:''} <b style="color:${dCol2(sec-p.sec)}">${dWords(Math.round(sec-p.sec))}</b>`:'';
 function best(e){let b=null;const lim=Date.now()-183*864e5;for(const w of hist)if(w.finished>=lim)for(const x of w.ex||[])if(x.id===e)for(const s of x.sets||[]){if(s.bad)continue;const k=s.w*1000+s.r;if(!b||k>b.k)b={k,w:s.w,r:s.r,lbl:wlabel(s),t:w.finished}}return b}
 function lastDay(d){const w=hist.find(x=>x.day===d);return w?w.finished:0}
-function nextDay(){return['A','B','C'].sort((a,b)=>lastDay(a)-lastDay(b))[0]}
+function nextDay(){return mypStr().sort((a,b)=>lastDay(a)-lastDay(b))[0]}   // п.89: черга — силові з «Моїх програм»
 function exVol(x){return(x.sets||[]).reduce((a,s)=>a+(s.bad?0:s.w*s.r),0)*UA(x.id)}
 const dayVid=d=>Object.keys(DAYS[d].x).find(e=>VID[e]);
 // біг (пункт 23): попередня пробіжка й різниця з нею — загальний час і темп (зелене — швидше).

@@ -51,7 +51,6 @@ button{cursor:pointer;border:0;background:none}
 .hero .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .pick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .pk{grid-column:span 2;position:relative;display:flex;flex-direction:column;gap:3px;text-align:left;padding:10px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent);font:inherit;color:var(--ink);cursor:pointer;min-width:0}
-.pk[data-pick="R"],.pk[data-pick="F"]{grid-column:span 3}
 .pk b{font-family:Oswald,sans-serif;font-weight:500;font-size:15px;line-height:1.15;overflow-wrap:anywhere}.pk small{color:var(--mute);font-size:12px}
 .pk.on{border-color:var(--neo);background:color-mix(in srgb,var(--neo) 14%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--neo) 30%,transparent)}
 .pkt{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);min-height:18px}.pkt>i{width:8px;height:8px;border-radius:50%}.pk em{align-self:flex-start;margin-top:2px;font-style:normal;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--neo2);border:1px solid var(--neo2);border-radius:999px;padding:1px 6px;white-space:nowrap}
@@ -537,3 +536,21 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .prc .prt{display:flex;flex-direction:column;gap:2px}.prc .prt b{font-family:Oswald,sans-serif;font-weight:500;font-size:19px;line-height:1.15}
 .prc .prl{font-size:13px;color:var(--mute);line-height:1.35}.prc .mchips{margin-top:2px}
 .prc .go{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:10px;display:grid;place-items:center;color:var(--neo);background:color-mix(in srgb,var(--neo) 14%,transparent);font-size:18px}
+/* п.89: «Мої програми» — картки в «Бібліотеці», редактор, вибір вправ */
+.myps{display:grid;gap:10px;margin-bottom:18px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.mypc{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px 34px 12px 14px;color:var(--ink);width:100%;min-width:0}
+.mypc b{font-family:Oswald,sans-serif;font-weight:500;font-size:17px;line-height:1.2;overflow-wrap:anywhere}.mypc .tag{font-size:12px}
+.mypc .go{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--neo)}.mypc[disabled]{opacity:.55}
+.mypnew{border-style:dashed;border-color:color-mix(in srgb,var(--neo) 55%,transparent)}.mypnew b{color:var(--neo)}
+.mypname{margin-top:8px}.mypname input{font-size:24px}
+.mypl{padding:2px 0}.mypr{display:grid;grid-template-columns:1.4em minmax(0,1fr) auto;grid-template-areas:"i n st" "i mv mv";gap:6px 10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.mypr:first-child{border-top:0}.mypr .pri{grid-area:i;color:var(--mute);font-family:Oswald,sans-serif;align-self:start;padding-top:2px}
+.mypr .prn{grid-area:n;display:flex;flex-direction:column;gap:4px;min-width:0}.mypr .prn b{overflow-wrap:anywhere}.mypr .prn .vzl{align-self:flex-start}
+.mypst{grid-area:st;display:flex;align-items:center;gap:6px}.mypst b{font-family:Oswald,sans-serif;font-size:18px;min-width:3.6em;text-align:center}.mypst small{font-family:Inter,sans-serif;font-size:11px;color:var(--mute)}
+.mypmv{grid-area:mv;display:flex;gap:6px;justify-content:flex-end}
+.mypst button,.mypmv button{min-width:38px;min-height:36px;padding:4px 8px}
+.mypadd{width:100%;margin-top:10px}.mypact{display:flex;gap:8px;margin-top:12px}.mypact button{flex:1}.mypx.armed{color:var(--hot);border-color:var(--hot)}
+.mypbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.mypbtns button{flex:1 1 150px}
+.card.pkc{position:relative}.card.pkc .ck{position:absolute;top:8px;right:8px;z-index:2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg,#000) 70%,transparent);color:transparent}
+.card.pkc.on{border-color:var(--neo);box-shadow:0 0 0 1px var(--neo),0 0 14px color-mix(in srgb,var(--neo) 35%,transparent)}.card.pkc.on .ck{background:var(--neo);color:#04131c;border-color:var(--neo)}
+.pkdone{padding:10px 16px;font-size:15px}

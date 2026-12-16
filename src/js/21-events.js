@@ -62,8 +62,22 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.restorecancel!==undefined){S.restore=null;reSet()}
  else if(d.restorerep!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Замінюю…';const keep=new Set(R.workouts.map(w=>w.id)),gone=hist.filter(w=>!keep.has(w.id)).map(w=>w.id);const ok=await addMany(R.workouts);if(ok===null){reSet();return}await delMany(gone);if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}if(R.feel)feelMerge(R.feel);toast('Історію замінено: '+ok+' тренувань, прибрано '+gone.length);reSet()}
  else if(d.restorego!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Відновлюю…';const ok=await addMany(R.workouts);if(ok===null){reSet();return}if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}if(R.feel)feelMerge(R.feel);toast('Відновлено тренувань: '+ok);reSet()}
+ else if(d.mypnew!==undefined)mypOpen(null,d.mypnew);   // п.89: «Мої програми»
+ else if(d.mypedit)mypOpen(d.mypedit);
+ else if(d.mypto)renderMypTo(d.mypto);
+ else if(d.myptok)mypToAdd(d.myptok);
+ else if(d.mypset&&S.myp){const[i,v]=d.mypset.split('|').map(Number),q=S.myp.x[i];if(q){q[1]=Math.max(1,Math.min(20,q[1]+v));S.myp.dirty=1;const y=$('#sheet').scrollTop;renderMyp();$('#sheet').scrollTop=y}}
+ else if(d.mypmv&&S.myp){const[i,v]=d.mypmv.split('|').map(Number),X=S.myp.x,j=i+v;if(X[i]&&X[j]){[X[i],X[j]]=[X[j],X[i]];S.myp.dirty=1;const y=$('#sheet').scrollTop;renderMyp();$('#sheet').scrollTop=y}}
+ else if(d.mypdel!==undefined&&S.myp){S.myp.x.splice(+d.mypdel,1);S.myp.dirty=1;const y=$('#sheet').scrollTop;renderMyp();$('#sheet').scrollTop=y}
+ else if(d.myppick!==undefined&&S.myp)pickOpen();
+ else if(d.mypt&&S.mypSel)pickToggle(b,d.mypt);
+ else if(d.pickdone!==undefined&&S.myp)pickEnd(true);
+ else if(d.pickback!==undefined&&S.myp)pickEnd(false);
+ else if(d.mypsave!==undefined&&S.myp)mypSave();
+ else if(d.mypdup!==undefined&&S.myp)mypDup();
+ else if(d.mypx!==undefined&&S.myp){if(S.mypArm&&Date.now()-S.mypArm<4000)mypDelete();else{S.mypArm=Date.now();const y=$('#sheet').scrollTop;renderMyp();$('#sheet').scrollTop=y}}
  else if(d.libm||d.libe||d.libv||d.libclr!==undefined){if(d.libclr!==undefined){S.libM=S.libE=null;S.libV=[]}else if(d.libv){const l=+d.libv,V=S.libV||[];S.libV=V.includes(l)?V.filter(x=>x!==l):[...V,l]}else if(d.libm)S.libM=S.libM===d.libm?null:d.libm;else S.libE=S.libE===d.libe?null:d.libe;
-  const y=scrollY;render();scrollTo(0,y)}
+  if(S.open==='mypick'){const sh=$('#sheet'),y=sh.scrollTop;renderPick();sh.scrollTop=y}else{const y=scrollY;render();scrollTo(0,y)}}   // п.89: ті самі фільтри у виборі вправ
  else if(d.info){S.back=S.open;S.open='detail';S.detail=d.info;renderDetail();$('#sheet').scrollTo(0,0)}
  else if(d.sel){selOpen(d.sel)}
  else if(d.selv!==undefined){selPick(d.selv)}
@@ -87,7 +101,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
   if(ss){S.sess=null;saveSess();wakeSync()}else{await delW(sv.id);if(sv.pick)LS.set('gym2.pick',sv.pick);S.saved=null}closeSheet();toast('Тренування відмінено — нічого не збережено')}
  else if(d.pause!==undefined){S.open=null;$('#sheet').hidden=true;render()}
  else if(d.cancel!==undefined){if(b.dataset.armed){S.sess=null;saveSess();closeSheet()}else{b.dataset.armed=1;b.textContent='Точно скасувати?'}}
- else if(d.close!==undefined){if(S.open==='day'&&S.dayBack){S.dayBack=false;renderCal(true)}else if(S.open==='detail'&&S.back==='sess'&&s){S.open='sess';S.detail=null;renderSession()}else if(S.open==='detail'&&S.back==='pre'&&S.pre){S.detail=null;renderPre(S.pre)}else closeSheet()}
+ else if(d.close!==undefined){if(S.open==='day'&&S.dayBack){S.dayBack=false;renderCal(true)}else if(S.open==='detail'&&S.back==='sess'&&s){S.open='sess';S.detail=null;renderSession()}else if(S.open==='detail'&&S.back==='pre'&&S.pre){S.detail=null;renderPre(S.pre)}else if(S.open==='myp')mypBack();else if(S.open==='mypto'){S.open='detail';renderDetail()}else closeSheet()}
  else if(d.tick2){const[i,h]=d.tick2.split('|'),t=s.ex[s.idx].sets[+i],k=h==='l'?'al':'ar';if(!t)return;if(t.done){t.al=t.ar=true}t[k]=!t[k];
   // пункт 63: підхід виконано, коли відмічено обидві руки; одна рука — лише позначка, відпочинок ще не починається
   if(!!(t.al&&t.ar)!==!!t.done)tickSet(s,+i,1);else{saveSess();const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y}}
@@ -126,7 +140,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
   const R=SAN(j);if(!R.workouts.length){toast('У файлі немає тренувань');return}R.feel=j&&j.feel;
   S.restore=R;reSet()});return}
 });
-document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.pf){PROF[t.dataset.pf]=t.value.slice(0,60);saveProf();return}if(!s)return;
+document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.pf){PROF[t.dataset.pf]=t.value.slice(0,60);saveProf();return}if(t.id==='mypn'&&S.myp){S.myp.n=t.value.slice(0,40);S.myp.dirty=1;return}if(!s)return;
  if(t.dataset.r!==undefined){s.ex[s.idx].sets[+t.dataset.r].r=t.value;saveSess();exKc(s)}
  if(t.id==='rkm'||t.id==='rmin'||t.id==='rhr'){s.run[{rkm:'km',rmin:'min',rhr:'hr'}[t.id]]=t.value;saveSess();runLive()}
  if(t.id==='rkgx'){s.run.kg=runKgV(t.value);saveSess();runLive()}});
@@ -148,6 +162,9 @@ function goBack(){const sh=$('#sheet');
   if(S.open==='day'&&S.dayBack){S.dayBack=false;renderCal(true);return}
   if(S.open==='detail'&&S.back==='sess'&&S.sess){S.open='sess';S.detail=null;renderSession();return}
   if(S.open==='detail'&&S.back==='pre'&&S.pre){S.detail=null;renderPre(S.pre);return}
+  if(S.open==='mypick'){pickEnd(false);return}   // п.89: вибір вправ → редактор → (зміни?) → назад
+  if(S.open==='myp'){mypBack();return}
+  if(S.open==='mypto'){S.open='detail';renderDetail();return}
   closeSheet();return}
  const tab=v=>{S.view=v;try{history.replaceState(null,'','#'+v)}catch(e){}render();scrollTo(0,0)};
  if(S.tabs&&S.tabs.length){const v=S.tabs.pop();if(v!==S.view&&TN[v]){tab(v);return}}

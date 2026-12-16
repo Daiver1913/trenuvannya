@@ -17,7 +17,7 @@ const LEQI={mach:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const libGrp=k=>LGRP.find(g=>g[0]===k),libEqn=k=>(LEQM.find(q=>q[0]===k)||[k,k])[1],
  libEqi=k=>LEQI[k]||(EQN[k]||[])[1]||'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/></svg>';
 // п.80 доповнення (16.12.2026, Daiver): ще фільтр за важкістю (можна кілька рівнів); м'яз, снаряд і важкість діють разом
-const libLv=e=>TECH[e]?TECH[e].l:0;
+const libLv=e=>lvlOf(e);   // п.87: з урахуванням ваги з останнього разу
 const libHit=(e,m,q,v)=>(!m||EX[e].pr.some(x=>libGrp(m)[3].includes(x)))&&(!q||EX[e].eq===q||q==='kb'&&EX[e].eq==='kb2')   // «Гиря» — і вправи з двома гирями
  &&(!v||!v.length||v.includes(libLv(e)));
 const libFig=g=>BUILD==='claude'?anatomy(g[3],[],g[2]):holo1(g[3],[],g[2]);
@@ -31,7 +31,7 @@ const libWord=n=>n%10===1&&n%100!==11?'вправа':n%10>=2&&n%10<=4&&(n%100<12
 // список вправ під фільтрами (перемальовується окремо, щоб пошук не губив курсор)
 function libOut(){const M=S.libM||null,Q=S.libE||null,V=S.libV||[],q=libNorm(S.libQ),hit=e=>libHit(e,M,Q,V)&&libTxt(e,q),
   cur=Object.keys(EX).filter(e=>!EX[e].old&&hit(e)),old=Object.keys(EX).filter(e=>EX[e].old&&hit(e)),n=cur.length+old.length;
- const flt=M||Q||V.length||q?`<div class="lflt"><span>${[M&&libGrp(M)[1],Q&&libEqn(Q),V.length&&V.slice().sort().map(l=>LVL[l].toLowerCase()).join(', '),q&&`«${esc(S.libQ.trim())}»`].filter(Boolean).join(' · ')}: ${n} ${libWord(n)}</span><button class="ghost" data-libclr>✕ Скинути</button></div>`:'';
+ const flt=M||Q||V.length||q?`<div class="lflt"><span>${[M&&libGrp(M)[1],Q&&libEqn(Q),V.length&&'важкість '+V.slice().sort().join(', '),q&&`«${esc(S.libQ.trim())}»`].filter(Boolean).join(' · ')}: ${n} ${libWord(n)}</span><button class="ghost" data-libclr>✕ Скинути</button></div>`:'';
  let body;if(!cur.length)body=`<div class="tag">Для цього вибору вправ поки немає.</div>`;
  else if(M)body=`<div class="lib">${cur.map(libCard).join('')}</div>`;
  else body=LGRP.map(g=>{const L=cur.filter(e=>libSec(e)===g[0]);if(!L.length)return'';const shut=!q&&!Q&&!V.length&&S.libShut&&S.libShut[g[0]];
@@ -43,7 +43,7 @@ function vLib(){const all=Object.keys(EX).filter(e=>!EX[e].old),M=S.libM||null,Q
  const srch=`<label class="lsrch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="libq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Пошук вправи за назвою" value="${esc(S.libQ||'')}" aria-label="Пошук вправи за назвою"></label>`;
  // п.86 (16.12.2026, Daiver): снаряди компактні — значок, назва й число в один рядок
  const eqt=q=>{const n=cnt(M,q[0]);return`<button class="glass lrow${Q===q[0]?' on':''}${n?'':' lnone'}" data-libe="${q[0]}" aria-pressed="${Q===q[0]}"${q[2]?` title="${q[2]}"`:''}><i>${libEqi(q[0])}</i><b>${q[1]}</b><span class="lgn">${n||'—'}</span></button>`};
- // важкість — рисками, як у мітці вправи, з дрібним підписом («легка / середня / важка»); можна вибрати кілька рівнів
- const vzt=l=>{const n=cnt(M,Q,[l]),on=V.includes(l);return`<button class="glass lvz${on?' on':''}${n?'':' lnone'}" data-libv="${l}" aria-pressed="${on}" aria-label="Важкість: ${LVL[l].toLowerCase()}"><span class="lvzi"><span class="vzl vz${l}"><i></i><i></i><i></i></span><small>${LVL[l].toLowerCase()}</small></span><span class="lgn">${n||'—'}</span></button>`};
- const eqs=`<h3 style="margin-top:16px">Снаряди</h3><div class="lrows">${LEQM.map(eqt).join('')}</div><div class="lvzs">${[1,2,3].map(vzt).join('')}</div>`;   // Daiver: без слова «Важкість», три плитки в один рядок
+ // важкість — 4 риски, як у мітці вправи, без слів (п.71, п.87); можна вибрати кілька рівнів
+ const vzt=l=>{const n=cnt(M,Q,[l]),on=V.includes(l);return`<button class="glass lvz${on?' on':''}${n?'':' lnone'}" data-libv="${l}" aria-pressed="${on}" aria-label="Важкість ${l} з 4">${vzBars(l)}<span class="lgn">${n||'—'}</span></button>`};
+ const eqs=`<h3 style="margin-top:16px">Снаряди</h3><div class="lrows">${LEQM.map(eqt).join('')}</div><div class="lvzs">${[1,2,3,4].map(vzt).join('')}</div>`;   // Daiver: без слова «Важкість», чотири плитки в один рядок
  return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ВПРАВИ</div><h1>Бібліотека</h1></div></div><div class="sub">${Object.keys(VID).filter(k=>VID[k]).length} з ${all.length} уже з відео. Решту відео додаємо по одному.</div><a class="ghost" href="https://claude.ai/artifact/1hy4dJZp4X2jWJmdgvyzZR" target="_blank" rel="noopener" style="display:inline-flex;margin-top:10px;text-decoration:none;color:var(--neo)">Промпти Gemini ›</a></div></div>${grp}${srch}${eqs}<h3 style="margin-top:22px" id="libres">Мої вправи</h3><div id="libout">${libOut()}</div>`}

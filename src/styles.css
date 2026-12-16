@@ -139,8 +139,8 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .lg b{font-size:10.5px;letter-spacing:-.01em;line-height:1.2;max-width:100%;overflow-wrap:anywhere}.lg .lgn{font-size:11px;line-height:1.1}.lgn{font-size:12px;color:var(--mute)}
 .lg.on,.lrow.on{border-color:var(--neo);box-shadow:0 0 0 1px var(--neo),0 0 14px color-mix(in srgb,var(--neo) 40%,transparent)}
 .lrows{display:flex;flex-wrap:wrap;gap:6px}
-.lvzs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
-.lvz{display:flex;align-items:center;justify-content:center;gap:7px;padding:4px 6px;border-radius:14px;color:var(--ink)}.lvzi{display:flex;flex-direction:column;align-items:center;gap:1px}.lvz .vzl{padding:0;border:0;background:none;gap:3px}.lvz .vzl i:nth-child(3){margin-right:0}.lvz small{font-size:10px;line-height:1.1;color:var(--mute)}.lvz .lgn{font-size:12px}
+.lvzs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.lvz{display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 6px;border-radius:14px;color:var(--ink)}.lvz .lgn{font-size:12px}
 .lvz.on{border-color:var(--neo);box-shadow:0 0 0 1px var(--neo),0 0 14px color-mix(in srgb,var(--neo) 40%,transparent)}.lvz.lnone{opacity:.5}
 .lrow{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;color:var(--ink);text-align:left;border-radius:999px}
 .lrow i{display:grid;place-items:center;width:18px;height:18px;color:var(--neo)}.lrow i svg{width:17px;height:17px}
@@ -384,9 +384,9 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 }
 /* п.32: рівень важкості вправи й розгортні блоки техніки */
 .vzrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.vzrow .eqb{margin:2px 0}
-.vzl{--c:var(--neo2);display:inline-flex;align-items:center;gap:3px;padding:4px 10px 4px 9px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent)}
-.vzl i{width:4px;height:7px;border-radius:2px;background:currentColor;opacity:.25}.vzl i:nth-child(2){height:10px}.vzl i:nth-child(3){height:13px;margin-right:4px}
-.vz1 i:nth-child(1),.vz2 i:nth-child(-n+2),.vz3 i{opacity:1}.vz2{--c:var(--amb)}.vz3{--c:var(--hot)}
+/* п.71, п.87 (варіант 5): важкість — 4 риски одного кольору, рівень = кількість заповнених, без слів */
+.vzl{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;line-height:1;color:var(--neo);border:1px solid color-mix(in srgb,var(--neo) 40%,transparent);background:color-mix(in srgb,var(--neo) 8%,transparent)}
+.vzb{display:inline-flex;align-items:flex-end;gap:3px;color:var(--neo)}.vzb i{display:block;width:5px;border-radius:2px;background:currentColor;opacity:.22}.vzb i:nth-child(1){height:6px}.vzb i:nth-child(2){height:9px}.vzb i:nth-child(3){height:12px}.vzb i:nth-child(4){height:15px}.vzb i.on{opacity:1;box-shadow:0 0 6px color-mix(in srgb,currentColor 60%,transparent)}
 .card .vzl{align-self:flex-start;margin:-2px 4px 0}
 .howw{margin-top:12px;border-top:1px solid var(--line)}
 .how{border-bottom:1px solid var(--line)}

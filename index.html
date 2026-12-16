@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-E8nqyslFKFaok3MwF+/yVCZ1PqIZd19MgBN3K8b66vo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3ultDNWF5o0jboV6b3CNhglt3Z2XBKZcG2HYuxJHX4Y=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -146,8 +146,8 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .lg b{font-size:10.5px;letter-spacing:-.01em;line-height:1.2;max-width:100%;overflow-wrap:anywhere}.lg .lgn{font-size:11px;line-height:1.1}.lgn{font-size:12px;color:var(--mute)}
 .lg.on,.lrow.on{border-color:var(--neo);box-shadow:0 0 0 1px var(--neo),0 0 14px color-mix(in srgb,var(--neo) 40%,transparent)}
 .lrows{display:flex;flex-wrap:wrap;gap:6px}
-.lvzs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
-.lvz{display:flex;align-items:center;justify-content:center;gap:7px;padding:4px 6px;border-radius:14px;color:var(--ink)}.lvzi{display:flex;flex-direction:column;align-items:center;gap:1px}.lvz .vzl{padding:0;border:0;background:none;gap:3px}.lvz .vzl i:nth-child(3){margin-right:0}.lvz small{font-size:10px;line-height:1.1;color:var(--mute)}.lvz .lgn{font-size:12px}
+.lvzs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.lvz{display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 6px;border-radius:14px;color:var(--ink)}.lvz .lgn{font-size:12px}
 .lvz.on{border-color:var(--neo);box-shadow:0 0 0 1px var(--neo),0 0 14px color-mix(in srgb,var(--neo) 40%,transparent)}.lvz.lnone{opacity:.5}
 .lrow{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;color:var(--ink);text-align:left;border-radius:999px}
 .lrow i{display:grid;place-items:center;width:18px;height:18px;color:var(--neo)}.lrow i svg{width:17px;height:17px}
@@ -391,9 +391,9 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 }
 /* п.32: рівень важкості вправи й розгортні блоки техніки */
 .vzrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.vzrow .eqb{margin:2px 0}
-.vzl{--c:var(--neo2);display:inline-flex;align-items:center;gap:3px;padding:4px 10px 4px 9px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent)}
-.vzl i{width:4px;height:7px;border-radius:2px;background:currentColor;opacity:.25}.vzl i:nth-child(2){height:10px}.vzl i:nth-child(3){height:13px;margin-right:4px}
-.vz1 i:nth-child(1),.vz2 i:nth-child(-n+2),.vz3 i{opacity:1}.vz2{--c:var(--amb)}.vz3{--c:var(--hot)}
+/* п.71, п.87 (варіант 5): важкість — 4 риски одного кольору, рівень = кількість заповнених, без слів */
+.vzl{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;line-height:1;color:var(--neo);border:1px solid color-mix(in srgb,var(--neo) 40%,transparent);background:color-mix(in srgb,var(--neo) 8%,transparent)}
+.vzb{display:inline-flex;align-items:flex-end;gap:3px;color:var(--neo)}.vzb i{display:block;width:5px;border-radius:2px;background:currentColor;opacity:.22}.vzb i:nth-child(1){height:6px}.vzb i:nth-child(2){height:9px}.vzb i:nth-child(3){height:12px}.vzb i:nth-child(4){height:15px}.vzb i.on{opacity:1;box-shadow:0 0 6px color-mix(in srgb,currentColor 60%,transparent)}
 .card .vzl{align-self:flex-start;margin:-2px 4px 0}
 .howw{margin-top:12px;border-top:1px solid var(--line)}
 .how{border-bottom:1px solid var(--line)}
@@ -733,9 +733,8 @@ B:{n:'Спина, плечі, ноги',x:{row:6,halo:4,side_press:6,gorilla:4,g
 C:{n:'Прес, передпліччя, ноги',x:{windmill:6,wrist:6,twist:4,snatch:6,suitcase:6}},
 R:{n:'Біг',x:{}}};
 /* ---------- technique (ZAVDANNYA.md п.32): difficulty level, how to do it, how to do it right ---------- */
-// l — рівень важкості вправи (власна оцінка вправи, не залежить від ваги чи відчуттів): 1 легка, 2 середня, 3 важка;
+// l — базовий рівень важкості вправи (1–3); показаний рівень 1–4 враховує ще й вагу — див. lvlW нижче (п.87);
 // k — «Як виконувати» (кроки: положення, рух, дихання); p — «Як робити правильно» (типові помилки, що відчувати).
-const LVL={1:'Легка',2:'Середня',3:'Важка'};
 // пункт 43: коротка примітка «Як правильно» біля назви вправи (на екрані тренування), згорнута. Власними словами за порадами
 // тренерів (джерела — у ZAVDANNYA.md, п.43), не копія. Поки пробна — лише для жиму вгору; після схвалення Daiver — для інших.
 // s — початок, m — рух, e — типові помилки. Дихання не вказуємо, доки не знайдемо надійне правило.
@@ -810,7 +809,19 @@ hip_thrust:{l:1,k:['Сядь на підлогу спиною до лавки, �
 side_bend:{l:1,k:['Стань рівно, гиря в одній руці, друга рука на поясі.','Вдих — нахилися в бік гирі.','Видих — повернись у вертикальне положення силою бічних м’язів живота.','Зроби підходи на обидва боки.'],p:['Нахиляйся лише вбік — не вперед і не назад.','Рух повільний, без ривків.','Відчуття — у бічних м’язах живота.']},
 sumo:{l:2,k:['Стопи широко, носки розвернуті назовні, гиря обома руками між ногами.','Вдих — сідай униз, коліна в бік носків, спина рівна.','Опустись, доки стегна паралельні підлозі.','Видих — встань, стиснувши сідниці.'],p:['Коліна не завалюються всередину.','Груди підняті, спина рівна.','Відчуття — у внутрішній поверхні стегон і сідницях.']}};
 // мітка важкості: кольорова плашка з 1–3 рисками й словом
-function lvlTag(e){const t=TECH[e];return t?`<span class="vzl vz${t.l}" title="Рівень важкості вправи" aria-label="Важкість: ${LVL[t.l].toLowerCase()}"><i></i><i></i><i></i>${LVL[t.l]}</span>`:''}
+// пункти 71 і 87 (Daiver, 16.12.2026): важкість — 4 риски одного кольору (варіант 5), без слів; рівень = кількість заповнених.
+// Рахується з вправи й ваги: база — оцінка самої вправи (TECH.l, 1–3); REFW — звична робоча вага вправи, кг (для двох гир — разом).
+// Вага ≤ 60 % звичної — на рівень легше; більша за звичну — +1; більша за півтори звичної — ще +1; межі 1…4. Повтори не враховуються.
+// Напр. жим гирі лежачи (база 1, звична 16): 16 кг — 1, 24 кг — 2, 32 кг — 3.
+const REFW={floor_press:16,side_press:16,push_press:20,jerk:20,long_cycle:20,clean:20,clean_press:16,bent_press:16,situp_press:12,tgu:16,windmill:16,
+ snatch:16,high_pull:16,swing1:20,sdhp:20,suitcase:24,row:20,sl_rdl:16,bulgarian_kb:16,cossack:12,goblet:20,oh_lunge:12,halo:12,around_world:12,pullover:12,
+ twist:12,hip_thrust:24,deadlift:48,gorilla:40,calf_shrug:48,thruster:32,front_squat:32,lunge_kb2:32,seesaw:32,oh_ext:12,wrist:8};
+function lvlW(e,w){const t=TECH[e];if(!t)return 0;const r=REFW[e];let n=t.l;if(r&&w>0){if(w<=.6*r)n--;if(w>r)n++;if(w>1.5*r)n++}return Math.max(1,Math.min(4,n))}
+// вага, з якою рахувати: задана, інакше — найбільша з останнього разу (у списках), інакше база
+const lvlLastW=e=>{try{const l=lastSets(e);return l&&l.length?Math.max(...l.map(s=>+s.w||0)):0}catch(x){return 0}};
+const lvlOf=(e,w)=>lvlW(e,w===undefined?lvlLastW(e):w);
+const vzBars=n=>`<span class="vzb" aria-hidden="true">${[1,2,3,4].map(i=>`<i${i<=n?' class="on"':''}></i>`).join('')}</span>`;
+function lvlTag(e,w){const n=lvlOf(e,w);return n?`<span class="vzl" title="Важкість ${n} з 4" aria-label="Важкість ${n} з 4" data-lv="${n}">${vzBars(n)}</span>`:''}
 // розгортні блоки «Як виконувати» і «Як робити правильно»; відкритий блок лишається відкритим (S.how)
 function howBlocks(e){const t=TECH[e];if(!t)return'';const o=S.how||{};
  return`<div class="howw"><details class="how" data-how="k"${o.k?' open':''}><summary>Як виконувати</summary><ol>${t.k.map(x=>`<li>${x}</li>`).join('')}</ol></details>`+
@@ -1390,7 +1401,7 @@ const LEQI={mach:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const libGrp=k=>LGRP.find(g=>g[0]===k),libEqn=k=>(LEQM.find(q=>q[0]===k)||[k,k])[1],
  libEqi=k=>LEQI[k]||(EQN[k]||[])[1]||'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/></svg>';
 // п.80 доповнення (16.12.2026, Daiver): ще фільтр за важкістю (можна кілька рівнів); м'яз, снаряд і важкість діють разом
-const libLv=e=>TECH[e]?TECH[e].l:0;
+const libLv=e=>lvlOf(e);   // п.87: з урахуванням ваги з останнього разу
 const libHit=(e,m,q,v)=>(!m||EX[e].pr.some(x=>libGrp(m)[3].includes(x)))&&(!q||EX[e].eq===q||q==='kb'&&EX[e].eq==='kb2')   // «Гиря» — і вправи з двома гирями
  &&(!v||!v.length||v.includes(libLv(e)));
 const libFig=g=>BUILD==='claude'?anatomy(g[3],[],g[2]):holo1(g[3],[],g[2]);
@@ -1404,7 +1415,7 @@ const libWord=n=>n%10===1&&n%100!==11?'вправа':n%10>=2&&n%10<=4&&(n%100<12
 // список вправ під фільтрами (перемальовується окремо, щоб пошук не губив курсор)
 function libOut(){const M=S.libM||null,Q=S.libE||null,V=S.libV||[],q=libNorm(S.libQ),hit=e=>libHit(e,M,Q,V)&&libTxt(e,q),
   cur=Object.keys(EX).filter(e=>!EX[e].old&&hit(e)),old=Object.keys(EX).filter(e=>EX[e].old&&hit(e)),n=cur.length+old.length;
- const flt=M||Q||V.length||q?`<div class="lflt"><span>${[M&&libGrp(M)[1],Q&&libEqn(Q),V.length&&V.slice().sort().map(l=>LVL[l].toLowerCase()).join(', '),q&&`«${esc(S.libQ.trim())}»`].filter(Boolean).join(' · ')}: ${n} ${libWord(n)}</span><button class="ghost" data-libclr>✕ Скинути</button></div>`:'';
+ const flt=M||Q||V.length||q?`<div class="lflt"><span>${[M&&libGrp(M)[1],Q&&libEqn(Q),V.length&&'важкість '+V.slice().sort().join(', '),q&&`«${esc(S.libQ.trim())}»`].filter(Boolean).join(' · ')}: ${n} ${libWord(n)}</span><button class="ghost" data-libclr>✕ Скинути</button></div>`:'';
  let body;if(!cur.length)body=`<div class="tag">Для цього вибору вправ поки немає.</div>`;
  else if(M)body=`<div class="lib">${cur.map(libCard).join('')}</div>`;
  else body=LGRP.map(g=>{const L=cur.filter(e=>libSec(e)===g[0]);if(!L.length)return'';const shut=!q&&!Q&&!V.length&&S.libShut&&S.libShut[g[0]];
@@ -1416,9 +1427,9 @@ function vLib(){const all=Object.keys(EX).filter(e=>!EX[e].old),M=S.libM||null,Q
  const srch=`<label class="lsrch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="libq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Пошук вправи за назвою" value="${esc(S.libQ||'')}" aria-label="Пошук вправи за назвою"></label>`;
  // п.86 (16.12.2026, Daiver): снаряди компактні — значок, назва й число в один рядок
  const eqt=q=>{const n=cnt(M,q[0]);return`<button class="glass lrow${Q===q[0]?' on':''}${n?'':' lnone'}" data-libe="${q[0]}" aria-pressed="${Q===q[0]}"${q[2]?` title="${q[2]}"`:''}><i>${libEqi(q[0])}</i><b>${q[1]}</b><span class="lgn">${n||'—'}</span></button>`};
- // важкість — рисками, як у мітці вправи, з дрібним підписом («легка / середня / важка»); можна вибрати кілька рівнів
- const vzt=l=>{const n=cnt(M,Q,[l]),on=V.includes(l);return`<button class="glass lvz${on?' on':''}${n?'':' lnone'}" data-libv="${l}" aria-pressed="${on}" aria-label="Важкість: ${LVL[l].toLowerCase()}"><span class="lvzi"><span class="vzl vz${l}"><i></i><i></i><i></i></span><small>${LVL[l].toLowerCase()}</small></span><span class="lgn">${n||'—'}</span></button>`};
- const eqs=`<h3 style="margin-top:16px">Снаряди</h3><div class="lrows">${LEQM.map(eqt).join('')}</div><div class="lvzs">${[1,2,3].map(vzt).join('')}</div>`;   // Daiver: без слова «Важкість», три плитки в один рядок
+ // важкість — 4 риски, як у мітці вправи, без слів (п.71, п.87); можна вибрати кілька рівнів
+ const vzt=l=>{const n=cnt(M,Q,[l]),on=V.includes(l);return`<button class="glass lvz${on?' on':''}${n?'':' lnone'}" data-libv="${l}" aria-pressed="${on}" aria-label="Важкість ${l} з 4">${vzBars(l)}<span class="lgn">${n||'—'}</span></button>`};
+ const eqs=`<h3 style="margin-top:16px">Снаряди</h3><div class="lrows">${LEQM.map(eqt).join('')}</div><div class="lvzs">${[1,2,3,4].map(vzt).join('')}</div>`;   // Daiver: без слова «Важкість», чотири плитки в один рядок
  return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ВПРАВИ</div><h1>Бібліотека</h1></div></div><div class="sub">${Object.keys(VID).filter(k=>VID[k]).length} з ${all.length} уже з відео. Решту відео додаємо по одному.</div><a class="ghost" href="https://claude.ai/artifact/1hy4dJZp4X2jWJmdgvyzZR" target="_blank" rel="noopener" style="display:inline-flex;margin-top:10px;text-decoration:none;color:var(--neo)">Промпти Gemini ›</a></div></div>${grp}${srch}${eqs}<h3 style="margin-top:22px" id="libres">Мої вправи</h3><div id="libout">${libOut()}</div>`}
 /* ---------- render ---------- */
 function render(){if(S.view!=='set')S.setOpen=null;   // пункт 35: вийшов з Налаштувань — розділи знову закриті
@@ -1915,7 +1926,7 @@ function renderSess0(){const s=S.sess,sh=$('#sheet');sh.hidden=false;wakeSync();
  <div class="hs"><div><div class="eyebrow">${title.toUpperCase()}</div><div class="tag">${done} з ${all} підходів · <b class="vl" id="prvol" title="піднято за програму: вага × повтори">${volTxt(sessVol(s))}</b>${insKg()?` · <b class="kc" id="prkc" title="за всю програму; ${KC_T}">${kcTxt(sessKcal(s))}</b>`:''}</div></div><button class="ghost" data-add>+ Вправа</button></div>
  <div class="exnav">${s.ex.map((z,i)=>`<button data-jump="${i}" aria-current="${i===s.idx}"${z.sets.every(t=>t.done)?' class="ok"':''}>${EX[z.id].n}<span class="c">${z.sets.filter(t=>t.done).length}/${z.sets.length}${z.sets.every(t=>t.done)?' · '+fmtT(exSecNow(s,i)||0):''}</span></button>`).join('')}</div>
  ${x?`<div class="layout"><div>${media(x.id)}${EX[x.id].h||TECH[x.id]?`<div class="glass pad" style="margin-top:12px">${EX[x.id].h?`<p class="tag" style="margin:0"><b style="color:var(--ink)">Початок:</b> ${EX[x.id].h[0]}<br><b style="color:var(--ink)">Кінець:</b> ${EX[x.id].h[1]}</p>`:''}${TECH[x.id]?`<button class="ghost vzbtn" data-info="${x.id}">Як виконувати й поради ›</button>`:''}</div>`:''}</div>
- <div><div class="hs" style="align-items:flex-start"><div style="min-width:0"><div class="vzrow">${eqb(x.id)}${lvlTag(x.id)}${tyTag(x.id)}${ua?`<span class="uat">${EX[x.id].ua==='n'?'на кожну ногу':'на кожну руку'}</span>`:''}</div><h2 style="font-size:26px">${EX[x.id].n}</h2>${exGoal(s,x)}${(()=>{const p=prevExTime(x.id,s.started);return`<div class="tag extime"><span>Час вправи <b class="num" id="exclock">${fmtT(exSecNow(s,s.idx)||0)}</b>${bw?'':` · <b class="vl" id="exvol" title="піднято у вправі: вага × повтори">${volTxt(sxVol(x))}</b>`}${insKg()?` · <b class="kc" id="exkc" title="за виконані підходи вправи; ${KC_T}">${kcTxt(exKcal(x))}</b>`:''}</span>${p?`<span>минулого разу <b>${fmtT(p.sec)}</b> · ${p.n} ${pl(p.n,'підхід','підходи','підходів')}</span>`:''}</div>`})()}</div><button class="ghost" style="flex:none" data-rmex>Прибрати</button></div>${noteBox(x.id)}${insKg()?'':'<div class="tag" style="margin-top:6px">Щоб бачити калорії вправи — вкажи вагу тіла в профілі.</div>'}
+ <div><div class="hs" style="align-items:flex-start"><div style="min-width:0"><div class="vzrow">${eqb(x.id)}${lvlTag(x.id,(x.sets.find(t=>!t.done)||x.sets[0]||{}).w||0)}${tyTag(x.id)}${ua?`<span class="uat">${EX[x.id].ua==='n'?'на кожну ногу':'на кожну руку'}</span>`:''}</div><h2 style="font-size:26px">${EX[x.id].n}</h2>${exGoal(s,x)}${(()=>{const p=prevExTime(x.id,s.started);return`<div class="tag extime"><span>Час вправи <b class="num" id="exclock">${fmtT(exSecNow(s,s.idx)||0)}</b>${bw?'':` · <b class="vl" id="exvol" title="піднято у вправі: вага × повтори">${volTxt(sxVol(x))}</b>`}${insKg()?` · <b class="kc" id="exkc" title="за виконані підходи вправи; ${KC_T}">${kcTxt(exKcal(x))}</b>`:''}</span>${p?`<span>минулого разу <b>${fmtT(p.sec)}</b> · ${p.n} ${pl(p.n,'підхід','підходи','підходів')}</span>`:''}</div>`})()}</div><button class="ghost" style="flex:none" data-rmex>Прибрати</button></div>${noteBox(x.id)}${insKg()?'':'<div class="tag" style="margin-top:6px">Щоб бачити калорії вправи — вкажи вагу тіла в профілі.</div>'}
  ${x.sets.map((t,i)=>`<div class="set ${bw?'bw':''} ${t.done?'done':''}"><div class="i">${i+1}</div>${bw?'':`<div class="cw"><button class="in wbtn" data-wp="${i}" aria-label="Вага, підхід ${i+1}: ${esc(wtxt(t))}">${esc(wtxt(t))}</button>${prev[i]&&prev[i].w!==t.w?`<small>було <b>${esc(wlabel(prev[i]))}</b></small>`:''}</div>`}<div class="reps"><button class="sq" data-rp="${i}|-1" aria-label="Менше">−</button><div class="rv"><input id="r${i}" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" value="${esc(t.r)}" data-r="${i}" aria-label="Повтори">${prev[i]?`<small>було <b>${esc(prev[i].r)}</b></small>`:''}</div><button class="sq" data-rp="${i}|1" aria-label="Більше">+</button></div><div class="tk${ua?' tk2':''}">${ua?`<button class="tick th" data-tick2="${i}|l" aria-pressed="${!!(t.done||t.al)}" aria-label="Підхід ${i+1}, ліва рука виконано">Л</button><button class="tick th" data-tick2="${i}|r" aria-pressed="${!!(t.done||t.ar)}" aria-label="Підхід ${i+1}, права рука виконано">П</button>`:`<button class="tick" data-tick="${i}" aria-pressed="${t.done}" aria-label="Підхід виконано">✓</button>`}${t.done&&insKg()?`<small class="kc" id="skc${i}" title="${KC_T}">+${setKcal(x.id,t)} ккал</small>`:''}</div></div>`).join('')}
  <div class="setbtns"><button class="ghost" data-addset>+ Підхід</button><button class="ghost" data-rmset ${x.sets.length>1?'':'disabled'}>− Підхід</button><button class="ghost" data-restlen aria-label="Відпочинок ${restFor(x.id)} с"><span class="rlw">Відпочинок </span><span class="rli" aria-hidden="true">⏱ </span>${restFor(x.id)} с</button></div>
  ${exDone(s)}${(()=>{const nx=nextEx(s);return done===all?`<div style="margin-top:16px"><button class="neo-btn" data-finish>ЗАВЕРШИТИ ПРОГРАМУ</button></div>`:nx!=null?`<div style="margin-top:16px"><button class="neo-btn" data-jump="${nx}" data-next>НАСТУПНА ВПРАВА ›</button></div>`:''})()}${exList(s)}${done<all?`<div style="margin-top:16px"><button class="fin-btn" data-finish>ЗАВЕРШИТИ ПРОГРАМУ · ${done}/${all}</button><div class="tag" style="margin-top:6px;text-align:center">Завершує всю програму на сьогодні</div></div>`:''}</div></div>`:`<div class="glass empty">Додай вправу кнопкою «+ Вправа».</div>`}

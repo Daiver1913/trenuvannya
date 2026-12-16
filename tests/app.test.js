@@ -139,6 +139,23 @@ test('імпорт з Health Connect: знаходить тренування, �
   await ctx.close();
 });
 
+test('імпорт з Health Connect: підозрілі назви чистяться так само, як у резервній копії (аудит безпеки)', async () => {
+  const zip = path.join(tmp, 'Health Connect evil.zip');
+  execFileSync('python3', ['-I', path.join(ROOT, 'tests/fixtures/make_hc.py'), zip, 'evil']);
+  const { page, errors, csp, ctx } = await open({ hash: 'dev' });
+  await page.locator('#hcfile').setInputFiles(zip);
+  await page.waitForSelector('[data-hcgo]', { timeout: 20000 });
+  await page.locator('[data-hcgo]').click();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('gym2.hist')).some(w => w.src === 'hc'));
+  const hc = (await hist(page)).filter(w => w.src === 'hc');
+  assert.ok(hc.length >= 2);
+  for (const w of hc) { assert.doesNotMatch(w.title + w.app, /[<>`]/, JSON.stringify(w)); assert.ok(w.app.length <= 60); }
+  for (const t of ['Історія', 'Статистика', 'Тренування']) await goTo(page, t);
+  assert.equal(await page.locator('img[src="x"], svg[onload]').count(), 0);
+  assert.deepEqual(errors, []); assert.deepEqual(csp, []);
+  await ctx.close();
+});
+
 test('вкладка «Пристрої» показує OnePlus Watch і його тренування', async () => {
   const { page, ctx } = await open({ hash: 'dev' });
   const t = await text(page, '#app');

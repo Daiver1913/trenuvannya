@@ -47,9 +47,11 @@ def main(out, variant='full'):
       create table heart_rate_record_table(row_id integer primary key, app_info_id integer, start_time integer, end_time integer);
       create table heart_rate_record_series_table(row_id integer primary key, parent_key integer, beats_per_minute integer, epoch_millis integer);
     ''')
-    c.execute("insert into application_info_table values(1,'com.oplus.health','OHealth')")
+    evil = variant == 'evil'   # аудит безпеки: підозрілі назва програми й тренування
+    c.execute("insert into application_info_table values(1,'com.oplus.health',?)", ('<img src=x onerror=alert(1)>OHealth' if evil else 'OHealth',))
     for i, (a, b, t, title, dist, hr) in enumerate(SESSIONS, 1):
         s, e = ms(a), ms(b)
+        if evil and t == 58: title = '"><svg onload=alert(1)>Сила`'
         c.execute('insert into exercise_session_record_table values(?,?,?,?,?,?)', (i, 1, s, e, t, title))
         if dist:
             c.execute('insert into distance_record_table values(?,?,?,?,?)', (i, 1, s, e, dist))

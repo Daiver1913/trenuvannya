@@ -1,0 +1,9 @@
+# Оновлення дій GitHub Actions (вони закріплені на SHA): раз на тиждень Dependabot пропонує PR з новими версіями.
+# PR запускає лише тести (без ключа підпису); зливає сесія розробки з дозволу Daiver.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

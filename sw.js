@@ -5,7 +5,10 @@ self.addEventListener('install',e=>{e.waitUntil(caches.open('core-'+V).then(c=>c
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('core-')&&k!=='core-'+V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
  // сторінка: спершу мережа (щоб бачити оновлення), без мережі або при помилці — з кешу
- if(r.mode==='navigate'||(u.origin===location.origin&&u.pathname.endsWith('/index.html'))){
+ // інші сторінки сайту (напр. privacy.html) — звичайно з мережі, не під ключем index.html (аудит безпеки)
+ const app=u.origin===location.origin&&/\/(index\.html)?$/.test(u.pathname);
+ if(r.mode==='navigate'&&!app)return;
+ if(app&&(r.mode==='navigate'||u.pathname.endsWith('/index.html'))){
   // якщо сайт відповів помилкою (наприклад, його вимкнули) — показати збережену версію, а не помилку
   e.respondWith(fetch(r).then(res=>{if(!res.ok)return caches.match('index.html').then(h=>h||res);const c=res.clone();caches.open('core-'+V).then(x=>x.put('index.html',c));return res}).catch(()=>caches.match('index.html')));return}
  // відео: з кешу, а якщо немає — завантажити й зберегти (запити з Range віддаємо з мережі)

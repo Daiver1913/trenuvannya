@@ -33,6 +33,9 @@ import java.util.regex.Pattern;
 public class AppUpdatePlugin extends Plugin {
     private static final String API = "https://api.github.com/repos/Daiver1913/trenuvannya/releases/latest";
     private static final String DL = "https://github.com/Daiver1913/trenuvannya/releases/download/";
+    // лише точна адреса нашого випуску (аудит безпеки 16.12.2026): без «..» й чужих шляхів
+    private static final Pattern APK = Pattern.compile(
+        "^https://github\\.com/Daiver1913/trenuvannya/releases/download/v0\\.1\\.\\d{1,7}/trenuvannya-\\d{1,7}\\.apk$");
     private static final String LATEST = "https://github.com/Daiver1913/trenuvannya/releases/latest";
 
     private long current() throws Exception {
@@ -109,7 +112,7 @@ public class AppUpdatePlugin extends Plugin {
         for (int i = 0; i < as.length(); i++) {
             JSONObject a = as.getJSONObject(i);
             String u = a.getString("browser_download_url");
-            if (u.startsWith(DL) && u.endsWith(".apk")) { r.put("url", u); r.put("size", a.optLong("size")); }
+            if (APK.matcher(u).matches()) { r.put("url", u); r.put("size", a.optLong("size")); }
         }
         r.put("latest", latest);
         r.put("version", tag.substring(1));
@@ -136,7 +139,7 @@ public class AppUpdatePlugin extends Plugin {
     @PluginMethod
     public void open(PluginCall call) {
         String url = call.getString("url", "");
-        if (!url.startsWith(DL) || !url.endsWith(".apk")) { call.reject("Невідома адреса оновлення"); return; }
+        if (url == null || !APK.matcher(url).matches()) { call.reject("Невідома адреса оновлення"); return; }
         Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         getContext().startActivity(i);

@@ -476,7 +476,7 @@ body.menuon{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.dvscan.on i,.dvwait::before{animation:none}.dvscan.on i{opacity:.4}}
 
 /* пункт 50 (макет): нові блоки головної */
-.hall .kpi{margin-top:0}.hpre .prow{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.hpre .prow:first-of-type{border-top:0}.hpre .seg{margin:0}
+.hall .kpi{margin-top:0}
 
 /* готові програми (пункт 50) */
 .prelist{padding:4px 0}.prex{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:12px 16px;border:0;border-top:1px solid var(--line);background:none;text-align:left;color:inherit;font:inherit}.prex:first-child{border-top:0}
@@ -526,16 +526,13 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .hachm{display:flex;flex-wrap:wrap;gap:10px 6px;margin-top:10px}.hachm>span{display:flex;flex-direction:column;align-items:center;gap:2px;width:calc((100% - 18px)/4)}
 .hachm i{font-style:normal;font-size:11px;color:var(--mute);text-align:center;line-height:1.15}
 .achnew .achh+.achh{margin-top:10px}
-/* п.80: «Вправи» — пошук за назвою й розділи за м'язами */
-.lsrch{display:flex;align-items:center;gap:8px;margin-top:14px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
-.lsrch svg{width:18px;height:18px;flex:none;color:var(--mute)}.lsrch input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;padding:12px 0;outline:none}
-.lsrch:focus-within{border-color:var(--neo)}
+/* п.80: «Вправи» — розділи за м'язами (пошук прибрано 16.12.2026) */
 .lsec{margin-top:6px}.lsec>summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:10px 2px;border-bottom:1px solid var(--line);font-family:Oswald,sans-serif;font-size:19px}
 .lsec>summary::-webkit-details-marker{display:none}.lsec>summary::after{content:'›';margin-left:auto;color:var(--mute);transform:rotate(90deg);transition:transform .15s}
 .lsec:not([open])>summary::after{transform:none}.lsec>summary .lgn{font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--mute)}
 .lsec>.lib{margin-top:10px}
 /* п.85: «Головна» — готові програми карточками */
-.prh{margin:14px 2px 8px}.prgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.prh{margin:14px 2px 8px}.hrows{margin:0 0 12px}.hpick{line-height:1.45}.prgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .prc{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px 44px 14px 14px;color:var(--ink);width:100%}
 .prc .prt{display:flex;flex-direction:column;gap:2px}.prc .prt b{font-family:Oswald,sans-serif;font-weight:500;font-size:19px;line-height:1.15}
 .prc .prl{font-size:13px;color:var(--mute);line-height:1.35}.prc .mchips{margin-top:2px}

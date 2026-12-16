@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3ultDNWF5o0jboV6b3CNhglt3Z2XBKZcG2HYuxJHX4Y=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ok5qUplfgKG+slMVj+aFRgHGojTihbYqwQ4vCKe6fdg=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -483,7 +483,7 @@ body.menuon{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.dvscan.on i,.dvwait::before{animation:none}.dvscan.on i{opacity:.4}}
 
 /* пункт 50 (макет): нові блоки головної */
-.hall .kpi{margin-top:0}.hpre .prow{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.hpre .prow:first-of-type{border-top:0}.hpre .seg{margin:0}
+.hall .kpi{margin-top:0}
 
 /* готові програми (пункт 50) */
 .prelist{padding:4px 0}.prex{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:12px 16px;border:0;border-top:1px solid var(--line);background:none;text-align:left;color:inherit;font:inherit}.prex:first-child{border-top:0}
@@ -533,16 +533,13 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .hachm{display:flex;flex-wrap:wrap;gap:10px 6px;margin-top:10px}.hachm>span{display:flex;flex-direction:column;align-items:center;gap:2px;width:calc((100% - 18px)/4)}
 .hachm i{font-style:normal;font-size:11px;color:var(--mute);text-align:center;line-height:1.15}
 .achnew .achh+.achh{margin-top:10px}
-/* п.80: «Вправи» — пошук за назвою й розділи за м'язами */
-.lsrch{display:flex;align-items:center;gap:8px;margin-top:14px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
-.lsrch svg{width:18px;height:18px;flex:none;color:var(--mute)}.lsrch input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;padding:12px 0;outline:none}
-.lsrch:focus-within{border-color:var(--neo)}
+/* п.80: «Вправи» — розділи за м'язами (пошук прибрано 16.12.2026) */
 .lsec{margin-top:6px}.lsec>summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:10px 2px;border-bottom:1px solid var(--line);font-family:Oswald,sans-serif;font-size:19px}
 .lsec>summary::-webkit-details-marker{display:none}.lsec>summary::after{content:'›';margin-left:auto;color:var(--mute);transform:rotate(90deg);transition:transform .15s}
 .lsec:not([open])>summary::after{transform:none}.lsec>summary .lgn{font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--mute)}
 .lsec>.lib{margin-top:10px}
 /* п.85: «Головна» — готові програми карточками */
-.prh{margin:14px 2px 8px}.prgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.prh{margin:14px 2px 8px}.hrows{margin:0 0 12px}.hpick{line-height:1.45}.prgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .prc{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px 44px 14px 14px;color:var(--ink);width:100%}
 .prc .prt{display:flex;flex-direction:column;gap:2px}.prc .prt b{font-family:Oswald,sans-serif;font-weight:500;font-size:19px;line-height:1.15}
 .prc .prl{font-size:13px;color:var(--mute);line-height:1.35}.prc .mchips{margin-top:2px}
@@ -827,10 +824,11 @@ function howBlocks(e){const t=TECH[e];if(!t)return'';const o=S.how||{};
  return`<div class="howw"><details class="how" data-how="k"${o.k?' open':''}><summary>Як виконувати</summary><ol>${t.k.map(x=>`<li>${x}</li>`).join('')}</ol></details>`+
  `<details class="how" data-how="p"${o.p?' open':''}><summary>Як робити правильно</summary><ul>${t.p.map(x=>`<li>${x}</li>`).join('')}</ul><div class="tag">Загальні поради, не медичні. При болю зупинись; якщо біль не минає — порадься з лікарем.</div></details></div>`}
 /* ---------- profile ---------- */
-const PDEF={name:'',born:'',height:'',hrmax:'',sex:'',kb:[16,24,32],db:[10],plan:{s:3,r:2,km:10},rest:90,recov:1,bw:[],meas:[],goals:[],wake:'on',sig:'both',theme:'auto',fs:'n',bkr:'on',upd:'on',bk:0,bkNext:0};
+const PDEF={name:'',born:'',height:'',hrmax:'',sex:'',kb:[16,24,32],db:[10],plan:{s:3,r:2,km:10},rest:90,recov:1,bw:[],meas:[],goals:[],wake:'on',sig:'both',theme:'auto',fs:'n',bkr:'on',upd:'on',bk:0,bkNext:0,heq:''};
 // профіль з пам'яті: поле не того типу (напр. {} замість списку) — типове значення, а не падіння екрана
 function profFix(p){const o=Object.assign({},PDEF,p&&typeof p==='object'&&!Array.isArray(p)?p:{}),obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
  for(const k of ['kb','db','clOk'])if(k in o&&!Array.isArray(o[k]))o[k]=Array.isArray(PDEF[k])?PDEF[k].slice():[];
+ if(!['','bb','db','kb','bw','mach','band'].includes(o.heq))o.heq='';   // снаряд, вибраний на «Головній»
  for(const k of ['bw','meas','goals'])o[k]=Array.isArray(o[k])?o[k].filter(obj):[];
  if(!obj(o.plan))o.plan=Object.assign({},PDEF.plan);if('restEx' in o&&!obj(o.restEx))o.restEx={};
  for(const g of o.goals)if(g.t==='ex')g.e=exA(g.e);if(o.restEx)for(const k in EXA)if(Object.hasOwn(o.restEx,k)){if(!Object.hasOwn(o.restEx,EXA[k]))o.restEx[EXA[k]]=o.restEx[k];delete o.restEx[k]}
@@ -1235,9 +1233,6 @@ const PRE={
 const PRE_TIP=['Для початку або легкого дня: 5 вправ по 3 підходи, простіші рухи.','Звичайне тренування: 5 вправ по 4–5 підходів.','Для підготовлених: 5–6 вправ по 5–6 підходів, є складні вправи.'];
 // 'kb|0' → {k,l,ex,ttl}; чужий чи зіпсований ключ → null
 function preGet(key){const m=/^(kb|bw)\|([0-2])$/.exec(String(key||''));if(!m)return null;const k=m[1],l=+m[2],ex=PRE[k][l];return{k,l,ex,ttl:PRE_EQ[k]+' · '+PRE_LV[l]}}
-function homePresets(){return`<div class="glass pad hpre" style="margin-top:16px"><h3 style="margin-top:0">Готові програми</h3><div class="tag" style="margin:-4px 0 10px">Рівень — орієнтовно, за твоєю підготовкою. Натисни — побачиш склад.</div>
- ${Object.keys(PRE).map(k=>`<div class="prow"><b>${PRE_EQ[k]}</b><div class="seg">${PRE_LV.map((n,l)=>`<button data-pre="${k}|${l}">${n}</button>`).join('')}</div></div>`).join('')}
- <div class="tag" style="margin-top:10px">Гантелі й штанга — згодом.</div></div>`}
 // опис готової програми: вправи × підходи і «Почати»
 function renderPre(key){const p=preGet(key);if(!p)return;const sh=$('#sheet');S.open='pre';S.pre=key;sh.hidden=false;const ids=Object.keys(p.ex),n=ids.reduce((a,e)=>a+p.ex[e],0);
  sh.innerHTML=`<div class="wrap" style="max-width:640px"><div class="bar"><button class="ghost" data-close>‹ Назад</button></div><div class="eyebrow">ГОТОВА ПРОГРАМА</div><h1 style="margin:4px 0 6px">${esc(p.ttl)}</h1>
@@ -1253,11 +1248,19 @@ const homeMore=()=>homeAll()+homeAch()+homeCal();   // досягнення — 
 function preCard(k,l){const p=preGet(k+'|'+l),ids=Object.keys(p.ex),n=ids.reduce((a,e)=>a+p.ex[e],0),pr=[...new Set(ids.flatMap(e=>EX[e].pr))];
  return`<button class="glass prc" data-pre="${k}|${l}"><span class="prt"><b>${esc(p.ttl)}</b><span class="tag">${ids.length} ${pl(ids.length,'вправа','вправи','вправ')} · ${n} ${pl(n,'підхід','підходи','підходів')}</span></span>
  <span class="prl">${ids.map(e=>esc(EX[e].n)).join(' · ')}</span>${mchips(pr,[],5)}<span class="go">›</span></button>`}
+// Daiver, 16.12.2026: на «Головній» спершу людина обирає снаряд (ті самі плитки, що в «Бібліотеці»), потім бачить готові програми
+// для нього; вибір пам'ятаємо в профілі (PROF.heq). Для снаряда без програм — чесний напис. Число на плитці — скільки програм.
+const HEQ_Z={bb:'зі штангою',db:'з гантелями',kb:'з гирею',bw:'з власною вагою',mach:'на тренажері',band:'з еспандером'};
+function homeEq(){const k=PROF.heq||'';
+ const body=!k?`<div class="glass pad tag hpick">Обери снаряд, з яким тренуєшся, — покажу готові програми для нього.</div>`
+  :PRE[k]?`<div class="prgrid">${PRE_LV.map((_,l)=>preCard(k,l)).join('')}</div>`
+  :`<div class="glass pad tag hpick">Готових програм ${HEQ_Z[k]} поки немає — з'являться разом з новими вправами.</div>`;
+ return`<div class="lrows hrows">${LEQM.map(q=>eqPill(q,PRE[q[0]]?PRE_LV.length:0,k===q[0],'heq')).join('')}</div>${body}`}
 function vHome(){const ini=(PROF.name||'').trim().split(/\s+/).filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase()||'Я';
  return`<div class="topbar"><div class="hd">${mbtn()}<div><div class="eyebrow">ГОЛОВНА</div><h1 style="font-size:26px;margin-top:2px">${PROF.name?'Привіт, '+esc(PROF.name.trim().split(/\s+/)[0]):'Привіт!'}</h1></div></div><button class="ava" data-prof aria-label="Мій профіль">${esc(ini)}</button></div>
- <h2 style="margin:6px 2px 4px">Готові програми</h2><div class="tag" style="margin:0 2px 12px">Рівень — орієнтовно, за твоєю підготовкою. Натисни — побачиш склад і почнеш.</div>
- ${Object.keys(PRE).map(k=>`<h3 class="prh">${PRE_EQ[k]}</h3><div class="prgrid">${PRE_LV.map((_,l)=>preCard(k,l)).join('')}</div>`).join('')}
- <div class="tag" style="margin-top:14px">Гантелі й штанга — згодом. Твої програми на сьогодні — у вкладці «Тренування».</div>`}
+ <h2 style="margin:6px 2px 4px">Готові програми</h2><div class="tag" style="margin:0 2px 12px">Обери снаряд. Рівень — орієнтовно, за твоєю підготовкою. Натисни програму — побачиш склад і почнеш.</div>
+ ${homeEq()}
+ <div class="tag" style="margin-top:14px">Твої програми на сьогодні — у вкладці «Тренування».</div>`}
 /* ---------- досягнення з рівнями й нагородами (пункт 83, Daiver 16.12.2026: «добавити треба досягнення і поділити їх
    за рівнями, наприклад пробіжка 100 км, 500 км, 1000 км, і якісь нагороди там придумай») ----------
    Усе рахується з історії на телефоні (без інтернету); стара історія зараховується одразу. Медаль отримана — назавжди,
@@ -1406,31 +1409,30 @@ const libHit=(e,m,q,v)=>(!m||EX[e].pr.some(x=>libGrp(m)[3].includes(x)))&&(!q||E
  &&(!v||!v.length||v.includes(libLv(e)));
 const libFig=g=>BUILD==='claude'?anatomy(g[3],[],g[2]):holo1(g[3],[],g[2]);
 // п.80 (16.12.2026, Daiver): вправ стає більше — без вибору м'яза всі вправи розділами за м'язами (кожна — один раз, за першим головним
-// м'язом pr), розділ згортається; пошук за назвою — під фігурами, разом із фільтром за снарядами. Порядок: фігури → пошук → снаряди → вправи.
+// м'язом pr), розділ згортається. Порядок: фігури → снаряди → вправи. Пошук за назвою прибрано (Daiver, 16.12.2026).
 const libSec=e=>(LGRP.find(g=>g[3].includes(EX[e].pr[0]))||LGRP[LGRP.length-1])[0];
-const libNorm=t=>String(t||'').toLowerCase().replace(/[’ʼ`]/g,"'").replace(/ё/g,'е').trim();
-const libTxt=(e,q)=>!q||libNorm(EX[e].n).includes(q);
 const libCard=e=>`<button class="glass card" data-info="${e}"><div class="thumb">${VID[e]?`<video src="${VID[e]}" autoplay loop muted playsinline preload="metadata"></video>`:IMG[e]?exImg(e,'Відео скоро'):noVid(e,'Відео скоро')}</div><b>${EX[e].n}</b>${lvlTag(e)}${mchips(EX[e].pr,[],3)}</button>`;
+// плитка снаряда — одна для «Бібліотеки» і «Головної» (п.81): значок, назва, число; da — назва data-атрибута
+const eqPill=(q,n,on,da)=>`<button class="glass lrow${on?' on':''}${n?'':' lnone'}" data-${da}="${q[0]}" aria-pressed="${on}"${q[2]?` title="${q[2]}"`:''}><i>${libEqi(q[0])}</i><b>${q[1]}</b><span class="lgn">${n||'—'}</span></button>`;
 const libWord=n=>n%10===1&&n%100!==11?'вправа':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'вправи':'вправ';
-// список вправ під фільтрами (перемальовується окремо, щоб пошук не губив курсор)
-function libOut(){const M=S.libM||null,Q=S.libE||null,V=S.libV||[],q=libNorm(S.libQ),hit=e=>libHit(e,M,Q,V)&&libTxt(e,q),
+// список вправ під фільтрами
+function libOut(){const M=S.libM||null,Q=S.libE||null,V=S.libV||[],hit=e=>libHit(e,M,Q,V),
   cur=Object.keys(EX).filter(e=>!EX[e].old&&hit(e)),old=Object.keys(EX).filter(e=>EX[e].old&&hit(e)),n=cur.length+old.length;
- const flt=M||Q||V.length||q?`<div class="lflt"><span>${[M&&libGrp(M)[1],Q&&libEqn(Q),V.length&&'важкість '+V.slice().sort().join(', '),q&&`«${esc(S.libQ.trim())}»`].filter(Boolean).join(' · ')}: ${n} ${libWord(n)}</span><button class="ghost" data-libclr>✕ Скинути</button></div>`:'';
+ const flt=M||Q||V.length?`<div class="lflt"><span>${[M&&libGrp(M)[1],Q&&libEqn(Q),V.length&&'важкість '+V.slice().sort().join(', ')].filter(Boolean).join(' · ')}: ${n} ${libWord(n)}</span><button class="ghost" data-libclr>✕ Скинути</button></div>`:'';
  let body;if(!cur.length)body=`<div class="tag">Для цього вибору вправ поки немає.</div>`;
  else if(M)body=`<div class="lib">${cur.map(libCard).join('')}</div>`;
- else body=LGRP.map(g=>{const L=cur.filter(e=>libSec(e)===g[0]);if(!L.length)return'';const shut=!q&&!Q&&!V.length&&S.libShut&&S.libShut[g[0]];
+ else body=LGRP.map(g=>{const L=cur.filter(e=>libSec(e)===g[0]);if(!L.length)return'';const shut=!Q&&!V.length&&S.libShut&&S.libShut[g[0]];
   return`<details class="lsec"${shut?'':' open'} data-libsec="${g[0]}"><summary><b>${g[1]}</b><span class="lgn">${L.length}</span></summary><div class="lib">${L.map(libCard).join('')}</div></details>`}).join('');
- return`${flt}${body}${old.length||!(M||Q||V.length||q)?`<h3 style="margin-top:22px">З історії</h3><div class="lib">${old.map(libCard).join('')}</div>`:''}`}
+ return`${flt}${body}${old.length||!(M||Q||V.length)?`<h3 style="margin-top:22px">З історії</h3><div class="lib">${old.map(libCard).join('')}</div>`:''}`}
 function vLib(){const all=Object.keys(EX).filter(e=>!EX[e].old),M=S.libM||null,Q=S.libE||null,V=S.libV||[],
   cnt=(m,q,v=V)=>Object.keys(EX).filter(e=>libHit(e,m,q,v)).length;
  const grp=`<h3>М'язи</h3><div class="lgrp">${LGRP.map(g=>{const n=cnt(g[0],Q);return`<button class="glass lg${M===g[0]?' on':''}" data-libm="${g[0]}" aria-pressed="${M===g[0]}"><span class="lgf">${libFig(g)}</span><b>${g[1]}</b><span class="lgn">${n}</span></button>`}).join('')}</div>`;
- const srch=`<label class="lsrch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="libq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Пошук вправи за назвою" value="${esc(S.libQ||'')}" aria-label="Пошук вправи за назвою"></label>`;
  // п.86 (16.12.2026, Daiver): снаряди компактні — значок, назва й число в один рядок
- const eqt=q=>{const n=cnt(M,q[0]);return`<button class="glass lrow${Q===q[0]?' on':''}${n?'':' lnone'}" data-libe="${q[0]}" aria-pressed="${Q===q[0]}"${q[2]?` title="${q[2]}"`:''}><i>${libEqi(q[0])}</i><b>${q[1]}</b><span class="lgn">${n||'—'}</span></button>`};
+ const eqt=q=>eqPill(q,cnt(M,q[0]),Q===q[0],'libe');
  // важкість — 4 риски, як у мітці вправи, без слів (п.71, п.87); можна вибрати кілька рівнів
  const vzt=l=>{const n=cnt(M,Q,[l]),on=V.includes(l);return`<button class="glass lvz${on?' on':''}${n?'':' lnone'}" data-libv="${l}" aria-pressed="${on}" aria-label="Важкість ${l} з 4">${vzBars(l)}<span class="lgn">${n||'—'}</span></button>`};
  const eqs=`<h3 style="margin-top:16px">Снаряди</h3><div class="lrows">${LEQM.map(eqt).join('')}</div><div class="lvzs">${[1,2,3,4].map(vzt).join('')}</div>`;   // Daiver: без слова «Важкість», чотири плитки в один рядок
- return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ВПРАВИ</div><h1>Бібліотека</h1></div></div><div class="sub">${Object.keys(VID).filter(k=>VID[k]).length} з ${all.length} уже з відео. Решту відео додаємо по одному.</div><a class="ghost" href="https://claude.ai/artifact/1hy4dJZp4X2jWJmdgvyzZR" target="_blank" rel="noopener" style="display:inline-flex;margin-top:10px;text-decoration:none;color:var(--neo)">Промпти Gemini ›</a></div></div>${grp}${srch}${eqs}<h3 style="margin-top:22px" id="libres">Мої вправи</h3><div id="libout">${libOut()}</div>`}
+ return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ВПРАВИ</div><h1>Бібліотека</h1></div></div><div class="sub">${Object.keys(VID).filter(k=>VID[k]).length} з ${all.length} уже з відео. Решту відео додаємо по одному.</div><a class="ghost" href="https://claude.ai/artifact/1hy4dJZp4X2jWJmdgvyzZR" target="_blank" rel="noopener" style="display:inline-flex;margin-top:10px;text-decoration:none;color:var(--neo)">Промпти Gemini ›</a></div></div>${grp}${eqs}<h3 style="margin-top:22px" id="libres">Мої вправи</h3><div id="libout">${libOut()}</div>`}
 /* ---------- render ---------- */
 function render(){if(S.view!=='set')S.setOpen=null;   // пункт 35: вийшов з Налаштувань — розділи знову закриті
  applyLook();wakeSync();tabs();$('#app').innerHTML={home:vHome,train:vTrain,stats:vStats,hist:vHist,lib:vLib,dev:vDev,set:vSet}[S.view]();if(S.view==='stats')requestAnimationFrame(drawProg);if(S.view==='train')calSync()}
@@ -2116,7 +2118,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.restorecancel!==undefined){S.restore=null;reSet()}
  else if(d.restorerep!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Замінюю…';const keep=new Set(R.workouts.map(w=>w.id)),gone=hist.filter(w=>!keep.has(w.id)).map(w=>w.id);const ok=await addMany(R.workouts);if(ok===null){reSet();return}await delMany(gone);if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}if(R.feel)feelMerge(R.feel);toast('Історію замінено: '+ok+' тренувань, прибрано '+gone.length);reSet()}
  else if(d.restorego!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Відновлюю…';const ok=await addMany(R.workouts);if(ok===null){reSet();return}if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}if(R.feel)feelMerge(R.feel);toast('Відновлено тренувань: '+ok);reSet()}
- else if(d.libm||d.libe||d.libv||d.libclr!==undefined){if(d.libclr!==undefined){S.libM=S.libE=null;S.libQ='';S.libV=[]}else if(d.libv){const l=+d.libv,V=S.libV||[];S.libV=V.includes(l)?V.filter(x=>x!==l):[...V,l]}else if(d.libm)S.libM=S.libM===d.libm?null:d.libm;else S.libE=S.libE===d.libe?null:d.libe;
+ else if(d.libm||d.libe||d.libv||d.libclr!==undefined){if(d.libclr!==undefined){S.libM=S.libE=null;S.libV=[]}else if(d.libv){const l=+d.libv,V=S.libV||[];S.libV=V.includes(l)?V.filter(x=>x!==l):[...V,l]}else if(d.libm)S.libM=S.libM===d.libm?null:d.libm;else S.libE=S.libE===d.libe?null:d.libe;
   const y=scrollY;render();scrollTo(0,y)}
  else if(d.info){S.back=S.open;S.open='detail';S.detail=d.info;renderDetail();$('#sheet').scrollTo(0,0)}
  else if(d.sel){selOpen(d.sel)}
@@ -2125,6 +2127,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.gwst){gwStep(+d.gwst)}
  else if(d.gwq){S.gwTmp=+d.gwq;selOpen('gw',1)}
  else if(d.gwok!==undefined){gwDone(S.gwTmp)}
+ else if(d.heq){PROF.heq=PROF.heq===d.heq?'':d.heq;saveProf();const y=scrollY;render();scrollTo(0,y)}   // вибір снаряда на «Головній»; повторний натиск знімає
  else if(d.pre){renderPre(d.pre)}
  else if(d.prego){if(!preGet(d.prego))return;if(s&&!b.dataset.armed){b.dataset.armed=1;b.textContent='Є незавершена програма. Натисни ще раз — почати цю';return}S.sess=preSess(d.prego);saveSess();S.open='sess';btAuto();renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.start){if(!s||s.day!==d.start){if(s&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершена програма. Натисни ще раз, щоб почати нову');return}S.sess=newSess(d.start);ntfAsk();saveSess()}S.open='sess';btAuto();renderSession();$('#sheet').scrollTo(0,0)}
@@ -2179,14 +2182,14 @@ document.addEventListener('change',ev=>{const t=ev.target;
   const R=SAN(j);if(!R.workouts.length){toast('У файлі немає тренувань');return}R.feel=j&&j.feel;
   S.restore=R;reSet()});return}
 });
-document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.pf){PROF[t.dataset.pf]=t.value.slice(0,60);saveProf();return}if(t.id==='libq'){S.libQ=t.value.slice(0,40);const o=$('#libout');if(o)o.innerHTML=libOut();return}   // п.80: пошук вправи — лише список, курсор лишаєтьсяif(!s)return;
+document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.pf){PROF[t.dataset.pf]=t.value.slice(0,60);saveProf();return}if(!s)return;
  if(t.dataset.r!==undefined){s.ex[s.idx].sets[+t.dataset.r].r=t.value;saveSess();exKc(s)}
  if(t.id==='rkm'||t.id==='rmin'||t.id==='rhr'){s.run[{rkm:'km',rmin:'min',rhr:'hr'}[t.id]]=t.value;saveSess();runLive()}
  if(t.id==='rkgx'){s.run.kg=runKgV(t.value);saveSess();runLive()}});
 const pro=new ResizeObserver(()=>{if(S.view==='stats')drawProg()});pro.observe(document.body);
 function route(){const h=location.hash.slice(1);if(TN[h])S.view=h}
 // пункт 35: запам'ятати (поки на екрані), які розділи Налаштувань відкриті — подія toggle не спливає, тож ловимо на захопленні
-document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset)return;if(d.dataset.libsec&&!$('#libq')?.value)(S.libShut=S.libShut||{})[d.dataset.libsec]=!d.open;if(d.dataset.sec&&S.setOpen)S.setOpen[d.dataset.sec]=d.open;if(d.dataset.note)(S.noteOpen=S.noteOpen||{})[d.dataset.note]=d.open},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset)return;if(d.dataset.libsec)(S.libShut=S.libShut||{})[d.dataset.libsec]=!d.open;if(d.dataset.sec&&S.setOpen)S.setOpen[d.dataset.sec]=d.open;if(d.dataset.note)(S.noteOpen=S.noteOpen||{})[d.dataset.note]=d.open},true);
 addEventListener('hashchange',()=>{if(S.menu)menu(false);route();render()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&S.menu)menu(false,true);if(e.key==='Enter'&&e.target&&e.target.dataset&&e.target.dataset.woxi!==undefined){e.preventDefault();wOther(+e.target.dataset.woxi)}});
 // «Назад» на телефоні: закрити відкрите (меню ☰, панель ваги, вибір вправи, вікно; тренування згортається й лишається) →

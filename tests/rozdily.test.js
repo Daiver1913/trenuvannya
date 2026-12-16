@@ -1,5 +1,5 @@
 // Пункт 80 (16.12.2026, Daiver): «Вправи» — без вибору м'яза всі вправи розділами за м'язами (кожна один раз, за головним м'язом),
-// розділи згортаються, у заголовку — кількість; пошук за назвою — між фігурами й снарядами.
+// розділи згортаються, у заголовку — кількість. Пошук за назвою прибрано (Daiver, 16.12.2026).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startServer, launch, openApp } from './helpers.js';
@@ -20,9 +20,10 @@ test('п.80: розділи за м\'язами — кожна вправа рі
   assert.equal(new Set(ids).size, ids.length, 'жодна вправа не повторюється');
   assert.deepEqual(ids.slice().sort(), cur.slice().sort(), 'усі поточні вправи — у розділах');
   for (const s of secs) assert.equal(s.n, s.ids.length, `${s.k}: число в заголовку`);
-  // порядок: фігури → пошук → снаряди → вправи
+  // порядок: фігури → снаряди → вправи; пошуку немає (Daiver, 16.12.2026)
   const y = async s => (await page.locator(s).first().boundingBox()).y;
-  assert.ok(await y('.lgrp') < await y('#libq') && await y('#libq') < await y('.lrows') && await y('.lrows') < await y('#libout'));
+  assert.ok(await y('.lgrp') < await y('.lrows') && await y('.lrows') < await y('#libout'));
+  assert.equal(await page.locator('#libq, .lsrch, #app input[type=search]').count(), 0, 'пошуку немає');
   // згорнути розділ — картки ховаються, після перемальовування лишається згорнутим
   const k = secs[0].k;
   await page.locator(`.lsec[data-libsec="${k}"] > summary`).click();
@@ -32,23 +33,6 @@ test('п.80: розділи за м\'язами — кожна вправа рі
   // з вибраним м'язом — без розділів
   await page.locator('[data-libm="chest"]').click();
   assert.equal(await page.locator('#libout .lsec').count(), 0);
-  assert.deepEqual(errors, []);
-  await ctx.close();
-});
-
-test('п.80: пошук за назвою фільтрує вправи, курсор лишається в полі, «Скинути» очищає', async () => {
-  const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', hash: 'lib', width: 390 });
-  await page.locator('#libq').fill('жим');
-  const got = await page.$$eval('#libout [data-info]', b => b.map(x => x.textContent));
-  assert.ok(got.length > 0);
-  for (const t of got) assert.match(t.toLowerCase(), /жим/);
-  assert.equal(await page.evaluate(() => document.activeElement.id), 'libq', 'фокус не губиться');
-  assert.match(await page.locator('.lflt span').textContent(), /«жим»/);
-  await page.locator('#libq').fill('ззззз');
-  assert.match(await page.locator('#libout').textContent(), /поки немає/);
-  await page.locator('[data-libclr]').click();
-  assert.equal(await page.locator('#libq').inputValue(), '');
-  assert.ok(await page.locator('#libout .lsec').count() >= 5);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

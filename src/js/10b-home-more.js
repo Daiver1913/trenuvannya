@@ -23,9 +23,6 @@ const PRE={
 const PRE_TIP=['Для початку або легкого дня: 5 вправ по 3 підходи, простіші рухи.','Звичайне тренування: 5 вправ по 4–5 підходів.','Для підготовлених: 5–6 вправ по 5–6 підходів, є складні вправи.'];
 // 'kb|0' → {k,l,ex,ttl}; чужий чи зіпсований ключ → null
 function preGet(key){const m=/^(kb|bw)\|([0-2])$/.exec(String(key||''));if(!m)return null;const k=m[1],l=+m[2],ex=PRE[k][l];return{k,l,ex,ttl:PRE_EQ[k]+' · '+PRE_LV[l]}}
-function homePresets(){return`<div class="glass pad hpre" style="margin-top:16px"><h3 style="margin-top:0">Готові програми</h3><div class="tag" style="margin:-4px 0 10px">Рівень — орієнтовно, за твоєю підготовкою. Натисни — побачиш склад.</div>
- ${Object.keys(PRE).map(k=>`<div class="prow"><b>${PRE_EQ[k]}</b><div class="seg">${PRE_LV.map((n,l)=>`<button data-pre="${k}|${l}">${n}</button>`).join('')}</div></div>`).join('')}
- <div class="tag" style="margin-top:10px">Гантелі й штанга — згодом.</div></div>`}
 // опис готової програми: вправи × підходи і «Почати»
 function renderPre(key){const p=preGet(key);if(!p)return;const sh=$('#sheet');S.open='pre';S.pre=key;sh.hidden=false;const ids=Object.keys(p.ex),n=ids.reduce((a,e)=>a+p.ex[e],0);
  sh.innerHTML=`<div class="wrap" style="max-width:640px"><div class="bar"><button class="ghost" data-close>‹ Назад</button></div><div class="eyebrow">ГОТОВА ПРОГРАМА</div><h1 style="margin:4px 0 6px">${esc(p.ttl)}</h1>
@@ -41,8 +38,16 @@ const homeMore=()=>homeAll()+homeAch()+homeCal();   // досягнення — 
 function preCard(k,l){const p=preGet(k+'|'+l),ids=Object.keys(p.ex),n=ids.reduce((a,e)=>a+p.ex[e],0),pr=[...new Set(ids.flatMap(e=>EX[e].pr))];
  return`<button class="glass prc" data-pre="${k}|${l}"><span class="prt"><b>${esc(p.ttl)}</b><span class="tag">${ids.length} ${pl(ids.length,'вправа','вправи','вправ')} · ${n} ${pl(n,'підхід','підходи','підходів')}</span></span>
  <span class="prl">${ids.map(e=>esc(EX[e].n)).join(' · ')}</span>${mchips(pr,[],5)}<span class="go">›</span></button>`}
+// Daiver, 16.12.2026: на «Головній» спершу людина обирає снаряд (ті самі плитки, що в «Бібліотеці»), потім бачить готові програми
+// для нього; вибір пам'ятаємо в профілі (PROF.heq). Для снаряда без програм — чесний напис. Число на плитці — скільки програм.
+const HEQ_Z={bb:'зі штангою',db:'з гантелями',kb:'з гирею',bw:'з власною вагою',mach:'на тренажері',band:'з еспандером'};
+function homeEq(){const k=PROF.heq||'';
+ const body=!k?`<div class="glass pad tag hpick">Обери снаряд, з яким тренуєшся, — покажу готові програми для нього.</div>`
+  :PRE[k]?`<div class="prgrid">${PRE_LV.map((_,l)=>preCard(k,l)).join('')}</div>`
+  :`<div class="glass pad tag hpick">Готових програм ${HEQ_Z[k]} поки немає — з'являться разом з новими вправами.</div>`;
+ return`<div class="lrows hrows">${LEQM.map(q=>eqPill(q,PRE[q[0]]?PRE_LV.length:0,k===q[0],'heq')).join('')}</div>${body}`}
 function vHome(){const ini=(PROF.name||'').trim().split(/\s+/).filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase()||'Я';
  return`<div class="topbar"><div class="hd">${mbtn()}<div><div class="eyebrow">ГОЛОВНА</div><h1 style="font-size:26px;margin-top:2px">${PROF.name?'Привіт, '+esc(PROF.name.trim().split(/\s+/)[0]):'Привіт!'}</h1></div></div><button class="ava" data-prof aria-label="Мій профіль">${esc(ini)}</button></div>
- <h2 style="margin:6px 2px 4px">Готові програми</h2><div class="tag" style="margin:0 2px 12px">Рівень — орієнтовно, за твоєю підготовкою. Натисни — побачиш склад і почнеш.</div>
- ${Object.keys(PRE).map(k=>`<h3 class="prh">${PRE_EQ[k]}</h3><div class="prgrid">${PRE_LV.map((_,l)=>preCard(k,l)).join('')}</div>`).join('')}
- <div class="tag" style="margin-top:14px">Гантелі й штанга — згодом. Твої програми на сьогодні — у вкладці «Тренування».</div>`}
+ <h2 style="margin:6px 2px 4px">Готові програми</h2><div class="tag" style="margin:0 2px 12px">Обери снаряд. Рівень — орієнтовно, за твоєю підготовкою. Натисни програму — побачиш склад і почнеш.</div>
+ ${homeEq()}
+ <div class="tag" style="margin-top:14px">Твої програми на сьогодні — у вкладці «Тренування».</div>`}

@@ -12,6 +12,10 @@ test('п.80: розділи за м\'язами — кожна вправа рі
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', hash: 'lib', width: 390 });
   const secs = await page.$$eval('#libout .lsec', d => d.map(s => ({ k: s.dataset.libsec, n: +s.querySelector('summary .lgn').textContent, ids: [...s.querySelectorAll('[data-info]')].map(b => b.dataset.info) })));
   assert.ok(secs.length >= 5, 'кілька розділів');
+  // п.86 варіант 2: усі 7 фігур в одному ряду, без гортання й без виходу за край
+  const lg = await page.$$eval('.lgrp .lg', b => b.map(x => { const r = x.getBoundingClientRect(); return { t: Math.round(r.top), r: r.right, h: r.height }; }));
+  assert.equal(lg.length, 7); assert.equal(new Set(lg.map(x => x.t)).size, 1, 'один ряд');
+  assert.ok(Math.max(...lg.map(x => x.r)) <= 390 && Math.max(...lg.map(x => x.h)) < 110, 'вміщаються й низькі');
   const ids = secs.flatMap(s => s.ids), cur = await page.evaluate(() => Object.keys(__T.EX).filter(e => !__T.EX[e].old));
   assert.equal(new Set(ids).size, ids.length, 'жодна вправа не повторюється');
   assert.deepEqual(ids.slice().sort(), cur.slice().sort(), 'усі поточні вправи — у розділах');

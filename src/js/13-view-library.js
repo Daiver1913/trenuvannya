@@ -3,8 +3,8 @@
 // (за головними м'язами) або на цьому снаряді; обидва фільтри разом. Повторний натиск — зняти фільтр.
 const LGRP=[['chest','Груди','f',['chest']],['shoulders','Плечі','f',['shoulders']],['arms','Руки','f',['biceps','triceps','forearms']],['abs','Прес','f',['abs']],
  ['back','Спина','b',['lats','traps','lowerback']],['glutes','Сідниці','b',['glutes']],['legs','Ноги','f',['quads','hamstrings','calves']]];
-const LEQM=[['bb','Штанга'],['db','Гантелі'],['kb','Гиря'],['mach','Тренажер']],
- LEQO=[['bw','Власна вага'],['run','Біг'],['bar','Турнік'],['dip','Бруси'],['band','Гумова стрічка'],['bench','Лавка'],['mb','Медбол'],['trx','Петлі TRX'],['rope','Скакалка']];
+// п.80 (16.12.2026, Daiver): у фільтрі лише шість снарядів; вправи з іншим обладнанням лишаються в бібліотеці (видно за м'язом і в загальному списку)
+const LEQM=[['bb','Штанга'],['db','Гантелі'],['kb','Гиря'],['bw','Власна вага'],['mach','Тренажер'],['band','Еспандер','Еспандер (гумова стрічка)']];
 const LEQI={mach:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V3M5 5h9M14 5v4M11 9h6v3h-6zM5 21h14M9 21v-5h8v5"/></svg>',
  bar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 5h20M6 5v3M18 5v3M8 8v5c0 2 1.5 3 4 3s4-1 4-3V8"/></svg>',
  dip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9h7M14 9h7M5 9v12M19 9v12M8 9v12M16 9v12"/></svg>',
@@ -14,7 +14,7 @@ const LEQI={mach:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
  trx:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v6M12 8l-5 10M12 8l5 10M4.5 18h5M14.5 18h5"/></svg>',
  rope:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4v6M19 4v6M5 10c0 8 14 8 14 0"/></svg>',
  run:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4" r="2" fill="currentColor" stroke="none"/><path d="m6 21 3.5-5.5L13 17l1-6-4-1-3 3M13 11l3 3h4"/></svg>'};
-const libGrp=k=>LGRP.find(g=>g[0]===k),libEqn=k=>(LEQM.find(q=>q[0]===k)||LEQO.find(q=>q[0]===k)||[k,k])[1],
+const libGrp=k=>LGRP.find(g=>g[0]===k),libEqn=k=>(LEQM.find(q=>q[0]===k)||[k,k])[1],
  libEqi=k=>LEQI[k]||(EQN[k]||[])[1]||'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/></svg>';
 // п.80 доповнення (16.12.2026, Daiver): ще фільтр за важкістю (можна кілька рівнів); м'яз, снаряд і важкість діють разом
 const libLv=e=>TECH[e]?TECH[e].l:0;
@@ -41,9 +41,9 @@ function vLib(){const all=Object.keys(EX).filter(e=>!EX[e].old),M=S.libM||null,Q
   cnt=(m,q,v=V)=>Object.keys(EX).filter(e=>libHit(e,m,q,v)).length;
  const grp=`<h3>М'язи</h3><div class="lgrp">${LGRP.map(g=>{const n=cnt(g[0],Q);return`<button class="glass lg${M===g[0]?' on':''}" data-libm="${g[0]}" aria-pressed="${M===g[0]}"><span class="lgf">${libFig(g)}</span><b>${g[1]}</b><span class="lgn">${n}</span></button>`}).join('')}</div>`;
  const srch=`<label class="lsrch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="libq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Пошук вправи за назвою" value="${esc(S.libQ||'')}" aria-label="Пошук вправи за назвою"></label>`;
- // п.86 (16.12.2026, Daiver): снаряди компактні — значок, назва й число в один рядок; головні (штанга, гантелі, гиря, тренажер) — першими
- const eqt=(q,big)=>{const n=cnt(M,q[0]);return`<button class="glass lrow${big?' lmain':''}${Q===q[0]?' on':''}${n?'':' lnone'}" data-libe="${q[0]}" aria-pressed="${Q===q[0]}"><i>${libEqi(q[0])}</i><b>${q[1]}</b><span class="lgn">${n||'—'}</span></button>`};
- // важкість — рисками, як у мітці вправи, з дрібним підписом; можна вибрати кілька рівнів
+ // п.86 (16.12.2026, Daiver): снаряди компактні — значок, назва й число в один рядок
+ const eqt=q=>{const n=cnt(M,q[0]);return`<button class="glass lrow${Q===q[0]?' on':''}${n?'':' lnone'}" data-libe="${q[0]}" aria-pressed="${Q===q[0]}"${q[2]?` title="${q[2]}"`:''}><i>${libEqi(q[0])}</i><b>${q[1]}</b><span class="lgn">${n||'—'}</span></button>`};
+ // важкість — рисками, як у мітці вправи, з дрібним підписом («легка / середня / важка»); можна вибрати кілька рівнів
  const vzt=l=>{const n=cnt(M,Q,[l]),on=V.includes(l);return`<button class="glass lvz${on?' on':''}${n?'':' lnone'}" data-libv="${l}" aria-pressed="${on}" aria-label="Важкість: ${LVL[l].toLowerCase()}"><span class="lvzi"><span class="vzl vz${l}"><i></i><i></i><i></i></span><small>${LVL[l].toLowerCase()}</small></span><span class="lgn">${n||'—'}</span></button>`};
- const eqs=`<h3 style="margin-top:16px">Снаряди</h3><div class="lrows">${LEQM.map(q=>eqt(q,1)).join('')}${LEQO.map(q=>eqt(q)).join('')}</div><div class="lvzs"><span class="tag">Важкість</span>${[1,2,3].map(vzt).join('')}</div>`;
+ const eqs=`<h3 style="margin-top:16px">Снаряди</h3><div class="lrows">${LEQM.map(eqt).join('')}</div><div class="lvzs">${[1,2,3].map(vzt).join('')}</div>`;   // Daiver: без слова «Важкість», три плитки в один рядок
  return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ВПРАВИ</div><h1>Бібліотека</h1></div></div><div class="sub">${Object.keys(VID).filter(k=>VID[k]).length} з ${all.length} уже з відео. Решту відео додаємо по одному.</div><a class="ghost" href="https://claude.ai/artifact/1hy4dJZp4X2jWJmdgvyzZR" target="_blank" rel="noopener" style="display:inline-flex;margin-top:10px;text-decoration:none;color:var(--neo)">Промпти Gemini ›</a></div></div>${grp}${srch}${eqs}<h3 style="margin-top:22px" id="libres">Мої вправи</h3><div id="libout">${libOut()}</div>`}

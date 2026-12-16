@@ -11,7 +11,7 @@ after(async () => { await browser?.close(); srv?.close(); });
 const cards = page => page.$$eval('#app .lib [data-info]', b => b.map(x => x.dataset.info));
 const ex = (page, ids) => page.evaluate(ids => ids.map(i => ({ id: i, pr: __T.EX[i].pr, eq: __T.EX[i].eq })), ids);
 
-test('п.76: у застосунку — 7 бірюзових фігур груп м\'язів, 4 головні снаряди і список інших', async () => {
+test('п.76: у застосунку — 7 бірюзових фігур груп м\'язів, шість снарядів', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: 'www/index.html', hash: 'lib', width: 390 });
   assert.equal(await page.locator('.lgrp .lg').count(), 7, '7 груп м\'язів');
   assert.equal(await page.locator('.lgrp .lg .hfig').count(), 7, 'у кожній — бірюзова фігура');
@@ -23,8 +23,8 @@ test('п.76: у застосунку — 7 бірюзових фігур гру�
 test('п.76: фігури м\'язів і снаряди фільтрують вправи; повторний натиск і «Скинути» знімають фільтр', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', hash: 'lib', width: 390 });
   const all = await cards(page);
-  assert.deepEqual(await page.$$eval('.lrows .lmain b', b => b.map(x => x.textContent)), ['Штанга', 'Гантелі', 'Гиря', 'Тренажер']);
-  assert.ok(await page.locator('.lrows .lrow').count() >= 5, 'інші снаряди — списком');
+  // п.80 (Daiver): у фільтрі лише шість снарядів
+  assert.deepEqual(await page.$$eval('.lrows .lrow b', b => b.map(x => x.textContent)), ['Штанга', 'Гантелі', 'Гиря', 'Власна вага', 'Тренажер', 'Еспандер']);
 
   await page.locator('[data-libm="chest"]').click();
   let got = await cards(page);

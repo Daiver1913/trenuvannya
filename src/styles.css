@@ -512,3 +512,6 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .tyt.ty-m{color:var(--amb);border-color:color-mix(in srgb,var(--amb) 45%,transparent)}.tyt.ty-c{color:var(--neo2);border-color:color-mix(in srgb,var(--neo2) 45%,transparent)}
 .hexl .tyt{font-size:10px;padding:1px 6px;margin-left:4px;font-family:Inter,system-ui,sans-serif;letter-spacing:0}
 .kcard{margin-top:12px}.kcard .prow{grid-template-columns:minmax(4.5em,auto) auto minmax(0,1fr)}.kcard .prow small{white-space:normal;min-width:0}
+/* п.75 (Daiver 16.12.2026, варіант «тонкі рядки»): «Усе твоє тренування» — підпис ліворуч, число праворуч, без окремих рамок */
+.hall .kpi{display:block}.hall .kpi>div{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center;padding:9px 2px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;backdrop-filter:none}
+.hall .kpi>div:first-child{border-top:0}.hall .kpi>div>.tag{grid-column:1}.hall .kpi>div>.num{grid-column:2;grid-row:1/span 2;font-size:24px;margin:0;text-align:right}

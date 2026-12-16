@@ -92,7 +92,7 @@ test('крок 2: усі програми нижче 65 % — найготові
 
 test('крок 2 + п.57: після 10 км «Груди, руки» не червона через сідниці, але й не 100 % — другорядні враховано наполовину', async () => {
   const D = await dayX();
-  const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [P('a', 'A', 5 * 24, D.A), RUN('r', 1, 10, 3700)] });
+  const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [P('a', 'A', 5 * 24, D.A), ...[8, 12, 16, 20].map((d, i) => RUN('u' + i, d * 24, 10, 3700)), RUN('r', 1, 10, 3700)] });   // 16.12.2026: звичний бігун (10 км на тиждень) — раніше це припускалось і без записів, тепер перша пробіжка «нізвідки» важча
   const v = await page.evaluate(() => { const R = window.__T.recovery(); return { A: window.__T.dayRead('A'), q: R.quads.p, g: R.glutes.p, c: R.calves.p }; });
   assert.ok(v.A >= 65 && v.A < 100, `«Груди, руки»: ${v.A}% — не червона (≥ 65), але втомлені литки/сідниці помітні (< 100)`);
   const half = Math.round(100 - (100 - Math.min(v.c, v.g)) * 0.5);
@@ -150,19 +150,21 @@ test('крок 3: оцінка вчорашня або після початку
 // Крок 4: самоналаштування — з журналу відповідей «Як м’язи?»
 const LOG = arr => t => localStorage.setItem('gym2.feelLog', JSON.stringify(arr(t)));
 const entry = (t, v, m) => ({ t, k: 'B', v, m });
-test('крок 4: перші 2 відповіді лише збираються; далі ±5 % за відповідь; шум до 10 пунктів не рахується; межі 0,7–1,4', async () => {
+test('крок 4: перші 2 відповіді лише збираються; третя — до ±15 %, далі кроки меншають до ±5 %; шум до 10 пунктів не рахується; межі 0,6–1,7', async () => {
   const cal = async (fn) => { const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [], init: [new Function('t', `localStorage.setItem('gym2.feelLog', JSON.stringify((${fn})(t)))`), T] }); const c = await page.evaluate(() => window.__T.recCal()); await ctx.close(); return c; };
   let c = await cal(`t => [1,2].map(i => ({ t: t - i * 864e5, k: 'C', v: 3, m: { glutes: 90 } }))`);
   assert.deepEqual([c.u, c.l, c.nl], [1, 1, 2], 'дві відповіді — ще без змін');
   c = await cal(`t => [1,2,3].map(i => ({ t: t - i * 864e5, k: 'C', v: 3, m: { glutes: 90, abs: 30 } }))`);
-  assert.equal(c.l, 1.05, 'ноги: почувався гірше (30 проти 90) — на 5 % повільніше');
+  assert.equal(c.l, 1.15, 'ноги: почувався гірше (30 проти 90) — третя відповідь, на 15 % повільніше (16.12.2026: було 5 %)');
+  c = await cal(`t => [1,2,3].map(i => ({ t: t - i * 864e5, k: 'C', v: 7.5, m: { glutes: 90 } }))`);
+  assert.equal(c.l, 1.075, 'різниця 15 пунктів — пів різниці (7,5 %), а не весь крок');
   assert.equal(c.u, 1, 'прес: 30 проти 30 — без змін');
   c = await cal(`t => [1,2,3,4].map(i => ({ t: t - i * 864e5, k: 'A', v: 8, m: { chest: 85 } }))`);
   assert.equal(c.u, 1, 'різниця 5 пунктів — шум');
   c = await cal(`t => Array.from({ length: 40 }, (_, i) => ({ t: t - i * 36e5, k: 'C', v: 0, m: { glutes: 100 } }))`);
-  assert.equal(c.l, 1.4, 'верхня межа');
+  assert.equal(c.l, 1.7, 'верхня межа (16.12.2026: було 1,4)');
   c = await cal(`t => Array.from({ length: 40 }, (_, i) => ({ t: t - i * 36e5, k: 'A', v: 10, m: { chest: 20 } }))`);
-  assert.equal(c.u, 0.7, 'нижня межа');
+  assert.equal(c.u, 0.6, 'нижня межа (16.12.2026: було 0,7)');
 });
 
 test('крок 4: налаштування впливає на відновлення; профіль показує, що дізнався; можна скинути', async () => {
@@ -214,7 +216,7 @@ test('крок 4: нова відповідь одразу змінює нала
   const two = new Function('t', `localStorage.setItem('gym2.feelLog', JSON.stringify([2,3].map(i => ({ t: t - i * 864e5, k: 'C', v: 2, m: { glutes: 95, abs: 95 } }))))`);
   const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', history: [], init: [two, T] });
   const r = await page.evaluate(() => { const a = window.__T.recCal().l; window.__T.feelSet('C', 2); const L = JSON.parse(localStorage.getItem('gym2.feelLog')); return { a, b: window.__T.recCal().l, c: L[L.length - 1].c }; });
-  assert.equal(r.a, 1); assert.equal(r.b, 1.05, 'третя відповідь — одразу +5 %');
+  assert.equal(r.a, 1); assert.equal(r.b, 1.15, 'третя відповідь — одразу +15 % (16.12.2026: було +5 %)');
   assert.deepEqual(r.c, [1, 1, 2, 2], 'знімок стану перед записом (прес — верх, сідниці — ноги)');
   await ctx.close();
 });

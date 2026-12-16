@@ -18,11 +18,26 @@ const libGrp=k=>LGRP.find(g=>g[0]===k),libEqn=k=>(LEQM.find(q=>q[0]===k)||LEQO.f
  libEqi=k=>LEQI[k]||(EQN[k]||[])[1]||'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/></svg>';
 const libHit=(e,m,q)=>(!m||EX[e].pr.some(x=>libGrp(m)[3].includes(x)))&&(!q||EX[e].eq===q||q==='kb'&&EX[e].eq==='kb2');   // «Гиря» — і вправи з двома гирями
 const libFig=g=>BUILD==='claude'?anatomy(g[3],[],g[2]):holo1(g[3],[],g[2]);
-function vLib(){const card=e=>`<button class="glass card" data-info="${e}"><div class="thumb">${VID[e]?`<video src="${VID[e]}" autoplay loop muted playsinline preload="metadata"></video>`:IMG[e]?exImg(e,'Відео скоро'):noVid(e,'Відео скоро')}</div><b>${EX[e].n}</b>${lvlTag(e)}${mchips(EX[e].pr,[],3)}</button>`;
- const all=Object.keys(EX).filter(e=>!EX[e].old),M=S.libM||null,Q=S.libE||null,cur=all.filter(e=>libHit(e,M,Q)),old=Object.keys(EX).filter(e=>EX[e].old&&libHit(e,M,Q)),
+// п.80 (16.12.2026, Daiver): вправ стає більше — без вибору м'яза всі вправи розділами за м'язами (кожна — один раз, за першим головним
+// м'язом pr), розділ згортається; пошук за назвою — під фігурами, разом із фільтром за снарядами. Порядок: фігури → пошук → снаряди → вправи.
+const libSec=e=>(LGRP.find(g=>g[3].includes(EX[e].pr[0]))||LGRP[LGRP.length-1])[0];
+const libNorm=t=>String(t||'').toLowerCase().replace(/[’ʼ`]/g,"'").replace(/ё/g,'е').trim();
+const libTxt=(e,q)=>!q||libNorm(EX[e].n).includes(q);
+const libCard=e=>`<button class="glass card" data-info="${e}"><div class="thumb">${VID[e]?`<video src="${VID[e]}" autoplay loop muted playsinline preload="metadata"></video>`:IMG[e]?exImg(e,'Відео скоро'):noVid(e,'Відео скоро')}</div><b>${EX[e].n}</b>${lvlTag(e)}${mchips(EX[e].pr,[],3)}</button>`;
+const libWord=n=>n%10===1&&n%100!==11?'вправа':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'вправи':'вправ';
+// список вправ під фільтрами (перемальовується окремо, щоб пошук не губив курсор)
+function libOut(){const M=S.libM||null,Q=S.libE||null,q=libNorm(S.libQ),hit=e=>libHit(e,M,Q)&&libTxt(e,q),
+  cur=Object.keys(EX).filter(e=>!EX[e].old&&hit(e)),old=Object.keys(EX).filter(e=>EX[e].old&&hit(e)),n=cur.length+old.length;
+ const flt=M||Q||q?`<div class="lflt"><span>${[M&&libGrp(M)[1],Q&&libEqn(Q),q&&`«${esc(S.libQ.trim())}»`].filter(Boolean).join(' · ')}: ${n} ${libWord(n)}</span><button class="ghost" data-libclr>✕ Скинути</button></div>`:'';
+ let body;if(!cur.length)body=`<div class="tag">Для цього вибору вправ поки немає.</div>`;
+ else if(M)body=`<div class="lib">${cur.map(libCard).join('')}</div>`;
+ else body=LGRP.map(g=>{const L=cur.filter(e=>libSec(e)===g[0]);if(!L.length)return'';const shut=!q&&!Q&&S.libShut&&S.libShut[g[0]];
+  return`<details class="lsec"${shut?'':' open'} data-libsec="${g[0]}"><summary><b>${g[1]}</b><span class="lgn">${L.length}</span></summary><div class="lib">${L.map(libCard).join('')}</div></details>`}).join('');
+ return`${flt}${body}${old.length||!(M||Q||q)?`<h3 style="margin-top:22px">З історії</h3><div class="lib">${old.map(libCard).join('')}</div>`:''}`}
+function vLib(){const all=Object.keys(EX).filter(e=>!EX[e].old),M=S.libM||null,Q=S.libE||null,
   cnt=(m,q)=>Object.keys(EX).filter(e=>libHit(e,m,q)).length;
  const grp=`<h3>М'язи</h3><div class="lgrp">${LGRP.map(g=>{const n=cnt(g[0],Q);return`<button class="glass lg${M===g[0]?' on':''}" data-libm="${g[0]}" aria-pressed="${M===g[0]}"><span class="lgf">${libFig(g)}</span><b>${g[1]}</b><span class="lgn">${n}</span></button>`}).join('')}</div>`;
+ const srch=`<label class="lsrch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="libq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Пошук вправи за назвою" value="${esc(S.libQ||'')}" aria-label="Пошук вправи за назвою"></label>`;
  const eqt=(q,big)=>{const n=cnt(M,q[0]);return`<button class="glass ${big?'leq':'lrow'}${Q===q[0]?' on':''}${n?'':' lnone'}" data-libe="${q[0]}" aria-pressed="${Q===q[0]}"><i>${libEqi(q[0])}</i><b>${q[1]}</b><span class="lgn">${n||(big?'поки немає':'—')}</span></button>`};
  const eqs=`<h3 style="margin-top:18px">Снаряди</h3><div class="leqs">${LEQM.map(q=>eqt(q,1)).join('')}</div><div class="lrows">${LEQO.map(q=>eqt(q)).join('')}</div>`;
- const flt=M||Q?`<div class="lflt"><span>${[M&&libGrp(M)[1],Q&&libEqn(Q)].filter(Boolean).join(' · ')}: ${cur.length+old.length} ${cur.length+old.length===1?'вправа':cur.length+old.length>=2&&cur.length+old.length<=4?'вправи':'вправ'}</span><button class="ghost" data-libclr>✕ Скинути</button></div>`:'';
- return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ВПРАВИ</div><h1>Бібліотека</h1></div></div><div class="sub">${Object.keys(VID).filter(k=>VID[k]).length} з ${all.length} уже з відео. Решту відео додаємо по одному.</div><a class="ghost" href="https://claude.ai/artifact/1hy4dJZp4X2jWJmdgvyzZR" target="_blank" rel="noopener" style="display:inline-flex;margin-top:10px;text-decoration:none;color:var(--neo)">Промпти Gemini ›</a></div></div>${grp}${eqs}<h3 style="margin-top:22px" id="libres">Мої вправи</h3>${flt}${cur.length?`<div class="lib">${cur.map(card).join('')}</div>`:`<div class="tag">Для цього вибору вправ поки немає.</div>`}${old.length||!(M||Q)?`<h3 style="margin-top:22px">З історії</h3><div class="lib">${old.map(card).join('')}</div>`:''}`}
+ return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ВПРАВИ</div><h1>Бібліотека</h1></div></div><div class="sub">${Object.keys(VID).filter(k=>VID[k]).length} з ${all.length} уже з відео. Решту відео додаємо по одному.</div><a class="ghost" href="https://claude.ai/artifact/1hy4dJZp4X2jWJmdgvyzZR" target="_blank" rel="noopener" style="display:inline-flex;margin-top:10px;text-decoration:none;color:var(--neo)">Промпти Gemini ›</a></div></div>${grp}${srch}${eqs}<h3 style="margin-top:22px" id="libres">Мої вправи</h3><div id="libout">${libOut()}</div>`}

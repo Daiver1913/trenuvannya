@@ -526,3 +526,11 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .hachm{display:flex;flex-wrap:wrap;gap:10px 6px;margin-top:10px}.hachm>span{display:flex;flex-direction:column;align-items:center;gap:2px;width:calc((100% - 18px)/4)}
 .hachm i{font-style:normal;font-size:11px;color:var(--mute);text-align:center;line-height:1.15}
 .achnew .achh+.achh{margin-top:10px}
+/* п.80: «Вправи» — пошук за назвою й розділи за м'язами */
+.lsrch{display:flex;align-items:center;gap:8px;margin-top:14px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.lsrch svg{width:18px;height:18px;flex:none;color:var(--mute)}.lsrch input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;padding:12px 0;outline:none}
+.lsrch:focus-within{border-color:var(--neo)}
+.lsec{margin-top:6px}.lsec>summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:10px 2px;border-bottom:1px solid var(--line);font-family:Oswald,sans-serif;font-size:19px}
+.lsec>summary::-webkit-details-marker{display:none}.lsec>summary::after{content:'›';margin-left:auto;color:var(--mute);transform:rotate(90deg);transition:transform .15s}
+.lsec:not([open])>summary::after{transform:none}.lsec>summary .lgn{font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--mute)}
+.lsec>.lib{margin-top:10px}

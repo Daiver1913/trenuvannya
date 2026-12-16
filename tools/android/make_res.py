@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, 'tools', 'android', 'res')
-BG = (6, 9, 13, 255)
+BG = (5, 12, 29, 255)   # тло нової іконки (16.12.2026) — щоб на екрані запуску не було видно квадрата
 SRC = Image.open(os.path.join(ROOT, 'icons', 'icon-maskable-512.png')).convert('RGBA')
 DPI = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
 
@@ -51,5 +51,5 @@ for folder, (w, h) in SPLASH.items():
 
 os.makedirs(os.path.join(OUT, 'values'), exist_ok=True)
 with open(os.path.join(OUT, 'values', 'ic_launcher_background.xml'), 'w', encoding='utf-8') as f:
-    f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#06090D</color>\n</resources>\n')
+    f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#050C1D</color>\n</resources>\n')
 print('ok', OUT)

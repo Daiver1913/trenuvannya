@@ -98,7 +98,7 @@ test('перевиконання: золота мітка «понад план�
 test('відновлення з «отруєного» файлу: підозріле відкинуто, чужий код не виконується', async () => {
   const f = path.join(tmp, 'poisoned.json');
   fs.writeFileSync(f, JSON.stringify(poisonedBackup()));
-  const { page, errors, ctx } = await open({ hash: 'set' });
+  const { page, errors, ctx } = await open({ hash: 'bkp' });
   await page.locator('#restore').setInputFiles(f);
   assert.match(await text(page, '.warn.r1'), /У файлі 2 тренувань[\s\S]*Пропущено 6/);
   await page.locator('[data-restorego]').click();

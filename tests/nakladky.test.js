@@ -105,7 +105,7 @@ for (const { width, fs, theme, textZoom } of CASES) {
       profile: { name: 'Тест', bkr: 'off', theme, fs, sex: 'm', born: '1990', rest: 90, bw: [{ t: Date.parse('2026-12-01T09:00:00+02:00'), kg: 82 }] } });
     await page.setViewportSize({ width, height: H });
     const problems = new Set();
-    for (const v of ['train', 'stats', 'hist', 'lib', 'dev', 'set']) {
+    for (const v of ['train', 'stats', 'hist', 'lib', 'dev', 'set', 'gen', 'rmd', 'bkp', 'faq', 'about']) {
       await page.evaluate(h => { location.hash = h; }, v);
       if (v === 'hist') { await page.waitForTimeout(120); await page.locator('details.hrow').first().evaluate(d => { d.open = true; }); }
       await look(page, v, problems);
@@ -161,8 +161,8 @@ test('перевірка накладок ловить зламану розкл
   assert.ok((await page.evaluate(overlaps)).some(x => /на button\.tab/.test(x)), 'підписи вкладок одне на одному');
   // п.30: підпис у меню ☰, що вилазить за панель, — теж знаходить
   await page.locator('#app [data-menu]').click();
-  await page.addStyleTag({ content: '.mitem small{white-space:nowrap}' });
-  assert.ok((await page.evaluate(overlaps)).some(x => /Вигляд, резервна/.test(x)), 'підпис пункту меню обрізаний панеллю');
+  await page.addStyleTag({ content: '.mitem b{white-space:nowrap;letter-spacing:3px}' });
+  assert.ok((await page.evaluate(overlaps)).some(x => /Резервна копія/.test(x)), 'підпис пункту меню обрізаний панеллю');
   await page.keyboard.press('Escape');
   await page.locator('.hero [data-start]').click();
   const nav = page.locator('#sheet .exnav [data-jump]'), nn = await nav.count();

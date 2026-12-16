@@ -14,7 +14,7 @@ function limEx(ex){const L=LIM_X[PROF.lim];if(!L)return ex;const o={};
  return o}
 const onbNeed=()=>!hist.length&&!LS.get('gym2.onb',0);
 function onbStart(){const bw=bodyKg();
- S.onb={i:0,lvl:PROF.lvl||'',aim:(PROF.aim||[]).slice(),sex:PROF.sex||'',born:PROF.born||'',h:PROF.height||'',kg:bw?String(bw):'',u:'kg',lim:PROF.lim||'',rOn:!!PROF.rmd,rmd:PROF.rmd||'18:00',heq:PROF.heq||''};
+ S.onb={i:0,lvl:PROF.lvl||'',aim:(PROF.aim||[]).slice(),sex:PROF.sex||'',born:PROF.born||'',h:PROF.height||'',kg:bw?String(bw):'',u:'kg',lim:PROF.lim||'',rOn:!!(rmdTr()&&rmdTr().on),rmd:rmdTr()?rmdTr().t:'18:00',heq:PROF.heq||''};
  renderOnb()}
 const onbOpt=(da,v,t,s,on)=>`<button class="glass onbo${on?' on':''}" data-${da}="${v}" aria-pressed="${on}"><span><b>${t}</b>${s?`<span class="tag">${s}</span>`:''}</span><i>${on?'✓':''}</i></button>`;
 const onbKgT=o=>(onbW(o)?`≈ ${onbW(o)} кг. `:'')+'У застосунку вага записується в кілограмах.';
@@ -41,7 +41,7 @@ function onbStep(o){const i=o.i,yr=new Date().getFullYear();
  return`<h1>Твій план</h1><div class="tag onbi">${sum?esc(sum[0].toUpperCase()+sum.slice(1))+'. ':''}Обери снаряд — ось готові програми для нього. Натисни програму — побачиш склад і почнеш.</div>
   <div class="lrows hrows">${LEQM.map(q=>eqPill(q,PRE[q[0]]?PRE_LV.length:0,k===q[0],'onbeq')).join('')}</div>
   ${!k?'':PRE[k]?`<div class="prgrid">${PRE_LV.map((_,l)=>preCard(k,l)).join('')}</div>`:`<div class="glass pad tag hpick">Готових програм ${HEQ_Z[k]} поки немає — з'являться разом з новими вправами.</div>`}
-  <div class="tag" style="margin-top:12px">Програми під кожну мету додамо згодом. Змінити відповіді — «Налаштування» → «Знайомство».</div>`}
+  <div class="tag" style="margin-top:12px">Програми під кожну мету додамо згодом. Змінити відповіді — меню ☰ → «Загальні» → «Знайомство».</div>`}
 function renderOnb(keep){const o=S.onb,sh=$('#sheet');if(!o)return;S.open='onb';sh.hidden=false;
  sh.innerHTML=`<div class="wrap onb" style="max-width:640px"><div class="bar">${o.i?'<button class="ghost" data-onbback>‹ Назад</button>':'<span></span>'}<button class="ghost" data-onbskip>Пропустити</button></div>
  <div class="onbp" aria-label="Крок ${o.i+1} з ${ONB_N}">${Array.from({length:ONB_N},(_,j)=>`<i${j<=o.i?' class="on"':''}></i>`).join('')}</div>
@@ -58,7 +58,8 @@ function onbSave(){const o=S.onb,i=o.i;onbRead();
   if(o.kg&&!(w>30&&w<250)){toast(o.u==='lb'?'Вага — від 67 до 550 фунтів':'Вага — від 30 до 250 кг');return false}
   if(h)PROF.height=h;if(w&&Math.abs(w-(bodyKg()||0))>=0.05)PROF.bw=[...(PROF.bw||[]),{t:Date.now(),kg:w}]}
  if(i===4)PROF.lim=o.lim;
- if(i===5){const t=/^\d\d:\d\d$/.test(o.rmd)?o.rmd:'18:00';PROF.rmd=o.rOn?t:'';
+ if(i===5){const t=/^\d\d:\d\d$/.test(o.rmd)?o.rmd:'18:00',r=rmdTr();   // перше нагадування про тренування (меню ☰ → «Нагадування»)
+  if(o.rOn){if(r){r.t=t;r.on=true}else PROF.rmds=[...PROF.rmds,{id:rmdNew(),t,d:[0,1,2,3,4,5,6],on:true,k:'tr'}]}else if(r)r.on=false;
   if(o.rOn&&PLAT.notify.can()){LS.set('gym2.ntfAsk',1);PLAT.notify.ask().then(()=>rmdSync())}else rmdSync()}
  if(i===6)PROF.heq=o.heq;
  saveProf(1);return true}
@@ -67,15 +68,9 @@ function onbNext(){if(!onbSave())return;if(S.onb.i>=ONB_N-1){onbEnd();return}S.o
 function onbBack(){onbRead();if(S.onb.i>0){S.onb.i--;renderOnb()}}
 // нагадування про тренування (пункт 92): наступні 7 днів, неточний час (без SCHEDULE_EXACT_ALARM); сьогодні — лише якщо ще не тренувався
 // час нагадування — власна панель вибору (п.52), кожні 30 хв з 05:00 до 23:00
-const RMD_T=Array.from({length:37},(_,i)=>{const m=300+i*30;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')});   // панель — SEL_DEF.rmd у 16b-vybir.js
-const RMD_ID=[9301,9302,9303,9304,9305,9306,9307];
-function rmdSync(){if(!PLAT.notify.can())return;const m=/^(\d\d):(\d\d)$/.exec(PROF.rmd||'');
- PLAT.notify.off(RMD_ID).then(()=>{if(!m)return;const n=new Date(),done=hist.some(w=>dk(w.finished)===dk(Date.now()));let j=0;
-  for(let d=0;d<8&&j<RMD_ID.length;d++){const t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+d,+m[1],+m[2]).getTime();if(t<Date.now()+6e4||(d===0&&done))continue;
-   PLAT.notify.at(RMD_ID[j++],t,'Час тренування','Програма на сьогодні — у вкладці «Тренування».')}})}
-// «Налаштування» → «Знайомство»
+// меню ☰ → «Загальні» → «Знайомство»
 function onbSet(){const lv=ONB_LV.find(q=>q[0]===PROF.lvl),am=ONB_AIM.filter(q=>(PROF.aim||[]).includes(q[0])).map(q=>q[1]),lm=ONB_LIM.find(q=>q[0]===(PROF.lim||''));
- const hn=[lv?lv[1]:'',am.join(', '),PROF.rmd?'нагадування о '+PROF.rmd:''].filter(Boolean).join(' · ').toLowerCase();
- return`${secS('zn','Знайомство',hn?hn[0].toUpperCase()+hn.slice(1):'Рівень, мета, обмеження, нагадування')}
- <div class="tag" style="line-height:1.5">Рівень: <b>${lv?lv[1]:'не вказано'}</b><br>Мета: <b>${am.length?am.join(', '):'не вказано'}</b><br>Обмеження: <b>${lm?lm[1]:'—'}</b><br>Нагадування: <b>${PROF.rmd?'щодня о '+PROF.rmd:'вимкнено'}</b></div>
- <button class="ghost" data-onbagain style="margin-top:12px">${S.onbArm?'Твої дані лишаться. Натисни ще раз — почати':'Пройти знайомство знову'}</button></div></details>`}
+ const r=rmdTr(),rt=r&&r.on?r.t:'';
+ return`<div class="glass pad"><h3>Знайомство</h3>
+ <div class="tag" style="line-height:1.5">Рівень: <b>${lv?lv[1]:'не вказано'}</b><br>Мета: <b>${am.length?am.join(', '):'не вказано'}</b><br>Обмеження: <b>${lm?lm[1]:'—'}</b><br>Нагадування про тренування: <b>${rt?'о '+rt:'вимкнено'}</b></div>
+ <button class="ghost" data-onbagain style="margin-top:12px">${S.onbArm?'Твої дані лишаться. Натисни ще раз — почати':'Пройти знайомство знову'}</button></div>`}

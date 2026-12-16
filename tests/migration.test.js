@@ -42,7 +42,7 @@ test('застосунок зі старою історією: усі вклад
 test('відновлення копії старого формату через «Налаштування»', async () => {
   const f = path.join(tmp, 'stara-kopiya.json');
   fs.writeFileSync(f, JSON.stringify({ app: 'trenuvannya', v: 1, profile: oldProfile(), workouts: oldFormats() }));
-  const { page, errors, ctx } = await openApp(browser, srv.url, { hash: 'set', history: [] });
+  const { page, errors, ctx } = await openApp(browser, srv.url, { hash: 'bkp', history: [] });
   await page.locator('#restore').setInputFiles(f);
   await page.locator('[data-restorego]').click();
   await page.waitForFunction(n => JSON.parse(localStorage.getItem('gym2.hist') || '[]').length === n, oldFormats().length);

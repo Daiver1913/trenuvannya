@@ -33,14 +33,15 @@ test('п.30: кнопка ☰ зверху зліва на кожному гол
   await ctx.close();
 });
 
-test('п.30: меню відкривається й закривається — ☰, ✕, тло, Esc; у ньому лише Історія й Налаштування', async () => {
+test('п.30: меню відкривається й закривається — ☰, ✕, тло, Esc; пункти меню по групах', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url);
   assert.equal(await page.locator('#menu').isVisible(), false, 'спершу меню закрите');
   await page.locator('#app [data-menu]').click();
   assert.equal(await menuOpen(page), true);
   await page.waitForTimeout(300);                            // панель доїхала
   assert.equal(await page.locator('#app [data-menu]').getAttribute('aria-expanded'), 'true');
-  assert.deepEqual((await page.locator('#menu .mitem b').allInnerTexts()), ['Історія', 'Налаштування']);
+  assert.deepEqual((await page.locator('#menu .mitem b').allInnerTexts()), ['Мій профіль', 'Налаштування тренування', 'Загальні', 'Нагадування', 'Історія', 'Резервна копія й оновлення', 'Поділитися з друзями', 'Оцінити нас', 'Часті питання', 'Про застосунок']);
+  assert.deepEqual((await page.locator('#menu .mgrp').allInnerTexts()).map(t => t.toUpperCase()), ['НАЛАШТУВАННЯ', 'ЗАСТОСУНОК']);
   assert.equal(await page.evaluate(() => getComputedStyle(document.body).overflowY), 'hidden', 'сторінка під меню не гортається');
   // панель — зліва, праворуч лишається смуга затемненого фону
   const p = await page.locator('#menu .mpanel').boundingBox();
@@ -69,9 +70,9 @@ test('п.30: пункти меню відкривають Історію й На
   assert.equal(await page.locator('.tabs .tab[aria-current="true"]').count(), 0, 'внизу жодна вкладка не позначена');
   await page.locator('#app [data-menu]').click();
   assert.equal(await page.locator('#menu .mitem[aria-current="true"]').innerText().then(t => t.split('\n')[0]), 'Історія');
-  await page.locator('#menu .mitem', { hasText: 'Налаштування' }).click();
+  await page.locator('#menu .mitem', { hasText: 'Налаштування тренування' }).click();
   assert.equal(await hash(page), '#set');
-  assert.match(await page.locator('#app h1').innerText(), /Налаштування/);
+  assert.match(await page.locator('#app .eyebrow').first().innerText(), /НАЛАШТУВАННЯ/);
   // браузерна «Назад»: Налаштування → Історія → Вправи; відкрите меню при цьому закривається
   await page.locator('#app [data-menu]').click();
   await page.goBack(); await page.waitForTimeout(80);
@@ -83,8 +84,8 @@ test('п.30: пункти меню відкривають Історію й На
   await ctx.close();
 });
 
-test('п.30: посилання #hist і #set працюють, як і раніше', async () => {
-  for (const [h, re] of [['hist', /ІСТОРІЯ/], ['set', /ЗАСТОСУНОК/]]) {
+test('п.30: посилання #hist і #set працюють, як і раніше; нові сторінки меню — теж', async () => {
+  for (const [h, re] of [['hist', /ІСТОРІЯ/], ['set', /НАЛАШТУВАННЯ/], ['gen', /НАЛАШТУВАННЯ/], ['rmd', /НАЛАШТУВАННЯ/], ['bkp', /ЗАСТОСУНОК/], ['faq', /ЗАСТОСУНОК/], ['about', /ЗАСТОСУНОК/]]) {
     const { page, errors, ctx } = await openApp(browser, srv.url, { hash: h });
     assert.match(await page.locator('#app .eyebrow').first().innerText(), re);
     assert.equal(await page.locator('#app [data-menu]').count(), 1, 'і звідти є меню');

@@ -137,7 +137,7 @@ for (const { width, textZoom, fs } of [{ width: 320 }, { width: 360 }, { width: 
     const rows = await page.evaluate(() => [...new Set([...document.querySelectorAll('#app .fsc button')].map(b => Math.round(b.getBoundingClientRect().top)))].length);
     assert.equal(rows, 1, `рядів: ${rows}`);
     // політика конфіденційності й Health Connect
-    await page.evaluate(() => { location.hash = 'set'; }); await page.waitForTimeout(120);
+    await page.evaluate(() => { location.hash = 'about'; }); await page.waitForTimeout(120);
     need('політика', await sizes(page, '#app a.plink'));
     await page.evaluate(() => { location.hash = 'dev'; }); await page.waitForTimeout(120);
     need('Health Connect (файл)', await sizes(page, '#app .hcpick'));

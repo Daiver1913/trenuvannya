@@ -26,7 +26,7 @@ test('сайт: збірка «web», дані на пристрої переж�
 });
 
 test('сайт: резервна копія зберігається у файл і відновлюється без втрат', async () => {
-  const { page, errors, ctx } = await open({ hash: 'set' });
+  const { page, errors, ctx } = await open({ hash: 'bkp' });
   assert.match(await text(page, '#app'), /Історія зберігається на цьому телефоні/);
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-backup]').click()]);
   assert.match(dl.suggestedFilename(), /^trenuvannya-kopiya-2026-12-10\.json$/);
@@ -39,7 +39,7 @@ test('сайт: резервна копія зберігається у файл
   await ctx.close();
 
   // на «новому телефоні» без історії
-  const fresh = await open({ hash: 'set', history: [] });
+  const fresh = await open({ hash: 'bkp', history: [] });
   await fresh.page.locator('#restore').setInputFiles(f);
   await fresh.page.locator('[data-restorego]').click();
   await fresh.page.waitForFunction(n => JSON.parse(localStorage.getItem('gym2.hist') || '[]').length === n, makeHistory().length);
@@ -49,7 +49,7 @@ test('сайт: резервна копія зберігається у файл
 });
 
 test('версія для Claude: без акаунта Claude не пропонує файл і не обіцяє зберігання на телефоні', async () => {
-  const { page, errors, ctx } = await open({ file: 'dist/claude.html', hash: 'set' });
+  const { page, errors, ctx } = await open({ file: 'dist/claude.html', hash: 'bkp' });
   const t = await text(page, '#app');
   assert.match(t, /Історія зберігається лише в цьому браузері/);
   assert.match(t, /Збереження файлу тут недоступне/);
@@ -92,7 +92,7 @@ const FAKE_UPDATE = ([openErr, checkErr]) => {
 };
 
 test('застосунок з GitHub: кнопка оновлення знаходить нову версію і відкриває її в браузері', async () => {
-  const { page, errors, csp, ctx } = await open({ file: 'www/index.html', hash: 'set', init: [FAKE_UPDATE, [null]],
+  const { page, errors, csp, ctx } = await open({ file: 'www/index.html', hash: 'bkp', init: [FAKE_UPDATE, [null]],
     profile: { name: 'Тест', bkr: 'off', upd: 'off' } });
   await page.waitForSelector('[data-updchk]');
   assert.match(await text(page, '#app'), /Версія 0\.1\.12/);
@@ -108,7 +108,7 @@ test('застосунок з GitHub: кнопка оновлення знахо
 });
 
 test('застосунок з GitHub: посилання не відкрилось — пояснює і дає спробувати ще', async () => {
-  const { page, ctx } = await open({ file: 'www/index.html', hash: 'set', init: [FAKE_UPDATE, ['no browser']], profile: { name: 'Тест', bkr: 'off', upd: 'off' } });
+  const { page, ctx } = await open({ file: 'www/index.html', hash: 'bkp', init: [FAKE_UPDATE, ['no browser']], profile: { name: 'Тест', bkr: 'off', upd: 'off' } });
   await page.locator('[data-updchk]').click();
   await page.locator('[data-updgo]').click();
   await page.waitForFunction(() => /Не вдалося відкрити посилання/.test(document.getElementById('app').innerText));
@@ -117,7 +117,7 @@ test('застосунок з GitHub: посилання не відкрилос
 });
 
 test('застосунок з GitHub: перевірка не вдалась — показує причину й дає спробувати ще', async () => {
-  const { page, errors, ctx } = await open({ file: 'www/index.html', hash: 'set', init: [FAKE_UPDATE, [null, 'GitHub: API відповів 403; сторінка релізів відповіла 503']],
+  const { page, errors, ctx } = await open({ file: 'www/index.html', hash: 'bkp', init: [FAKE_UPDATE, [null, 'GitHub: API відповів 403; сторінка релізів відповіла 503']],
     profile: { name: 'Тест', bkr: 'off', upd: 'off' } });
   await page.locator('[data-updchk]').click();
   await page.waitForFunction(() => /Не вдалося перевірити оновлення/.test(document.getElementById('app').innerText));
@@ -138,7 +138,7 @@ test('застосунок з GitHub: раз на день сам перевір
 
 test('оновлення з GitHub немає на сайті, в Claude і в збірці без плагіна', async () => {
   for (const [file, init] of [['index.html', null], ['dist/claude.html', null], ['www/index.html', FAKE_CAPACITOR]]) {
-    const { page, errors, ctx } = await open({ file, hash: 'set', init });
+    const { page, errors, ctx } = await open({ file, hash: 'bkp', init });
     assert.doesNotMatch(await text(page, '#app'), /Оновлення застосунку/, file);
     assert.deepEqual(errors, [], file);
     await ctx.close();
@@ -146,7 +146,7 @@ test('оновлення з GitHub немає на сайті, в Claude і в �
 });
 
 test('застосунок (Android): копія — у файл і системне «Поділитися», без помилок', async () => {
-  const { page, errors, csp, ctx } = await open({ file: 'www/index.html', hash: 'set', init: FAKE_CAPACITOR });
+  const { page, errors, csp, ctx } = await open({ file: 'www/index.html', hash: 'bkp', init: FAKE_CAPACITOR });
   assert.match(await text(page, '#app'), /Історія зберігається на цьому телефоні/);
   await page.locator('[data-backup]').click();
   await page.waitForFunction(() => window.__calls.some(c => c.plugin === 'Share'));

@@ -196,3 +196,28 @@ test('п.24: незавершений біг зі старої версії (л�
   assert.equal(await page.locator('#rmin').inputValue(), '40');
   await ctx.close();
 });
+
+// Пункт 78 + 81 (Daiver, 16.12.2026): «Відмінити тренування» і для бігу — та сама кнопка, над «Зберегти пробіжку»; видаляє все без сліду
+test('п.78/81: біг — «Відмінити тренування» над «Зберегти пробіжку»; двічі — без запису й без сесії', async () => {
+  const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', profile: BW, history: [RUN('p', 72, 10, 3700)] });
+  const h0 = await hist(page);
+  await openRun(page);
+  await page.locator('[data-rstart]').click();
+  await at(page, 20 * M);
+  await page.locator('[data-rstop]').click();
+  const order = await page.locator('#sheet .finch button').evaluateAll(b => b.map(x => x.dataset.cancelw !== undefined ? 'cancel' : x.dataset.finish !== undefined ? 'save' : 'other'));
+  assert.deepEqual(order, ['cancel', 'save'], '«Відмінити» — перед «Зберегти пробіжку»');
+  assert.equal(await page.locator('#sheet [data-cancelw]').getAttribute('class'), 'ghost cancw', 'та сама кнопка, що й у силових (cancBtn)');
+  assert.equal(await page.locator('#sheet [data-cancelw]').innerText(), '✕ Відмінити тренування');
+  const cb = page.locator('#sheet [data-cancelw]');
+  await cb.click();
+  assert.match(await cb.innerText(), /Точно відмінити/);
+  assert.ok(await page.evaluate(() => localStorage.getItem('gym2.sess') !== 'null' && !!localStorage.getItem('gym2.sess')), 'після першого натискання ще є');
+  await cb.click();
+  await page.waitForFunction(() => /Тренування відмінено/.test(document.getElementById('toast').textContent));
+  assert.equal(await page.locator('#sheet').isHidden(), true);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('gym2.sess') || 'null')), null, 'сесії бігу немає');
+  assert.deepEqual(await hist(page), h0, 'запису немає');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

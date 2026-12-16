@@ -33,7 +33,7 @@ export const launch = () => chromium.launch(process.env.PW_CHROMIUM ? { executab
  */
 // textZoom — збільшений системний шрифт Android (Налаштування → Розмір шрифту): WebView збільшує лише текст, не розміри блоків;
 // у Chromium те саме дає мобільний режим + text-size-adjust (напр. 130 — шрифт 130 %)
-export async function openApp(browser, base, { file = 'index.html', hash = 'train', history = makeHistory(), profile = { name: 'Тест', bkr: 'off' }, width = 390, now = NOW, init = null, textZoom = null, secs = true } = {}) {
+export async function openApp(browser, base, { file = 'index.html', hash = 'train', history = makeHistory(), profile = { name: 'Тест', bkr: 'off' }, width = 390, now = NOW, init = null, textZoom = null, secs = true, onb = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, timezoneId: 'Europe/Kyiv', locale: 'uk-UA', serviceWorkers: 'block', colorScheme: 'dark',
     ...(textZoom ? { isMobile: true, hasTouch: true } : {}) });
   if (textZoom) await ctx.addInitScript(z => {                     // з самого початку, як на телефоні — до першого малювання
@@ -41,13 +41,14 @@ export async function openApp(browser, base, { file = 'index.html', hash = 'trai
       st.textContent = `html{-webkit-text-size-adjust:${z}%!important;text-size-adjust:${z}%!important}`; document.head.append(st); return true; };
     if (!add()) { const mo = new MutationObserver(() => { if (add()) mo.disconnect(); }); mo.observe(document, { childList: true, subtree: true }); }
   }, textZoom);
-  await ctx.addInitScript(([h, p]) => {
+  await ctx.addInitScript(([h, p, o]) => {
     if (sessionStorage.getItem('__seeded')) return;
     sessionStorage.setItem('__seeded', '1');
     localStorage.clear();
     localStorage.setItem('gym2.hist', h);
     localStorage.setItem('gym2.prof', p);
-  }, [JSON.stringify(history), JSON.stringify(profile)]);
+    if (!o) localStorage.setItem('gym2.onb', '1');                 // п.92: знайомство вже пройдено (onb: true — показати)
+  }, [JSON.stringify(history), JSON.stringify(profile), onb]);
   if (init) await ctx.addInitScript(...(Array.isArray(init) ? init : [init]));
   const page = await ctx.newPage();
   await page.clock.setFixedTime(new Date(now));

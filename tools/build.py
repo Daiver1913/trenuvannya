@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = lambda *a: os.path.join(ROOT, *a)
 
 # функції, які тести викликають напряму (є лише в _test.html)
-TEST_API = ['BUILD', 'S', 'REFW', 'lvlW', 'lvlOf', 'PLAT', 'SAN', 'insights', 'exTimes', 'prevExTime', 'exSecNow', 'keytel', 'hrAt', 'monthPlan', 'dk', 'ago', 'weekStart', 'nextDay', 'hcIsRun', 'pl', 'goBack', 'recovery', 'DAYS', 'EX', 'dayRead', 'rcls', 'recDay', 'recCal', 'dayMain', 'feelSet', 'calReset', 'feelSan', 'RPE_K', 'saveW', 'delW', 'addMany', 'sessFix', 'hcReadFile', 'rpeRow', 'TECH', 'kcalSet', 'runKcal', 'profFix']
+TEST_API = ['BUILD', 'S', 'limEx', 'preGet', 'rmdSync', 'IMG', 'IMG_F', 'exImgSrc', 'REFW', 'lvlW', 'lvlOf', 'PLAT', 'SAN', 'insights', 'exTimes', 'prevExTime', 'exSecNow', 'keytel', 'hrAt', 'monthPlan', 'dk', 'ago', 'weekStart', 'nextDay', 'hcIsRun', 'pl', 'goBack', 'recovery', 'DAYS', 'EX', 'dayRead', 'rcls', 'recDay', 'recCal', 'dayMain', 'feelSet', 'calReset', 'feelSan', 'RPE_K', 'saveW', 'delW', 'addMany', 'sessFix', 'hcReadFile', 'rpeRow', 'TECH', 'kcalSet', 'runKcal', 'profFix']
 
 # --- що відрізняє сайт від версії для Claude -------------------------------
 VID_RE = (r"const VID=\{decline_pushup:'[^']*'\};", "const VID={decline_pushup:'video/decline_pushup_k1.mp4'};")
@@ -26,10 +26,12 @@ VID_RE = (r"const VID=\{decline_pushup:'[^']*'\};", "const VID={decline_pushup:'
 IMG_DIR = 'kartynky'
 
 
-def img_map():
-    d = P(IMG_DIR)
+def img_map(sub='', var='IMG'):
+    # п.93: жіночі версії — kartynky/f/<вправа>.webp (IMG_F); немає файлу — показується чоловіча (IMG)
+    rel = IMG_DIR + ('/' + sub if sub else '')
+    d = P(rel)
     names = sorted(f[:-5] for f in os.listdir(d) if f.endswith('.webp')) if os.path.isdir(d) else []
-    return 'const IMG={' + ','.join(f"{n}:'{IMG_DIR}/{n}.webp'" for n in names) + '};'
+    return 'const ' + var + '={' + ','.join(f"{n}:'{rel}/{n}.webp'" for n in names) + '};'
 
 PWA_REPS = [
     ('<meta name="claude:viewport-fit-sides" content="cover">\n', '', 1),
@@ -73,6 +75,8 @@ def to_pwa(s, test=False, build='web'):
     s = re.sub(VID_RE[0], VID_RE[1], s)
     assert s.count('const IMG={};') == 1, 'IMG placeholder'
     s = s.replace('const IMG={};', img_map(), 1)
+    assert s.count('const IMG_F={};') == 1, 'IMG_F placeholder'
+    s = s.replace('const IMG_F={};', img_map('f', 'IMG_F'), 1)
     for a, b, n in PWA_REPS:
         assert s.count(a) == n, 'PWA replacement not found: ' + a[:70]
         s = s.replace(a, b.replace('@BUILD@', build))

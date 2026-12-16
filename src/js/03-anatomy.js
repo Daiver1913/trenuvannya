@@ -24,8 +24,10 @@ const muscFig=(pr,se)=>BUILD==='claude'?anatomy(pr,se):`<div class="hfigs">${hol
 const dayMus=d=>{const p=new Set(),s=new Set();Object.keys(DAYS[d].x).forEach(e=>{EX[e].pr.forEach(m=>p.add(m));EX[e].se.forEach(m=>s.add(m))});if(d==='R'){EX.run.pr.forEach(m=>p.add(m));EX.run.se.forEach(m=>s.add(m))}return{pr:[...p],se:[...s].filter(m=>!p.has(m))}};
 const mchips=(pr,se,max)=>`<div class="mchips">${pr.slice(0,max||9).map(m=>`<span class="mc p">${MN[m]}</span>`).join('')}${se.slice(0,max?Math.max(0,max-pr.length):9).map(m=>`<span class="mc">${MN[m]}</span>`).join('')}</div>`;
 function noVid(e,t){const q=EQN[(EX[e]||{}).eq]||EQN.kb;return`<div class="nov"><i>${q[1]}</i>${t?`<span>${t}</span>`:''}</div>`}
-function exImg(e,t){return`<img class="exi" src="${IMG[e]}" alt="${EX[e].n}: початок і кінець" loading="lazy" decoding="async" data-exi="${e}" data-nov="${t||''}">`}
-function media(e){const v=VID[e];if(v)return`<div class="media"><video src="${v}" autoplay loop muted playsinline preload="auto"></video></div>`;
+// п.93: стать «жінка» і є жіноча версія — вона; інакше (і «не вказувати») — чоловіча
+const exImgSrc=e=>PROF.sex==='f'&&IMG_F[e]||IMG[e],vidOf=e=>PROF.sex==='f'&&VID_F[e]||VID[e];
+function exImg(e,t){return`<img class="exi" src="${exImgSrc(e)}" alt="${EX[e].n}: початок і кінець" loading="lazy" decoding="async" data-exi="${e}" data-nov="${t||''}">`}
+function media(e){const v=vidOf(e);if(v)return`<div class="media"><video src="${v}" autoplay loop muted playsinline preload="auto"></video></div>`;
  if(IMG[e])return`<div class="media mimg">${exImg(e,'Відео як виконувати — скоро')}</div>`;
  return`<div class="media">${noVid(e,'Відео як виконувати — скоро')}</div>`}
 // картинки немає (збірка для Google Play, артефакт Claude) — замість неї звичайна заглушка

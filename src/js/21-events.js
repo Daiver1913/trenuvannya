@@ -86,7 +86,18 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.gwq){S.gwTmp=+d.gwq;selOpen('gw',1)}
  else if(d.gwok!==undefined){gwDone(S.gwTmp)}
  else if(d.heq){PROF.heq=PROF.heq===d.heq?'':d.heq;saveProf();const y=scrollY;render();scrollTo(0,y)}   // вибір снаряда на «Головній»; повторний натиск знімає
- else if(d.pre){renderPre(d.pre)}
+ else if(d.onbnext!==undefined)onbNext();   // п.92: знайомство (10d-znayomstvo.js)
+ else if(d.onbback!==undefined)onbBack();
+ else if(d.onbskip!==undefined)onbEnd();
+ else if(d.onblvl!==undefined){onbRead();S.onb.lvl=d.onblvl;renderOnb(1)}
+ else if(d.onbaim){onbRead();const a=S.onb.aim,j=a.indexOf(d.onbaim);if(j<0)a.push(d.onbaim);else a.splice(j,1);renderOnb(1)}
+ else if(d.onbsex!==undefined){onbRead();S.onb.sex=d.onbsex;renderOnb(1)}
+ else if(d.onbu){onbRead();const o=S.onb,v=parseFloat(String(o.kg).replace(',','.'));if(d.onbu!==o.u&&v>0)o.kg=String(Math.round((d.onbu==='lb'?v/LB:v*LB)*10)/10);o.u=d.onbu;renderOnb(1)}
+ else if(d.onblim){onbRead();S.onb.lim=d.onblim==='none'?'':d.onblim;renderOnb(1)}
+ else if(d.onbr){onbRead();S.onb.rOn=d.onbr==='on';renderOnb(1)}
+ else if(d.onbeq){S.onb.heq=d.onbeq;renderOnb(1)}
+ else if(d.onbagain!==undefined){if(!S.onbArm){S.onbArm=1;reSet();return}S.onbArm=0;onbStart()}
+ else if(d.pre){if(S.open==='onb'&&S.onb){onbSave();onbEnd()}renderPre(d.pre)}
  else if(d.prego){if(!preGet(d.prego))return;if(s&&!b.dataset.armed){b.dataset.armed=1;b.textContent='Є незавершена програма. Натисни ще раз — почати цю';return}S.sess=preSess(d.prego);saveSess();S.open='sess';btAuto();renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.start){if(!s||s.day!==d.start){if(s&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершена програма. Натисни ще раз, щоб почати нову');return}S.sess=newSess(d.start);ntfAsk();saveSess()}S.open='sess';btAuto();renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.cont){const w=hist.find(x=>x.id===d.cont);if(!w)return;if(s&&s.cont!==w.id&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершена програма. Натисни ще раз, щоб замість неї продовжити цю');return}
@@ -140,7 +151,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
   const R=SAN(j);if(!R.workouts.length){toast('У файлі немає тренувань');return}R.feel=j&&j.feel;
   S.restore=R;reSet()});return}
 });
-document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.pf){PROF[t.dataset.pf]=t.value.slice(0,60);saveProf();return}if(t.id==='mypn'&&S.myp){S.myp.n=t.value.slice(0,40);S.myp.dirty=1;return}if(!s)return;
+document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.pf){PROF[t.dataset.pf]=t.value.slice(0,60);saveProf();return}if(t.id==='onbkg'&&S.onb){S.onb.kg=t.value.trim();const k=$('#onbkgt');if(k)k.textContent=onbKgT(S.onb);return}if(t.id==='mypn'&&S.myp){S.myp.n=t.value.slice(0,40);S.myp.dirty=1;return}if(!s)return;
  if(t.dataset.r!==undefined){s.ex[s.idx].sets[+t.dataset.r].r=t.value;saveSess();exKc(s)}
  if(t.id==='rkm'||t.id==='rmin'||t.id==='rhr'){s.run[{rkm:'km',rmin:'min',rhr:'hr'}[t.id]]=t.value;saveSess();runLive()}
  if(t.id==='rkgx'){s.run.kg=runKgV(t.value);saveSess();runLive()}});
@@ -162,6 +173,7 @@ function goBack(){const sh=$('#sheet');
   if(S.open==='day'&&S.dayBack){S.dayBack=false;renderCal(true);return}
   if(S.open==='detail'&&S.back==='sess'&&S.sess){S.open='sess';S.detail=null;renderSession();return}
   if(S.open==='detail'&&S.back==='pre'&&S.pre){S.detail=null;renderPre(S.pre);return}
+  if(S.open==='onb'){if(S.onb&&S.onb.i>0)onbBack();else onbEnd();return}   // п.92: «Назад» на першому кроці = пропустити
   if(S.open==='mypick'){pickEnd(false);return}   // п.89: вибір вправ → редактор → (зміни?) → назад
   if(S.open==='myp'){mypBack();return}
   if(S.open==='mypto'){S.open='detail';renderDetail();return}

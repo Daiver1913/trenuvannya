@@ -25,7 +25,7 @@ const libFig=g=>BUILD==='claude'?anatomy(g[3],[],g[2]):holo1(g[3],[],g[2]);
 // м'язом pr), розділ згортається. Порядок: фігури → снаряди → вправи. Пошук за назвою прибрано (Daiver, 16.12.2026).
 const libSec=e=>(LGRP.find(g=>g[3].includes(EX[e].pr[0]))||LGRP[LGRP.length-1])[0];
 // pk — вибір вправ для своєї програми (п.89): той самий вигляд картки, натиск додає/прибирає вправу, ✓ — вибрана
-const libCard=(e,pk)=>`<button class="glass card${pk?' pkc'+(pk.includes(e)?' on':''):''}" ${pk?`data-mypt="${e}" aria-pressed="${pk.includes(e)}"`:`data-info="${e}"`}>${pk?'<span class="ck" aria-hidden="true">✓</span>':''}<div class="thumb">${VID[e]?`<video src="${VID[e]}" autoplay loop muted playsinline preload="metadata"></video>`:IMG[e]?exImg(e,'Відео скоро'):noVid(e,'Відео скоро')}</div><b>${EX[e].n}</b>${lvlTag(e)}${mchips(EX[e].pr,[],3)}</button>`;
+const libCard=(e,pk)=>`<button class="glass card${pk?' pkc'+(pk.includes(e)?' on':''):''}" ${pk?`data-mypt="${e}" aria-pressed="${pk.includes(e)}"`:`data-info="${e}"`}>${pk?'<span class="ck" aria-hidden="true">✓</span>':''}<div class="thumb">${VID[e]?`<video src="${vidOf(e)}" autoplay loop muted playsinline preload="metadata"></video>`:IMG[e]?exImg(e,'Відео скоро'):noVid(e,'Відео скоро')}</div><b>${EX[e].n}</b>${lvlTag(e)}${mchips(EX[e].pr,[],3)}</button>`;
 // плитка снаряда — одна для «Бібліотеки» і «Головної» (п.81): значок, назва, число; da — назва data-атрибута
 const eqPill=(q,n,on,da)=>`<button class="glass lrow${on?' on':''}${n?'':' lnone'}" data-${da}="${q[0]}" aria-pressed="${on}"${q[2]?` title="${q[2]}"`:''}><i>${libEqi(q[0])}</i><b>${q[1]}</b><span class="lgn">${n||'—'}</span></button>`;
 const libWord=n=>n%10===1&&n%100!==11?'вправа':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'вправи':'вправ';

@@ -180,7 +180,8 @@ test('крок 4: налаштування впливає на відновле�
   await page.locator('[data-prof]').first().click().catch(() => {});
   const cal = page.locator('.calib');
   await cal.waitFor();
-  assert.match(await cal.innerText(), /Верх тіла\s+ще мало відповідей \(0 з 3\)[\s\S]*Ноги й поперек\s+на \d+ % повільніше за типове/);
+  assert.match(await cal.innerText(), /Верх тіла\s+—[\s\S]*Низ тіла\s+на \d+ % повільніше за типове/);
+  assert.doesNotMatch(await cal.innerText(), /мало відповідей|Ноги й поперек/);   // Daiver, 16.12.2026
   const rb = page.locator('[data-calreset]');
   await rb.click(); await rb.click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('gym2.feelLog')).length === 0);

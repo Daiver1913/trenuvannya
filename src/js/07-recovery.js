@@ -43,8 +43,8 @@ function feelMerge(a){const L=LSlist('gym2.feelLog'),have=new Set(L.map(x=>x.t+'
  const out=L.concat(feelSan(a).filter(x=>!have.has(x.t+'|'+x.k))).sort((x,y)=>x.t-y.t).slice(-300);LS.set('gym2.feelLog',out);CAL=null;REC=null;return out.length-L.length}
 // профіль: що дізнався застосунок з твоїх відповідей
 function calInfo(){const c=recCal(),row=(r,n)=>{const k=c[r],N=c['n'+r],d=Math.round((k-1)*100);
-  return`<div class="calr"><span>${n}</span><b>${N<CAL_MIN?`ще мало відповідей (${N} з ${CAL_MIN})`:Math.abs(d)<1?'як типове':`на ${Math.abs(d)} % ${d>0?'повільніше':'швидше'} за типове`}</b></div>`};
- return`<div class="calib"><div class="tag">Самоналаштування за твоїми відповідями «Як почуваються м'язи?»:</div>${row('u','Верх тіла')}${row('l','Ноги й поперек')}${c.nu+c.nl?'<button class="ghost" data-calreset>Скинути самоналаштування</button>':''}</div>`}
+  return`<div class="calr"><span>${n}</span><b>${N<CAL_MIN?'—':Math.abs(d)<1?'як типове':`на ${Math.abs(d)} % ${d>0?'повільніше':'швидше'} за типове`}</b></div>`};
+ return`<div class="calib"><div class="tag">Самоналаштування за твоїми відповідями «Як почуваються м'язи?»:</div>${row('u','Верх тіла')}${row('l','Низ тіла')}${c.nu+c.nl?'<button class="ghost" data-calreset>Скинути самоналаштування</button>':''}</div>`}
 const recT=m=>(LOWER.has(m)?132:88)*(+PROF.recov||1)*recCal()[LOWER.has(m)?'l':'u'],FAST=.25,FAST_HL=1.5;  // частка швидкої втоми (у лог-шкалі) і її період напіврозпаду, год
 // біг: ефективні км з урахуванням темпу, додаткової ваги й натренованості (кілометраж за 4 тижні до пробіжки)
 const runKm=r=>+r.km>0?+r.km:+r.sec>0?r.sec/360:6;  // без дистанції (імпорт без км) — за часом, ≈6 хв/км

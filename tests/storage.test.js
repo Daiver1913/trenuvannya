@@ -69,7 +69,7 @@ test('пам’ять заповнена: відновлення з копії �
   const f = path.join(tmp, 'kopiya.json');
   const ws = makeHistory().slice(0, 3).map((w, i) => ({ ...w, id: 'r' + i }));
   fs.writeFileSync(f, JSON.stringify({ app: 'trenuvannya', v: 1, workouts: ws }));
-  const { page, ctx } = await openApp(browser, srv.url, { hash: 'set', init: FULL });
+  const { page, ctx } = await openApp(browser, srv.url, { hash: 'bkp', init: FULL });
   await page.evaluate(() => { window.__full = true; });
   await page.locator('#restore').setInputFiles(f);
   await page.locator('[data-restorego]').click();

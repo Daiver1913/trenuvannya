@@ -33,7 +33,7 @@ test('п.92: перший запуск — знайомство з 7 крокі�
   assert.equal(await page.locator('#sheet [data-onblim]').count(), 2);   // «Без стрибків» прибрано
   await page.click('#sheet [data-onblim="low"]'); await next(page);
   assert.equal(await h1(page), 'Нагадування');
-  await page.click('#sheet [data-onbr="on"]'); await page.click('#onbrmd'); await page.click('#selp [data-selv="07:30"]');
+  await page.click('#sheet [data-onbr="on"]'); await page.click('#onbrmd'); await page.click('#selp [data-tmh="7"]'); await page.click('#selp [data-tmm="30"]'); await page.click('#selp [data-tmok]');
   assert.match(await page.locator('#onbrmd').innerText(), /07:30/); await next(page);
   assert.equal(await h1(page), 'Твій план');
   assert.match(await page.locator('#sheet .onbi').innerText(), /Рівень: середній · мета: схуднути, стати сильнішим, витривалість \/ біг · низьке навантаження/);
@@ -49,7 +49,7 @@ test('п.92: перший запуск — знайомство з 7 крокі�
   const p = await prof(page);
   assert.equal(p.lvl, '1'); assert.deepEqual(p.aim, ['lose', 'str', 'end']); assert.equal(p.sex, 'f'); assert.equal(p.born, '1990');
   assert.equal(p.height, '170'); assert.equal(p.bw.length, 1); assert.equal(p.bw[0].kg, 69.9);   // 154 фунти ≈ 69,9 кг
-  assert.equal(p.lim, 'low'); assert.equal(p.rmd, '07:30'); assert.equal(p.heq, 'bw');
+  assert.equal(p.lim, 'low'); assert.deepEqual(p.rmds, [{ id: 'r1', t: '07:30', d: [0, 1, 2, 3, 4, 5, 6], on: true, k: 'tr' }]); assert.equal(p.heq, 'bw');
   assert.equal(await page.evaluate(() => localStorage.getItem('gym2.onb')), '1');
   await page.reload(); await page.waitForSelector('#app .topbar');
   assert.equal(await onbOn(page), false);
@@ -87,7 +87,7 @@ test('п.92: кроки необов\'язкові — «Пропустити» 
 test('п.92: є історія — знайомство само не з\'являється; з «Налаштувань» (два натискання) — дані підставлені й лишаються ті самі', async () => {
   const profile = { name: 'Тест', bkr: 'off', born: '1985', height: '180', sex: 'm', heq: 'kb', bw: [{ t: 1, kg: 82 }],
     myp: [{ k: 'u1', n: 'Моя', x: { goblet: 3 } }, { k: 'R', n: 'Біг', x: {} }] };
-  const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', hash: 'set', profile, onb: true });
+  const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', hash: 'gen', profile, onb: true });
   assert.equal(await onbOn(page), false);
   const h0 = await hist(page), p0 = await prof(page);
   const again = page.locator('#app [data-onbagain]');
@@ -106,7 +106,7 @@ test('п.92: є історія — знайомство само не з\'явл
   const p = await prof(page);
   assert.deepEqual(await hist(page), h0);
   for (const k of ['name', 'born', 'height', 'sex', 'heq', 'bw', 'myp']) assert.deepEqual(p[k], p0[k], k);
-  assert.equal(p.rmd, '');
+  assert.deepEqual(p.rmds, []);
   assert.deepEqual(errors, []); await ctx.close();
 });
 

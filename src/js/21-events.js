@@ -86,6 +86,20 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.gwq){S.gwTmp=+d.gwq;selOpen('gw',1)}
  else if(d.gwok!==undefined){gwDone(S.gwTmp)}
  else if(d.heq){PROF.heq=PROF.heq===d.heq?'':d.heq;saveProf();const y=scrollY;render();scrollTo(0,y)}   // вибір снаряда на «Головній»; повторний натиск знімає
+ else if(d.mprof!==undefined){menu(false);renderProf()}   // меню ☰: «Мій профіль», «Поділитися», «Нагадування»
+ else if(d.share!==undefined){menu(false);shareApp()}
+ else if(d.rmadd!==undefined)rmdAdd();
+ else if(d.tmh!==undefined){S.tm.h=+d.tmh;S.tm.mode='m';tmDraw()}   // вибір часу (16d-chas.js)
+ else if(d.tmm!==undefined){S.tm.m=+d.tmm;tmDraw()}
+ else if(d.tmmode){S.tm.mode=d.tmmode;tmDraw()}
+ else if(d.tmst){tmRead();const[k,x]=d.tmst.split('|'),t=S.tm;if(k==='h')t.h=(t.h+(+x)+24)%24;else t.m=((Math.round(t.m/5)*5+(+x))%60+60)%60;tmDraw()}
+ else if(d.tmq){const[h,m]=d.tmq.split(':');S.tm.h=+h;S.tm.m=+m;tmDraw()}
+ else if(d.tmok!==undefined)tmOk();
+ else if(d.rmt){S.rmEdit=d.rmt;selOpen('rmt')}
+ else if(d.rmk){const[i,k]=d.rmk.split('|'),r=rmdGet(i);if(r){r.k=k;rmdPut()}}
+ else if(d.rmon){const r=rmdGet(d.rmon);if(r){r.on=!r.on;rmdPut()}}
+ else if(d.rmday){const[i,x]=d.rmday.split('|'),r=rmdGet(i),n=+x;if(r){r.d=r.d.includes(n)?r.d.filter(y=>y!==n):[...r.d,n];rmdPut()}}
+ else if(d.rmdel){if(S.rmDel!==d.rmdel){S.rmDel=d.rmdel;render();return}S.rmDel=null;PROF.rmds=PROF.rmds.filter(r=>r.id!==d.rmdel);rmdPut()}
  else if(d.onbnext!==undefined)onbNext();   // п.92: знайомство (10d-znayomstvo.js)
  else if(d.onbback!==undefined)onbBack();
  else if(d.onbskip!==undefined)onbEnd();
@@ -98,8 +112,8 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.onbeq){S.onb.heq=d.onbeq;renderOnb(1)}
  else if(d.onbagain!==undefined){if(!S.onbArm){S.onbArm=1;reSet();return}S.onbArm=0;onbStart()}
  else if(d.pre){if(S.open==='onb'&&S.onb){onbSave();onbEnd()}renderPre(d.pre)}
- else if(d.prego){if(!preGet(d.prego))return;if(s&&!b.dataset.armed){b.dataset.armed=1;b.textContent='Є незавершена програма. Натисни ще раз — почати цю';return}S.sess=preSess(d.prego);saveSess();S.open='sess';btAuto();renderSession();$('#sheet').scrollTo(0,0)}
- else if(d.start){if(!s||s.day!==d.start){if(s&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершена програма. Натисни ще раз, щоб почати нову');return}S.sess=newSess(d.start);ntfAsk();saveSess()}S.open='sess';btAuto();renderSession();$('#sheet').scrollTo(0,0)}
+ else if(d.prego){if(!preGet(d.prego))return;if(s&&!b.dataset.armed){b.dataset.armed=1;b.textContent='Є незавершена програма. Натисни ще раз — почати цю';return}S.sess=preSess(d.prego);saveSess();wuStart();S.open='sess';btAuto();renderSession();$('#sheet').scrollTo(0,0)}
+ else if(d.start){if(!s||s.day!==d.start){if(s&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершена програма. Натисни ще раз, щоб почати нову');return}S.sess=newSess(d.start);ntfAsk();saveSess();wuStart()}S.open='sess';btAuto();renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.cont){const w=hist.find(x=>x.id===d.cont);if(!w)return;if(s&&s.cont!==w.id&&!b.dataset.armed){b.dataset.armed=1;toast('Є незавершена програма. Натисни ще раз, щоб замість неї продовжити цю');return}
   if(!s||s.cont!==w.id){S.sess=contSess(w);saveSess()}S.open='sess';renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.feel){const[k,v]=d.feel.split('|');feelSet(k,F5V(+v));LS.set('gym2.pick',{d:dk(Date.now()),k});render()}  // лишаємось на оціненій програмі; порада (★) може перейти на іншу
@@ -158,7 +172,7 @@ document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.p
 const pro=new ResizeObserver(()=>{if(S.view==='stats')drawProg()});pro.observe(document.body);
 function route(){const h=location.hash.slice(1);if(TN[h])S.view=h}
 // пункт 35: запам'ятати (поки на екрані), які розділи Налаштувань відкриті — подія toggle не спливає, тож ловимо на захопленні
-document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset)return;if(d.dataset.libsec)(S.libShut=S.libShut||{})[d.dataset.libsec]=!d.open;if(d.dataset.sec&&S.setOpen)S.setOpen[d.dataset.sec]=d.open;if(d.dataset.note)(S.noteOpen=S.noteOpen||{})[d.dataset.note]=d.open},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset)return;if(d.dataset.libsec)(S.libShut=S.libShut||{})[d.dataset.libsec]=!d.open;if(d.dataset.sec&&S.view==='set')(S.setOpen=S.setOpen||{})[d.dataset.sec]=d.open;if(d.dataset.note)(S.noteOpen=S.noteOpen||{})[d.dataset.note]=d.open},true);
 addEventListener('hashchange',()=>{if(S.menu)menu(false);route();render()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&S.menu)menu(false,true);if(e.key==='Enter'&&e.target&&e.target.dataset&&e.target.dataset.woxi!==undefined){e.preventDefault();wOther(+e.target.dataset.woxi)}});
 // «Назад» на телефоні: закрити відкрите (меню ☰, панель ваги, вибір вправи, вікно; тренування згортається й лишається) →

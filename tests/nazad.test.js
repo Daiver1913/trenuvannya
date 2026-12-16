@@ -19,7 +19,7 @@ const FAKE = () => {
 const back = page => page.evaluate(() => window.__back({}));
 const exits = page => page.evaluate(() => window.__calls.filter(c => c.plugin === 'App' && c.method === 'exitApp').length);
 
-test('п.4, п.30: «Назад» — меню ☰, панель ваги → тренування згортається → попередня вкладка → головна → «ще раз, щоб вийти»', async () => {
+test('п.4, п.30: «Назад» — меню ☰, панель ваги → тренування згортається → попередня вкладка → «Тренування» → «Головна» → «ще раз, щоб вийти»', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: 'www/index.html', init: FAKE });
   assert.equal(await page.evaluate(() => typeof window.__back), 'function', 'слухач кнопки «Назад» зареєстровано');
   // вкладки: Тренування → Статистика → (меню ☰) Історія, «Назад» іде у зворотному порядку
@@ -55,6 +55,9 @@ test('п.4, п.30: «Назад» — меню ☰, панель ваги → т
   await page.waitForSelector('#sheet .calbar');
   await back(page);
   assert.equal(await page.locator('#sheet').isVisible(), false, 'календар закрився');
+  // п.85: з «Тренування» — на «Головну»
+  await back(page);
+  assert.equal(await page.evaluate(() => location.hash), '#home');
   // головна: перше «Назад» лише попереджає, друге — виходить
   await back(page);
   assert.match(await page.locator('#toast').innerText(), /Натисни «Назад» ще раз, щоб вийти/);

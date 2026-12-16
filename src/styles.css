@@ -248,8 +248,8 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .sdet .sbody{margin-top:14px}
 .smore{margin:6px 0 4px}.smore summary{min-height:48px;color:var(--neo);font-weight:600}.smore .tag{margin:0 0 12px}
 .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sa-bottom));z-index:20;width:min(520px,calc(100% - 24px));padding:6px;border-radius:24px}
-.tabs nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 4px}
-.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:calc(clamp(10px,3vw,12px) / var(--tz,1));padding:7px 2px;white-space:nowrap;border-radius:18px;color:var(--mute)}
+.tabs nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 2px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:calc(clamp(9.5px,2.8vw,12px) / var(--tz,1));padding:7px 0;white-space:nowrap;border-radius:18px;color:var(--mute)}
 .tab svg{width:22px;height:22px;flex:none}.tab{min-width:0}.tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .xl{margin-top:16px}.xl button{font:inherit;color:var(--ink);cursor:pointer}
 .xn{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.xn small{color:var(--mute);font-size:13px}
@@ -534,3 +534,9 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .lsec>summary::-webkit-details-marker{display:none}.lsec>summary::after{content:'›';margin-left:auto;color:var(--mute);transform:rotate(90deg);transition:transform .15s}
 .lsec:not([open])>summary::after{transform:none}.lsec>summary .lgn{font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--mute)}
 .lsec>.lib{margin-top:10px}
+/* п.85: «Головна» — готові програми карточками */
+.prh{margin:14px 2px 8px}.prgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.prc{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px 44px 14px 14px;color:var(--ink);width:100%}
+.prc .prt{display:flex;flex-direction:column;gap:2px}.prc .prt b{font-family:Oswald,sans-serif;font-weight:500;font-size:19px;line-height:1.15}
+.prc .prl{font-size:13px;color:var(--mute);line-height:1.35}.prc .mchips{margin-top:2px}
+.prc .go{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:10px;display:grid;place-items:center;color:var(--neo);background:color-mix(in srgb,var(--neo) 14%,transparent);font-size:18px}

@@ -23,10 +23,11 @@ test('п.50: усі вправи готових програм існують, �
   await ctx.close();
 });
 
-test('п.50: на головній 2 × 3 кнопки; опис показує склад; «Почати» — програма з назвою готової', async () => {
-  const { page, errors, ctx } = await openApp(browser, srv.url);
-  assert.equal(await page.locator('#app .hpre [data-pre]').count(), 6);
-  assert.equal(await page.locator('#app .hpre [data-pre][disabled]').count(), 0);
+test('п.50, п.85: на «Головній» 2 × 3 готові програми; опис показує склад; «Почати» — програма з назвою готової', async () => {
+  const { page, errors, ctx } = await openApp(browser, srv.url, { hash: 'home' });
+  assert.equal(await page.locator('#app .prgrid [data-pre]').count(), 6);
+  assert.equal(await page.locator('#app .prgrid [data-pre][disabled]').count(), 0);
+  assert.equal(await page.locator('#app [data-start]').count(), 0, 'на «Головній» — лише готові програми');
   await page.locator('#app [data-pre="bw|0"]').click();
   assert.match(await page.locator('#sheet h1').innerText(), /Власна вага · Легкий/);
   assert.equal(await page.locator('#sheet .prex').count(), 5);
@@ -53,9 +54,10 @@ test('п.50: на головній 2 × 3 кнопки; опис показує 
 });
 
 test('п.50: незавершена програма — «Почати» готову лише з другого натискання', async () => {
-  const { page, errors, ctx } = await openApp(browser, srv.url);
+  const { page, errors, ctx } = await openApp(browser, srv.url, { hash: 'train' });   // п.85: свої програми — на «Тренування»
   await page.locator('.hero [data-start]').click();
   await page.locator('#sheet [data-pause]').click();
+  await page.locator('.tab', { hasText: 'Головна' }).click();   // готові — на «Головній»
   const before = await page.evaluate(() => localStorage.getItem('gym2.sess'));
   await page.locator('#app [data-pre="kb|2"]').click();
   assert.equal(await page.locator('#sheet .prex').count(), 6);

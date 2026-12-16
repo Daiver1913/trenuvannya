@@ -13,7 +13,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trenuvannya-'));
 before(async () => { srv = await startServer(); browser = await launch(); });
 after(async () => { await browser?.close(); srv?.close(); fs.rmSync(tmp, { recursive: true, force: true }); });
 const open = opts => openApp(browser, srv.url, opts);
-const TABS = ['Головна', 'Статистика', 'Історія', 'Вправи', 'Пристрої', 'Налаштування'];
+const TABS = ['Головна', 'Бібліотека', 'Тренування', 'Статистика', 'Історія', 'Пристрої', 'Налаштування'];
 
 test('застосунок відкривається, усі вкладки й меню працюють, без помилок і без блокувань CSP', async () => {
   const { page, errors, csp, ctx } = await open();
@@ -22,12 +22,16 @@ test('застосунок відкривається, усі вкладки й 
   await ctx.close();
 });
 
-test('4 вкладки внизу вміщаються на вузькому екрані (360 px); Історії й Налаштувань там немає (вони в меню ☰)', async () => {
-  const { page, ctx } = await open({ width: 360 });
+test('5 вкладок внизу вміщаються (320, 360, 390, 412 px), підписи не обрізані; Історії й Налаштувань там немає (вони в меню ☰)', async () => {
+  for (const width of [320, 360, 390, 412]) {
+  const { page, ctx } = await open({ width });
   const [n, sw, cw] = await page.evaluate(() => { const e = document.querySelector('.tabs nav'); return [e.children.length, e.scrollWidth, e.clientWidth]; });
-  assert.equal(n, 4);
-  assert.deepEqual(await page.locator('.tabs .tab').allInnerTexts(), ['Головна', 'Статистика', 'Вправи', 'Пристрої']); assert.ok(sw <= cw, `вкладки ширші за екран: ${sw} > ${cw}`);
-  await ctx.close();
+  assert.equal(n, 5);
+  // п.85, п.88: Головна · Бібліотека · Тренування · Статистика · Пристрої
+  assert.deepEqual(await page.locator('.tabs .tab').allInnerTexts(), ['Головна', 'Бібліотека', 'Тренування', 'Статистика', 'Пристрої']); assert.ok(sw <= cw, `вкладки ширші за екран: ${sw} > ${cw}`);
+  assert.deepEqual(await page.$$eval('.tab span', s => s.filter(x => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect().width > x.getBoundingClientRect().width + 0.1; }).map(x => x.textContent)), [], `підписи не обрізані (${width} px)`);   // точна ширина тексту: scrollWidth округлює й пропускав «Тренуван…» на 390 px
+  assert.equal(new Set(await page.$$eval('.tab', t => t.map(x => Math.round(x.getBoundingClientRect().top)))).size, 1, 'в один ряд');
+  await ctx.close(); }
 });
 
 test('меню вибору: радить A, вибір B зберігається до кінця дня і запускає саме B', async () => {
@@ -99,7 +103,7 @@ test('відновлення з «отруєного» файлу: підозр�
   assert.match(await text(page, '.warn.r1'), /У файлі 2 тренувань[\s\S]*Пропущено 6/);
   await page.locator('[data-restorego]').click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('gym2.hist')).some(w => w.id === 'e1'));
-  for (const t of ['Історія', 'Статистика', 'Головна']) await goTo(page, t);
+  for (const t of ['Історія', 'Статистика', 'Тренування', 'Головна']) await goTo(page, t);
   assert.equal(await page.evaluate(() => window.__pwn), undefined);
   assert.equal(await page.locator('img[src="x"]').count(), 0);
   assert.deepEqual(errors, []);

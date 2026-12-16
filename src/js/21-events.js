@@ -150,6 +150,6 @@ function goBack(){const sh=$('#sheet');
   closeSheet();return}
  const tab=v=>{S.view=v;try{history.replaceState(null,'','#'+v)}catch(e){}render();scrollTo(0,0)};
  if(S.tabs&&S.tabs.length){const v=S.tabs.pop();if(v!==S.view&&TN[v]){tab(v);return}}
- if(S.view!=='train'){tab('train');return}
+ if(S.view!=='home'){tab('home');return}
  if(Date.now()-(S.exitAt||0)<3000){S.exitAt=0;PLAT.back.exit();return}
  S.exitAt=Date.now();toast('Натисни «Назад» ще раз, щоб вийти',3000)}

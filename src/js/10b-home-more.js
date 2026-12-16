@@ -34,4 +34,15 @@ function renderPre(key){const p=preGet(key);if(!p)return;const sh=$('#sheet');S.
  <div class="tag" style="margin-top:10px">Вагу й повтори підставимо з твоїх минулих разів, змінити можна під час тренування. Рівень — орієнтовний, слухай своє тіло.</div>
  <button class="neo-btn" data-prego="${key}" style="width:100%;margin-top:16px">ПОЧАТИ</button></div>`;sh.scrollTo(0,0)}
 function preSess(key){const p=preGet(key);return{day:'F',ttl:p.ttl,started:Date.now(),idx:0,ex:Object.entries(p.ex).map(([e,n])=>({id:e,sets:setsFor(e,n)}))}}
-const homeMore=()=>homeAll()+homeAch()+homeCal()+homePresets();   // досягнення — під «Усе твоє тренування» (пункт 83)
+const homeMore=()=>homeAll()+homeAch()+homeCal();   // досягнення — під «Усе твоє тренування» (пункт 83); готові програми — на «Головній» (пункт 85)
+
+// пункт 85 (Daiver, 16.12.2026): нова «Головна» — лише готові програми з вправами; вибір на сьогодні, «Почати», кола, календар і
+// «Усе твоє тренування» — у вкладці «Тренування». Застосунок відкривається на «Головній».
+function preCard(k,l){const p=preGet(k+'|'+l),ids=Object.keys(p.ex),n=ids.reduce((a,e)=>a+p.ex[e],0),pr=[...new Set(ids.flatMap(e=>EX[e].pr))];
+ return`<button class="glass prc" data-pre="${k}|${l}"><span class="prt"><b>${esc(p.ttl)}</b><span class="tag">${ids.length} ${pl(ids.length,'вправа','вправи','вправ')} · ${n} ${pl(n,'підхід','підходи','підходів')}</span></span>
+ <span class="prl">${ids.map(e=>esc(EX[e].n)).join(' · ')}</span>${mchips(pr,[],5)}<span class="go">›</span></button>`}
+function vHome(){const ini=(PROF.name||'').trim().split(/\s+/).filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase()||'Я';
+ return`<div class="topbar"><div class="hd">${mbtn()}<div><div class="eyebrow">ГОЛОВНА</div><h1 style="font-size:26px;margin-top:2px">${PROF.name?'Привіт, '+esc(PROF.name.trim().split(/\s+/)[0]):'Привіт!'}</h1></div></div><button class="ava" data-prof aria-label="Мій профіль">${esc(ini)}</button></div>
+ <h2 style="margin:6px 2px 4px">Готові програми</h2><div class="tag" style="margin:0 2px 12px">Рівень — орієнтовно, за твоєю підготовкою. Натисни — побачиш склад і почнеш.</div>
+ ${Object.keys(PRE).map(k=>`<h3 class="prh">${PRE_EQ[k]}</h3><div class="prgrid">${PRE_LV.map((_,l)=>preCard(k,l)).join('')}</div>`).join('')}
+ <div class="tag" style="margin-top:14px">Гантелі й штанга — згодом. Твої програми на сьогодні — у вкладці «Тренування».</div>`}

@@ -22,7 +22,8 @@ test('п.92: перший запуск — знайомство з 7 крокі�
   assert.match(await page.locator('#sheet .onbi').innerText(), /тільки на цьому телефоні/);
   await page.click('#sheet [data-onblvl="1"]'); await next(page);
   assert.equal(await h1(page), 'Твоя мета');
-  await page.click('#sheet [data-onbaim="lose"]'); await page.click('#sheet [data-onbaim="str"]'); await next(page);
+  assert.deepEqual(await page.locator('#sheet [data-onbaim] b').allInnerTexts(), ['Схуднути', 'Набрати м\'язи', 'Підтримувати форму', 'Стати сильнішим', 'Витривалість / біг']);
+  await page.click('#sheet [data-onbaim="lose"]'); await page.click('#sheet [data-onbaim="str"]'); await page.click('#sheet [data-onbaim="end"]'); await next(page);
   assert.equal(await h1(page), 'Про тебе');
   await page.click('#sheet [data-onbsex="f"]'); await page.fill('#onbborn', '1990'); await next(page);
   assert.equal(await h1(page), 'Зріст і вага');
@@ -35,7 +36,7 @@ test('п.92: перший запуск — знайомство з 7 крокі�
   await page.click('#sheet [data-onbr="on"]'); await page.click('#onbrmd'); await page.click('#selp [data-selv="07:30"]');
   assert.match(await page.locator('#onbrmd').innerText(), /07:30/); await next(page);
   assert.equal(await h1(page), 'Твій план');
-  assert.match(await page.locator('#sheet .onbi').innerText(), /Рівень: середній · мета: схуднути, стати сильнішим · низьке навантаження/);
+  assert.match(await page.locator('#sheet .onbi').innerText(), /Рівень: середній · мета: схуднути, стати сильнішим, витривалість \/ біг · низьке навантаження/);
   await page.click('#sheet [data-onbeq="bw"]');
   assert.equal(await page.locator('#sheet .prc').count(), 3);
   assert.equal(await page.locator('#sheet .prc').nth(1).locator('.prme').count(), 1);   // середній рівень — «твій рівень»
@@ -46,7 +47,7 @@ test('п.92: перший запуск — знайомство з 7 крокі�
   assert.equal(await onbOn(page), false);
   assert.equal(await page.evaluate(() => __T.S.view), 'home');
   const p = await prof(page);
-  assert.equal(p.lvl, '1'); assert.deepEqual(p.aim, ['lose', 'str']); assert.equal(p.sex, 'f'); assert.equal(p.born, '1990');
+  assert.equal(p.lvl, '1'); assert.deepEqual(p.aim, ['lose', 'str', 'end']); assert.equal(p.sex, 'f'); assert.equal(p.born, '1990');
   assert.equal(p.height, '170'); assert.equal(p.bw.length, 1); assert.equal(p.bw[0].kg, 69.9);   // 154 фунти ≈ 69,9 кг
   assert.equal(p.lim, 'low'); assert.equal(p.rmd, '07:30'); assert.equal(p.heq, 'bw');
   assert.equal(await page.evaluate(() => localStorage.getItem('gym2.onb')), '1');

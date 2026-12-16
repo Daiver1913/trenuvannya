@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qhO8Z0X7OApukNUJ6JYpsZR4n6QdtM5LpgToC6puWy8=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-z2O13b/fsayxZ7kWXnix8rw++rmPXm7zUyJ4mje8ItU=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -860,7 +860,7 @@ function profFix(p){const o=Object.assign({},PDEF,p&&typeof p==='object'&&!Array
  if(!['','bb','db','kb','bw','mach','band'].includes(o.heq))o.heq='';
  // п.92 знайомство: рівень, мети, обмеження, час нагадування
  if(!['','0','1','2'].includes(o.lvl))o.lvl='';if(!['','low'].includes(o.lim))o.lim='';if(typeof o.rmd!=='string'||!/^(|([01]\d|2[0-3]):[0-5]\d)$/.test(o.rmd))o.rmd='';
- o.aim=Array.isArray(o.aim)?[...new Set(o.aim.filter(a=>['lose','gain','keep','str'].includes(a)))]:[];
+ o.aim=Array.isArray(o.aim)?[...new Set(o.aim.filter(a=>['lose','gain','keep','str','end'].includes(a)))]:[];
  if('myp' in o){const m=mypSan(o.myp);if(m)o.myp=m;else delete o.myp}   // п.89: «Мої програми» (02b-myp.js)   // снаряд, вибраний на «Головній»
  for(const k of ['bw','meas','goals'])o[k]=Array.isArray(o[k])?o[k].filter(obj):[];
  if(!obj(o.plan))o.plan=Object.assign({},PDEF.plan);if('restEx' in o&&!obj(o.restEx))o.restEx={};
@@ -1382,7 +1382,7 @@ function achDone(w){const N=achNew(w);return N.length?`<div class="glass pad ach
 // Кожен крок необов'язковий; нічого наявного не стирає: поля підставляються з профілю, «Далі» зберігає лише те, що вибрано/вписано.
 // Показується саме один раз — коли ще немає жодного тренування; повторно — з «Налаштувань». Усе лише на телефоні.
 const ONB_LV=[['0','Початківець','Тренуюсь недавно або після довгої перерви'],['1','Середній','Тренуюсь регулярно кілька місяців'],['2','Досвідчений','Тренуюсь давно, знаю техніку']];
-const ONB_AIM=[['lose','Схуднути','Більше руху й кардіо'],['gain','Набрати м\'язи','Силові з поступовим збільшенням ваги'],['keep','Підтримувати форму','Збалансовано: сила й біг'],['str','Стати сильнішим','Важкі підходи, менше повторів']];
+const ONB_AIM=[['lose','Схуднути','Більше руху й кардіо'],['gain','Набрати м\'язи','Силові з поступовим збільшенням ваги'],['keep','Підтримувати форму','Збалансовано: сила й біг'],['str','Стати сильнішим','Важкі підходи, менше повторів'],['end','Витривалість / біг','Біг і кардіо, довші тренування']];
 const ONB_LIM=[['','Без обмежень','Усі вправи'],['low','Низьке навантаження','Без стрибків і ривкових вправ з гирею']];   // «Без стрибків» прибрано (Daiver, 16.12.2026)
 const ONB_N=7,LB=0.45359237;
 // обмеження (пункт 92): які вправи прибрати з готових програм і чим замінити (якщо заміни ще немає в програмі)

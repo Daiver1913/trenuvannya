@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-g2n2jKojYveljXl8Jpwyrt3viagE9pnOQWSdr+af3E0=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EiqUKNUVv1k9bAIQxkW0cw4Dn0+eFHADWLz7h4xINpM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -138,7 +138,7 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .card .thumb video{width:100%;height:100%;object-fit:cover}
 .card b{font-size:14px;line-height:1.3;padding:0 4px;overflow-wrap:anywhere;hyphens:auto}
 .card .mchips{padding:0 4px 4px}
-/* п.75: бібліотека — фігури груп м'язів і снаряди як фільтри */
+/* п.76: бібліотека — фігури груп м'язів і снаряди як фільтри */
 .lgrp{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scroll-snap-type:x proximity}
 .lg{flex:0 0 80px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 8px;scroll-snap-align:start;color:var(--ink)}
 .lg .lgf{display:block;width:100%;aspect-ratio:1/1.55}.lg .lgf .afig{width:100%;height:100%;display:block}
@@ -1236,7 +1236,7 @@ const hrow=(w,op)=>`<details class="hrow" ${op?'open':''}><summary><div class="h
 function vHist(){if(!hist.length)return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ІСТОРІЯ</div><h1>Поки порожньо</h1></div></div><div class="sub">${loadNote}</div></div></div>`;
  return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ІСТОРІЯ</div><h1>${hist.length} тренувань</h1></div></div><div class="sub">Календар — на головній, у вкладці «Тренування».</div></div></div>${cleanCard()}<div class="glass">${hist.slice(0,S.hn||120).map(w=>hrow(w,false)).join('')}</div>${hist.length>(S.hn||120)?`<div style="margin-top:12px"><button class="ghost" data-hmore>Показати старіші (ще ${hist.length-(S.hn||120)})</button></div>`:''}`}
 /* ---------- views: exercise library ---------- */
-// п.75 (16.12.2026, Daiver): зверху — фігури з підсвіченими групами м'язів, нижче — снаряди; натиск — лише вправи цієї групи
+// п.76 (16.12.2026, Daiver): зверху — фігури з підсвіченими групами м'язів, нижче — снаряди; натиск — лише вправи цієї групи
 // (за головними м'язами) або на цьому снаряді; обидва фільтри разом. Повторний натиск — зняти фільтр.
 const LGRP=[['chest','Груди','f',['chest']],['shoulders','Плечі','f',['shoulders']],['arms','Руки','f',['biceps','triceps','forearms']],['abs','Прес','f',['abs']],
  ['back','Спина','b',['lats','traps','lowerback']],['glutes','Сідниці','b',['glutes']],['legs','Ноги','f',['quads','hamstrings','calves']]];

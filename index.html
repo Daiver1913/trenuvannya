@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jIu3P85mHpKJGGIOqh0ZTcYtTP2VPU+T0WGc4yFb4PE=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fGUu31QlBf2jO7duq8DIHYr5DLzvutNK60f+KLR2reg=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -1041,8 +1041,8 @@ function recovery(now){now=now||Date.now();const ev=[],tf=trainF(now),setEv=(t,E
  const r={};ALLM.forEach(m=>{const[s,f]=m in Fs?at(m,now):[0,0],tot=1-(1-s)*(1-f);
   r[m]={p:Math.max(0,Math.min(100,Math.round((1-tot)*100))),left:tot>.005?Math.max(1,Math.ceil(Math.max(s*recT(m),f>.005?FAST_HL*Math.log2(f/.005):0))):0}});
  return r}
-/* Крок 3 (12.12.2026): «Як м'язи?» — твоя оцінка 0–10 перед програмою (шкала відновлення PRS: 0 — втомлені, болять,
-   10 — повністю свіжі) для головних м'язів програми. Діє сьогодні, доки не почнеш чи не збережеш тренування.
+/* Крок 3 (12.12.2026): «Як м'язи?» — твоя оцінка 0–10 перед програмою (шкала відновлення PRS: 0 — втомлені,
+   10 — відновлені; формулювання — Daiver 16.12.2026) для головних м'язів програми. Діє сьогодні, доки не почнеш чи не збережеш тренування.
    Відсоток м'яза = половина оцінки застосунку + половина твоєї (оцінка × 10). Відповіді зберігаються лише на телефоні
    (gym2.feelLog) — для самоналаштування (крок 4). */
 function feelGet(){const f=LSobj('gym2.feel');if(f.d!==dk(Date.now())||!f.m||typeof f.m!=='object'||Array.isArray(f.m))return null;if(!f.ks||typeof f.ks!=='object')f.ks={};
@@ -1061,7 +1061,7 @@ const rec=()=>{const f=feelGet(),fk=f?f.t:0;if(!REC||Date.now()-REC.t>6e4||REC.f
 // усередині — як раніше 0–10: кнопка i (1–5) → (i−1)·2,5
 const F5V=i=>(i-1)*2.5,F5=v=>Math.min(5,Math.max(1,Math.round(v/2.5)+1)),F5P=i=>(i-1)*25;
 function feelRow(k){if(!DAYS[k])return'';const M=dayMain(k),f=feelGet(),v=f&&f.ks&&f.ks[k]!=null?F5(f.ks[k]):null;
- return`<div class="feel"><div class="tag">Як почуваються м’язи — <b>${M.map(m=>esc(MN[m])).join(', ')}</b>?${v!=null?` <span class="fv">Твоя оцінка ${F5P(v)}% — враховано</span>`:' <span class="fo">(необов’язково)</span>'}</div><div class="fsc f5">${[1,2,3,4,5].map(i=>`<button data-feel="${k}|${i}" aria-pressed="${v===i}" aria-label="${F5P(i)} відсотків">${F5P(i)}%</button>`).join('')}</div><div class="fends"><span>0% — втомлені, болять</span><span>100% — повністю свіжі</span></div></div>`}
+ return`<div class="feel"><div class="tag">Як почуваються м’язи — <b>${M.map(m=>esc(MN[m])).join(', ')}</b>?${v!=null?` <span class="fv">Твоя оцінка ${F5P(v)}% — враховано</span>`:' <span class="fo">(необов’язково)</span>'}</div><div class="fsc f5">${[1,2,3,4,5].map(i=>`<button data-feel="${k}|${i}" aria-pressed="${v===i}" aria-label="${F5P(i)} відсотків">${F5P(i)}%</button>`).join('')}</div><div class="fends"><span>0% — втомлені</span><span>100% — відновлені</span></div></div>`}
 const RD_HEAVY=85,RD_MOD=65;  // пороги: 85+ — можна важко, 65–84 — помірно, нижче 65 — краще інші м'язи
 const rcls=p=>p<RD_MOD?'r0':p<RD_HEAVY?'r1':'r2',rcol=p=>p<RD_MOD?'var(--hot)':p<RD_HEAVY?'var(--amb)':'var(--neo2)';
 const dayPr=d=>d==='R'?['quads','calves','hamstrings','glutes']:[...new Set(Object.keys(DAYS[d].x).flatMap(e=>EX[e].pr))];

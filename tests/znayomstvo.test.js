@@ -29,16 +29,18 @@ test('п.92: перший запуск — знайомство з 7 крокі�
   await page.fill('#onbh', '170');
   await page.click('#sheet [data-onbu="lb"]'); await page.fill('#onbkg', '154'); await next(page);
   assert.equal(await h1(page), 'Фізичні обмеження');
-  await page.click('#sheet [data-onblim="nojump"]'); await next(page);
+  assert.equal(await page.locator('#sheet [data-onblim]').count(), 2);   // «Без стрибків» прибрано
+  await page.click('#sheet [data-onblim="low"]'); await next(page);
   assert.equal(await h1(page), 'Нагадування');
-  await page.click('#sheet [data-onbr="on"]'); await page.fill('#onbrmd', '07:30'); await next(page);
+  await page.click('#sheet [data-onbr="on"]'); await page.click('#onbrmd'); await page.click('#selp [data-selv="07:30"]');
+  assert.match(await page.locator('#onbrmd').innerText(), /07:30/); await next(page);
   assert.equal(await h1(page), 'Твій план');
-  assert.match(await page.locator('#sheet .onbi').innerText(), /Рівень: середній · мета: схуднути, стати сильнішим · без стрибків/);
+  assert.match(await page.locator('#sheet .onbi').innerText(), /Рівень: середній · мета: схуднути, стати сильнішим · низьке навантаження/);
   await page.click('#sheet [data-onbeq="bw"]');
   assert.equal(await page.locator('#sheet .prc').count(), 3);
   assert.equal(await page.locator('#sheet .prc').nth(1).locator('.prme').count(), 1);   // середній рівень — «твій рівень»
   assert.equal(await page.locator('#sheet .prme').count(), 1);
-  assert.doesNotMatch(await page.locator('#sheet .prc').nth(2).innerText(), /Берпі|вистрибуванням/);   // без стрибків
+  assert.doesNotMatch(await page.locator('#sheet .prc').nth(2).innerText(), /Берпі|вистрибуванням/);   // низьке навантаження
   assert.equal(await page.locator('#sheet [data-onbnext]').innerText(), 'ГОТОВО');
   await next(page);
   assert.equal(await onbOn(page), false);
@@ -46,20 +48,18 @@ test('п.92: перший запуск — знайомство з 7 крокі�
   const p = await prof(page);
   assert.equal(p.lvl, '1'); assert.deepEqual(p.aim, ['lose', 'str']); assert.equal(p.sex, 'f'); assert.equal(p.born, '1990');
   assert.equal(p.height, '170'); assert.equal(p.bw.length, 1); assert.equal(p.bw[0].kg, 69.9);   // 154 фунти ≈ 69,9 кг
-  assert.equal(p.lim, 'nojump'); assert.equal(p.rmd, '07:30'); assert.equal(p.heq, 'bw');
+  assert.equal(p.lim, 'low'); assert.equal(p.rmd, '07:30'); assert.equal(p.heq, 'bw');
   assert.equal(await page.evaluate(() => localStorage.getItem('gym2.onb')), '1');
   await page.reload(); await page.waitForSelector('#app .topbar');
   assert.equal(await onbOn(page), false);
   assert.deepEqual(errors, []); await ctx.close();
 });
 
-test('п.92: кроки необов\'язкові — «Пропустити» і «Назад» на першому кроці; перевірка року, зросту й ваги; кг↔фунти', async () => {
+test('п.92: кроки необов\'язкові — «Пропустити» і «Назад» на першому кроці; перевірка зросту й ваги (рік — без обмежень); кг↔фунти', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', hash: 'home', history: [], profile: {}, onb: true });
   await next(page); await next(page);   // рівень і мету не обрали — нічого не записалось
   assert.equal(await h1(page), 'Про тебе');
-  await page.fill('#onbborn', '2015'); await next(page);
-  assert.equal(await h1(page), 'Про тебе');   // молодше 18 — лишаємось
-  assert.match(await page.locator('#toast').innerText(), /Рік народження/);
+  assert.equal(await page.locator('#sheet .onb').getByText('18').count(), 0);   // напису «від 18 років» немає, рік — без обмежень (Daiver)
   await page.fill('#onbborn', ''); await next(page);
   await page.fill('#onbkg', '80'); await page.click('#sheet [data-onbu="lb"]');
   assert.equal(await page.inputValue('#onbkg'), '176.4');

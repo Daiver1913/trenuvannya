@@ -3,6 +3,7 @@
 // Рядки — для назв (вправи, стать), плитки — для ваги. Системних <select> у застосунку немає (тест vybir.test.js).
 const SEL_DEF={
  pe:{t:'Вправа для графіка',o:()=>Object.keys(EX).filter(e=>!EX[e].old&&e!=='run').map(e=>[e,EX[e].n]),v:()=>S.pe,set:v=>{S.pe=v;render();drawProg()}},
+ rmd:{t:'Час нагадування',grid:1,o:()=>RMD_T.map(t=>[t,t]),v:()=>S.onb?S.onb.rmd:PROF.rmd,set:v=>{if(S.onb){S.onb.rmd=v;renderOnb(1)}}},   // п.92: знайомство
  sex:{t:'Стать',o:()=>[['','не вказано'],['m','чоловік'],['f','жінка']],v:()=>PROF.sex||'',set:v=>{PROF.sex=v;saveProf();renderProf(true)}},
  ge:{t:'Вправа для цілі',o:()=>Object.keys(EX).filter(e=>!EX[e].old&&e!=='run').map(e=>[e,EX[e].n]),v:()=>goalEx(),set:v=>{S.ge=v;S.gw=null;renderProf(true)}},
  gw:{t:'Вага',o:()=>gwBw()?[['0','власна вага']]:[[String(goalW()),goalW()+' кг']],v:()=>String(goalW()),set:v=>{S.gw=+v;renderProf(true)}}

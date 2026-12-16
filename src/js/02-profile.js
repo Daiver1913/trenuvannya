@@ -5,7 +5,7 @@ function profFix(p){const o=Object.assign({},PDEF,p&&typeof p==='object'&&!Array
  for(const k of ['kb','db','clOk'])if(k in o&&!Array.isArray(o[k]))o[k]=Array.isArray(PDEF[k])?PDEF[k].slice():[];
  if(!['','bb','db','kb','bw','mach','band'].includes(o.heq))o.heq='';
  // п.92 знайомство: рівень, мети, обмеження, час нагадування
- if(!['','0','1','2'].includes(o.lvl))o.lvl='';if(!['','low','nojump'].includes(o.lim))o.lim='';if(typeof o.rmd!=='string'||!/^(|([01]\d|2[0-3]):[0-5]\d)$/.test(o.rmd))o.rmd='';
+ if(!['','0','1','2'].includes(o.lvl))o.lvl='';if(!['','low'].includes(o.lim))o.lim='';if(typeof o.rmd!=='string'||!/^(|([01]\d|2[0-3]):[0-5]\d)$/.test(o.rmd))o.rmd='';
  o.aim=Array.isArray(o.aim)?[...new Set(o.aim.filter(a=>['lose','gain','keep','str'].includes(a)))]:[];
  if('myp' in o){const m=mypSan(o.myp);if(m)o.myp=m;else delete o.myp}   // п.89: «Мої програми» (02b-myp.js)   // снаряд, вибраний на «Головній»
  for(const k of ['bw','meas','goals'])o[k]=Array.isArray(o[k])?o[k].filter(obj):[];

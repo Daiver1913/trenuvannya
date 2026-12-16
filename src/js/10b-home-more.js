@@ -34,4 +34,4 @@ function renderPre(key){const p=preGet(key);if(!p)return;const sh=$('#sheet');S.
  <div class="tag" style="margin-top:10px">Вагу й повтори підставимо з твоїх минулих разів, змінити можна під час тренування. Рівень — орієнтовний, слухай своє тіло.</div>
  <button class="neo-btn" data-prego="${key}" style="width:100%;margin-top:16px">ПОЧАТИ</button></div>`;sh.scrollTo(0,0)}
 function preSess(key){const p=preGet(key);return{day:'F',ttl:p.ttl,started:Date.now(),idx:0,ex:Object.entries(p.ex).map(([e,n])=>({id:e,sets:setsFor(e,n)}))}}
-const homeMore=()=>homeAll()+homeCal()+homePresets();
+const homeMore=()=>homeAll()+homeAch()+homeCal()+homePresets();   // досягнення — під «Усе твоє тренування» (пункт 83)

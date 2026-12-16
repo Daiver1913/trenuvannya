@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-V/cVLjXLnBVULQI/iSv8Umh8k7gNho0/E5UqDaEV9dA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Siot4nOf71IEU0v8D7gwuLAsQTlK9ZBpxsW4bIIQ8tg=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -522,6 +522,17 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 /* п.75 (Daiver 16.12.2026, варіант «тонкі рядки»): «Усе твоє тренування» — підпис ліворуч, число праворуч, без окремих рамок */
 .hall .kpi{display:block}.hall .kpi>div{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center;padding:9px 2px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;backdrop-filter:none}
 .hall .kpi>div:first-child{border-top:0}.hall .kpi>div>.tag{grid-column:1}.hall .kpi>div>.num{grid-column:2;grid-row:1/span 2;font-size:24px;margin:0;text-align:right}
+/* п.83: досягнення — медалі за рівнями */
+.medal{flex:none;display:block}
+.ach{padding:12px 0;border-top:1px solid var(--line)}.ach:first-of-type{border-top:0}
+.achh{display:flex;align-items:center;gap:12px}.achn{display:flex;flex-direction:column;gap:2px;min-width:0}.achn>b{font-size:15px}
+.achl{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}.achl span{display:flex;flex-direction:column;align-items:center;gap:2px}
+.achl i{font-style:normal;font-size:11px;color:var(--mute);white-space:nowrap}.achl span.on i{color:var(--mc)}
+.achp{height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent);margin-top:8px;overflow:hidden}.achp i{display:block;height:100%;border-radius:3px}
+.achq{margin-top:4px}
+.hachm{display:flex;flex-wrap:wrap;gap:10px 6px;margin-top:10px}.hachm>span{display:flex;flex-direction:column;align-items:center;gap:2px;width:calc((100% - 18px)/4)}
+.hachm i{font-style:normal;font-size:11px;color:var(--mute);text-align:center;line-height:1.15}
+.achnew .achh+.achh{margin-top:10px}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1209,7 +1220,57 @@ function renderPre(key){const p=preGet(key);if(!p)return;const sh=$('#sheet');S.
  <div class="tag" style="margin-top:10px">Вагу й повтори підставимо з твоїх минулих разів, змінити можна під час тренування. Рівень — орієнтовний, слухай своє тіло.</div>
  <button class="neo-btn" data-prego="${key}" style="width:100%;margin-top:16px">ПОЧАТИ</button></div>`;sh.scrollTo(0,0)}
 function preSess(key){const p=preGet(key);return{day:'F',ttl:p.ttl,started:Date.now(),idx:0,ex:Object.entries(p.ex).map(([e,n])=>({id:e,sets:setsFor(e,n)}))}}
-const homeMore=()=>homeAll()+homeCal()+homePresets();
+const homeMore=()=>homeAll()+homeAch()+homeCal()+homePresets();   // досягнення — під «Усе твоє тренування» (пункт 83)
+/* ---------- досягнення з рівнями й нагородами (пункт 83, Daiver 16.12.2026: «добавити треба досягнення і поділити їх
+   за рівнями, наприклад пробіжка 100 км, 500 км, 1000 км, і якісь нагороди там придумай») ----------
+   Усе рахується з історії на телефоні (без інтернету); стара історія зараховується одразу. Медаль отримана — назавжди,
+   поки є тренування, що її дали (відмінене тренування — пункт 78 — забирає й медаль, бо його більше немає). */
+const ACH_G=['Бронзи','Срібла','Золота','Платини','Діаманта'];   // «до Золота ще …»
+const ACH_LV=[['Бронза','#d08a4e'],['Срібло','#c9d3dd'],['Золото','#ffcf4a'],['Платина','#7fe3d0'],['Діамант','#b48cff']];
+// i — значок (контур 24×24), f — формат значення
+const ACH=[
+ {k:'km',n:'Дистанція бігу',u:'км',lv:[100,500,1000,2500,5000],t:['Бігун','Стаєр','Тисячник','Залізні ноги','Легенда дороги'],
+  i:'<circle cx="14" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v5M6 11l3-3h4l2 4 3 1M11 8l-1 5"/>'},
+ {k:'long',n:'Найдовша пробіжка',u:'км',lv:[5,10,21.1,30,42.2],t:['П’ятірка','Десятка','Півмарафонець','Тридцятка','Марафонець'],
+  i:'<path d="M6 21V4M6 4h11l-2 4 2 4H6"/>'},
+ {k:'kg',n:'Піднято за весь час',u:'т',lv:[10,100,500,1000,2500],t:['Вантажник','Силач','Богатир','Титан','Атлант'],
+  i:'<path d="M9 8a3 3 0 0 1 6 0"/><path d="M7.5 9h9l1.5 10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/>'},
+ {k:'str',n:'Силових тренувань',u:'',lv:[10,50,100,250,500],t:['Початок','Завзятий','Сотник','Ветеран','Залізний'],
+  i:'<path d="M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12"/>'},
+ {k:'wk',n:'Тижнів поспіль з тренуванням',u:'тиж.',lv:[4,12,26,52,104],t:['Місяць','Сезон','Пів року','Рік без пропусків','Два роки'],
+  i:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/>'},
+ {k:'h',n:'Годин тренувань',u:'год',lv:[10,50,100,250,500],t:['Перші години','Півсотні','Сотня годин','Відданий','Пів тисячі'],
+  i:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>'},
+ {k:'kc',n:'Спалено калорій',u:'ккал',lv:[1e4,5e4,1e5,2.5e5,5e5],t:['Розігрів','Вогник','Полум’я','Пожежа','Вулкан'],
+  i:'<path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-3-2 2-3 4-3 7a6 6 0 0 0 6 6z"/>'}];
+// калорії одного тренування — як у «Усе твоє тренування» (годинник, біг або оцінка за формулою)
+function wKcal(w){let k=null;try{k=+w.wkcal>0?+w.wkcal:w.run?runKcal(w.run.km,w.run.sec,w.run.kg):(insights(w,null,null)||{}).kcal}catch(e){}return k>0?k:0}
+// найдовша серія тижнів (пн–нд) поспіль, у кожному — хоч одне тренування
+function wkStreak(H){const ws=[...new Set(H.map(w=>weekStart(w.finished)))].sort((a,b)=>a-b);let best=0,run=0,prev=null;
+ ws.forEach(s=>{run=prev!=null&&addWeeks(prev,1)===s?run+1:1;best=Math.max(best,run);prev=s});return best}
+// значення всіх категорій за історією H
+function achVals(H=hist){const str=H.filter(strength),runs=H.filter(w=>w.run);
+ return{km:runs.reduce((a,w)=>a+(+w.run.km||0),0),long:runs.reduce((a,w)=>Math.max(a,+w.run.km||0),0),kg:str.reduce((a,w)=>a+(w.volume||0),0)/1000,
+  str:str.length,wk:wkStreak(H),h:H.reduce((a,w)=>a+(w.run?(+w.run.sec||+w.dur||0):(+w.dur||0)),0)/3600,kc:H.reduce((a,w)=>a+wKcal(w),0)}}
+const achLvl=(a,v)=>a.lv.filter(x=>v>=x).length;   // 0 — ще немає, 1–5 — рівень
+const achNum=(a,v)=>{const r=a.k==='long'?Math.floor(v*10)/10:Math.floor(v);return r.toLocaleString('uk-UA')};
+// медаль: кольорове коло зі стрічкою й значком категорії; l=0 — тьмяна (ще не отримана)
+function medal(a,l,sz=44){const c=l?ACH_LV[l-1][1]:'var(--mute)',o=l?1:.35;
+ return`<svg class="medal" width="${sz}" height="${sz}" viewBox="0 0 48 48" aria-hidden="true" style="opacity:${o}"><path d="M15 3h7l-4 14h-7zM33 3h-7l4 14h7z" fill="${c}" opacity=".55"/><circle cx="24" cy="29" r="15" fill="none" stroke="${c}" stroke-width="2.5"/><circle cx="24" cy="29" r="11.5" fill="${c}" opacity="${l?.22:.08}"/><g transform="translate(14.4 19.4) scale(.8)" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${a.i}</g></svg>`}
+// один рядок у «Статистиці»: медалі всіх 5 рівнів, назва-нагорода, поступ до наступного
+function achRow(a,v){const l=achLvl(a,v),nx=a.lv[l],u=a.u?' '+a.u:'',pv=l?a.lv[l-1]:0,pc=nx?Math.max(0,Math.min(100,Math.round((v-pv)/(nx-pv)*100))):100;
+ return`<div class="ach"><div class="achh">${medal(a,l,40)}<div class="achn"><b>${a.n}</b><span class="tag">${l?`<b style="color:${ACH_LV[l-1][1]}">${a.t[l-1]}</b> · ${ACH_LV[l-1][0]}`:'ще попереду'} · зараз ${achNum(a,v)}${u}</span></div></div>
+ <div class="achl">${a.lv.map((x,i)=>`<span class="${i<l?'on':''}" style="--mc:${ACH_LV[i][1]}" title="${ACH_LV[i][0]} — ${a.t[i]}">${medal(a,i<l?i+1:0,26)}<i>${(a.k==='kc'?x/1000+' тис.':x.toLocaleString('uk-UA'))}</i></span>`).join('')}</div>
+ ${nx?`<div class="achp"><i style="width:${pc}%;background:${ACH_LV[l][1]}"></i></div><div class="tag achq">до ${ACH_G[l]} ще ${achNum(a,nx-v)||'0'}${u}</div>`:'<div class="tag achq">Усі рівні пройдено 💎</div>'}</div>`}
+function achStats(){if(!hist.length)return'';const V=achVals();return`<div class="glass pad" id="achs" style="margin-top:16px"><h3 style="margin-top:0">Досягнення</h3><div class="tag" style="margin-bottom:6px">5 рівнів: ${ACH_LV.map(([n,c])=>`<b style="color:${c}">${n}</b>`).join(' → ')}</div>${ACH.map(a=>achRow(a,V[a.k])).join('')}</div>`}
+// головна: рядок отриманих медалей (найвищий рівень у кожній категорії) і «Усі досягнення ›»
+function homeAch(){if(!hist.length)return'';const V=achVals(),got=ACH.map(a=>[a,achLvl(a,V[a.k])]).filter(x=>x[1]);
+ return`<div class="glass pad hach" style="margin-top:16px"><div class="hs"><h3 style="margin:0">Досягнення</h3><span class="tag">${got.length} з ${ACH.length}</span></div>
+ <div class="hachm">${got.length?got.map(([a,l])=>`<span title="${a.n}: ${a.t[l-1]} (${ACH_LV[l-1][0]})">${medal(a,l,40)}<i>${a.t[l-1]}</i></span>`).join(''):'<span class="tag">Перша медаль — після 10 силових тренувань або 100 км бігу.</span>'}</div>
+ <div style="text-align:center;margin-top:8px"><button class="ghost" data-achall>Усі досягнення ›</button></div></div>`}
+// «Зроблено»: нові медалі цього тренування (порівняння історії без нього й з ним) — однаково для силових і бігу (пункт 81)
+function achNew(w){const B=achVals(hist.filter(x=>x.id!==w.id)),A=achVals();return ACH.map(a=>[a,achLvl(a,B[a.k]),achLvl(a,A[a.k])]).filter(x=>x[2]>x[1]).map(([a,,l])=>[a,l])}
+function achDone(w){const N=achNew(w);return N.length?`<div class="glass pad achnew" style="margin-top:14px;text-align:left">${N.map(([a,l])=>`<div class="achh">${medal(a,l,48)}<div class="achn"><span class="tag">🏅 Нове досягнення</span><b style="color:${ACH_LV[l-1][1]}">${a.t[l-1]} · ${ACH_LV[l-1][0]}</b><span class="tag">${a.n} — ${a.k==='kc'?(a.lv[l-1]/1000)+' тис.':a.lv[l-1].toLocaleString('uk-UA')}${a.u?' '+a.u:''}</span></div></div>`).join('')}</div>`:''}
 /* ---------- views: statistics ---------- */
 // пункт 66: кардіо в статистиці — біг і силово-кардіо вправи: час і калорії за тиждень і місяць
 function cardioSum(a,b){let sec=0,kc=0,n=0;const kg=bodyKg();
@@ -1241,6 +1302,7 @@ function vStats(){if(!hist.length)return`<div class="top"><div><div class="hd">$
  const cur=Object.keys(EX).filter(e=>!EX[e].old&&e!=='run'),recs=cur.map(e=>[e,best(e)]).filter(x=>x[1]);
  return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">СТАТИСТИКА</div><h1>Твій прогрес</h1></div></div><div class="sub">Від першого записаного тренування, ${fmtD(hist[hist.length-1].finished)}</div></div></div>
  ${planCards()}${cardioCard()}<div class="kpi">${(()=>{const sr=a=>`<span style="color:var(--neo)">${a.filter(strength).length}</span><small style="margin:0 4px">/</small><span style="color:var(--neo2)">${a.filter(w=>w.run).length}</span>`;return`<div class="glass"><div class="tag">Тренувань усього · силові / біг</div><div class="num">${sr(hist)}</div></div>`})()}<div class="glass"><div class="tag">Піднято загалом</div><div class="num" style="color:var(--neo)">${vol[0]}<small>${vol[1]}</small></div></div><div class="glass"><div class="tag">Пробіжки</div><div class="num" style="color:var(--neo2)">${Math.round(km).toLocaleString('uk-UA')}<small>км</small></div></div></div>${wDayCard()}
+ ${achStats()}
  <div class="glass pad" style="margin-top:16px"><div class="hs" style="flex-wrap:wrap"><h3 style="margin:0">Прогрес у вправі</h3>${selBtn('pe','pe')}</div><div class="tag" style="margin:6px 0">${EX[S.pe].eq==='bw'?'Сума повторень за тренування':'Обсяг вправи за тренування, кг (вага × повтори)'}</div><div class="chart" id="prog"></div></div>
  <div class="g2" style="margin-top:16px"><div class="glass pad"><h3>Тренувань за місяць</h3><div class="legend"><span><i style="background:var(--neo)"></i>силові</span><span><i style="background:var(--neo2)"></i>біг</span></div>${bars(months,r=>`<b style="color:var(--neo)">${r.v[0]}</b> / <b style="color:var(--neo2)">${r.v[1]}</b>`,['var(--neo)','var(--neo2)'])}</div>
  <div class="glass pad"><h3>Обсяг за тиждень</h3>${bars(weeks,r=>tns(r.v[0]),['var(--neo)'])}</div></div>
@@ -1870,7 +1932,7 @@ async function finish(){const s=S.sess,fin=Date.now();let w;
  const before=w.ex.map(z=>[z.id,best(z.id)]);if(!(await saveW(w)))return;const pk=LS.get('gym2.pick',null);S.saved={id:w.id,pick:pk};
  const prs=before.filter(([e,b])=>{const z=w.ex.find(q=>q.id===e);return z.sets.some(t=>t.w>0&&(!b||t.w*1000+t.r>b.k))}).map(([e])=>EX[e].n);
  if(pk&&pk.k===w.day)LS.set('gym2.pick',null);S.sess=null;saveSess();rest=null;drawRest();S.open=null;wakeSync();doneScreen(w,prs)}
-function doneScreen(w,prs){const v=tn(w.volume),sh=$('#sheet');sh.hidden=false;sh.innerHTML=`<div class="wrap" style="max-width:680px"><div class="glass pad" style="margin-top:24px;text-align:center"><div class="eyebrow">${esc(w.title).toUpperCase()} · ${fmtD(w.finished)}</div><h1 style="margin-top:8px">Зроблено</h1><div class="kpi" style="margin-top:18px;text-align:left">${w.run?(()=>{const c=runCmp(w)||{};return`<div class="glass" id="runtime" style="grid-column:1/-1"><div class="tag">Загальний час</div><div class="num">${fmtT(w.run.sec)}</div>${c.t?`<div class="tag" style="font-size:11px">${c.t}</div>`:''}${runKcTag(w.run,w.wkcal)}</div><div class="glass"><div class="tag">Дистанція</div><div class="num" style="color:var(--neo2)">${esc(w.run.km)}<small>км</small></div></div><div class="glass"><div class="tag">Темп</div><div class="num">${pace(w.run.km,w.run.sec)}<small>/км</small></div>${c.pc?`<div class="tag" style="font-size:11px">${c.pc}</div>`:''}</div>`})():`<div class="glass"><div class="tag">Загальний час</div><div class="num">${fmtT(w.dur)}</div>${(()=>{const p=prevSame(w);return p&&p.dur?`<div class="tag" style="font-size:11px">минулого разу ${fmtT(p.dur)} · ${durOdd(p,p.dur)?'неточно (програма, мабуть, довго лишалась відкритою)':`<b style="color:${dCol2(w.dur-p.dur)}">${dWords(w.dur-p.dur)}</b>`}</div>`:''})()}</div><div class="glass"><div class="tag">Піднято загалом</div><div class="num" style="color:var(--neo)">${v[0]}<small>${v[1]}</small></div>${(()=>{const p=prevSame(w);return p&&p.volume?`<div class="tag" style="font-size:11px">минулого разу ${tns(p.volume)} · <b style="color:${w.volume>=p.volume?'var(--neo2)':'var(--mute)'}">${w.volume>=p.volume?'+':'−'}${tns(Math.abs(w.volume-p.volume))}</b></div>`:''})()}</div>`}</div>${prs.length?`<p style="margin-top:16px"><b style="color:var(--rec)">Новий рекорд:</b> ${prs.join(', ')}</p>`:''}</div>${wDoneSlot(w)}${rpeRow(w)}${w.run?'':(()=>{const a=insights(w,null,prevSame(w));return`<div style="margin-top:14px;text-align:left" id="finins">${insMus(a,true)}${insCard(w,a,true)}</div>`})()}${finBtns()}</div>`;wDoneFill(w)}
+function doneScreen(w,prs){const v=tn(w.volume),sh=$('#sheet');sh.hidden=false;sh.innerHTML=`<div class="wrap" style="max-width:680px"><div class="glass pad" style="margin-top:24px;text-align:center"><div class="eyebrow">${esc(w.title).toUpperCase()} · ${fmtD(w.finished)}</div><h1 style="margin-top:8px">Зроблено</h1><div class="kpi" style="margin-top:18px;text-align:left">${w.run?(()=>{const c=runCmp(w)||{};return`<div class="glass" id="runtime" style="grid-column:1/-1"><div class="tag">Загальний час</div><div class="num">${fmtT(w.run.sec)}</div>${c.t?`<div class="tag" style="font-size:11px">${c.t}</div>`:''}${runKcTag(w.run,w.wkcal)}</div><div class="glass"><div class="tag">Дистанція</div><div class="num" style="color:var(--neo2)">${esc(w.run.km)}<small>км</small></div></div><div class="glass"><div class="tag">Темп</div><div class="num">${pace(w.run.km,w.run.sec)}<small>/км</small></div>${c.pc?`<div class="tag" style="font-size:11px">${c.pc}</div>`:''}</div>`})():`<div class="glass"><div class="tag">Загальний час</div><div class="num">${fmtT(w.dur)}</div>${(()=>{const p=prevSame(w);return p&&p.dur?`<div class="tag" style="font-size:11px">минулого разу ${fmtT(p.dur)} · ${durOdd(p,p.dur)?'неточно (програма, мабуть, довго лишалась відкритою)':`<b style="color:${dCol2(w.dur-p.dur)}">${dWords(w.dur-p.dur)}</b>`}</div>`:''})()}</div><div class="glass"><div class="tag">Піднято загалом</div><div class="num" style="color:var(--neo)">${v[0]}<small>${v[1]}</small></div>${(()=>{const p=prevSame(w);return p&&p.volume?`<div class="tag" style="font-size:11px">минулого разу ${tns(p.volume)} · <b style="color:${w.volume>=p.volume?'var(--neo2)':'var(--mute)'}">${w.volume>=p.volume?'+':'−'}${tns(Math.abs(w.volume-p.volume))}</b></div>`:''})()}</div>`}</div>${prs.length?`<p style="margin-top:16px"><b style="color:var(--rec)">Новий рекорд:</b> ${prs.join(', ')}</p>`:''}</div>${achDone(w)}${wDoneSlot(w)}${rpeRow(w)}${w.run?'':(()=>{const a=insights(w,null,prevSame(w));return`<div style="margin-top:14px;text-align:left" id="finins">${insMus(a,true)}${insCard(w,a,true)}</div>`})()}${finBtns()}</div>`;wDoneFill(w)}
 // кінець програми: вибір «Відмінити тренування» / «Зберегти». Запис уже збережено (щоб не загубився, якщо застосунок закриють).
 // «Відмінити тренування» (пункт 78, Daiver: «видаляє все тренування і не залишає після себе нічого»; «Не зберігати» прибрано) — прибирає
 // запис повністю, і для продовженої програми теж (разом із першою частиною), повертає вибір програми на головній, як було до початку
@@ -1941,6 +2003,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.tab){if(S.menu)menu(false);if(S.view!==d.tab){S.tabs=(S.tabs||[]).concat(S.view).slice(-20)}S.view=d.tab;location.hash=d.tab;render();scrollTo(0,0)}
  else if(d.cday)renderDay(d.cday);
  else if(d.calopen!==undefined||d.calall!==undefined){S.open=null;renderCal()}
+ else if(d.achall!==undefined){if(S.view!=='stats'){S.tabs=(S.tabs||[]).concat(S.view).slice(-20)}S.view='stats';location.hash='stats';render();const e=$('#achs');if(e)scrollTo(0,e.getBoundingClientRect().top+scrollY-12)}   // пункт 83
  else if(d.prof!==undefined){S.open=null;$('#sheet').hidden=true;renderProf()}
  else if(d.eqdel){const[k,v]=d.eqdel.split('|');PROF[k]=(PROF[k]||[]).filter(x=>+x!==+v);saveProf(1);renderProf()}
  else if(d.eqadd){const el=$('#new_'+d.eqadd),v=parseFloat(String(el.value).replace(',','.'));if(!(v>0&&v<=200)){toast('Введи вагу в кг');return}PROF[d.eqadd]=[...new Set([...(PROF[d.eqadd]||[]),v])];saveProf(1);renderProf()}

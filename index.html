@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MZZ9qm/Q4y5rZKyDjvwlpMVkskjPPV0s8ME6ZMc3YJc=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EiqUKNUVv1k9bAIQxkW0cw4Dn0+eFHADWLz7h4xINpM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -138,6 +138,22 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .card .thumb video{width:100%;height:100%;object-fit:cover}
 .card b{font-size:14px;line-height:1.3;padding:0 4px;overflow-wrap:anywhere;hyphens:auto}
 .card .mchips{padding:0 4px 4px}
+/* п.76: бібліотека — фігури груп м'язів і снаряди як фільтри */
+.lgrp{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scroll-snap-type:x proximity}
+.lg{flex:0 0 80px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 8px;scroll-snap-align:start;color:var(--ink)}
+.lg .lgf{display:block;width:100%;aspect-ratio:1/1.55}.lg .lgf .afig{width:100%;height:100%;display:block}
+.lg b{font-size:13px}.lgn{font-size:12px;color:var(--mute)}
+.lg.on,.leq.on,.lrow.on{border-color:var(--neo);box-shadow:0 0 0 1px var(--neo),0 0 14px color-mix(in srgb,var(--neo) 40%,transparent)}
+.leqs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.leq{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;color:var(--ink);border-radius:16px}
+.leq i{display:grid;place-items:center;width:26px;height:26px;color:var(--neo)}.leq i svg{width:24px;height:24px}
+.leq b{font-size:12px;text-align:center}
+.lrows{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lrow{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;color:var(--ink);text-align:left;border-radius:999px}
+.lrow i{display:grid;place-items:center;width:18px;height:18px;color:var(--neo)}.lrow i svg{width:17px;height:17px}
+.lrow b{font-size:13px;font-weight:600}.lrow .lgn{font-size:12px}
+.leq.lnone,.lrow.lnone{opacity:.5}.leq .lgn{white-space:nowrap;font-size:11px}
+.lflt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 0 10px;font-size:14px;color:var(--neo)}
 /* sheet & session */
 .sheet{position:fixed;inset:0;z-index:40;overflow:auto;background:var(--bg)}
 .sheet .wrap{padding-bottom:200px}
@@ -1220,9 +1236,33 @@ const hrow=(w,op)=>`<details class="hrow" ${op?'open':''}><summary><div class="h
 function vHist(){if(!hist.length)return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ІСТОРІЯ</div><h1>Поки порожньо</h1></div></div><div class="sub">${loadNote}</div></div></div>`;
  return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ІСТОРІЯ</div><h1>${hist.length} тренувань</h1></div></div><div class="sub">Календар — на головній, у вкладці «Тренування».</div></div></div>${cleanCard()}<div class="glass">${hist.slice(0,S.hn||120).map(w=>hrow(w,false)).join('')}</div>${hist.length>(S.hn||120)?`<div style="margin-top:12px"><button class="ghost" data-hmore>Показати старіші (ще ${hist.length-(S.hn||120)})</button></div>`:''}`}
 /* ---------- views: exercise library ---------- */
+// п.76 (16.12.2026, Daiver): зверху — фігури з підсвіченими групами м'язів, нижче — снаряди; натиск — лише вправи цієї групи
+// (за головними м'язами) або на цьому снаряді; обидва фільтри разом. Повторний натиск — зняти фільтр.
+const LGRP=[['chest','Груди','f',['chest']],['shoulders','Плечі','f',['shoulders']],['arms','Руки','f',['biceps','triceps','forearms']],['abs','Прес','f',['abs']],
+ ['back','Спина','b',['lats','traps','lowerback']],['glutes','Сідниці','b',['glutes']],['legs','Ноги','f',['quads','hamstrings','calves']]];
+const LEQM=[['bb','Штанга'],['db','Гантелі'],['kb','Гиря'],['mach','Тренажер']],
+ LEQO=[['bw','Власна вага'],['run','Біг'],['bar','Турнік'],['dip','Бруси'],['band','Гумова стрічка'],['bench','Лавка'],['mb','Медбол'],['trx','Петлі TRX'],['rope','Скакалка']];
+const LEQI={mach:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V3M5 5h9M14 5v4M11 9h6v3h-6zM5 21h14M9 21v-5h8v5"/></svg>',
+ bar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 5h20M6 5v3M18 5v3M8 8v5c0 2 1.5 3 4 3s4-1 4-3V8"/></svg>',
+ dip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9h7M14 9h7M5 9v12M19 9v12M8 9v12M16 9v12"/></svg>',
+ band:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18c3-9 5-12 8-12s5 3 8 12"/><path d="M2.5 18h3M18.5 18h3"/></svg>',
+ bench:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11h18M6 11v8M18 11v8M10 11v4h4v-4"/></svg>',
+ mb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M4.5 9.5c5 2 10 2 15 0M4.5 14.5c5-2 10-2 15 0"/></svg>',
+ trx:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v6M12 8l-5 10M12 8l5 10M4.5 18h5M14.5 18h5"/></svg>',
+ rope:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4v6M19 4v6M5 10c0 8 14 8 14 0"/></svg>',
+ run:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4" r="2" fill="currentColor" stroke="none"/><path d="m6 21 3.5-5.5L13 17l1-6-4-1-3 3M13 11l3 3h4"/></svg>'};
+const libGrp=k=>LGRP.find(g=>g[0]===k),libEqn=k=>(LEQM.find(q=>q[0]===k)||LEQO.find(q=>q[0]===k)||[k,k])[1],
+ libEqi=k=>LEQI[k]||(EQN[k]||[])[1]||'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/></svg>';
+const libHit=(e,m,q)=>(!m||EX[e].pr.some(x=>libGrp(m)[3].includes(x)))&&(!q||EX[e].eq===q);
+const libFig=g=>BUILD==='claude'?anatomy(g[3],[],g[2]):holo1(g[3],[],g[2]);
 function vLib(){const card=e=>`<button class="glass card" data-info="${e}"><div class="thumb">${VID[e]?`<video src="${VID[e]}" autoplay loop muted playsinline preload="metadata"></video>`:IMG[e]?exImg(e,'Відео скоро'):noVid(e,'Відео скоро')}</div><b>${EX[e].n}</b>${lvlTag(e)}${mchips(EX[e].pr,[],3)}</button>`;
- const cur=Object.keys(EX).filter(e=>!EX[e].old),old=Object.keys(EX).filter(e=>EX[e].old);
- return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ВПРАВИ</div><h1>Бібліотека</h1></div></div><div class="sub">${Object.keys(VID).filter(k=>VID[k]).length} з ${cur.length} уже з відео. Решту відео додаємо по одному.</div><a class="ghost" href="https://claude.ai/artifact/1hy4dJZp4X2jWJmdgvyzZR" target="_blank" rel="noopener" style="display:inline-flex;margin-top:10px;text-decoration:none;color:var(--neo)">Промпти Gemini ›</a></div></div><h3>Мої вправи</h3><div class="lib">${cur.map(card).join('')}</div><h3 style="margin-top:22px">З історії</h3><div class="lib">${old.map(card).join('')}</div>`}
+ const all=Object.keys(EX).filter(e=>!EX[e].old),M=S.libM||null,Q=S.libE||null,cur=all.filter(e=>libHit(e,M,Q)),old=Object.keys(EX).filter(e=>EX[e].old&&libHit(e,M,Q)),
+  cnt=(m,q)=>Object.keys(EX).filter(e=>libHit(e,m,q)).length;
+ const grp=`<h3>М'язи</h3><div class="lgrp">${LGRP.map(g=>{const n=cnt(g[0],Q);return`<button class="glass lg${M===g[0]?' on':''}" data-libm="${g[0]}" aria-pressed="${M===g[0]}"><span class="lgf">${libFig(g)}</span><b>${g[1]}</b><span class="lgn">${n}</span></button>`}).join('')}</div>`;
+ const eqt=(q,big)=>{const n=cnt(M,q[0]);return`<button class="glass ${big?'leq':'lrow'}${Q===q[0]?' on':''}${n?'':' lnone'}" data-libe="${q[0]}" aria-pressed="${Q===q[0]}"><i>${libEqi(q[0])}</i><b>${q[1]}</b><span class="lgn">${n||(big?'поки немає':'—')}</span></button>`};
+ const eqs=`<h3 style="margin-top:18px">Снаряди</h3><div class="leqs">${LEQM.map(q=>eqt(q,1)).join('')}</div><div class="lrows">${LEQO.map(q=>eqt(q)).join('')}</div>`;
+ const flt=M||Q?`<div class="lflt"><span>${[M&&libGrp(M)[1],Q&&libEqn(Q)].filter(Boolean).join(' · ')}: ${cur.length+old.length} ${cur.length+old.length===1?'вправа':cur.length+old.length>=2&&cur.length+old.length<=4?'вправи':'вправ'}</span><button class="ghost" data-libclr>✕ Скинути</button></div>`:'';
+ return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ВПРАВИ</div><h1>Бібліотека</h1></div></div><div class="sub">${Object.keys(VID).filter(k=>VID[k]).length} з ${all.length} уже з відео. Решту відео додаємо по одному.</div><a class="ghost" href="https://claude.ai/artifact/1hy4dJZp4X2jWJmdgvyzZR" target="_blank" rel="noopener" style="display:inline-flex;margin-top:10px;text-decoration:none;color:var(--neo)">Промпти Gemini ›</a></div></div>${grp}${eqs}<h3 style="margin-top:22px" id="libres">Мої вправи</h3>${flt}${cur.length?`<div class="lib">${cur.map(card).join('')}</div>`:`<div class="tag">Для цього вибору вправ поки немає.</div>`}${old.length||!(M||Q)?`<h3 style="margin-top:22px">З історії</h3><div class="lib">${old.map(card).join('')}</div>`:''}`}
 /* ---------- render ---------- */
 function render(){if(S.view!=='set')S.setOpen=null;   // пункт 35: вийшов з Налаштувань — розділи знову закриті
  applyLook();wakeSync();tabs();$('#app').innerHTML={train:vTrain,stats:vStats,hist:vHist,lib:vLib,dev:vDev,set:vSet}[S.view]();if(S.view==='stats')requestAnimationFrame(drawProg);if(S.view==='train')calSync()}
@@ -1904,6 +1944,8 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.restorecancel!==undefined){S.restore=null;reSet()}
  else if(d.restorerep!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Замінюю…';const keep=new Set(R.workouts.map(w=>w.id)),gone=hist.filter(w=>!keep.has(w.id)).map(w=>w.id);const ok=await addMany(R.workouts);if(ok===null){reSet();return}await delMany(gone);if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}if(R.feel)feelMerge(R.feel);toast('Історію замінено: '+ok+' тренувань, прибрано '+gone.length);reSet()}
  else if(d.restorego!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Відновлюю…';const ok=await addMany(R.workouts);if(ok===null){reSet();return}if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}if(R.feel)feelMerge(R.feel);toast('Відновлено тренувань: '+ok);reSet()}
+ else if(d.libm||d.libe||d.libclr!==undefined){if(d.libclr!==undefined){S.libM=S.libE=null}else if(d.libm)S.libM=S.libM===d.libm?null:d.libm;else S.libE=S.libE===d.libe?null:d.libe;
+  const y=scrollY;render();scrollTo(0,y)}
  else if(d.info){S.back=S.open;S.open='detail';S.detail=d.info;renderDetail();$('#sheet').scrollTo(0,0)}
  else if(d.sel){selOpen(d.sel)}
  else if(d.selv!==undefined){selPick(d.selv)}

@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-H/ZQZWDI23H2LoQ32zPLs6eK1BrL+liG64n9gmzG8ak=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-g2n2jKojYveljXl8Jpwyrt3viagE9pnOQWSdr+af3E0=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -145,13 +145,13 @@ select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12
 .lg b{font-size:13px}.lgn{font-size:12px;color:var(--mute)}
 .lg.on,.leq.on,.lrow.on{border-color:var(--neo);box-shadow:0 0 0 1px var(--neo),0 0 14px color-mix(in srgb,var(--neo) 40%,transparent)}
 .leqs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.leq{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;color:var(--ink)}
-.leq i{display:grid;place-items:center;width:40px;height:40px;color:var(--neo)}.leq i svg{width:32px;height:32px}
-.leq b{font-size:13px;text-align:center}
-.lrows{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-.lrow{display:flex;align-items:center;gap:12px;padding:10px 14px;color:var(--ink);text-align:left}
-.lrow i{display:grid;place-items:center;width:24px;height:24px;color:var(--neo)}.lrow i svg{width:22px;height:22px}
-.lrow b{flex:1;font-size:14px;font-weight:600}
+.leq{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;color:var(--ink);border-radius:16px}
+.leq i{display:grid;place-items:center;width:26px;height:26px;color:var(--neo)}.leq i svg{width:24px;height:24px}
+.leq b{font-size:12px;text-align:center}
+.lrows{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lrow{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;color:var(--ink);text-align:left;border-radius:999px}
+.lrow i{display:grid;place-items:center;width:18px;height:18px;color:var(--neo)}.lrow i svg{width:17px;height:17px}
+.lrow b{font-size:13px;font-weight:600}.lrow .lgn{font-size:12px}
 .leq.lnone,.lrow.lnone{opacity:.5}.leq .lgn{white-space:nowrap;font-size:11px}
 .lflt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 0 10px;font-size:14px;color:var(--neo)}
 /* sheet & session */
@@ -1259,7 +1259,7 @@ function vLib(){const card=e=>`<button class="glass card" data-info="${e}"><div 
  const all=Object.keys(EX).filter(e=>!EX[e].old),M=S.libM||null,Q=S.libE||null,cur=all.filter(e=>libHit(e,M,Q)),old=Object.keys(EX).filter(e=>EX[e].old&&libHit(e,M,Q)),
   cnt=(m,q)=>Object.keys(EX).filter(e=>libHit(e,m,q)).length;
  const grp=`<h3>М'язи</h3><div class="lgrp">${LGRP.map(g=>{const n=cnt(g[0],Q);return`<button class="glass lg${M===g[0]?' on':''}" data-libm="${g[0]}" aria-pressed="${M===g[0]}"><span class="lgf">${libFig(g)}</span><b>${g[1]}</b><span class="lgn">${n}</span></button>`}).join('')}</div>`;
- const eqt=(q,big)=>{const n=cnt(M,q[0]);return`<button class="glass ${big?'leq':'lrow'}${Q===q[0]?' on':''}${n?'':' lnone'}" data-libe="${q[0]}" aria-pressed="${Q===q[0]}"><i>${libEqi(q[0])}</i><b>${q[1]}</b><span class="lgn">${n||'поки немає'}</span></button>`};
+ const eqt=(q,big)=>{const n=cnt(M,q[0]);return`<button class="glass ${big?'leq':'lrow'}${Q===q[0]?' on':''}${n?'':' lnone'}" data-libe="${q[0]}" aria-pressed="${Q===q[0]}"><i>${libEqi(q[0])}</i><b>${q[1]}</b><span class="lgn">${n||(big?'поки немає':'—')}</span></button>`};
  const eqs=`<h3 style="margin-top:18px">Снаряди</h3><div class="leqs">${LEQM.map(q=>eqt(q,1)).join('')}</div><div class="lrows">${LEQO.map(q=>eqt(q)).join('')}</div>`;
  const flt=M||Q?`<div class="lflt"><span>${[M&&libGrp(M)[1],Q&&libEqn(Q)].filter(Boolean).join(' · ')}: ${cur.length+old.length} ${cur.length+old.length===1?'вправа':cur.length+old.length>=2&&cur.length+old.length<=4?'вправи':'вправ'}</span><button class="ghost" data-libclr>✕ Скинути</button></div>`:'';
  return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ВПРАВИ</div><h1>Бібліотека</h1></div></div><div class="sub">${Object.keys(VID).filter(k=>VID[k]).length} з ${all.length} уже з відео. Решту відео додаємо по одному.</div><a class="ghost" href="https://claude.ai/artifact/1hy4dJZp4X2jWJmdgvyzZR" target="_blank" rel="noopener" style="display:inline-flex;margin-top:10px;text-decoration:none;color:var(--neo)">Промпти Gemini ›</a></div></div>${grp}${eqs}<h3 style="margin-top:22px" id="libres">Мої вправи</h3>${flt}${cur.length?`<div class="lib">${cur.map(card).join('')}</div>`:`<div class="tag">Для цього вибору вправ поки немає.</div>`}${old.length||!(M||Q)?`<h3 style="margin-top:22px">З історії</h3><div class="lib">${old.map(card).join('')}</div>`:''}`}

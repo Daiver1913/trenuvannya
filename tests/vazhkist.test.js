@@ -9,10 +9,9 @@ let srv, browser;
 before(async () => { srv = await startServer(); browser = await launch(); });
 after(async () => { await browser?.close(); srv?.close(); });
 
-test('п.32: у кожної вправи (крім бігу) є рівень з набору легка/середня/важка, 3–5 кроків і 2–4 поради', async () => {
+test('п.32: у кожної вправи (крім бігу) є базовий рівень 1–3, 3–5 кроків і 2–4 поради', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html' });
-  const r = await page.evaluate(() => { const { EX, TECH, LVL } = window.__T; return { ex: Object.keys(EX), tech: TECH, lvl: LVL }; });
-  assert.deepEqual(r.lvl, { 1: 'Легка', 2: 'Середня', 3: 'Важка' });
+  const r = await page.evaluate(() => { const { EX, TECH } = window.__T; return { ex: Object.keys(EX), tech: TECH }; });
   const need = r.ex.filter(e => e !== 'run');
   assert.ok(need.length >= 30);
   assert.deepEqual(need.filter(e => !r.tech[e]), [], 'немає вправ без даних');
@@ -31,15 +30,20 @@ test('п.32: у кожної вправи (крім бігу) є рівень з
 });
 
 test('п.32: у бібліотеці мітка важкості біля назви кожної вправи (у бігу — немає)', async () => {
-  const { page, errors, ctx } = await openApp(browser, srv.url, { hash: 'lib' });
-  const cards = await page.locator('#app .card').evaluateAll(a => a.map(c => ({ id: c.dataset.info, lv: c.querySelector('.vzl')?.textContent || '',
-    cls: c.querySelector('.vzl')?.className || '', after: c.querySelector('b')?.nextElementSibling?.classList.contains('vzl') })));
-  const tech = await openApp(browser, srv.url, { file: '_test.html' }).then(async o => { const t = await o.page.evaluate(() => window.__T.TECH); await o.ctx.close(); return t; });
+  const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', hash: 'lib' });
+  const cards = await page.locator('#app .card').evaluateAll(a => a.map(c => ({ id: c.dataset.info, lv: c.querySelector('.vzl')?.dataset.lv || '',
+    on: c.querySelectorAll('.vzl .vzb i.on').length, all: c.querySelectorAll('.vzl .vzb i').length, txt: (c.querySelector('.vzl')?.textContent || '').trim(), after: c.querySelector('b')?.nextElementSibling?.classList.contains('vzl') })));
+  const tech = await page.evaluate(() => window.__T.TECH);
+  const lv = await page.evaluate(() => Object.fromEntries(Object.keys(window.__T.TECH).map(e => [e, window.__T.lvlOf(e)])));
   assert.ok(cards.length > 30);
   for (const c of cards) {
     if (c.id === 'run') { assert.equal(c.lv, '', 'у бігу мітки немає'); continue; }
-    assert.equal(c.lv, { 1: 'Легка', 2: 'Середня', 3: 'Важка' }[tech[c.id].l], c.id);
-    assert.match(c.cls, new RegExp(`\\bvz${tech[c.id].l}\\b`), `${c.id}: колір мітки`);
+    // п.87: рівень = від вправи і ваги з минулого разу (без ваги — базовий); 4 риски, заповнено стільки, який рівень; без слів
+    assert.equal(c.lv, String(lv[c.id]), c.id);
+    assert.ok(Math.abs(lv[c.id] - tech[c.id].l) <= 2, `${c.id}: вага змінює рівень не більш як на 2`);
+    assert.equal(c.all, 4, `${c.id}: чотири риски`);
+    assert.equal(c.on, lv[c.id], `${c.id}: заповнені риски`);
+    assert.equal(c.txt, '', `${c.id}: без слів`);
     assert.ok(c.after, `${c.id}: мітка одразу після назви`);
   }
   assert.deepEqual(errors, []);
@@ -48,9 +52,12 @@ test('п.32: у бібліотеці мітка важкості біля наз
 
 test('п.32: на екрані вправи — мітка і два згорнуті блоки, що розгортаються; відкритий блок лишається відкритим', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url, { hash: 'lib', width: 390 });
+  const cardLv = await page.locator('#app .card[data-info="snatch"] .vzl').getAttribute('data-lv');
   await page.locator('#app .card[data-info="snatch"]').click();
   const sh = page.locator('#sheet');
-  assert.equal((await sh.locator('.vzrow .vzl').innerText()).trim(), 'Важка');
+  // п.87: рівень залежить і від ваги з минулого разу (у демо-даних ривок буває важчим за норму) — той самий, що на картці
+  assert.ok(['3', '4'].includes(cardLv), cardLv);
+  assert.equal(await sh.locator('.vzrow .vzl').getAttribute('data-lv'), cardLv);
   assert.deepEqual(await sh.locator('details.how summary').allInnerTexts(), ['Як виконувати', 'Як робити правильно']);
   assert.equal(await sh.locator('details.how[open]').count(), 0, 'спершу згорнуті');
   assert.equal(await sh.locator('details.how li').first().isVisible(), false);
@@ -64,7 +71,7 @@ test('п.32: на екрані вправи — мітка і два згорн�
   // інша вправа (з історії, без «Початок / Кінець») — блоки є й уже відкриті
   await sh.locator('[data-close]').click();
   await page.locator('#app .card[data-info="side_bend"]').click();
-  assert.equal((await sh.locator('.vzrow .vzl').innerText()).trim(), 'Легка');
+  assert.equal(await sh.locator('.vzrow .vzl').getAttribute('data-lv'), '1');
   assert.equal(await sh.locator('details.how[open]').count(), 2, 'відкриті блоки лишаються відкритими');
   await sh.locator('details.how[data-how="k"] summary').click();
   assert.equal(await sh.locator('details.how[open]').count(), 1, 'згортається');
@@ -79,8 +86,8 @@ test('п.32: під час тренування — мітка біля назв
   await page.locator('.hero [data-start]').click();
   const sh = page.locator('#sheet');
   assert.match(await sh.innerText(), /Початок:[\s\S]*Кінець:/);
-  const lv = (await sh.locator('.vzrow .vzl').innerText()).trim();
-  assert.ok(['Легка', 'Середня', 'Важка'].includes(lv), lv);
+  const lv = await sh.locator('.vzrow .vzl').getAttribute('data-lv');
+  assert.ok(['1', '2', '3', '4'].includes(lv), lv);
   const name = (await sh.locator('h2').first().innerText()).trim();
   await sh.locator('.vzbtn').click();
   assert.equal((await sh.locator('h1').innerText()).trim(), name, 'відкрилась та сама вправа');

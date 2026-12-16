@@ -53,25 +53,28 @@ test('п.80: пошук за назвою фільтрує вправи, кур�
   await ctx.close();
 });
 
-test('п.80: фільтр за важкістю (кілька рівнів) діє разом із м\'язом і снарядом; числа на кнопках = скільки вправ покаже', async () => {
+test('п.80, п.87: фільтр за важкістю (4 рівні, кілька разом) діє разом із м\'язом і снарядом; числа на кнопках = скільки вправ покаже', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', hash: 'lib', width: 390 });
-  assert.equal(await page.locator('.lvzs .lvz').count(), 3);
+  assert.equal(await page.locator('.lvzs .lvz').count(), 4);
   assert.equal(new Set(await page.$$eval('.lvzs .lvz', b => b.map(x => Math.round(x.getBoundingClientRect().top)))).size, 1, 'важкість — в один рядок');
-  const n1 = +await page.locator('[data-libv="1"] .lgn').textContent();
   await page.locator('[data-libm="shoulders"]').click();
   await page.locator('[data-libe="kb"]').click();
-  const want = +await page.locator('[data-libv="1"] .lgn').textContent();
-  assert.ok(want > 0 && want <= n1);
-  await page.locator('[data-libv="1"]').click();
+  // рівень, де вправ найбільше (п.87: рівень залежить і від ваги з минулого разу, тож беремо з того, що показано)
+  const cnt = async l => +(await page.locator(`[data-libv="${l}"] .lgn`).textContent()).replace('—', '0');
+  const ns = []; for (const l of [1, 2, 3, 4]) ns.push(await cnt(l));
+  const L = ns.indexOf(Math.max(...ns)) + 1, want = ns[L - 1];
+  assert.ok(want > 0);
+  await page.locator(`[data-libv="${L}"]`).click();
   let got = await page.$$eval('#libout [data-info]', b => b.map(x => x.dataset.info));
   assert.equal(got.length, want);
-  const info = await page.evaluate(ids => ids.map(i => ({ i, l: __T.TECH[i] && __T.TECH[i].l, eq: __T.EX[i].eq, pr: __T.EX[i].pr })), got);
-  for (const e of info) assert.ok(e.l === 1 && /^kb2?$/.test(e.eq) && e.pr.includes('shoulders'), e.i);
-  assert.match(await page.locator('.lflt span').textContent(), /Плечі · Гиря · легка/);
-  await page.locator('[data-libv="2"]').click();
+  const info = await page.evaluate(ids => ids.map(i => ({ i, l: __T.lvlOf(i), eq: __T.EX[i].eq, pr: __T.EX[i].pr })), got);
+  for (const e of info) assert.ok(e.l === L && /^kb2?$/.test(e.eq) && e.pr.includes('shoulders'), e.i);
+  assert.match(await page.locator('.lflt span').textContent(), new RegExp(`Плечі · Гиря · важкість ${L}`));
+  const L2 = L === 4 ? 3 : L + 1;
+  await page.locator(`[data-libv="${L2}"]`).click();
   got = await page.$$eval('#libout [data-info]', b => b.length);
-  assert.ok(got >= want, 'другий рівень додає вправи');
-  assert.equal(await page.locator('[data-libv="2"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(got, want + ns[L2 - 1], 'другий рівень додає свої вправи');
+  assert.equal(await page.locator(`[data-libv="${L2}"]`).getAttribute('aria-pressed'), 'true');
   await page.locator('[data-libclr]').click();
   assert.equal(await page.locator('.lvz.on').count(), 0);
   assert.deepEqual(errors, []);

@@ -125,7 +125,9 @@ function doneScreen(w,prs){const v=tn(w.volume),sh=$('#sheet');sh.hidden=false;s
 // кінець програми: вибір «Відмінити тренування» / «Зберегти». Запис уже збережено (щоб не загубився, якщо застосунок закриють).
 // «Відмінити тренування» (пункт 78, Daiver: «видаляє все тренування і не залишає після себе нічого»; «Не зберігати» прибрано) — прибирає
 // запис повністю, і для продовженої програми теж (разом із першою частиною), повертає вибір програми на головній, як було до початку
-const finBtns=()=>`<div class="finch"><button class="ghost cancw" data-cancelw>✕ Відмінити тренування</button><button class="neo-btn" data-close>✓ ЗБЕРЕГТИ ТРЕНУВАННЯ</button><div class="tag" id="cancwtag">«Відмінити» — тренування буде видалено повністю.</div></div>`;
+// пункт 81: одна кнопка «Відмінити» для силових програм і для бігу. k='sess' — ще не збережено (екран введення бігу): прибирає сесію
+const cancBtn=(k='')=>`<button class="ghost cancw" data-cancelw="${k}">✕ Відмінити тренування</button>`,cancTag='<div class="tag" id="cancwtag">«Відмінити» — тренування буде видалено повністю.</div>';
+const finBtns=()=>`<div class="finch">${cancBtn()}<button class="neo-btn" data-close>✓ ЗБЕРЕГТИ ТРЕНУВАННЯ</button>${cancTag}</div>`;
 // жодного підходу не позначено: програму все одно можна закрити (напр. відкрив лише подивитись) або повернутись до неї
 function finEmpty(s){S.lastSess=s;S.sess=null;saveSess();rest=null;drawRest();wakeSync();S.open='empty';
  const sh=$('#sheet');sh.innerHTML=`<div class="wrap" style="max-width:680px"><div class="glass pad" style="margin-top:24px;text-align:center"><div class="eyebrow">${esc(sessTtl(s)).toUpperCase()}</div><h1 style="margin-top:8px">Програму закрито</h1><p class="tag" style="margin-top:10px">Жодного підходу не позначено — зберігати нічого. В історію, статистику й план нічого не записано.</p></div>
@@ -160,7 +162,7 @@ function renderRun(s,sh){const r=s.run;if(r.kg==null){r.kg=lastRunKg();if(r.km||
   body=`<p class="sub">${man?'Перепиши з годинника дистанцію й час бігу.':'Таймер зупинено. Введи дистанцію — час підставлено з таймера, його можна виправити.'}</p>
   <div class="g2" style="margin-top:14px"><label class="field">Дистанція, км<input id="rkm" inputmode="decimal" value="${esc(r.km)}" placeholder="10"></label><label class="field">${man?'Час, хвилин':'Час (з таймера), хв:с'}<input id="rmin" inputmode="${man?'decimal':'text'}" value="${esc(r.min)}" placeholder="${man?'62':'31:00'}"></label><label class="field">Середній пульс (необов’язково)<input id="rhr" inputmode="numeric" value="${esc(r.hr)}" placeholder="—"></label><div class="glass pad"><div class="tag">Темп, хв/км</div><div class="num" style="font-size:40px;color:var(--neo2)" id="rpace">${pace(km,sec)}</div><div class="tag" id="rpcmp"></div></div></div>
   <div class="tag extime" id="rsum"></div>${noKg}${runKgPick(kg)}${runLast(p)}
-  <div style="margin-top:18px"><button class="neo-btn rgo" data-finish>ЗБЕРЕГТИ ПРОБІЖКУ</button></div>
+  <div class="finch" style="margin-top:18px">${cancBtn('sess')}<button class="neo-btn rgo" data-finish>ЗБЕРЕГТИ ПРОБІЖКУ</button>${cancTag}</div>
   <div class="rman">${man?'<button class="ghost" data-rtimer>‹ Бігти з таймером</button>':'<button class="ghost" data-rgo>↺ Продовжити біг</button><span class="tag">Натиснув «Завершити» випадково — таймер піде далі</span>'}</div>`}
  sh.innerHTML=`<div class="wrap" style="max-width:680px"><div class="bar"><button class="ghost" data-pause>‹ Згорнути</button><div class="grow"></div>${btChip()}<button class="ghost" data-cancel>Скасувати</button></div><div class="eyebrow">ПРОБІЖКА</div><h1>Біг</h1>${ph==='pre'||ph==='man'?wRunOffer(true):''}${body}</div>`;runLive()}
 // темп, калорії й порівняння з минулим бігом — поки вводиш дистанцію й час

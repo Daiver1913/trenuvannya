@@ -36,11 +36,12 @@ test('п.76: фігури м\'язів і снаряди фільтрують в
 
   await page.locator('[data-libe="kb"]').click();
   got = await cards(page);
-  for (const e of await ex(page, got)) assert.ok(e.pr.includes('chest') && e.eq === 'kb', `${e.id}: груди і гиря`);
+  for (const e of await ex(page, got)) assert.ok(e.pr.includes('chest') && /^kb2?$/.test(e.eq), `${e.id}: груди і гиря`);
 
   await page.locator('[data-libm="chest"]').click();
   got = await cards(page);
-  for (const e of await ex(page, got)) assert.equal(e.eq, 'kb', `${e.id}: лише гиря`);
+  const kbAll = await page.evaluate(() => Object.keys(__T.EX).filter(i => /^kb2?$/.test(__T.EX[i].eq)));
+  assert.deepEqual(got.slice().sort(), kbAll.sort(), '«Гиря» — усі вправи з гирею, і з двома гирями теж');
   await page.locator('[data-libclr]').click();
   assert.deepEqual(await cards(page), all, 'скинуто — усі вправи');
 

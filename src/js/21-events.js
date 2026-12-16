@@ -1,6 +1,7 @@
 // пункт 39: змінив повтори — одразу перераховуються позначка підходу, сума вправи й програми, відновлення м'язів (REC)
 const exKc=s=>{const x=s.ex[s.idx],put=(q,v)=>{const e=$(q);if(e)e.textContent=v};REC=null;put('#exkc',kcTxt(exKcal(x)));put('#prkc',kcTxt(sessKcal(s)));put('#prvol',volTxt(sessVol(s)));put('#exvol',volTxt(sxVol(x)));x.sets.forEach((t,i)=>{if(t.done)put('#skc'+i,'+'+setKcal(x.id,t)+' ккал')})};
 /* ---------- events ---------- */
+document.addEventListener('click',ev=>{if(ev.target.closest('[data-mrate]'))setTimeout(()=>menu(false),0)});   // «Оцінити нас» — посилання; меню закривається після переходу
 document.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset,s=S.sess;
  if(d.menu!==undefined)menu(!S.menu);
  else if(d.menuclose!==undefined)menu(false,true);
@@ -92,8 +93,6 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.tmh!==undefined){S.tm.h=+d.tmh;S.tm.mode='m';tmDraw()}   // вибір часу (16d-chas.js)
  else if(d.tmm!==undefined){S.tm.m=+d.tmm;tmDraw()}
  else if(d.tmmode){S.tm.mode=d.tmmode;tmDraw()}
- else if(d.tmst){tmRead();const[k,x]=d.tmst.split('|'),t=S.tm;if(k==='h')t.h=(t.h+(+x)+24)%24;else t.m=((Math.round(t.m/5)*5+(+x))%60+60)%60;tmDraw()}
- else if(d.tmq){const[h,m]=d.tmq.split(':');S.tm.h=+h;S.tm.m=+m;tmDraw()}
  else if(d.tmok!==undefined)tmOk();
  else if(d.rmt){S.rmEdit=d.rmt;selOpen('rmt')}
  else if(d.rmk){const[i,k]=d.rmk.split('|'),r=rmdGet(i);if(r){r.k=k;rmdPut()}}

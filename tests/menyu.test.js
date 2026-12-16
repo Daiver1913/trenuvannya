@@ -40,7 +40,7 @@ test('п.30: меню відкривається й закривається —
   assert.equal(await menuOpen(page), true);
   await page.waitForTimeout(300);                            // панель доїхала
   assert.equal(await page.locator('#app [data-menu]').getAttribute('aria-expanded'), 'true');
-  assert.deepEqual((await page.locator('#menu .mitem b').allInnerTexts()), ['Мій профіль', 'Налаштування тренування', 'Загальні', 'Нагадування', 'Історія', 'Резервна копія й оновлення', 'Поділитися з друзями', 'Часті питання', 'Про застосунок']);
+  assert.deepEqual((await page.locator('#menu .mitem b').allInnerTexts()), ['Мій профіль', 'Налаштування тренування', 'Загальні', 'Нагадування', 'Історія', 'Резервна копія й оновлення', 'Поділитися з друзями', 'Оцінити нас', 'Часті питання', 'Про застосунок']);
   assert.deepEqual((await page.locator('#menu .mgrp').allInnerTexts()).map(t => t.toUpperCase()), ['НАЛАШТУВАННЯ', 'ЗАСТОСУНОК']);
   assert.equal(await page.evaluate(() => getComputedStyle(document.body).overflowY), 'hidden', 'сторінка під меню не гортається');
   // панель — зліва, праворуч лишається смуга затемненого фону

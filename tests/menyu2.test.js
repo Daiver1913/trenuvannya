@@ -63,3 +63,19 @@ test('Часті питання: три групи, багато питань, �
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('«Оцінити нас»: посилання на сторінку застосунку в Google Play (не вікно відгуку — так радить Google); у версії для Claude пункту немає', async () => {
+  for (const [file, n] of [['index.html', 1], ['www/index.html', 1], ['dist/claude.html', 0]]) {
+    const { page, errors, ctx } = await openApp(browser, srv.url, { file });
+    await page.locator('#app [data-menu]').click();
+    const a = page.locator('#menu a.mitem[data-mrate]');
+    assert.equal(await a.count(), n, file);
+    if (n) {
+      assert.equal(await a.getAttribute('href'), 'https://play.google.com/store/apps/details?id=com.trenuvannya.app');
+      assert.match(await a.innerText(), /Оцінити нас/);
+      const box = await a.boundingBox(); assert.ok(box.height >= 47.5, `висота ${box.height}`);
+    }
+    assert.deepEqual(errors, [], file);
+    await ctx.close();
+  }
+});

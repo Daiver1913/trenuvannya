@@ -565,8 +565,8 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .onbgo{margin-top:22px}
 .prme{align-self:flex-start;margin-top:5px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;color:var(--neo);background:color-mix(in srgb,var(--neo) 14%,transparent);text-transform:uppercase;letter-spacing:.04em}
 /* меню ☰ (Daiver, 16.12.2026): групи, сторінки, нагадування, відлік, поради тренера */
-.mgrp{margin:8px 4px 2px;font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.mpanel{gap:4px}.mpanel .mitem{min-height:48px;padding:4px 10px;gap:10px;grid-template-columns:34px minmax(0,1fr) auto;border-radius:14px}.mpanel .mitem b{font-size:16px}.mpanel .mic{width:34px;height:34px;border-radius:11px}.mpanel .mic svg{width:20px;height:20px}.mpanel .mhead{margin-bottom:4px}
+.mgrp{margin:6px 4px 0;font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.mpanel a.mitem{color:inherit;text-decoration:none}.mpanel{gap:3px;padding-top:calc(10px + var(--sa-top))}.mpanel .mitem{min-height:48px;padding:4px 10px;gap:10px;grid-template-columns:34px minmax(0,1fr) auto;border-radius:14px}.mpanel .mitem b{font-size:16px}.mpanel .mic{width:34px;height:34px;border-radius:11px}.mpanel .mic svg{width:20px;height:20px}.mpanel .mhead{margin-bottom:0}.mpanel .mitem b{line-height:1.2}.mpanel .mhead h2{font-size:22px}.mpanel .mclose{width:48px;height:48px}
 .tipb{margin-top:10px;padding:10px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--neo) 35%,transparent);background:color-mix(in srgb,var(--neo) 8%,transparent);font-size:14px;line-height:1.4}
 .tipb b{color:var(--neo);font-size:13px;text-transform:uppercase;letter-spacing:.05em}.tipb ul{margin:6px 0 0;padding-left:18px}.tipb li{margin:3px 0}
 #wuov{position:fixed;inset:0;z-index:90;overflow:auto;background:var(--bg)}
@@ -593,6 +593,3 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .tmbg{fill:var(--glass2);stroke:var(--line)}.tmhand{stroke:var(--neo);stroke-width:2}.tmsel{fill:color-mix(in srgb,var(--neo) 30%,transparent);stroke:var(--neo)}.tmc{fill:var(--neo)}
 .tmn{position:absolute;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;border:0;background:none;font:600 16px Inter,sans-serif;color:var(--ink);padding:0}
 .tmn.i{font-size:13px;color:var(--mute);width:30px;height:30px}.tmn.on{color:var(--neo)}
-.tms{display:flex;justify-content:center;align-items:center;gap:10px;margin:8px 0}.tmcol{display:flex;flex-direction:column;align-items:center;gap:8px}
-.tmcol .wt{width:72px;padding:8px 0;font-size:18px}.tmi{width:96px;text-align:center;font:600 56px/1.1 Oswald,sans-serif;padding:6px 0;border-radius:16px;border:1px solid var(--neo);background:var(--glass2);color:var(--ink)}
-.tmcolon{font:600 48px Oswald,sans-serif;color:var(--mute)}.tmq{justify-content:center;margin-top:12px}

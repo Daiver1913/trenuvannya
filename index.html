@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rqUnrly5LhluLX7ozVe4CMAiPxt8y23xAucg0hY6V2w=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-B/DNliNXeXvsLFAzmTM0DXqNLaKhwo0Pc96V1QwicXc=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -572,8 +572,8 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .onbgo{margin-top:22px}
 .prme{align-self:flex-start;margin-top:5px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;color:var(--neo);background:color-mix(in srgb,var(--neo) 14%,transparent);text-transform:uppercase;letter-spacing:.04em}
 /* меню ☰ (Daiver, 16.12.2026): групи, сторінки, нагадування, відлік, поради тренера */
-.mgrp{margin:8px 4px 2px;font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.mpanel{gap:4px}.mpanel .mitem{min-height:48px;padding:4px 10px;gap:10px;grid-template-columns:34px minmax(0,1fr) auto;border-radius:14px}.mpanel .mitem b{font-size:16px}.mpanel .mic{width:34px;height:34px;border-radius:11px}.mpanel .mic svg{width:20px;height:20px}.mpanel .mhead{margin-bottom:4px}
+.mgrp{margin:6px 4px 0;font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.mpanel a.mitem{color:inherit;text-decoration:none}.mpanel{gap:3px;padding-top:calc(10px + var(--sa-top))}.mpanel .mitem{min-height:48px;padding:4px 10px;gap:10px;grid-template-columns:34px minmax(0,1fr) auto;border-radius:14px}.mpanel .mitem b{font-size:16px}.mpanel .mic{width:34px;height:34px;border-radius:11px}.mpanel .mic svg{width:20px;height:20px}.mpanel .mhead{margin-bottom:0}.mpanel .mitem b{line-height:1.2}.mpanel .mhead h2{font-size:22px}.mpanel .mclose{width:48px;height:48px}
 .tipb{margin-top:10px;padding:10px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--neo) 35%,transparent);background:color-mix(in srgb,var(--neo) 8%,transparent);font-size:14px;line-height:1.4}
 .tipb b{color:var(--neo);font-size:13px;text-transform:uppercase;letter-spacing:.05em}.tipb ul{margin:6px 0 0;padding-left:18px}.tipb li{margin:3px 0}
 #wuov{position:fixed;inset:0;z-index:90;overflow:auto;background:var(--bg)}
@@ -600,9 +600,6 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .tmbg{fill:var(--glass2);stroke:var(--line)}.tmhand{stroke:var(--neo);stroke-width:2}.tmsel{fill:color-mix(in srgb,var(--neo) 30%,transparent);stroke:var(--neo)}.tmc{fill:var(--neo)}
 .tmn{position:absolute;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;border:0;background:none;font:600 16px Inter,sans-serif;color:var(--ink);padding:0}
 .tmn.i{font-size:13px;color:var(--mute);width:30px;height:30px}.tmn.on{color:var(--neo)}
-.tms{display:flex;justify-content:center;align-items:center;gap:10px;margin:8px 0}.tmcol{display:flex;flex-direction:column;align-items:center;gap:8px}
-.tmcol .wt{width:72px;padding:8px 0;font-size:18px}.tmi{width:96px;text-align:center;font:600 56px/1.1 Oswald,sans-serif;padding:6px 0;border-radius:16px;border:1px solid var(--neo);background:var(--glass2);color:var(--ink)}
-.tmcolon{font:600 48px Oswald,sans-serif;color:var(--mute)}.tmq{justify-content:center;margin-top:12px}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1246,6 +1243,7 @@ const ICON={home:'<path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5" str
  gen:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="7" r="2.2" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="9" cy="17" r="2.2" stroke="currentColor" stroke-width="2" fill="none"/>',
  rmd:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>',
  bkp:'<path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.5 1.5 3.8 3.8 0 0 1-.4 7.5H7z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M12 16v-5m-2.2 2.2L12 11l2.2 2.2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ rate:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>',
  share:'<circle cx="6.5" cy="12" r="2.4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="17.5" cy="6" r="2.4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="17.5" cy="18" r="2.4" stroke="currentColor" stroke-width="2" fill="none"/><path d="m8.6 10.8 6.8-3.6M8.6 13.2l6.8 3.6" stroke="currentColor" stroke-width="2"/>',
  faq:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/>',
  about:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.2" fill="currentColor"/>',
@@ -1255,14 +1253,14 @@ const TN={home:'Головна',lib:'Бібліотека',train:'Тренува
 // Пункт 30: унизу — лише головні вкладки; «Історія» й «Налаштування» — у меню ☰ (зверху зліва на кожному головному екрані)
 // меню ☰ (Daiver, 16.12.2026): блок налаштувань, «Історія», блок «про застосунок»; prof і share — дії, решта — сторінки
 const MENU=['hist','set','gen','rmd','bkp','faq','about'];
-const MGRP=[['Налаштування',['prof','set','gen','rmd']],['',['hist']],['Застосунок',['bkp','share','faq','about']]];   // «Історія» — після налаштувань (Daiver)
-const MNAME={prof:'Мій профіль',share:'Поділитися з друзями'};
+const MGRP=[['Налаштування',['prof','set','gen','rmd']],['',['hist']],['Застосунок',['bkp','share',...(BUILD==='claude'?[]:['rate']),'faq','about']]];   // «Оцінити нас» — сторінка в Play Market (Daiver)   // «Історія» — після налаштувань (Daiver)
+const MNAME={prof:'Мій профіль',share:'Поділитися з друзями',rate:'Оцінити нас'};
 function tabs(){$('#tabs').innerHTML=Object.keys(TN).filter(k=>!MENU.includes(k)).map(k=>`<button class="tab" data-tab="${k}" aria-current="${S.view===k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg><span>${TN[k]}</span></button>`).join('')}
 function mbtn(){return`<button class="ava mbtn" data-menu aria-label="Меню" aria-haspopup="dialog" aria-expanded="${!!S.menu}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>`}
 // меню — панель зліва поверх затемненого екрана; закривається тлом, ✕, Esc, «Назад» або вибором пункту
 function menu(on,refocus){const m=$('#menu');if(!m)return;S.menu=!!on;document.body.classList.toggle('menuon',S.menu);for(const b of document.querySelectorAll('[data-menu]'))b.setAttribute('aria-expanded',S.menu);
  if(!S.menu){m.hidden=true;m.innerHTML='';const b=refocus&&$('#app [data-menu]');if(b)b.focus({preventScroll:true});return}
- m.innerHTML=`<button class="menubg" data-menuclose aria-label="Закрити меню"></button><nav class="mpanel" tabindex="-1" role="dialog" aria-modal="true" aria-label="Меню"><div class="mhead"><div><div class="eyebrow">МЕНЮ</div><h2>Тренування</h2></div><button class="mclose" data-menuclose aria-label="Закрити меню">✕</button></div>${MGRP.map(([g,ks])=>(g?`<div class="mgrp">${g}</div>`:'<div class="mgap"></div>')+ks.map(k=>`<button class="mitem" ${k==='prof'?'data-mprof':k==='share'?'data-share':`data-tab="${k}"`} aria-current="${S.view===k}"><span class="mic"><svg viewBox="0 0 24 24">${ICON[k]}</svg></span><span><b>${MNAME[k]||TN[k]}</b></span><i>${k==='share'?'':'›'}</i></button>`).join('')).join('')}</nav>`;
+ m.innerHTML=`<button class="menubg" data-menuclose aria-label="Закрити меню"></button><nav class="mpanel" tabindex="-1" role="dialog" aria-modal="true" aria-label="Меню"><div class="mhead"><div><div class="eyebrow">МЕНЮ</div><h2>Тренування</h2></div><button class="mclose" data-menuclose aria-label="Закрити меню">✕</button></div>${MGRP.map(([g,ks])=>(g?`<div class="mgrp">${g}</div>`:'<div class="mgap"></div>')+ks.map(k=>k==='rate'?`<a class="mitem" href="${PLAY_URL}"${BUILD==='app'?'':' target="_blank" rel="noopener"'} data-mrate><span class="mic"><svg viewBox="0 0 24 24">${ICON[k]}</svg></span><span><b>${MNAME[k]}</b></span><i></i></a>`:`<button class="mitem" ${k==='prof'?'data-mprof':k==='share'?'data-share':`data-tab="${k}"`} aria-current="${S.view===k}"><span class="mic"><svg viewBox="0 0 24 24">${ICON[k]}</svg></span><span><b>${MNAME[k]||TN[k]}</b></span><i>${k==='share'?'':'›'}</i></button>`).join('')).join('')}</nav>`;
  m.hidden=false;m.querySelector('.mpanel').focus({preventScroll:true})}
 /* ---------- month plan ---------- */
 function monthPlan(now){const n=new Date(now),m0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),m1=new Date(n.getFullYear(),n.getMonth()+1,1).getTime(),wk=weekStart(now),pS=+PROF.plan.s||3,pR=+PROF.plan.r||2,seg=[];
@@ -1839,7 +1837,8 @@ function vBkp(){return`${pgTop('ЗАСТОСУНОК','Резервна копі
  ${S.restore?`<div class="warn r1" style="margin-top:12px">У файлі ${S.restore.workouts.length} тренувань${S.restore.profile?' і профіль':''}.${S.restore.dropped?` <br>Пропущено ${S.restore.dropped} пошкоджених або підозрілих записів.`:''} <br><b>Додати</b> — записи з файлу додаються, ті самі оновлюються, решта історії лишається.<br><b>Замінити все</b> — історія стане точно такою, як у файлі; записів, яких у файлі немає, не буде (зараз це ${hist.filter(w=>!S.restore.workouts.some(x=>x.id===w.id)).length}).<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" data-restorego>Додати</button><button class="ghost" data-restorerep style="border-color:var(--amb);color:var(--amb)">Замінити все</button><button class="ghost" data-restorecancel>Скасувати</button></div></div>`:''}</div>
  ${updCard()}</div>`}
 // «Поділитися з друзями»: системне вікно з посиланням (Play — після публікації; сайт — для вебверсії)
-const SHARE_URL=()=>BUILD==='app'?'https://play.google.com/store/apps/details?id=com.trenuvannya.app':'https://daiver1913.github.io/trenuvannya/';
+const PLAY_URL='https://play.google.com/store/apps/details?id=com.trenuvannya.app';   // «Оцінити нас»: Google радить кнопкою відкривати сторінку в Play, не вікно відгуку (ліміт показів)
+const SHARE_URL=()=>BUILD==='app'?PLAY_URL:'https://daiver1913.github.io/trenuvannya/';
 async function shareApp(){const r=await PLAT.share('Тренування — застосунок для тренувань з гирею, власною вагою і бігу. Дані лишаються на телефоні.',SHARE_URL());
  if(r==='copy')toast('Посилання скопійовано — встав його в повідомлення');else if(r==='no')toast('Не вдалося відкрити «Поділитися»')}
 // «Часті питання» — вбудовані, без мережі
@@ -1869,24 +1868,20 @@ function vAbout(){if(S.ver===undefined){S.ver=null;PLAT.appInfo().then(i=>{S.ver
  return`${pgTop('ЗАСТОСУНОК','Про застосунок')}<div class="setw"><div class="glass pad"><h3>Тренування</h3><div class="tag" id="appver">${S.ver?'Версія '+esc(S.ver):BUILD==='app'?'':'Вебверсія'}</div></div>
  <div class="glass pad"><div class="tag">${storeNote()} Записано тренувань: <b>${hist.length}</b>.${BUILD==='claude'?'':'<a class="plink" href="https://daiver1913.github.io/trenuvannya/privacy.html" style="color:var(--neo)">Політика конфіденційності</a>'}</div>${BUILD==='claude'?'':'<div class="tag" id="medinfo" style="margin-top:8px">Застосунок не є медичним виробом і не діагностує, не лікує й не запобігає жодним захворюванням. Калорії, пульсові зони й навантаження — орієнтовні оцінки. Перед початком тренувань і з будь-яких питань здоров’я порадься з лікарем.</div>'}</div></div>`}
 /* ---------- вибір часу (нагадування; Daiver, 16.12.2026: не список кожні 30 хв із прокручуванням) ---------- */
-// Два варіанти на вибір Daiver: «dial» — циферблат як у годиннику (спершу година, потім хвилини, 24 год: зовнішнє коло 1–12, внутрішнє 13–00);
-// «step» — дві великі цифри: торкнись і впиши або стрілки ▲▼ (хвилини кроком 5), і швидкий вибір. Системного поля часу немає (п.52).
+// Циферблат як у годиннику (рішення Daiver, 16.12.2026): спершу година, потім хвилини кроком 5; 24 год — зовнішнє коло 1–12, внутрішнє 13–00.
+// Системного поля часу немає (п.52).
 const p2=n=>String(n).padStart(2,'0');
 function tmOpen(k){const D=SEL_DEF[k],m=/^(\d\d):(\d\d)$/.exec(D.v()||'')||[0,'18','00'];S.sel=k;S.tm={h:+m[1],m:+m[2],mode:'h'};tmDraw()}
 function tmDial(){const t=S.tm,R=[],C=130,pos=(i,r)=>{const a=(i/12)*2*Math.PI-Math.PI/2;return[C+r*Math.cos(a),C+r*Math.sin(a)]};
  let sel;if(t.mode==='h'){for(let i=0;i<12;i++){const ho=i||12,hi=i?i+12:0;R.push([ho,...pos(i,108),'o'],[hi,...pos(i,70),'i'])}sel=R.find(x=>x[0]===t.h)}
  else{for(let i=0;i<12;i++)R.push([i*5,...pos(i,108),'o']);sel=R.find(x=>x[0]===t.m)||[t.m,...pos(t.m/5,108),'o']}
  return`<div class="tmd"><svg viewBox="0 0 260 260" aria-hidden="true"><circle cx="130" cy="130" r="128" class="tmbg"/>${sel?`<line x1="130" y1="130" x2="${sel[1].toFixed(1)}" y2="${sel[2].toFixed(1)}" class="tmhand"/><circle cx="${sel[1].toFixed(1)}" cy="${sel[2].toFixed(1)}" r="19" class="tmsel"/>`:''}<circle cx="130" cy="130" r="4" class="tmc"/></svg>
- ${R.map(([v,x,y,c])=>`<button class="tmn ${c}${sel&&sel[0]===v&&sel[3]===c?' on':''}" style="left:${(x/2.6).toFixed(2)}%;top:${(y/2.6).toFixed(2)}%" data-${t.mode==='h'?'tmh':'tmm'}="${v}">${t.mode==='h'?p2(v):p2(v)}</button>`).join('')}</div>`}
-function tmStep(){const t=S.tm;return`<div class="tms"><div class="tmcol"><button class="wt" data-tmst="h|1" aria-label="Година більше">▲</button><input id="tmh" class="tmi" inputmode="numeric" maxlength="2" value="${p2(t.h)}" aria-label="Година"><button class="wt" data-tmst="h|-1" aria-label="Година менше">▼</button></div>
- <b class="tmcolon">:</b><div class="tmcol"><button class="wt" data-tmst="m|5" aria-label="Хвилини більше">▲</button><input id="tmm" class="tmi" inputmode="numeric" maxlength="2" value="${p2(t.m)}" aria-label="Хвилини"><button class="wt" data-tmst="m|-5" aria-label="Хвилини менше">▼</button></div></div>
- <div class="tag" style="text-align:center">Торкнись цифр, щоб вписати, або стрілки</div><div class="seg tmq">${['07:00','12:00','18:00','20:00'].map(q=>`<button data-tmq="${q}" aria-pressed="${q===p2(t.h)+':'+p2(t.m)}">${q}</button>`).join('')}</div>`}
-function tmDraw(){const t=S.tm,D=SEL_DEF[S.sel];if(!t||!D)return;let p=$('#selp');if(!p){p=document.createElement('div');p.id='selp';document.body.appendChild(p)}const V=S.tmV||'dial';
+ ${R.map(([v,x,y,c])=>`<button class="tmn ${c}${sel&&sel[0]===v&&sel[3]===c?' on':''}" style="left:${(x/2.6).toFixed(2)}%;top:${(y/2.6).toFixed(2)}%" data-${t.mode==='h'?'tmh':'tmm'}="${v}">${p2(v)}</button>`).join('')}</div>`}
+function tmDraw(){const t=S.tm,D=SEL_DEF[S.sel];if(!t||!D)return;let p=$('#selp');if(!p){p=document.createElement('div');p.id='selp';document.body.appendChild(p)}
  p.innerHTML=`<button class="wpbg" data-selclose aria-label="Закрити вибір"></button><div class="wpanel glass selpan tmp" role="dialog" aria-label="${esc(D.t)}"><div class="hs"><h3 style="margin:0">${esc(D.t)}</h3><button class="ghost" data-selclose>Закрити</button></div>
- ${V==='dial'?`<div class="tmhd"><button data-tmmode="h" aria-pressed="${t.mode==='h'}">${p2(t.h)}</button><b>:</b><button data-tmmode="m" aria-pressed="${t.mode==='m'}">${p2(t.m)}</button></div><div class="tag" style="text-align:center">${t.mode==='h'?'Обери годину':'Обери хвилини'}</div>${tmDial()}`:tmStep()}
+ <div class="tmhd"><button data-tmmode="h" aria-pressed="${t.mode==='h'}">${p2(t.h)}</button><b>:</b><button data-tmmode="m" aria-pressed="${t.mode==='m'}">${p2(t.m)}</button></div><div class="tag" style="text-align:center">${t.mode==='h'?'Обери годину':'Обери хвилини'}</div>${tmDial()}
  <button class="neo-btn" data-tmok style="margin-top:14px">ГОТОВО</button></div>`;p.hidden=false}
-function tmRead(){const h=$('#tmh'),m=$('#tmm'),t=S.tm;if(h){const v=parseInt(h.value,10);if(v>=0&&v<=23)t.h=v}if(m){const v=parseInt(m.value,10);if(v>=0&&v<=59)t.m=v}}
-function tmOk(){tmRead();const t=S.tm,D=SEL_DEF[S.sel],v=p2(t.h)+':'+p2(t.m);selClose();S.tm=null;if(D)D.set(v)}
+function tmOk(){const t=S.tm,D=SEL_DEF[S.sel],v=p2(t.h)+':'+p2(t.m);selClose();S.tm=null;if(D)D.set(v)}
 /* ---------- devices ---------- */
 // Пункт 26 (13.12.2026, попередній показ): годинник через Health Connect (PLAT.health, лише читання) і нагрудний
 // пульсометр по Bluetooth (PLAT.hrm). Усе читається й зберігається лише на телефоні, нікуди не передається.
@@ -2410,6 +2405,7 @@ function runRec(s,fin){const r=s.run,km=parseFloat(String(r.km).replace(',','.')
 // пункт 39: змінив повтори — одразу перераховуються позначка підходу, сума вправи й програми, відновлення м'язів (REC)
 const exKc=s=>{const x=s.ex[s.idx],put=(q,v)=>{const e=$(q);if(e)e.textContent=v};REC=null;put('#exkc',kcTxt(exKcal(x)));put('#prkc',kcTxt(sessKcal(s)));put('#prvol',volTxt(sessVol(s)));put('#exvol',volTxt(sxVol(x)));x.sets.forEach((t,i)=>{if(t.done)put('#skc'+i,'+'+setKcal(x.id,t)+' ккал')})};
 /* ---------- events ---------- */
+document.addEventListener('click',ev=>{if(ev.target.closest('[data-mrate]'))setTimeout(()=>menu(false),0)});   // «Оцінити нас» — посилання; меню закривається після переходу
 document.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset,s=S.sess;
  if(d.menu!==undefined)menu(!S.menu);
  else if(d.menuclose!==undefined)menu(false,true);
@@ -2501,8 +2497,6 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.tmh!==undefined){S.tm.h=+d.tmh;S.tm.mode='m';tmDraw()}   // вибір часу (16d-chas.js)
  else if(d.tmm!==undefined){S.tm.m=+d.tmm;tmDraw()}
  else if(d.tmmode){S.tm.mode=d.tmmode;tmDraw()}
- else if(d.tmst){tmRead();const[k,x]=d.tmst.split('|'),t=S.tm;if(k==='h')t.h=(t.h+(+x)+24)%24;else t.m=((Math.round(t.m/5)*5+(+x))%60+60)%60;tmDraw()}
- else if(d.tmq){const[h,m]=d.tmq.split(':');S.tm.h=+h;S.tm.m=+m;tmDraw()}
  else if(d.tmok!==undefined)tmOk();
  else if(d.rmt){S.rmEdit=d.rmt;selOpen('rmt')}
  else if(d.rmk){const[i,k]=d.rmk.split('|'),r=rmdGet(i);if(r){r.k=k;rmdPut()}}

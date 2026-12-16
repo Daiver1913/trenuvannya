@@ -76,3 +76,48 @@ test('продовжена програма: «Не зберігати» лиш�
   assert.deepEqual(now[0], w1, 'попередній запис без змін');
   await ctx.close();
 });
+
+// Пункт 78 (Daiver, 16.12.2026): «Відмінити тренування» — над «Зберегти»; «видаляє все тренування і не залишає після себе нічого»
+const snap = page => page.evaluate(() => {
+  const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; });
+test('«Відмінити тренування» над «Зберегти»; двічі — стан як до початку, на головній та сама програма', async () => {
+  const { page, errors, ctx } = await openApp(browser, srv.url);
+  const ls0 = await snap(page), h0 = await hist(page), app0 = await page.locator('.hero').innerText();
+  await page.locator('.hero [data-start]').click();
+  await tick(page, 0); await tick(page, 1);
+  await finishSess(page);
+  await page.waitForSelector('#sheet :text("Зроблено")');
+  const order = await page.locator('#sheet .finch button').evaluateAll(b => b.map(x => x.dataset.cancelw !== undefined ? 'cancel' : x.dataset.close !== undefined ? 'save' : 'nosave'));
+  assert.deepEqual(order, ['cancel', 'save', 'nosave'], '«Відмінити» — перед «Зберегти»');
+  const cb = page.locator('#sheet [data-cancelw]');
+  await cb.click();
+  assert.match(await cb.innerText(), /Точно відмінити/, 'спершу перепитує');
+  assert.equal((await hist(page)).length, h0.length + 1, 'після першого натискання ще не прибрано');
+  await cb.click();
+  await page.waitForFunction(() => /Тренування відмінено/.test(document.getElementById('toast').textContent));
+  assert.equal(await page.locator('#sheet').isHidden(), true, 'повернув на головну');
+  assert.deepEqual(await hist(page), h0, 'історія — як до початку');
+  const ls1 = await snap(page);
+  for (const k of new Set([...Object.keys(ls0), ...Object.keys(ls1)])) if (k !== 'gym2.hist') assert.equal(ls1[k] ?? 'null', ls0[k] ?? 'null', `сховище ${k} — як до початку`);
+  assert.equal(await page.locator('.hero').innerText(), app0, 'головна — та сама програма, як до початку');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('продовжена програма: «Відмінити тренування» прибирає все тренування (і першу частину)', async () => {
+  const { page, ctx } = await openApp(browser, srv.url);
+  const t0 = Date.parse(NOW), h0 = await hist(page);
+  await page.locator('.hero [data-start]').click();
+  await tick(page, 0);
+  await page.clock.setFixedTime(new Date(t0 + 120e3));
+  await finishSess(page);
+  await page.locator('#sheet [data-close]').click();
+  await page.evaluate(() => { location.hash = 'hist'; location.hash = 'train'; });
+  await page.locator('.hero [data-cont]').click();
+  await tick(page, 1);
+  await finishSess(page);
+  await page.locator('#sheet [data-cancelw]').click(); await page.locator('#sheet [data-cancelw]').click();
+  await page.waitForFunction(() => /Тренування відмінено/.test(document.getElementById('toast').textContent));
+  assert.deepEqual(await hist(page), h0, 'запису немає взагалі');
+  await ctx.close();
+});

@@ -83,6 +83,8 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.backsess!==undefined){if(S.lastSess&&!S.sess){S.sess=S.lastSess;S.lastSess=null;saveSess();S.open='sess';renderSession();$('#sheet').scrollTo(0,0)}else closeSheet()}
  else if(d.nosave!==undefined){const sv=S.saved;if(!sv)return closeSheet();if(!b.dataset.armed){b.dataset.armed=1;b.classList.add('armed');b.textContent='Точно не зберігати?';const tg=$('#nosavetag');if(tg)tg.textContent='Натисни ще раз — тренування буде прибрано.';return}
   if(sv.orig)await saveW(sv.orig);else await delW(sv.id);S.saved=null;closeSheet();toast(sv.orig?'Зміни не збережено — лишився попередній запис':'Тренування не збережено')}
+ else if(d.cancelw!==undefined){const sv=S.saved;if(!sv)return closeSheet();if(!b.dataset.armed){b.dataset.armed=1;b.classList.add('armed');b.textContent='Точно відмінити? Натисни ще раз';const tg=$('#nosavetag');if(tg)tg.textContent='«Відмінити» — тренування буде видалено повністю: без сліду в історії, статистиці, плані, відновленні м’язів і рекордах.';return}
+  await delW(sv.id);if(sv.pick)LS.set('gym2.pick',sv.pick);S.saved=null;closeSheet();toast('Тренування відмінено — нічого не збережено')}
  else if(d.pause!==undefined){S.open=null;$('#sheet').hidden=true;render()}
  else if(d.cancel!==undefined){if(b.dataset.armed){S.sess=null;saveSess();closeSheet()}else{b.dataset.armed=1;b.textContent='Точно скасувати?'}}
  else if(d.close!==undefined){if(S.open==='day'&&S.dayBack){S.dayBack=false;renderCal(true)}else if(S.open==='detail'&&S.back==='sess'&&s){S.open='sess';S.detail=null;renderSession()}else if(S.open==='detail'&&S.back==='pre'&&S.pre){S.detail=null;renderPre(S.pre)}else closeSheet()}

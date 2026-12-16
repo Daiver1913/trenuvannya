@@ -16,7 +16,7 @@ after(async () => { await browser?.close(); srv?.close(); });
 
 test('Play: у застосунку є посилання на політику конфіденційності й медичне застереження', async () => {
   for (const file of ['index.html', 'www/index.html']) {
-    const { page, errors, ctx } = await openApp(browser, srv.url, { file, hash: 'set' });
+    const { page, errors, ctx } = await openApp(browser, srv.url, { file, hash: 'about' });
     const a = page.locator('a', { hasText: 'Політика конфіденційності' });
     assert.equal(await a.getAttribute('href'), 'https://daiver1913.github.io/trenuvannya/privacy.html', file);
     const med = await text(page, '#medinfo');

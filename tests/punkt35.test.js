@@ -7,28 +7,20 @@ let srv, browser;
 before(async () => { srv = await startServer(); browser = await launch(); });
 after(async () => { await browser?.close(); srv?.close(); });
 
-test('п.35: розділи закриті, у заголовку — поточні значення; відкритий лишається відкритим після натискань', async () => {
+test('п.35 → меню ☰: «Налаштування тренування» — окрема сторінка без розділів; довгий текст про відновлення згорнутий; вибір не закриває', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url, { hash: 'set', secs: false, profile: { name: 'Тест', bkr: 'off', rest: 90, theme: 'dark' } });
-  const secs = page.locator('#app details.sdet');
-  assert.deepEqual(await secs.evaluateAll(a => a.map(d => d.open)), [false, false, false, false, false]);   // + «Знайомство» (п.92)
-  const sum = await page.locator('#app details.sdet > summary').allInnerTexts();
-  assert.match(sum[0], /Тренування\s+Відпочинок 90 с · відновлення звичайно/);
-  assert.match(sum[1], /Вигляд\s+Тема темна · текст звичайний/);
-  assert.match(sum[2], /Резервна копія\s+Остання копія: ще не було/);
-  assert.match(sum[3], /Знайомство\s+Рівень, мета, обмеження, нагадування/);
-  assert.match(sum[4], /Про застосунок/);
-  assert.equal(await page.locator('[data-restdef="120"]').isVisible(), false, 'усередині сховано');
-  for (const h of await page.locator('#app details.sdet > summary').evaluateAll(a => a.map(s => s.getBoundingClientRect().height))) assert.ok(h >= 48, `заголовок ${h} ≥ 48`);
-  await page.locator('#app details.sdet > summary', { hasText: 'Тренування' }).click();
-  // довгий текст про відновлення — ще й сам згорнутий
+  assert.match(await page.locator('#app .eyebrow').first().innerText(), /НАЛАШТУВАННЯ/);
+  assert.match(await page.locator('#app h1').first().innerText(), /Тренування/);
+  assert.equal(await page.locator('#app details.sdet').count(), 0, 'розділів-гармошок більше немає: кожен — своя сторінка в меню');
   assert.equal(await page.locator('details.smore').evaluate(d => d.open), false);
+  await page.locator('details.smore > summary').click();
   await page.locator('[data-restdef="120"]').click();                // екран перемальовується
-  assert.equal(await page.locator('#app details[data-sec="tr"]').evaluate(d => d.open), true, 'розділ не закрився');
-  assert.match(await page.locator('#app details[data-sec="tr"] > summary').innerText(), /Відпочинок 120 с/);
-  // вийшов і повернувся — знову закрито
+  assert.equal(await page.locator('[data-restdef="120"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('details.smore').evaluate(d => d.open), true, 'відкритий текст не закрився');
+  // вийшов і повернувся — текст знову згорнутий
   await goTo(page, 'Статистика');
   await goTo(page, 'Налаштування');
-  assert.equal(await page.locator('#app details[data-sec="tr"]').evaluate(d => d.open), false);
+  assert.equal(await page.locator('details.smore').evaluate(d => d.open), false);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

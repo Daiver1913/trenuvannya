@@ -9,7 +9,7 @@ before(async () => { srv = await startServer(); browser = await launch(); });
 after(async () => { await browser?.close(); srv?.close(); });
 
 const SA = { top: 36, bottom: 24 };
-const VIEWS = ['train', 'stats', 'hist', 'lib', 'dev', 'set'];
+const VIEWS = ['train', 'stats', 'hist', 'lib', 'dev', 'set', 'gen', 'rmd', 'bkp', 'faq', 'about'];
 // Імітація телефона: Capacitor передає відступи змінними --safe-area-inset-*
 const PHONE = ([t, b]) => addEventListener('DOMContentLoaded', () => {
   const r = document.documentElement.style;

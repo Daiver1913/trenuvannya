@@ -90,7 +90,7 @@ export async function finishSess(page) {
 }
 
 // Пункт 30: «Історія» й «Налаштування» — у меню ☰ зверху зліва; Тренування, Статистика, Вправи, Пристрої — нижні вкладки
-export const MENU_ITEMS = ['Історія', 'Налаштування'];
+export const MENU_ITEMS = ['Мій профіль', 'Налаштування', 'Загальні', 'Нагадування', 'Історія', 'Резервна копія', 'Поділитися з друзями', 'Часті питання', 'Про застосунок'];   // «Налаштування» = «Налаштування тренування»
 export async function goTo(page, name) {
   if (MENU_ITEMS.includes(name)) {
     await page.locator('#app [data-menu]').click();

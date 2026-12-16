@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1idgwa2YweqkywsIfWpb2HEkytzo3iL1LvZjojhHNIQ=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BMzvjG0HFhF2uGM81JvdBurVX9qOizGVpZfHPU2Y71o=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -1676,7 +1676,7 @@ function libFilters(){const M=S.libM||null,Q=S.libE||null,V=S.libV||[],
  const eqs=`<h3 style="margin-top:16px">Снаряди</h3><div class="lrows">${LEQM.map(eqt).join('')}</div><div class="lvzs">${[1,2,3,4].map(vzt).join('')}</div>`;   // Daiver: без слова «Важкість», чотири плитки в один рядок
  return grp+eqs}
 function vLib(){const all=Object.keys(EX).filter(e=>!EX[e].old);
- return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ВПРАВИ</div><h1>Бібліотека</h1></div></div><div class="sub">${Object.keys(VID).filter(k=>VID[k]).length} з ${all.length} уже з відео. Решту відео додаємо по одному.</div><a class="ghost" href="https://claude.ai/artifact/1hy4dJZp4X2jWJmdgvyzZR" target="_blank" rel="noopener" style="display:inline-flex;margin-top:10px;text-decoration:none;color:var(--neo)">Промпти Gemini ›</a></div></div>${mypBlock()}${libFilters()}<h3 style="margin-top:22px" id="libres">Мої вправи</h3><div id="libout">${libOut()}</div>`}
+ return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ВПРАВИ</div><h1>Бібліотека</h1></div></div><div class="sub">${Object.keys(VID).filter(k=>VID[k]).length} з ${all.length} уже з відео. Решту відео додаємо по одному.</div>${BUILD==='claude'?'<a class="ghost" href="https://claude.ai/artifact/1hy4dJZp4X2jWJmdgvyzZR" target="_blank" rel="noopener" style="display:inline-flex;margin-top:10px;text-decoration:none;color:var(--neo)">Промпти Gemini ›</a>':''}</div></div>${mypBlock()}${libFilters()}<h3 style="margin-top:22px" id="libres">Мої вправи</h3><div id="libout">${libOut()}</div>`}
 /* ---------- пункт 89 (Daiver, 16.12.2026): «Мої програми» — список у «Бібліотеці», редактор, вибір вправ, «Додати до програми…» ----------
    Дані й перевірка — у 02b-myp.js. Вибір вправ — ті самі фільтри й картки, що в «Бібліотеці» (п.81), без пошуку (рішення Daiver). */
 const mypSets=x=>Object.values(x).reduce((a,b)=>a+b,0);
@@ -2020,7 +2020,7 @@ function wNight(){const u=wCfg();if(!u.on)return'';const D=wD(),t0=day0(Date.now
 function wRunOffer(sess){const r=wRunsNew()[0];if(!r)return'';
  return`<div class="glass pad dvrun"><div class="devh"><i class="devi" style="color:var(--neo2);background:color-mix(in srgb,var(--neo2) 12%,transparent)"><svg viewBox="0 0 24 24">${ICON.dev}</svg></i><div><b>Пробіжка з годинника: ${kmUA(r.km)} км · ${fmtT((r.e-r.s)/1000)} — додати?</b><div class="tag">${wWhen(r.s)}${r.hr?' · пульс '+esc(r.hr):''}${r.kcal?' · '+nUA(r.kcal)+' ккал':''}${sess?' · без ручного введення':''}</div></div></div>
  <div class="dvrb"><button class="neo-btn" data-wrun="${esc(r.s)}" style="background:linear-gradient(135deg,var(--neo2),#18c6a0)">+ ДОДАТИ</button><button class="ghost" data-wrunno="${esc(r.s)}">Ні</button></div></div>`}
-async function wAddRun(s){const r=(wD().runs||[]).find(x=>x.s===+s);if(!r||wDup(r))return;const w=hcWork(r);if(r.hrmax)w.run.hrmax=r.hrmax;if(r.kcal)w.wkcal=r.kcal;
+async function wAddRun(s){const r=(wD().runs||[]).find(x=>x.s===+s);if(!r||wDup(r))return;const w0=hcWork(r);if(r.hrmax)w0.run.hrmax=r.hrmax;if(r.kcal)w0.wkcal=r.kcal;const w=SAN([w0]).workouts[0];if(!w)return;   // чистка, як для копії
  if(!(await saveW(w)))return;if(S.sess&&S.sess.day==='R'){S.sess=null;saveSess()}S.saved={id:w.id,orig:null};S.open=null;wakeSync();doneScreen(w,[])}
 // п.53: перенести всю історію з годинника — лише біг і силові, без ходьби; дубль — тренування, що перетинається за часом
 // з уже записаним (своїм чи імпортованим). Читає Health Connect вікнами по 30 днів від сьогодні назад; усе лишається на телефоні.
@@ -2045,7 +2045,7 @@ async function wHistImport(){if(S.wh&&S.wh.st==='run')return;const u=wCfg();if(!
     const k=sumIn(ak,r.s,r.e);if(k>0)o.kcal=Math.round(k);
     const j=got.findIndex(x=>whOv(x,o));if(j<0){got.push(o);old=Math.min(old,o.s);continue}dup++;   // той самий запис з двох програм — лишаю довший (біг — з більшою дистанцією)
     const x=got[j],better=hcIsRun(o)?(o.km||0)>(x.km||0):(o.e-o.s)>(x.e-x.s);if(better)got[j]=o}}
-  const ws=got.sort((a,b)=>a.s-b.s).map(r=>{const w=hcWork(r);if(w.run){if(r.hrmax)w.run.hrmax=r.hrmax}else if(r.ser)w.hr=r.ser;if(r.kcal)w.wkcal=r.kcal;return w});
+  const ws=SAN(got.sort((a,b)=>a.s-b.s).map(r=>{const w=hcWork(r);if(w.run){if(r.hrmax)w.run.hrmax=r.hrmax}else if(r.ser)w.hr=r.ser;if(r.kcal)w.wkcal=r.kcal;return w})).workouts;   // чистка, як для копії
   step('Додаю '+ws.length+' тренувань…');const ok=ws.length?await addMany(ws,n=>step('Додаю… '+n+' з '+ws.length)):0;if(ok===null)throw Error(FULL);
   if(S.wh===W)S.wh={st:'done',n:ok,runs:ws.filter(w=>w.run).length,gym:ws.filter(w=>!w.run).length,dup,all,from:ws.length?old:0}}
  catch(e){if(S.wh===W)S.wh={st:'err',msg:(e&&e.message)||'помилка'}}wRedraw()}
@@ -2507,7 +2507,8 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.btallow!==undefined)btAllow();
  else if(d.btrescan!==undefined){if(PLAT.hrm.mode()==='pick')btAllow();else btScan()}
  else if(d.btpick)btPick(d.btpick);
- else if(d.hcgo!==undefined){const ws=hcPick().map(hcWork);S.hc={st:'load',msg:'Додаю '+ws.length+' тренувань…'};reSet();const ok=await addMany(ws,n=>{S.hc.msg='Додаю… '+n+' з '+ws.length;reSet()});S.hc=ok===null?{st:'err',msg:FULL}:{st:'done',ok};reSet()}
+ else if(d.hcgo!==undefined){const ws=SAN(hcPick().map(hcWork)).workouts;   // та сама чистка, що й для резервної копії (аудит безпеки)
+S.hc={st:'load',msg:'Додаю '+ws.length+' тренувань…'};reSet();const ok=await addMany(ws,n=>{S.hc.msg='Додаю… '+n+' з '+ws.length;reSet()});S.hc=ok===null?{st:'err',msg:FULL}:{st:'done',ok};reSet()}
  else if(d.hmore!==undefined){S.hn=(S.hn||120)+200;render()}
  else if(d.pset){const i=d.pset.indexOf('|');PROF[d.pset.slice(0,i)]=d.pset.slice(i+1);saveProf();reSet()}
  else if(d.sigtest!==undefined){audioOn();restSignal(true)}

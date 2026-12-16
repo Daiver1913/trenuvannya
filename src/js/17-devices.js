@@ -82,7 +82,7 @@ function wNight(){const u=wCfg();if(!u.on)return'';const D=wD(),t0=day0(Date.now
 function wRunOffer(sess){const r=wRunsNew()[0];if(!r)return'';
  return`<div class="glass pad dvrun"><div class="devh"><i class="devi" style="color:var(--neo2);background:color-mix(in srgb,var(--neo2) 12%,transparent)"><svg viewBox="0 0 24 24">${ICON.dev}</svg></i><div><b>Пробіжка з годинника: ${kmUA(r.km)} км · ${fmtT((r.e-r.s)/1000)} — додати?</b><div class="tag">${wWhen(r.s)}${r.hr?' · пульс '+esc(r.hr):''}${r.kcal?' · '+nUA(r.kcal)+' ккал':''}${sess?' · без ручного введення':''}</div></div></div>
  <div class="dvrb"><button class="neo-btn" data-wrun="${esc(r.s)}" style="background:linear-gradient(135deg,var(--neo2),#18c6a0)">+ ДОДАТИ</button><button class="ghost" data-wrunno="${esc(r.s)}">Ні</button></div></div>`}
-async function wAddRun(s){const r=(wD().runs||[]).find(x=>x.s===+s);if(!r||wDup(r))return;const w=hcWork(r);if(r.hrmax)w.run.hrmax=r.hrmax;if(r.kcal)w.wkcal=r.kcal;
+async function wAddRun(s){const r=(wD().runs||[]).find(x=>x.s===+s);if(!r||wDup(r))return;const w0=hcWork(r);if(r.hrmax)w0.run.hrmax=r.hrmax;if(r.kcal)w0.wkcal=r.kcal;const w=SAN([w0]).workouts[0];if(!w)return;   // чистка, як для копії
  if(!(await saveW(w)))return;if(S.sess&&S.sess.day==='R'){S.sess=null;saveSess()}S.saved={id:w.id,orig:null};S.open=null;wakeSync();doneScreen(w,[])}
 // п.53: перенести всю історію з годинника — лише біг і силові, без ходьби; дубль — тренування, що перетинається за часом
 // з уже записаним (своїм чи імпортованим). Читає Health Connect вікнами по 30 днів від сьогодні назад; усе лишається на телефоні.
@@ -107,7 +107,7 @@ async function wHistImport(){if(S.wh&&S.wh.st==='run')return;const u=wCfg();if(!
     const k=sumIn(ak,r.s,r.e);if(k>0)o.kcal=Math.round(k);
     const j=got.findIndex(x=>whOv(x,o));if(j<0){got.push(o);old=Math.min(old,o.s);continue}dup++;   // той самий запис з двох програм — лишаю довший (біг — з більшою дистанцією)
     const x=got[j],better=hcIsRun(o)?(o.km||0)>(x.km||0):(o.e-o.s)>(x.e-x.s);if(better)got[j]=o}}
-  const ws=got.sort((a,b)=>a.s-b.s).map(r=>{const w=hcWork(r);if(w.run){if(r.hrmax)w.run.hrmax=r.hrmax}else if(r.ser)w.hr=r.ser;if(r.kcal)w.wkcal=r.kcal;return w});
+  const ws=SAN(got.sort((a,b)=>a.s-b.s).map(r=>{const w=hcWork(r);if(w.run){if(r.hrmax)w.run.hrmax=r.hrmax}else if(r.ser)w.hr=r.ser;if(r.kcal)w.wkcal=r.kcal;return w})).workouts;   // чистка, як для копії
   step('Додаю '+ws.length+' тренувань…');const ok=ws.length?await addMany(ws,n=>step('Додаю… '+n+' з '+ws.length)):0;if(ok===null)throw Error(FULL);
   if(S.wh===W)S.wh={st:'done',n:ok,runs:ws.filter(w=>w.run).length,gym:ws.filter(w=>!w.run).length,dup,all,from:ws.length?old:0}}
  catch(e){if(S.wh===W)S.wh={st:'err',msg:(e&&e.message)||'помилка'}}wRedraw()}

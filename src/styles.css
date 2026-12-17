@@ -639,7 +639,7 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .wlkr b{text-align:right}.wlkr .tag{grid-column:1/-1;margin:0}
 
 /* п.62: картка вправи — м'язи ліворуч, картинка праворуч */
-.mrow{display:grid;grid-template-columns:minmax(0,1fr) min(54%,300px);gap:12px;align-items:center}.mrow .media.mimg{width:100%;margin:0}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) min(66%,300px);gap:10px;align-items:center}.mmus .mc{white-space:normal;overflow-wrap:anywhere}.mrow .media.mimg{width:100%;margin:0}
 .mmus .tag{font-size:12px;margin-top:10px}.mmus .tag:first-child{margin-top:0}.mmus .mchips{margin-top:5px}
 
 /* п.104: цитата дня */

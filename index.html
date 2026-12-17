@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gIAx9VKuKX+kT9pWYgcF5X4O2BugBTXLruYt3jh4jnY=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4sCwjFbFzPzWMZkewVZFl/FYvb/JRHGek1GXsr4MMgQ=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -667,6 +667,13 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .dwr .dwv{min-width:84px;text-align:center;font-family:var(--fn,inherit);font-size:18px;color:var(--mute)}
 .dwr .dwv.on{color:var(--neo)}
 .dwr .sq[disabled]{opacity:.4}
+/* п.107: відпочинок поза екраном тренування — тонка смужка над вкладками, вкладки не перекриває */
+.rest.mini{bottom:calc(88px + var(--sa-bottom));z-index:30;padding:6px 6px 6px 8px;gap:8px;border-radius:18px;width:min(420px,calc(100% - 24px))}
+.rest.mini .rmini{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:6px 4px;color:var(--ink);font-weight:600;text-align:left;white-space:nowrap}
+.rest.mini .rmini .num{font-size:18px;color:var(--hot)}
+.rest.mini .rdot{width:10px;height:10px;border-radius:50%;background:var(--hot);box-shadow:0 0 8px var(--hot);flex:none}
+.rest.mini .ghost{flex:none;padding:8px 14px}
+.restmini #app{padding-bottom:calc(150px + var(--sa-bottom))}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -2833,8 +2840,11 @@ function exSecNow(s,i){const x=s.ex&&s.ex[i];if(!x)return null;const ats=x.sets.
 setInterval(clock,1000);
 let rest=null,restT=null;
 function startRest(sec,ex){audioOn();rest={end:Date.now()+sec*1000,total:sec,ex};clearInterval(restT);restT=setInterval(drawRest,250);drawRest()}
-function drawRest(){const el=$('#rest');if(!rest){el.hidden=true;document.body.classList.remove('resting');return}const ms=rest.end-Date.now(),left=Math.max(0,Math.ceil(ms/1000));
- if(ms<=0){rest=null;clearInterval(restT);el.hidden=true;document.body.classList.remove('resting');if(document.visibilityState==='hidden')restHid=true;restSignal();return}
+function drawRest(){const el=$('#rest');if(!rest){el.hidden=true;document.body.classList.remove('resting','restmini');return}const ms=rest.end-Date.now(),left=Math.max(0,Math.ceil(ms/1000));
+ if(ms<=0){rest=null;clearInterval(restT);el.hidden=true;document.body.classList.remove('resting','restmini');if(document.visibilityState==='hidden')restHid=true;restSignal();return}
+ const sh=$('#sheet'),mini=!S.sess||S.open!=='sess'||sh.hidden;el.classList.toggle('mini',mini);document.body.classList.toggle('restmini',mini);
+ // п.107: поза екраном тренування (згорнуте, інші вкладки) — тонка смужка НАД нижньою панеллю вкладок, вкладки завжди доступні
+ if(mini){el.hidden=false;el.innerHTML=`<button class="rmini" data-resume aria-label="Відпочинок ${fmtT(left)} — повернутися в тренування"><i class="rdot" aria-hidden="true"></i>Відпочинок <b class="num">${fmtT(left)}</b></button><button class="ghost" data-rest="0">Далі</button>`;document.body.classList.remove('resting');return}
  const C=2*Math.PI*29,f=ms/(rest.total*1000);el.hidden=false;el.innerHTML=`<div class="rring"><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="29" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="35" cy="35" r="29" fill="none" stroke="var(--hot)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 35 35)" style="filter:drop-shadow(0 0 5px var(--hot))"/></svg><b class="num">${fmtT(left)}</b></div><div class="rctl"><div class="tag">Відпочинок${rest.ex&&EX[rest.ex]?' · '+restFor(rest.ex)+' с для цієї вправи':''}</div><div class="rbtn"><button class="ghost" data-rest="-15">−15</button><button class="ghost" data-rest="15">+15</button><button class="ghost" data-rest="0">Далі</button></div></div>`;document.body.classList.toggle('resting',!el.hidden)}
 // застосунок згорнутий: setInterval у WebView засинає чи запізнюється. Повернувшись, одразу перераховуємо відпочинок від міток
 // часу (rest.end); якщо він скінчився, поки застосунок був згорнутий, — сигнал (вібрація/звук), як завжди, і підказка

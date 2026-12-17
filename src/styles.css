@@ -660,3 +660,10 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .dwr .dwv{min-width:84px;text-align:center;font-family:var(--fn,inherit);font-size:18px;color:var(--mute)}
 .dwr .dwv.on{color:var(--neo)}
 .dwr .sq[disabled]{opacity:.4}
+/* п.107: відпочинок поза екраном тренування — тонка смужка над вкладками, вкладки не перекриває */
+.rest.mini{bottom:calc(88px + var(--sa-bottom));z-index:30;padding:6px 6px 6px 8px;gap:8px;border-radius:18px;width:min(420px,calc(100% - 24px))}
+.rest.mini .rmini{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:6px 4px;color:var(--ink);font-weight:600;text-align:left;white-space:nowrap}
+.rest.mini .rmini .num{font-size:18px;color:var(--hot)}
+.rest.mini .rdot{width:10px;height:10px;border-radius:50%;background:var(--hot);box-shadow:0 0 8px var(--hot);flex:none}
+.rest.mini .ghost{flex:none;padding:8px 14px}
+.restmini #app{padding-bottom:calc(150px + var(--sa-bottom))}

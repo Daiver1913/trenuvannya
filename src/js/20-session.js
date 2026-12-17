@@ -110,8 +110,11 @@ function exSecNow(s,i){const x=s.ex&&s.ex[i];if(!x)return null;const ats=x.sets.
 setInterval(clock,1000);
 let rest=null,restT=null;
 function startRest(sec,ex){audioOn();rest={end:Date.now()+sec*1000,total:sec,ex};clearInterval(restT);restT=setInterval(drawRest,250);drawRest()}
-function drawRest(){const el=$('#rest');if(!rest){el.hidden=true;document.body.classList.remove('resting');return}const ms=rest.end-Date.now(),left=Math.max(0,Math.ceil(ms/1000));
- if(ms<=0){rest=null;clearInterval(restT);el.hidden=true;document.body.classList.remove('resting');if(document.visibilityState==='hidden')restHid=true;restSignal();return}
+function drawRest(){const el=$('#rest');if(!rest){el.hidden=true;document.body.classList.remove('resting','restmini');return}const ms=rest.end-Date.now(),left=Math.max(0,Math.ceil(ms/1000));
+ if(ms<=0){rest=null;clearInterval(restT);el.hidden=true;document.body.classList.remove('resting','restmini');if(document.visibilityState==='hidden')restHid=true;restSignal();return}
+ const sh=$('#sheet'),mini=!S.sess||S.open!=='sess'||sh.hidden;el.classList.toggle('mini',mini);document.body.classList.toggle('restmini',mini);
+ // п.107: поза екраном тренування (згорнуте, інші вкладки) — тонка смужка НАД нижньою панеллю вкладок, вкладки завжди доступні
+ if(mini){el.hidden=false;el.innerHTML=`<button class="rmini" data-resume aria-label="Відпочинок ${fmtT(left)} — повернутися в тренування"><i class="rdot" aria-hidden="true"></i>Відпочинок <b class="num">${fmtT(left)}</b></button><button class="ghost" data-rest="0">Далі</button>`;document.body.classList.remove('resting');return}
  const C=2*Math.PI*29,f=ms/(rest.total*1000);el.hidden=false;el.innerHTML=`<div class="rring"><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="29" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="35" cy="35" r="29" fill="none" stroke="var(--hot)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 35 35)" style="filter:drop-shadow(0 0 5px var(--hot))"/></svg><b class="num">${fmtT(left)}</b></div><div class="rctl"><div class="tag">Відпочинок${rest.ex&&EX[rest.ex]?' · '+restFor(rest.ex)+' с для цієї вправи':''}</div><div class="rbtn"><button class="ghost" data-rest="-15">−15</button><button class="ghost" data-rest="15">+15</button><button class="ghost" data-rest="0">Далі</button></div></div>`;document.body.classList.toggle('resting',!el.hidden)}
 // застосунок згорнутий: setInterval у WebView засинає чи запізнюється. Повернувшись, одразу перераховуємо відпочинок від міток
 // часу (rest.end); якщо він скінчився, поки застосунок був згорнутий, — сигнал (вібрація/звук), як завжди, і підказка

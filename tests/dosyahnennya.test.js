@@ -68,3 +68,22 @@ test('п.83: тренування без нового порогу — карт�
   assert.equal(await page.locator('#sheet .achnew').count(), 0);
   await ctx.close();
 });
+
+test('Daiver 17.12: «Досягнення» в «Статистиці» — кнопка «Згорнути», стан пам’ятається; «Усі досягнення ›» розгортає', async () => {
+  const { page, errors, ctx } = await openApp(browser, srv.url, { hash: 'stats', history: H });
+  const b = page.locator('#achs [data-achfold]');
+  assert.equal(await b.innerText(), 'Згорнути');
+  assert.ok(await page.locator('#achs .ach').count() > 0);
+  await b.click();
+  assert.equal(await page.locator('#achs .ach').count(), 0, 'згорнуто — медалей не видно');
+  assert.equal(await page.locator('#achs [data-achfold]').innerText(), 'Розгорнути');
+  assert.equal(await page.locator('#achs [data-achfold]').getAttribute('aria-expanded'), 'false');
+  await page.reload(); await page.locator('#achs').waitFor();
+  assert.equal(await page.locator('#achs .ach').count(), 0, 'після перезапуску — так само згорнуто');
+  for (const k of ['home', 'train']) { if (await page.locator('[data-achall]').count()) break; await page.locator(`#tabs [data-tab="${k}"]`).click(); }
+  await page.locator('[data-achall]').click();
+  await page.locator('#achs .ach').first().waitFor();
+  assert.equal(await page.locator('#achs [data-achfold]').innerText(), 'Згорнути', '«Усі досягнення ›» з головної — розгорнуто');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

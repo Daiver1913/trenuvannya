@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Znszmm4wdI1LBIHbz8OS6IbEt5I3MLmkGb66CfUEOCA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TVVS8poHNvDCgGleUVRqFPs4of6iVn7Aj8qQ1GlJO3g=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -1684,7 +1684,8 @@ function mSplit(seg,p,k){const full=seg.filter(g=>g.days===7),part=seg.filter(g=
 // пункт 51: ✓ — лише коли виконано весь план (3 з 3); за графіком, але план ще не виконано — нічого не показуємо
 const pmark=(v,p,due)=>v>=p?{t:'✓',c:'ah',w:'План виконано'}:v<due?{t:'−'+(due-v),c:'bh',w:'Відстаєш від графіка на '+(due-v)}:v>due?{t:'+'+(v-due),c:'ah',w:'Випереджаєш графік на '+(v-due)}:null;
 // Daiver 17.12.2026 (змінює п.51 для кілець): «якщо все за планом — усередині кільця зелена галочка» — ✓ і тоді, коли рівно за графіком (графік на сьогодні > 0)
-const sched=(v,p,due)=>{const m=pmark(v,p,due)||(due>0&&v===due?{t:'✓',c:'ah',w:'Йдеш за графіком'}:null);return m?`<text class="rmid ${m.c}" x="32" y="33" text-anchor="middle" dominant-baseline="central"><title>${m.w}</title>${m.t}</text>`:''};
+// Daiver 17.12.2026: «коли весь план виконано — подвійна зелена галочка» (у кільці; ✓ — за графіком)
+const sched=(v,p,due)=>{const m=v>=p&&p>0?{t:'✓✓',c:'ah',w:'План виконано'}:pmark(v,p,due)||(due>0&&v===due?{t:'✓',c:'ah',w:'Йдеш за графіком'}:null);return m?`<text class="rmid ${m.c}" x="32" y="33" text-anchor="middle" dominant-baseline="central"><title>${m.w}</title>${m.t}</text>`:''};
 function monthCard(){const M=monthPlan(Date.now()),mn=new Date(M.m0).toLocaleDateString('uk-UA',{month:'long'}),last=new Date(M.m1-864e5).toLocaleDateString('uk-UA',{day:'numeric',month:'long'});
  const dS=Math.max(0,M.ts-M.s),dR=Math.max(0,M.tr-M.r),closed=!dS&&!dR;
  const nS=(n)=>n+' '+pl(n,'силове','силові','силових'),nR=(n)=>n+' '+pl(n,'пробіжку','пробіжки','пробіжок');
@@ -1819,7 +1820,9 @@ function achRow(a,v){const l=achLvl(a,v),nx=a.lv[l],u=a.u?' '+a.u:'',pv=l?a.lv[l
  return`<div class="ach"><div class="achh">${medal(a,l,40)}<div class="achn"><b>${a.n}</b><span class="tag">${l?`<b style="color:${ACH_LV[l-1][1]}">${a.t[l-1]}</b> · ${ACH_LV[l-1][0]}`:'ще попереду'} · зараз ${achNum(a,v)}${u}</span></div></div>
  <div class="achl">${a.lv.map((x,i)=>`<span class="${i<l?'on':''}" style="--mc:${ACH_LV[i][1]}" title="${ACH_LV[i][0]} — ${a.t[i]}">${medal(a,i<l?i+1:0,26)}<i>${(a.k==='kc'?x/1000+' тис.':x.toLocaleString('uk-UA'))}</i></span>`).join('')}</div>
  ${nx?`<div class="achp"><i style="width:${pc}%;background:${ACH_LV[l][1]}"></i></div><div class="tag achq">до ${ACH_G[l]} ще ${achNum(a,nx-v)||'0'}${u}</div>`:'<div class="tag achq">Усі рівні пройдено 💎</div>'}</div>`}
-function achStats(){if(!hist.length)return'';const V=achVals();return`<div class="glass pad" id="achs" style="margin-top:16px"><h3 style="margin-top:0">Досягнення</h3><div class="tag" style="margin-bottom:6px">5 рівнів: ${ACH_LV.map(([n,c])=>`<b style="color:${c}">${n}</b>`).join(' → ')}</div>${ACH.map(a=>achRow(a,V[a.k])).join('')}</div>`}
+// Daiver 17.12.2026: «дай кнопку згорнути» — блок «Досягнення» в «Статистиці» згортається; стан пам’ятається на телефоні
+const achFolded=()=>LS.get('gym2.achc',false)===true;
+function achStats(){if(!hist.length)return'';const V=achVals(),c=achFolded();return`<div class="glass pad${c?' achc':''}" id="achs" style="margin-top:16px"><div class="hs"><h3 style="margin:0">Досягнення</h3><button class="ghost" data-achfold aria-expanded="${!c}">${c?'Розгорнути':'Згорнути'}</button></div>${c?'':`<div class="tag" style="margin:10px 0 6px">5 рівнів: ${ACH_LV.map(([n,c])=>`<b style="color:${c}">${n}</b>`).join(' → ')}</div>${ACH.map(a=>achRow(a,V[a.k])).join('')}`}</div>`}
 // головна: рядок отриманих медалей (найвищий рівень у кожній категорії) і «Усі досягнення ›»
 function homeAch(){if(!hist.length)return'';const V=achVals(),got=ACH.map(a=>[a,achLvl(a,V[a.k])]).filter(x=>x[1]);
  return`<div class="glass pad hach" style="margin-top:16px"><div class="hs"><h3 style="margin:0">Досягнення</h3><span class="tag">${got.length} з ${ACH.length}</span></div>
@@ -2968,7 +2971,8 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.tab){if(S.menu)menu(false);if(S.view!==d.tab){S.tabs=(S.tabs||[]).concat(S.view).slice(-20)}S.view=d.tab;location.hash=d.tab;render();scrollTo(0,0)}
  else if(d.cday)renderDay(d.cday);
  else if(d.calopen!==undefined||d.calall!==undefined){S.open=null;renderCal()}
- else if(d.achall!==undefined){if(S.view!=='stats'){S.tabs=(S.tabs||[]).concat(S.view).slice(-20)}S.view='stats';location.hash='stats';render();const e=$('#achs');if(e)scrollTo(0,e.getBoundingClientRect().top+scrollY-12)}   // пункт 83
+ else if(d.achfold!==undefined){LS.set('gym2.achc',!achFolded());const e=$('#achs'),y=e?e.getBoundingClientRect().top:0;render();const f=$('#achs');if(f)scrollTo(0,f.getBoundingClientRect().top+scrollY-y)}
+ else if(d.achall!==undefined){if(achFolded())LS.set('gym2.achc',false);if(S.view!=='stats'){S.tabs=(S.tabs||[]).concat(S.view).slice(-20)}S.view='stats';location.hash='stats';render();const e=$('#achs');if(e)scrollTo(0,e.getBoundingClientRect().top+scrollY-12)}   // пункт 83
  else if(d.prof!==undefined){S.open=null;$('#sheet').hidden=true;renderProf()}
  else if(d.eqdel){const[k,v]=d.eqdel.split('|');PROF[k]=(PROF[k]||[]).filter(x=>+x!==+v);saveProf(1);reSet()}   // п.96: і в профілі, і в «Налаштуваннях»
  else if(d.eqadd){const el=b.closest('.addrow').querySelector('input'),v=parseFloat(String(el.value).replace(',','.'));if(!(v>0&&v<=200)){toast('Введи вагу в кг');return}PROF[d.eqadd]=[...new Set([...(PROF[d.eqadd]||[]),v])];saveProf(1);reSet()}

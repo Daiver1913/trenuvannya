@@ -37,14 +37,14 @@ test('п.17/20: випереджаю — «+2» зеленим усередин�
   await ctx.close();
 });
 
-test('п.51: план місяця виконано — «✓ План виконано» в кільці', async () => {
+test('п.51: план місяця виконано — «✓✓ План виконано» в кільці', async () => {
   const profile = { name: 'Тест', bkr: 'off', plan: { s: 1, r: 1, km: 10 } };
   const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', now: NOW, history: [], profile });
   const M = await page.evaluate(t => window.__T.monthPlan(t), Date.parse(NOW));
   await ctx.close();
   assert.ok(M.ts <= 9, 'план силових на місяць вміщається в 1–9 груд.');
   const a = await openApp(browser, srv.url, { now: NOW, history: [...Array(M.ts)].map((_, i) => S(1 + i, 'ABC'[i % 3])), profile });
-  assert.deepEqual((await mids(a.page))[0], ['✓', 'ah', 'План виконано']);
+  assert.deepEqual((await mids(a.page))[0], ['✓✓', 'ah', 'План виконано'], 'Daiver 17.12: весь план виконано — подвійна зелена галочка');
   await a.ctx.close();
 });
 

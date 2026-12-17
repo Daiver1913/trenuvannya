@@ -8,7 +8,8 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.tab){if(S.menu)menu(false);if(S.view!==d.tab){S.tabs=(S.tabs||[]).concat(S.view).slice(-20)}S.view=d.tab;location.hash=d.tab;render();scrollTo(0,0)}
  else if(d.cday)renderDay(d.cday);
  else if(d.calopen!==undefined||d.calall!==undefined){S.open=null;renderCal()}
- else if(d.achall!==undefined){if(S.view!=='stats'){S.tabs=(S.tabs||[]).concat(S.view).slice(-20)}S.view='stats';location.hash='stats';render();const e=$('#achs');if(e)scrollTo(0,e.getBoundingClientRect().top+scrollY-12)}   // пункт 83
+ else if(d.achfold!==undefined){LS.set('gym2.achc',!achFolded());const e=$('#achs'),y=e?e.getBoundingClientRect().top:0;render();const f=$('#achs');if(f)scrollTo(0,f.getBoundingClientRect().top+scrollY-y)}
+ else if(d.achall!==undefined){if(achFolded())LS.set('gym2.achc',false);if(S.view!=='stats'){S.tabs=(S.tabs||[]).concat(S.view).slice(-20)}S.view='stats';location.hash='stats';render();const e=$('#achs');if(e)scrollTo(0,e.getBoundingClientRect().top+scrollY-12)}   // пункт 83
  else if(d.prof!==undefined){S.open=null;$('#sheet').hidden=true;renderProf()}
  else if(d.eqdel){const[k,v]=d.eqdel.split('|');PROF[k]=(PROF[k]||[]).filter(x=>+x!==+v);saveProf(1);reSet()}   // п.96: і в профілі, і в «Налаштуваннях»
  else if(d.eqadd){const el=b.closest('.addrow').querySelector('input'),v=parseFloat(String(el.value).replace(',','.'));if(!(v>0&&v<=200)){toast('Введи вагу в кг');return}PROF[d.eqadd]=[...new Set([...(PROF[d.eqadd]||[]),v])];saveProf(1);reSet()}

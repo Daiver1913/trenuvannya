@@ -5,7 +5,7 @@ function profFix(p){const o=Object.assign({},PDEF,p&&typeof p==='object'&&!Array
  for(const k of ['kb','db','clOk'])if(k in o&&!Array.isArray(o[k]))o[k]=Array.isArray(PDEF[k])?PDEF[k].slice():[];
  if(!['','bb','db','kb','bw','mach','band'].includes(o.heq))o.heq='';
  // п.92 знайомство: рівень, мети, обмеження, час нагадування
- if(!['','0','1','2'].includes(o.lvl))o.lvl='';if(!['','low'].includes(o.lim))o.lim='';o.wu=[0,3,5,10].includes(+o.wu)?+o.wu:0;delete o.cd;if(o.tips!=='off')o.tips='on';if(o.wk!=='sun')o.wk='mon';
+ if(!['','0','1','2'].includes(o.lvl))o.lvl='';if(!['','low'].includes(o.lim))o.lim='';o.wu=[0,3,5,10].includes(+o.wu)?+o.wu:0;delete o.cd;if(o.tips!=='off')o.tips='on';if(!['sun','any'].includes(o.wk))o.wk='mon';o.wkd=[0,1,2,3,4,5,6].includes(+o.wkd)?+o.wkd:1;if(!['s','l'].includes(o.fs))o.fs='n';
  {const D=[0,1,2,3,4,5,6],T=/^([01]\d|2[0-3]):[0-5]\d$/,seen=new Set();let a=Array.isArray(o.rmds)?o.rmds:[];   // нагадування (меню ☰): час, дні тижня (getDay), вмикач, тренування/біг; старе rmd (знайомство) → перше нагадування
   if(!a.length&&typeof o.rmd==='string'&&T.test(o.rmd))a=[{id:'r1',t:o.rmd,d:D.slice(),on:true,k:'tr'}];
   o.rmds=a.filter(r=>r&&typeof r==='object'&&T.test(r.t)).slice(0,10).map((r,i)=>{let id=/^[a-z0-9]{1,12}$/.test(r.id)&&!seen.has(r.id)?r.id:'r'+i+'x';seen.add(id);return{id,t:r.t,d:Array.isArray(r.d)?[...new Set(r.d.filter(x=>D.includes(x)))].sort():D.slice(),on:r.on!==false,k:r.k==='run'?'run':'tr'}});delete o.rmd}
@@ -20,7 +20,7 @@ const HOST_THEME=document.documentElement.getAttribute('data-theme');
 // збільшений системний шрифт Android: WebView збільшує лише текст (textZoom), не розміри блоків. Міряємо множник,
 // щоб вузькі місця (підписи вкладок) могли його компенсувати: font-size: calc(… / var(--tz))
 let TZ=0;function textZoom(){if(TZ||!document.body)return;try{const t=document.createElement('span');t.textContent='0';t.style.cssText='position:absolute;left:-99px;top:0;font-size:20px';document.body.append(t);const z=parseFloat(getComputedStyle(t).fontSize)/20;t.remove();TZ=z>1.02&&z<4?z:1;document.documentElement.style.setProperty('--tz',TZ.toFixed(3))}catch(e){TZ=1}}
-function applyLook(){textZoom();const r=document.documentElement,t=PROF.theme;if(t==='dark'||t==='light')r.setAttribute('data-theme',t);else if(HOST_THEME)r.setAttribute('data-theme',HOST_THEME);else r.removeAttribute('data-theme');r.classList.toggle('big',PROF.fs==='l')}
+function applyLook(){textZoom();const r=document.documentElement,t=PROF.theme;if(t==='dark'||t==='light')r.setAttribute('data-theme',t);else if(HOST_THEME)r.setAttribute('data-theme',HOST_THEME);else r.removeAttribute('data-theme');r.classList.toggle('big',PROF.fs==='l');r.classList.toggle('small',PROF.fs==='s')}
 function wakeSync(){PLAT.keepAwake(PROF.wake!=='off'&&!!S.sess&&S.sess.day!=='R'&&document.visibilityState==='visible')}
 document.addEventListener('visibilitychange',()=>wakeSync());
 let AC=null,AU=null,AUok=false;

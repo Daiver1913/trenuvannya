@@ -628,3 +628,8 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .abr{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center}
 .abr b{display:block;font-size:15px}
 .abr small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:2px}
+
+/* п.101: малий текст; три кнопки в одному рядку; дні тижня «на вибір» */
+.small #app,.small #sheet,.small .mpanel{zoom:.9}
+.seg.sg3{display:grid;grid-template-columns:repeat(3,1fr)}.seg.sg3 button{min-width:0;padding-left:4px;padding-right:4px}
+.seg.wkd{display:grid;grid-template-columns:repeat(7,1fr);margin-top:8px}.seg.wkd button{min-width:0;padding:10px 0}

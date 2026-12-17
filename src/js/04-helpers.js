@@ -16,6 +16,8 @@ const day0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
 const ago=t=>{const d=Math.round((day0(Date.now())-day0(t))/864e5);return d<=0?'сьогодні':d===1?'вчора':d<5?d+' дні тому':d+' днів тому'};
 // +n тижнів за календарем (не 168 годин: через перехід на літній/зимовий час тиждень буває 167 або 169)
 const addWeeks=(t,n)=>{const d=new Date(t);d.setDate(d.getDate()+7*n);return d.getTime()};
-function weekStart(t){const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(PROF.wk==='sun'?d.getDay():(d.getDay()+6)%7));return d.getTime()}   // початок тижня — з «Загальних» (меню ☰)
+// п.101 (Daiver, 17.12.2026): початок тижня — понеділок, неділя або «на вибір» (будь-який день; 0 — неділя … 6 — субота)
+const wk0=()=>PROF.wk==='sun'?0:PROF.wk==='any'&&+PROF.wkd>=0&&+PROF.wkd<=6?+PROF.wkd:1;
+function weekStart(t){const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()-wk0()+7)%7);return d.getTime()}   // початок тижня — з «Загальних» (меню ☰)
 function toast(m,ms){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,ms||2400)}
 

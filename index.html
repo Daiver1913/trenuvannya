@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fG6FiIABkSGHpJ0O/hY6ICjGKRZc52SgSSd+eFz0ozA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8HxUc2nMy6Pm5uyf80WkTop21gPeiw48IGQy93CQxqY=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -635,6 +635,11 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .abr{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center}
 .abr b{display:block;font-size:15px}
 .abr small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:2px}
+
+/* п.101: малий текст; три кнопки в одному рядку; дні тижня «на вибір» */
+.small #app,.small #sheet,.small .mpanel{zoom:.9}
+.seg.sg3{display:grid;grid-template-columns:repeat(3,1fr)}.seg.sg3 button{min-width:0;padding-left:4px;padding-right:4px}
+.seg.wkd{display:grid;grid-template-columns:repeat(7,1fr);margin-top:8px}.seg.wkd button{min-width:0;padding:10px 0}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -942,7 +947,7 @@ function profFix(p){const o=Object.assign({},PDEF,p&&typeof p==='object'&&!Array
  for(const k of ['kb','db','clOk'])if(k in o&&!Array.isArray(o[k]))o[k]=Array.isArray(PDEF[k])?PDEF[k].slice():[];
  if(!['','bb','db','kb','bw','mach','band'].includes(o.heq))o.heq='';
  // п.92 знайомство: рівень, мети, обмеження, час нагадування
- if(!['','0','1','2'].includes(o.lvl))o.lvl='';if(!['','low'].includes(o.lim))o.lim='';o.wu=[0,3,5,10].includes(+o.wu)?+o.wu:0;delete o.cd;if(o.tips!=='off')o.tips='on';if(o.wk!=='sun')o.wk='mon';
+ if(!['','0','1','2'].includes(o.lvl))o.lvl='';if(!['','low'].includes(o.lim))o.lim='';o.wu=[0,3,5,10].includes(+o.wu)?+o.wu:0;delete o.cd;if(o.tips!=='off')o.tips='on';if(!['sun','any'].includes(o.wk))o.wk='mon';o.wkd=[0,1,2,3,4,5,6].includes(+o.wkd)?+o.wkd:1;if(!['s','l'].includes(o.fs))o.fs='n';
  {const D=[0,1,2,3,4,5,6],T=/^([01]\d|2[0-3]):[0-5]\d$/,seen=new Set();let a=Array.isArray(o.rmds)?o.rmds:[];   // нагадування (меню ☰): час, дні тижня (getDay), вмикач, тренування/біг; старе rmd (знайомство) → перше нагадування
   if(!a.length&&typeof o.rmd==='string'&&T.test(o.rmd))a=[{id:'r1',t:o.rmd,d:D.slice(),on:true,k:'tr'}];
   o.rmds=a.filter(r=>r&&typeof r==='object'&&T.test(r.t)).slice(0,10).map((r,i)=>{let id=/^[a-z0-9]{1,12}$/.test(r.id)&&!seen.has(r.id)?r.id:'r'+i+'x';seen.add(id);return{id,t:r.t,d:Array.isArray(r.d)?[...new Set(r.d.filter(x=>D.includes(x)))].sort():D.slice(),on:r.on!==false,k:r.k==='run'?'run':'tr'}});delete o.rmd}
@@ -957,7 +962,7 @@ const HOST_THEME=document.documentElement.getAttribute('data-theme');
 // збільшений системний шрифт Android: WebView збільшує лише текст (textZoom), не розміри блоків. Міряємо множник,
 // щоб вузькі місця (підписи вкладок) могли його компенсувати: font-size: calc(… / var(--tz))
 let TZ=0;function textZoom(){if(TZ||!document.body)return;try{const t=document.createElement('span');t.textContent='0';t.style.cssText='position:absolute;left:-99px;top:0;font-size:20px';document.body.append(t);const z=parseFloat(getComputedStyle(t).fontSize)/20;t.remove();TZ=z>1.02&&z<4?z:1;document.documentElement.style.setProperty('--tz',TZ.toFixed(3))}catch(e){TZ=1}}
-function applyLook(){textZoom();const r=document.documentElement,t=PROF.theme;if(t==='dark'||t==='light')r.setAttribute('data-theme',t);else if(HOST_THEME)r.setAttribute('data-theme',HOST_THEME);else r.removeAttribute('data-theme');r.classList.toggle('big',PROF.fs==='l')}
+function applyLook(){textZoom();const r=document.documentElement,t=PROF.theme;if(t==='dark'||t==='light')r.setAttribute('data-theme',t);else if(HOST_THEME)r.setAttribute('data-theme',HOST_THEME);else r.removeAttribute('data-theme');r.classList.toggle('big',PROF.fs==='l');r.classList.toggle('small',PROF.fs==='s')}
 function wakeSync(){PLAT.keepAwake(PROF.wake!=='off'&&!!S.sess&&S.sess.day!=='R'&&document.visibilityState==='visible')}
 document.addEventListener('visibilitychange',()=>wakeSync());
 let AC=null,AU=null,AUok=false;
@@ -1070,7 +1075,9 @@ const day0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
 const ago=t=>{const d=Math.round((day0(Date.now())-day0(t))/864e5);return d<=0?'сьогодні':d===1?'вчора':d<5?d+' дні тому':d+' днів тому'};
 // +n тижнів за календарем (не 168 годин: через перехід на літній/зимовий час тиждень буває 167 або 169)
 const addWeeks=(t,n)=>{const d=new Date(t);d.setDate(d.getDate()+7*n);return d.getTime()};
-function weekStart(t){const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(PROF.wk==='sun'?d.getDay():(d.getDay()+6)%7));return d.getTime()}   // початок тижня — з «Загальних» (меню ☰)
+// п.101 (Daiver, 17.12.2026): початок тижня — понеділок, неділя або «на вибір» (будь-який день; 0 — неділя … 6 — субота)
+const wk0=()=>PROF.wk==='sun'?0:PROF.wk==='any'&&+PROF.wkd>=0&&+PROF.wkd<=6?+PROF.wkd:1;
+function weekStart(t){const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()-wk0()+7)%7);return d.getTime()}   // початок тижня — з «Загальних» (меню ☰)
 function toast(m,ms){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,ms||2400)}
 
 /* ---------- storage ---------- */
@@ -1651,14 +1658,14 @@ const pl=(n,a,b,c)=>{const x=n%10,y=n%100;return x===1&&y!==11?a:x>=2&&x<=4&&(y<
 const IC={s:'<svg viewBox="0 0 12 12" fill="currentColor"><path d="M3.6 4.2a2.4 2.4 0 1 1 4.8 0h-1.1a1.3 1.3 0 1 0-2.6 0z"/><circle cx="6" cy="7.6" r="3.3"/></svg>',r:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 8.5c1.5-3 3-3 4.5 0s3 3 4.5 0"/></svg>'};
 const dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function calMap(){const map={};hist.forEach(w=>{const k=dk(w.finished),o=map[k]||(map[k]={s:0,r:0,km:0});if(w.run){o.r++;o.km+=+w.run.km||0}else o.s++});return map}
-function calMonth(y,m,map,tk){const b=new Date(y,m,1),nd=new Date(y,m+1,0).getDate(),lead=(b.getDay()+(PROF.wk==='sun'?0:6))%7;
+function calMonth(y,m,map,tk){const b=new Date(y,m,1),nd=new Date(y,m+1,0).getDate(),lead=(b.getDay()-wk0()+7)%7;
  let ns=0,nr=0,km=0,cells='';for(let i=0;i<lead;i++)cells+='<span></span>';
  for(let d=1;d<=nd;d++){const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),o=map[k];if(o){ns+=o.s;nr+=o.r;km+=o.km}
   const c=o?(o.s&&o.r?'sr':o.s?'s':'r'):'',t=o?o.s+o.r:0,lbl=o?`${d}: ${o.s?'силових '+o.s:''}${o.s&&o.r?', ':''}${o.r?'біг '+o.r:''}`:'';
   cells+=`<button class="cd ${c} ${k>tk?'fu':''} ${k===tk?'td':''}" ${o?`data-cday="${k}" aria-label="${lbl}"`:'disabled'}><span>${d}</span>${o?`<span class="ic ${o.s&&o.r?'two':''}">${o.s?`<span style="color:var(--neo)">${IC.s}</span>`:''}${o.r?`<span style="color:var(--neo2)">${IC.r}</span>`:''}</span>`:''}${t>1?`<em>×${t}</em>`:''}</button>`}
  return`<div class="cslide"><div class="calh" style="justify-content:center"><h2>${b.toLocaleDateString('uk-UA',{month:'long'})} ${y}</h2></div>
  <div class="calsum" style="justify-content:center"><span><b style="color:var(--neo)">${ns}</b>${pl(ns,'силове','силові','силових')}</span><span><b style="color:var(--neo2)">${nr}</b>${pl(nr,'пробіжка','пробіжки','пробіжок')}</span>${km?`<span><b style="color:var(--neo2)">${Math.round(km).toLocaleString('uk-UA')}</b>км</span>`:''}</div>
- <div class="cg">${(PROF.wk==='sun'?['Нд','Пн','Вт','Ср','Чт','Пт','Сб']:['Пн','Вт','Ср','Чт','Пт','Сб','Нд']).map(x=>`<span class="wd">${x}</span>`).join('')}${cells}</div></div>`}
+ <div class="cg">${[0,1,2,3,4,5,6].map(i=>['Нд','Пн','Вт','Ср','Чт','Пт','Сб'][(wk0()+i)%7]).map(x=>`<span class="wd">${x}</span>`).join('')}${cells}</div></div>`}
 function calendar(){const n=new Date(),map=calMap(),tk=dk(Date.now()),first=hist.length?new Date(hist[hist.length-1].finished):n;
  const months=[];let y=first.getFullYear(),m=first.getMonth();while(y<n.getFullYear()||(y===n.getFullYear()&&m<=n.getMonth())){months.push([y,m]);m++;if(m>11){m=0;y++}}
  if(S.calIdx==null||S.calN!==months.length){S.calIdx=months.length-1;S.calN=months.length}
@@ -1915,8 +1922,11 @@ const pgTop=(ey,t)=>`<div class="topbar"><div class="hd">${mbtn()}<div><div clas
 const segB=(k,v,l)=>`<button data-pset="${k}|${v}" aria-pressed="${String(PROF[k])===String(v)}">${l}</button>`;
 // п.96: керування «Загальних» і доповнень тренування — функціями (ті самі на сторінці й у «Налаштуваннях»)
 const cTheme=st=>`<div class="seg"${segS(st)}><button data-pset="theme|auto" aria-pressed="${(PROF.theme||'auto')==='auto'}">Як у телефоні</button><button data-pset="theme|dark" aria-pressed="${(PROF.theme||'auto')==='dark'}">Темна</button><button data-pset="theme|light" aria-pressed="${(PROF.theme||'auto')==='light'}">Світла</button></div>`;
-const cFs=st=>`<div class="seg"${segS(st)}><button data-pset="fs|n" aria-pressed="${(PROF.fs||'n')==='n'}">Звичайний</button><button data-pset="fs|l" aria-pressed="${(PROF.fs||'n')==='l'}">Великий</button></div>`;
-const cWk=st=>`<div class="seg"${segS(st)}>${segB('wk','mon','Понеділок')}${segB('wk','sun','Неділя')}</div>`;
+// п.101 (Daiver, 17.12.2026): три розміри тексту в одному рядку
+const cFs=st=>`<div class="seg sg3"${segS(st)}>${[['s','Малий'],['n','Звичайний'],['l','Великий']].map(q=>`<button data-pset="fs|${q[0]}" aria-pressed="${(PROF.fs||'n')===q[0]}">${q[1]}</button>`).join('')}</div>`;
+// п.101: «На вибір» — будь-який день тижня (кнопки днів у стилі застосунку, не системне меню)
+const WKN=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'];
+const cWk=st=>`<div class="seg sg3"${segS(st)}>${segB('wk','mon','Понеділок')}${segB('wk','sun','Неділя')}${segB('wk','any','На вибір')}</div>${PROF.wk==='any'?`<div class="seg wkd" role="group" aria-label="День початку тижня">${WD.map(q=>`<button data-pset="wkd|${q[0]}" aria-pressed="${wk0()===q[0]}" aria-label="${WKN[q[0]]}">${q[1]}</button>`).join('')}</div>`:''}`;
 const cLang=st=>`<div class="seg"${segS(st)}><button aria-pressed="true">Українська</button></div><div class="tag" style="margin-top:6px">Інших мов у застосунку поки немає — з'являться згодом.</div>`;
 const cWu=st=>`<div class="seg"${segS(st)}>${[[0,'Без руханки'],[3,'3 хв'],[5,'5 хв'],[10,'10 хв']].map(([v,l])=>segB('wu',v,l)).join('')}</div>`;
 const cTips=st=>`<div class="seg"${segS(st)}>${segB('tips','on','Показувати')}${segB('tips','off','Не показувати')}</div>`;
@@ -1945,7 +1955,7 @@ const rmdTr=()=>PROF.rmds.find(r=>r.k==='tr'),rmdOn=()=>PROF.rmds.some(r=>r.on&&
 const rmdNew=()=>{let i=1;while(PROF.rmds.some(r=>r.id==='r'+i))i++;return'r'+i};
 function rmdPut(){PROF=profFix(PROF);saveProf(1);rmdSync();render()}
 // п.102 (Daiver, 17.12.2026): картка нагадування в два рядки — зверху час і вмикач, нижче «Тренування / Пробіжка» на всю ширину (без накладання)
-function vRmd(){const L=PROF.rmds,can=PLAT.notify.can(),wd=S.view==='rmd'?(PROF.wk==='sun'?[WD[6],...WD.slice(0,6)]:WD):WD;
+function vRmd(){const L=PROF.rmds,can=PLAT.notify.can(),wd=S.view==='rmd'?WD.slice().sort((a,b)=>(a[0]-wk0()+7)%7-(b[0]-wk0()+7)%7):WD;
  return`${pgTop('НАЛАШТУВАННЯ','Нагадування')}<div class="setw">
  <div class="glass pad tag" style="line-height:1.45">Нагадаю про тренування чи пробіжку у вибрані дні. Якщо сьогодні вже тренувався — нагадування не прийде. Час приблизний: телефон може трохи зсунути, щоб берегти батарею.${can?' Щоб нагадування приходили, телефон один раз попросить дозвіл на сповіщення.':' Нагадування працюють у застосунку на телефоні; тут вони лише запам\'ятовуються.'}</div>
  ${L.map(r=>`<div class="glass pad rmr${r.on?'':' off'}"><div class="rmh"><button class="ghost rmt" data-rmt="${r.id}" aria-label="Змінити час">${r.t}</button>
@@ -1996,15 +2006,15 @@ const FAQ=[['Тренування',[
  ['Не приходять нагадування — чому?','Перевір, що в налаштуваннях телефону для «Kresavo» дозволені сповіщення і застосунок не обмежено в економії батареї. Час нагадування приблизний — телефон може зсунути його на кілька хвилин. Якщо того дня вже було тренування, нагадування не приходить.']]]];
 function vFaq(){let n=0;return`${pgTop('ЗАСТОСУНОК','Часті питання')}<div class="setw">${FAQ.map(([g,L])=>`<h3 class="faqg">${g}</h3>${L.map(([q,a])=>`<details class="glass pad how faq"${n++?'':' open'}><summary>${q}</summary><div class="tag">${a}</div></details>`).join('')}`).join('')}</div>`}
 // «Про застосунок»: версія, не медичний виріб, порада лікаря, політика конфіденційності
-// п.100 (Daiver, 17.12.2026): угорі — опис застосунку (узагальнено, без переліку снарядів, без медичних обіцянок), далі — історія,
+// п.100 (Daiver, 17.12.2026): угорі — опис застосунку в офіційно-діловому стилі (дім і зал, багато видів вправ; без переліку снарядів, без медичних обіцянок), далі — історія,
 // політика, медичне застереження й версія. Той самий текст (коротший) — для сторінки в Google Play (п.55).
-const ABOUT_F=()=>[[NI.plan,'Готові програми й свої','складай власні з бібліотеки вправ із картинками й порадами'],
- [NI.kb,'Кожен підхід під контролем','вага, повтори, відпочинок, час і калорії (орієнтовно)'],
- [NI.rec,'Відновлення й статистика','які м’язи вже готові і як ти ростеш тиждень за тижнем'],
- [ICON.dev,'Годинник і пульсометр','за бажанням: через Health Connect і Bluetooth'],
- [NI.priv,'Дані лише в тебе','без реєстрації й реклами; усе зберігається на телефоні']];
+const ABOUT_F=()=>[[NI.plan,'Програми тренувань','готові програми та можливість створювати власні з бібліотеки вправ'],
+ [NI.kb,'Облік підходів','вага, кількість повторень, відпочинок, тривалість і калорії (орієнтовно)'],
+ [NI.rec,'Відновлення та статистика','стан готовності м’язів і динаміка результатів за тижнями'],
+ [ICON.dev,'Годинник і пульсометр','підключення за бажанням через Health Connect і Bluetooth'],
+ [NI.priv,'Конфіденційність','без реєстрації та реклами; усі дані зберігаються лише на телефоні']];
 function vAbout(){if(S.ver===undefined){S.ver=null;PLAT.appInfo().then(i=>{S.ver=i&&i.version?String(i.version):'';if(S.view==='about')render()})}
- return`${pgTop('ЗАСТОСУНОК','Про застосунок')}<div class="setw"><div class="glass pad abt"><h3>Kresavo</h3><p class="abl">Застосунок для силових тренувань і бігу: програма на сьогодні, облік кожного підходу, статистика й відновлення — в одному місці.</p>
+ return`${pgTop('ЗАСТОСУНОК','Про застосунок')}<div class="setw"><div class="glass pad abt"><h3>Kresavo</h3><p class="abl">Застосунок для тренувань, який підходить як для занять удома, так і в тренажерному залі. Бібліотека містить широкий вибір вправ різних видів, тож кожен користувач може дібрати те, що корисно саме для нього.</p>
  <div class="abf">${ABOUT_F().map(f=>`<div class="abr">${nIc(f[0])}<span><b>${f[1]}</b><small>${f[2]}</small></span></div>`).join('')}</div></div>
  <div class="glass pad"><h3>Твоя історія</h3><div class="tag">${storeNote()} Записано тренувань: <b>${hist.length}</b>.</div></div>
  <div class="glass pad">${BUILD==='claude'?'':'<a class="plink" href="https://daiver1913.github.io/trenuvannya/privacy.html" style="color:var(--neo)">Політика конфіденційності</a>'}${BUILD==='claude'?'':'<div class="tag" id="medinfo" style="margin-top:8px">Застосунок не є медичним виробом і не діагностує, не лікує й не запобігає жодним захворюванням. Калорії, пульсові зони й навантаження — орієнтовні оцінки. Перед початком тренувань і з будь-яких питань здоров’я порадься з лікарем.</div>'}
@@ -2070,8 +2080,8 @@ function vNal(){const P=PROF,a=age(),bw=bodyKg(),lv=ONB_LV.find(q=>q[0]===P.lvl)
   nRow('wake',NI.wake,'Екран не гасне',(P.wake||'on')==='on'?'увімкнено':'вимкнено',`<div class="tag" style="margin-bottom:8px">Під час силового тренування</div>${cWake()}`),
   nRow('sig',NI.sig,'Сигнал після відпочинку',lab([['both','звук і вібрація'],['snd','звук'],['vib','вібрація'],['off','без сигналу']],P.sig,'both'),`${cSig('margin-bottom:8px')}<button class="ghost" data-sigtest>▶ Перевірити сигнал</button>`)])}
  ${nGrp('Вигляд',[nRow('theme',NI.theme,'Тема',lab([['auto','як у телефоні'],['dark','темна'],['light','світла']],P.theme,'auto'),cTheme()),
-  nRow('fs',NI.fs,'Розмір тексту',lab([['n','звичайний'],['l','великий']],P.fs,'n'),cFs()),
-  nRow('wk',NI.wk,'Початок тижня',P.wk==='sun'?'неділя':'понеділок',cWk()),
+  nRow('fs',NI.fs,'Розмір тексту',lab([['s','малий'],['n','звичайний'],['l','великий']],P.fs,'n'),cFs()),
+  nRow('wk',NI.wk,'Початок тижня',WKN[wk0()],cWk()),
   nRow('lang',NI.lang,'Мова','українська',cLang())])}
  ${nGrp('Пристрої й дані',[nGo('data-tab="dev"',ICON.dev,'Годинник і пульс','Health Connect'),
   nGo('data-tab="bkp"',ICON.bkp,BUILD==='claude'?'Резервна копія':'Резервна копія й оновлення',P.bk?'остання '+fmtD(P.bk):'ще не було')])}
@@ -2397,11 +2407,11 @@ const SAN=(()=>{const T0=946684800000,txt=(v,n)=>typeof v==='string'?v.replace(/
  const list=(a,max,f)=>Array.isArray(a)?a.slice(0,max).map(x=>x&&typeof x==='object'?f(x):null).filter(Boolean):null;
  function profile(p){if(!p||typeof p!=='object'||Array.isArray(p))return null;const o={};
   for(const k of ['name','born','height','hrmax'])if(k in p)o[k]=txt(String(p[k]??''),40);
-  for(const k of ['wake','sig','theme','fs','bkr','sex','upd'])if(typeof p[k]==='string'&&/^[a-z]{1,8}$/.test(p[k]))o[k]=p[k];
+  for(const k of ['wake','sig','theme','fs','bkr','sex','upd','wk'])if(typeof p[k]==='string'&&/^[a-z]{1,8}$/.test(p[k]))o[k]=p[k];
   const kb=nums(p.kb,1,100,20),db=nums(p.db,0.5,100,20);if(kb)o.kb=kb;if(db)o.db=db;
   if(p.plan&&typeof p.plan==='object'){const s=num(p.plan.s,0,14,1),r=num(p.plan.r,0,14,1),km=num(p.plan.km,0,500);if(s!==null&&r!==null&&km!==null)o.plan={s,r,km}}
   if(p.restEx&&typeof p.restEx==='object'&&!Array.isArray(p.restEx)){const r={};for(const[k,v]of Object.entries(p.restEx).slice(0,300)){const n=num(v,15,600,1);if(/^[a-z0-9_]{1,30}$/.test(k)&&n!==null)r[k]=n}if(Object.keys(r).length)o.restEx=r}
-  for(const[k,a,b]of[['rest',0,900],['recov',0,10],['bk',0,Date.now()+864e5],['bkNext',0,Date.now()+400*864e5]]){const v=num(p[k],a,b,1);if(v!==null)o[k]=v}
+  for(const[k,a,b]of[['wkd',0,6],['rest',0,900],['recov',0,10],['bk',0,Date.now()+864e5],['bkNext',0,Date.now()+400*864e5]]){const v=num(p[k],a,b,1);if(v!==null)o[k]=v}
   const bw=list(p.bw,3000,x=>{const t=ts(x.t),kg=num(x.kg,30,250);return t!==null&&kg!==null?{t,kg}:null});if(bw)o.bw=bw;
   const meas=list(p.meas,3000,x=>{const t=ts(x.t);if(t===null)return null;const m={t};let n=0;for(const f of['chest','arm','waist','thigh']){const v=num(x[f],0.1,300);if(v!==null){m[f]=v;n++}}return n?m:null});if(meas)o.meas=meas;
   const goals=list(p.goals,200,g=>{const id=typeof g.id==='string'&&/^g\d{1,15}$/.test(g.id)?g.id:null;if(!id)return null;

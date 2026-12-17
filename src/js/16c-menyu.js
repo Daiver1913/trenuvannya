@@ -5,8 +5,11 @@ const pgTop=(ey,t)=>`<div class="topbar"><div class="hd">${mbtn()}<div><div clas
 const segB=(k,v,l)=>`<button data-pset="${k}|${v}" aria-pressed="${String(PROF[k])===String(v)}">${l}</button>`;
 // п.96: керування «Загальних» і доповнень тренування — функціями (ті самі на сторінці й у «Налаштуваннях»)
 const cTheme=st=>`<div class="seg"${segS(st)}><button data-pset="theme|auto" aria-pressed="${(PROF.theme||'auto')==='auto'}">Як у телефоні</button><button data-pset="theme|dark" aria-pressed="${(PROF.theme||'auto')==='dark'}">Темна</button><button data-pset="theme|light" aria-pressed="${(PROF.theme||'auto')==='light'}">Світла</button></div>`;
-const cFs=st=>`<div class="seg"${segS(st)}><button data-pset="fs|n" aria-pressed="${(PROF.fs||'n')==='n'}">Звичайний</button><button data-pset="fs|l" aria-pressed="${(PROF.fs||'n')==='l'}">Великий</button></div>`;
-const cWk=st=>`<div class="seg"${segS(st)}>${segB('wk','mon','Понеділок')}${segB('wk','sun','Неділя')}</div>`;
+// п.101 (Daiver, 17.12.2026): три розміри тексту в одному рядку
+const cFs=st=>`<div class="seg sg3"${segS(st)}>${[['s','Малий'],['n','Звичайний'],['l','Великий']].map(q=>`<button data-pset="fs|${q[0]}" aria-pressed="${(PROF.fs||'n')===q[0]}">${q[1]}</button>`).join('')}</div>`;
+// п.101: «На вибір» — будь-який день тижня (кнопки днів у стилі застосунку, не системне меню)
+const WKN=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'];
+const cWk=st=>`<div class="seg sg3"${segS(st)}>${segB('wk','mon','Понеділок')}${segB('wk','sun','Неділя')}${segB('wk','any','На вибір')}</div>${PROF.wk==='any'?`<div class="seg wkd" role="group" aria-label="День початку тижня">${WD.map(q=>`<button data-pset="wkd|${q[0]}" aria-pressed="${wk0()===q[0]}" aria-label="${WKN[q[0]]}">${q[1]}</button>`).join('')}</div>`:''}`;
 const cLang=st=>`<div class="seg"${segS(st)}><button aria-pressed="true">Українська</button></div><div class="tag" style="margin-top:6px">Інших мов у застосунку поки немає — з'являться згодом.</div>`;
 const cWu=st=>`<div class="seg"${segS(st)}>${[[0,'Без руханки'],[3,'3 хв'],[5,'5 хв'],[10,'10 хв']].map(([v,l])=>segB('wu',v,l)).join('')}</div>`;
 const cTips=st=>`<div class="seg"${segS(st)}>${segB('tips','on','Показувати')}${segB('tips','off','Не показувати')}</div>`;
@@ -35,7 +38,7 @@ const rmdTr=()=>PROF.rmds.find(r=>r.k==='tr'),rmdOn=()=>PROF.rmds.some(r=>r.on&&
 const rmdNew=()=>{let i=1;while(PROF.rmds.some(r=>r.id==='r'+i))i++;return'r'+i};
 function rmdPut(){PROF=profFix(PROF);saveProf(1);rmdSync();render()}
 // п.102 (Daiver, 17.12.2026): картка нагадування в два рядки — зверху час і вмикач, нижче «Тренування / Пробіжка» на всю ширину (без накладання)
-function vRmd(){const L=PROF.rmds,can=PLAT.notify.can(),wd=S.view==='rmd'?(PROF.wk==='sun'?[WD[6],...WD.slice(0,6)]:WD):WD;
+function vRmd(){const L=PROF.rmds,can=PLAT.notify.can(),wd=S.view==='rmd'?WD.slice().sort((a,b)=>(a[0]-wk0()+7)%7-(b[0]-wk0()+7)%7):WD;
  return`${pgTop('НАЛАШТУВАННЯ','Нагадування')}<div class="setw">
  <div class="glass pad tag" style="line-height:1.45">Нагадаю про тренування чи пробіжку у вибрані дні. Якщо сьогодні вже тренувався — нагадування не прийде. Час приблизний: телефон може трохи зсунути, щоб берегти батарею.${can?' Щоб нагадування приходили, телефон один раз попросить дозвіл на сповіщення.':' Нагадування працюють у застосунку на телефоні; тут вони лише запам\'ятовуються.'}</div>
  ${L.map(r=>`<div class="glass pad rmr${r.on?'':' off'}"><div class="rmh"><button class="ghost rmt" data-rmt="${r.id}" aria-label="Змінити час">${r.t}</button>
@@ -86,15 +89,15 @@ const FAQ=[['Тренування',[
  ['Не приходять нагадування — чому?','Перевір, що в налаштуваннях телефону для «Kresavo» дозволені сповіщення і застосунок не обмежено в економії батареї. Час нагадування приблизний — телефон може зсунути його на кілька хвилин. Якщо того дня вже було тренування, нагадування не приходить.']]]];
 function vFaq(){let n=0;return`${pgTop('ЗАСТОСУНОК','Часті питання')}<div class="setw">${FAQ.map(([g,L])=>`<h3 class="faqg">${g}</h3>${L.map(([q,a])=>`<details class="glass pad how faq"${n++?'':' open'}><summary>${q}</summary><div class="tag">${a}</div></details>`).join('')}`).join('')}</div>`}
 // «Про застосунок»: версія, не медичний виріб, порада лікаря, політика конфіденційності
-// п.100 (Daiver, 17.12.2026): угорі — опис застосунку (узагальнено, без переліку снарядів, без медичних обіцянок), далі — історія,
+// п.100 (Daiver, 17.12.2026): угорі — опис застосунку в офіційно-діловому стилі (дім і зал, багато видів вправ; без переліку снарядів, без медичних обіцянок), далі — історія,
 // політика, медичне застереження й версія. Той самий текст (коротший) — для сторінки в Google Play (п.55).
-const ABOUT_F=()=>[[NI.plan,'Готові програми й свої','складай власні з бібліотеки вправ із картинками й порадами'],
- [NI.kb,'Кожен підхід під контролем','вага, повтори, відпочинок, час і калорії (орієнтовно)'],
- [NI.rec,'Відновлення й статистика','які м’язи вже готові і як ти ростеш тиждень за тижнем'],
- [ICON.dev,'Годинник і пульсометр','за бажанням: через Health Connect і Bluetooth'],
- [NI.priv,'Дані лише в тебе','без реєстрації й реклами; усе зберігається на телефоні']];
+const ABOUT_F=()=>[[NI.plan,'Програми тренувань','готові програми та можливість створювати власні з бібліотеки вправ'],
+ [NI.kb,'Облік підходів','вага, кількість повторень, відпочинок, тривалість і калорії (орієнтовно)'],
+ [NI.rec,'Відновлення та статистика','стан готовності м’язів і динаміка результатів за тижнями'],
+ [ICON.dev,'Годинник і пульсометр','підключення за бажанням через Health Connect і Bluetooth'],
+ [NI.priv,'Конфіденційність','без реєстрації та реклами; усі дані зберігаються лише на телефоні']];
 function vAbout(){if(S.ver===undefined){S.ver=null;PLAT.appInfo().then(i=>{S.ver=i&&i.version?String(i.version):'';if(S.view==='about')render()})}
- return`${pgTop('ЗАСТОСУНОК','Про застосунок')}<div class="setw"><div class="glass pad abt"><h3>Kresavo</h3><p class="abl">Застосунок для силових тренувань і бігу: програма на сьогодні, облік кожного підходу, статистика й відновлення — в одному місці.</p>
+ return`${pgTop('ЗАСТОСУНОК','Про застосунок')}<div class="setw"><div class="glass pad abt"><h3>Kresavo</h3><p class="abl">Застосунок для тренувань, який підходить як для занять удома, так і в тренажерному залі. Бібліотека містить широкий вибір вправ різних видів, тож кожен користувач може дібрати те, що корисно саме для нього.</p>
  <div class="abf">${ABOUT_F().map(f=>`<div class="abr">${nIc(f[0])}<span><b>${f[1]}</b><small>${f[2]}</small></span></div>`).join('')}</div></div>
  <div class="glass pad"><h3>Твоя історія</h3><div class="tag">${storeNote()} Записано тренувань: <b>${hist.length}</b>.</div></div>
  <div class="glass pad">${BUILD==='claude'?'':'<a class="plink" href="https://daiver1913.github.io/trenuvannya/privacy.html" style="color:var(--neo)">Політика конфіденційності</a>'}${BUILD==='claude'?'':'<div class="tag" id="medinfo" style="margin-top:8px">Застосунок не є медичним виробом і не діагностує, не лікує й не запобігає жодним захворюванням. Калорії, пульсові зони й навантаження — орієнтовні оцінки. Перед початком тренувань і з будь-яких питань здоров’я порадься з лікарем.</div>'}

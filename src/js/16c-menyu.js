@@ -3,9 +3,16 @@
 // Блок «Застосунок»: Резервна копія й оновлення · Поділитися з друзями · Часті питання · Про застосунок. Іконки — власні (08-views.js).
 const pgTop=(ey,t)=>`<div class="topbar"><div class="hd">${mbtn()}<div><div class="eyebrow">${ey}</div><h1 style="font-size:26px;margin-top:2px">${t}</h1></div></div></div>`;
 const segB=(k,v,l)=>`<button data-pset="${k}|${v}" aria-pressed="${String(PROF[k])===String(v)}">${l}</button>`;
+// п.96: керування «Загальних» і доповнень тренування — функціями (ті самі на сторінці й у «Налаштуваннях»)
+const cTheme=st=>`<div class="seg"${segS(st)}><button data-pset="theme|auto" aria-pressed="${(PROF.theme||'auto')==='auto'}">Як у телефоні</button><button data-pset="theme|dark" aria-pressed="${(PROF.theme||'auto')==='dark'}">Темна</button><button data-pset="theme|light" aria-pressed="${(PROF.theme||'auto')==='light'}">Світла</button></div>`;
+const cFs=st=>`<div class="seg"${segS(st)}><button data-pset="fs|n" aria-pressed="${(PROF.fs||'n')==='n'}">Звичайний</button><button data-pset="fs|l" aria-pressed="${(PROF.fs||'n')==='l'}">Великий</button></div>`;
+const cWk=st=>`<div class="seg"${segS(st)}>${segB('wk','mon','Понеділок')}${segB('wk','sun','Неділя')}</div>`;
+const cLang=st=>`<div class="seg"${segS(st)}><button aria-pressed="true">Українська</button></div><div class="tag" style="margin-top:6px">Інших мов у застосунку поки немає — з'являться згодом.</div>`;
+const cWu=st=>`<div class="seg"${segS(st)}>${[[0,'Без руханки'],[3,'3 хв'],[5,'5 хв'],[10,'10 хв']].map(([v,l])=>segB('wu',v,l)).join('')}</div>`;
+const cTips=st=>`<div class="seg"${segS(st)}>${segB('tips','on','Показувати')}${segB('tips','off','Не показувати')}</div>`;
 // «Налаштування тренування»: руханка перед силовою програмою (Daiver: замість відліку — «Руханка» зі своїм часом) і поради тренера — під наявними
-function trExtra(){return`<div class="tag" style="margin-top:14px">Руханка перед силовою програмою</div><div class="seg" style="margin:8px 0 14px">${[[0,'Без руханки'],[3,'3 хв'],[5,'5 хв'],[10,'10 хв']].map(([v,l])=>segB('wu',v,l)).join('')}</div>
- <div class="tag">Поради тренера під час вправи (з «Як робити правильно»)</div><div class="seg" style="margin:8px 0 0">${segB('tips','on','Показувати')}${segB('tips','off','Не показувати')}</div>`}
+function trExtra(){return`<div class="tag" style="margin-top:14px">Руханка перед силовою програмою</div>${cWu('margin:8px 0 14px')}
+ <div class="tag">Поради тренера під час вправи (з «Як робити правильно»)</div>${cTips('margin:8px 0 0')}`}
 // поради тренера в екрані вправи: перші два пункти «Як робити правильно»
 const tipsBox=e=>PROF.tips!=='off'&&TECH[e]&&TECH[e].p&&TECH[e].p.length?`<div class="tipb"><b>Порада тренера</b><ul>${TECH[e].p.slice(0,2).map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'';
 // «Руханка»: свій таймер перед силовою програмою; прості рухи без ваги; «Пропустити» чи кінець часу — починається тренування (його час — з цієї миті)
@@ -18,9 +25,9 @@ function wuStart(){const n=+PROF.wu||0,s=S.sess;if(!n||!s||s.day==='R')return;co
  <ol class="glass wul">${WU.map(([a,b])=>`<li><div class="wur"><span>${a}</span><b>${b}</b></div></li>`).join('')}</ol><div class="wubt"><button class="ghost" data-wuskip>Пропустити</button><button class="neo-btn" data-wugo>ПОЧАТИ ТРЕНУВАННЯ</button></div></div>`;
  const t=setInterval(tick,1000);o.addEventListener('click',ev=>{if(ev.target.closest('[data-wuskip],[data-wugo]')){ev.stopPropagation();fin()}})}
 // «Загальні»: тема й розмір тексту (перенесено), початок тижня (нове), мова, знайомство
-function vGen(){return`${pgTop('НАЛАШТУВАННЯ','Загальні')}<div class="setw"><div class="glass pad"><div class="tag">Тема</div><div class="seg" style="margin:8px 0 14px"><button data-pset="theme|auto" aria-pressed="${(PROF.theme||'auto')==='auto'}">Як у телефоні</button><button data-pset="theme|dark" aria-pressed="${(PROF.theme||'auto')==='dark'}">Темна</button><button data-pset="theme|light" aria-pressed="${(PROF.theme||'auto')==='light'}">Світла</button></div><div class="tag">Розмір тексту</div><div class="seg" style="margin:8px 0 0"><button data-pset="fs|n" aria-pressed="${(PROF.fs||'n')==='n'}">Звичайний</button><button data-pset="fs|l" aria-pressed="${(PROF.fs||'n')==='l'}">Великий</button></div>
- <div class="tag" style="margin-top:14px">Початок тижня</div><div class="seg" style="margin:8px 0 0">${segB('wk','mon','Понеділок')}${segB('wk','sun','Неділя')}</div>
- <div class="tag" style="margin-top:14px">Мова</div><div class="seg" style="margin:8px 0 0"><button aria-pressed="true">Українська</button></div><div class="tag" style="margin-top:6px">Інших мов у застосунку поки немає — з'являться згодом.</div></div>
+function vGen(){return`${pgTop('НАЛАШТУВАННЯ','Загальні')}<div class="setw"><div class="glass pad"><div class="tag">Тема</div>${cTheme('margin:8px 0 14px')}<div class="tag">Розмір тексту</div>${cFs('margin:8px 0 0')}
+ <div class="tag" style="margin-top:14px">Початок тижня</div>${cWk('margin:8px 0 0')}
+ <div class="tag" style="margin-top:14px">Мова</div>${cLang('margin:8px 0 0')}</div>
  ${onbSet()}</div>`}
 // «Нагадування»: список (час, дні тижня, вмикач, тренування/біг), «+». Неточні (без SCHEDULE_EXACT_ALARM): телефон може трохи зсунути час
 const WD=[[1,'Пн'],[2,'Вт'],[3,'Ср'],[4,'Чт'],[5,'Пт'],[6,'Сб'],[0,'Нд']];

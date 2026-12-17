@@ -10,9 +10,10 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.calopen!==undefined||d.calall!==undefined){S.open=null;renderCal()}
  else if(d.achall!==undefined){if(S.view!=='stats'){S.tabs=(S.tabs||[]).concat(S.view).slice(-20)}S.view='stats';location.hash='stats';render();const e=$('#achs');if(e)scrollTo(0,e.getBoundingClientRect().top+scrollY-12)}   // пункт 83
  else if(d.prof!==undefined){S.open=null;$('#sheet').hidden=true;renderProf()}
- else if(d.eqdel){const[k,v]=d.eqdel.split('|');PROF[k]=(PROF[k]||[]).filter(x=>+x!==+v);saveProf(1);renderProf()}
- else if(d.eqadd){const el=$('#new_'+d.eqadd),v=parseFloat(String(el.value).replace(',','.'));if(!(v>0&&v<=200)){toast('Введи вагу в кг');return}PROF[d.eqadd]=[...new Set([...(PROF[d.eqadd]||[]),v])];saveProf(1);renderProf()}
- else if(d.plan){const[k,dv]=d.plan.split('|'),lim={s:[1,7],r:[0,7],km:[1,50]}[k];PROF.plan=Object.assign({},PROF.plan,{[k]:Math.max(lim[0],Math.min(lim[1],(+PROF.plan[k]||0)+ +dv))});saveProf();renderProf()}
+ else if(d.eqdel){const[k,v]=d.eqdel.split('|');PROF[k]=(PROF[k]||[]).filter(x=>+x!==+v);saveProf(1);reSet()}   // п.96: і в профілі, і в «Налаштуваннях»
+ else if(d.eqadd){const el=b.closest('.addrow').querySelector('input'),v=parseFloat(String(el.value).replace(',','.'));if(!(v>0&&v<=200)){toast('Введи вагу в кг');return}PROF[d.eqadd]=[...new Set([...(PROF[d.eqadd]||[]),v])];saveProf(1);reSet()}
+ else if(d.plan){const[k,dv]=d.plan.split('|'),lim={s:[1,7],r:[0,7],km:[1,50]}[k];PROF.plan=Object.assign({},PROF.plan,{[k]:Math.max(lim[0],Math.min(lim[1],(+PROF.plan[k]||0)+ +dv))});saveProf();reSet()}
+ else if(d.aimt){const a=(PROF.aim||[]).slice(),j=a.indexOf(d.aimt);if(j<0)a.push(d.aimt);else a.splice(j,1);PROF.aim=a;saveProf();reSet()}   // п.96: мета — кілька на вибір, як у знайомстві
  else if(d.bwadd!==undefined){const v=parseFloat(String($('#bwnew').value).replace(',','.'));if(!(v>30&&v<250)){toast('Введи вагу тіла в кг');return}PROF.bw=[...(PROF.bw||[]),{t:Date.now(),kg:v}];saveProf(1);renderProf()}
  else if(d.bwdel){PROF.bw=(PROF.bw||[]).filter(x=>x.t!==+d.bwdel);saveProf(1);renderProf()}
  else if(d.measadd!==undefined){const o={t:Date.now()};let n=0;['chest','arm','waist','thigh'].forEach(f=>{const v=parseFloat(String($('#m_'+f).value).replace(',','.'));if(v>0&&v<300){o[f]=v;n++}});if(!n){toast('Введи хоча б один замір');return}PROF.meas=[...(PROF.meas||[]),o];saveProf(1);renderProf()}
@@ -172,7 +173,7 @@ document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.p
 const pro=new ResizeObserver(()=>{if(S.view==='stats')drawProg()});pro.observe(document.body);
 function route(){const h=location.hash.slice(1);if(TN[h])S.view=h}
 // пункт 35: запам'ятати (поки на екрані), які розділи Налаштувань відкриті — подія toggle не спливає, тож ловимо на захопленні
-document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset)return;if(d.dataset.libsec)(S.libShut=S.libShut||{})[d.dataset.libsec]=!d.open;if(d.dataset.sec&&S.view==='set')(S.setOpen=S.setOpen||{})[d.dataset.sec]=d.open;if(d.dataset.note)(S.noteOpen=S.noteOpen||{})[d.dataset.note]=d.open},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset)return;if(d.dataset.libsec)(S.libShut=S.libShut||{})[d.dataset.libsec]=!d.open;if(d.dataset.sec&&S.view==='set')(S.setOpen=S.setOpen||{})[d.dataset.sec]=d.open;if(d.dataset.nrow&&S.view==='nal')(S.nalOpen=S.nalOpen||{})[d.dataset.nrow]=d.open;if(d.dataset.note)(S.noteOpen=S.noteOpen||{})[d.dataset.note]=d.open},true);
 addEventListener('hashchange',()=>{if(S.menu)menu(false);route();render()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&S.menu)menu(false,true);if(e.key==='Enter'&&e.target&&e.target.dataset&&e.target.dataset.woxi!==undefined){e.preventDefault();wOther(+e.target.dataset.woxi)}});
 // «Назад» на телефоні: закрити відкрите (меню ☰, панель ваги, вибір вправи, вікно; тренування згортається й лишається) →

@@ -16,12 +16,14 @@ const ICON={home:'<path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5" str
  faq:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/>',
  about:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.2" fill="currentColor"/>',
  set:'<circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="6.6" stroke="currentColor" stroke-width="2" fill="none"/>'};
+ICON.nal=ICON.set;
 // пункти 85 і 88 (Daiver, 16.12.2026): п'ять вкладок — Головна · Бібліотека · Тренування · Статистика · Пристрої
-const TN={home:'Головна',lib:'Бібліотека',train:'Тренування',stats:'Статистика',dev:'Пристрої',hist:'Історія',set:'Налаштування тренування',gen:'Загальні',rmd:'Нагадування',bkp:'Резервна копія й оновлення',faq:'Часті питання',about:'Про застосунок'};
+const TN={home:'Головна',lib:'Бібліотека',train:'Тренування',stats:'Статистика',dev:'Пристрої',hist:'Історія',set:'Налаштування тренування',gen:'Загальні',nal:'Налаштування',rmd:'Нагадування',bkp:'Резервна копія й оновлення',faq:'Часті питання',about:'Про застосунок'};
 // Пункт 30: унизу — лише головні вкладки; «Історія» й «Налаштування» — у меню ☰ (зверху зліва на кожному головному екрані)
 // меню ☰ (Daiver, 16.12.2026): блок налаштувань, «Історія», блок «про застосунок»; prof і share — дії, решта — сторінки
-const MENU=['hist','set','gen','rmd','bkp','faq','about'];
-const MGRP=[['Налаштування',['prof','set','gen','rmd']],['',['hist']],['Застосунок',['bkp','share',...(BUILD==='claude'?[]:['rate']),'faq','about']]];   // «Оцінити нас» — сторінка в Play Market (Daiver)   // «Історія» — після налаштувань (Daiver)
+const MENU=['hist','set','gen','nal','rmd','bkp','faq','about'];
+// п.96 (Daiver, 17.12.2026): усі налаштування — на одній сторінці «Налаштування» з групами; «Тренування», «Загальні» й «Нагадування» — звідти
+const MGRP=[['',['prof','nal','hist']],['Застосунок',['bkp','share',...(BUILD==='claude'?[]:['rate']),'faq','about']]];   // «Оцінити нас» — сторінка в Play Market (Daiver)   // «Історія» — після налаштувань (Daiver)
 const MNAME={prof:'Мій профіль',share:'Поділитися з друзями',rate:'Оцінити нас'};
 function tabs(){$('#tabs').innerHTML=Object.keys(TN).filter(k=>!MENU.includes(k)).map(k=>`<button class="tab" data-tab="${k}" aria-current="${S.view===k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg><span>${TN[k]}</span></button>`).join('')}
 function mbtn(){return`<button class="ava mbtn" data-menu aria-label="Меню" aria-haspopup="dialog" aria-expanded="${!!S.menu}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>`}

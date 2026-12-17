@@ -593,3 +593,15 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .tmbg{fill:var(--glass2);stroke:var(--line)}.tmhand{stroke:var(--neo);stroke-width:2}.tmsel{fill:color-mix(in srgb,var(--neo) 30%,transparent);stroke:var(--neo)}.tmc{fill:var(--neo)}
 .tmn{position:absolute;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;border:0;background:none;font:600 16px Inter,sans-serif;color:var(--ink);padding:0}
 .tmn.i{font-size:13px;color:var(--mute);width:30px;height:30px}.tmn.on{color:var(--neo)}
+/* п.96: «Налаштування» — групи рядків: значок, назва, значення праворуч, › (розгортається або веде на сторінку) */
+.nal{gap:0}.ngrp{margin:18px 6px 8px;font:600 13px Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--neo)}.nal .ngrp:first-child{margin-top:4px}
+.nlist{padding:0;overflow:hidden}.nrow+.nrow{border-top:1px solid var(--line)}
+.nrow>summary,.ngo{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,auto) 14px;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px;list-style:none;cursor:pointer;text-align:left;color:inherit;background:none;border:0;border-radius:0;text-decoration:none;font:inherit}
+.nrow>summary::-webkit-details-marker{display:none}
+.nic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--neo);background:color-mix(in srgb,var(--neo) 12%,transparent)}.nic svg{width:21px;height:21px}
+.nt{font-size:16px;font-weight:600;line-height:1.25;min-width:0}
+.nv{font-size:14px;color:var(--mute);text-align:right;line-height:1.3;max-width:46vw;min-width:0;overflow-wrap:anywhere}
+.nch{font-style:normal;color:var(--neo);font-size:22px;line-height:1;transition:transform .2s}.nrow[open]>summary .nch{transform:rotate(90deg)}
+.nrow[open]>summary{background:color-mix(in srgb,var(--neo) 7%,transparent)}
+.nbody{padding:12px 14px 16px}.nbody .seg{margin:0}.nbody .how{margin-top:10px}
+.nrow[data-nrow=rest] .seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.nrow[data-nrow=rest] .seg button{padding:9px 0}

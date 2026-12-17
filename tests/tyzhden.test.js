@@ -8,9 +8,16 @@ let srv, browser;
 before(async () => { srv = await startServer(); browser = await launch(); });
 after(async () => { await browser?.close(); srv?.close(); });
 
-const yOf = (page, sel, txt) => page.locator(sel, { hasText: txt }).first().evaluate(e => e.getBoundingClientRect().top + scrollY);
-const before_ = async (page, sel, a, b, w) => assert.ok(await yOf(page, sel, a) < await yOf(page, sel, b) || (await yOf(page, sel, a) === await yOf(page, sel, b)
-  && await page.locator(sel, { hasText: a }).first().evaluate(e => e.getBoundingClientRect().left) < await page.locator(sel, { hasText: b }).first().evaluate(e => e.getBoundingClientRect().left)), `${w}: «${a}» перед «${b}»`);
+// обидві позиції — за один вимір (раніше міряли по черзі, а екран між вимірами ще домальовувався — тест іноді падав на 1100 px)
+const before_ = async (page, sel, a, b, w) => {
+  await page.locator(sel, { hasText: a }).first().waitFor(); await page.locator(sel, { hasText: b }).first().waitFor();
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const ok = await page.evaluate(([sel, a, b]) => {
+    const f = t => [...document.querySelectorAll(sel)].find(e => e.textContent.includes(t)).getBoundingClientRect();
+    const A = f(a), B = f(b); return A.top < B.top || (A.top === B.top && A.left < B.left);
+  }, [sel, a, b]);
+  assert.ok(ok, `${w}: «${a}» перед «${b}»`);
+};
 
 test('п.91: тиждень перед місяцем — «Статистика» (обсяг, план, кардіо) і «Тренування» (кола)', async () => {
   for (const width of [390, 1100]) {

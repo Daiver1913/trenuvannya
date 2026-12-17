@@ -9,11 +9,12 @@ const PLAN = {
   C: { title: 'Прес, передпліччя, ноги', ex: { windmill: 6, wrist: 6, twist: 4, snatch: 6, suitcase: 6 } },
 };
 
+// власна вага (decline_pushup) — без кг, як у справжніх даних
 function strength(day, at) {
   const fin = T(at), dur = 3000;
   let volume = 0;
   const ex = Object.entries(PLAN[day].ex).map(([id, n], i) => ({
-    id, sets: Array.from({ length: n }, (_, k) => { const w = 16 + (i % 2) * 8, r = 8 + ((i + k) % 4); volume += w * r; return { w, k: String(w), r }; }),
+    id, sets: Array.from({ length: n }, (_, k) => { const bw = id === 'decline_pushup', w = bw ? 0 : 16 + (i % 2) * 8, r = 8 + ((i + k) % 4); volume += w * r; return { w, k: bw ? 'власна вага' : String(w), r }; }),
   }));
   return { id: 'a' + fin, title: PLAN[day].title, day, started: fin - dur * 1000, finished: fin, dur, volume, ex };
 }

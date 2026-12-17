@@ -660,8 +660,9 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .wuo[aria-pressed=true]{border-color:color-mix(in srgb,var(--neo) 55%,transparent)}.wuo[aria-pressed=true] i{background:var(--neo);border-color:var(--neo)}
 .wuo small{color:var(--mute);white-space:nowrap}.wuxr{margin-top:12px}
 /* п.106: додаткова вага у вправах з власною вагою */
-.dwr{display:flex;align-items:center;gap:4px;margin:10px 0 2px;padding:6px 6px 6px 14px;border:1px solid var(--line);border-radius:16px;background:var(--glass)}
-.dwr .dwt{flex:1 1 auto;min-width:0;font-weight:600}
+.dwr{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:10px 0 2px;padding:6px 6px 6px 14px;border:1px solid var(--line);border-radius:16px;background:var(--glass)}
+.dwr .dwt{flex:1 1 8em;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.dwr .dwt+.sq{margin-left:auto}
 .dwr .dwt small{display:block;font-weight:400;color:var(--mute);font-size:13px}
 .dwr .dwv{min-width:84px;text-align:center;font-family:var(--fn,inherit);font-size:18px;color:var(--mute)}
 .dwr .dwv.on{color:var(--neo)}

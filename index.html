@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8xhkULfyPehZRN/1ws05BUiw+jE4v+DQkY8HIPtlHxg=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QSULwlcWsu6C8QhPCCbX2kJzcbQAWV9bCkHsoJn3HXQ=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -693,6 +693,8 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .wedw{position:relative;width:100%}.wbtn.wed{display:block;padding:0 22px 0 4px;border-color:var(--neo);outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--neo) 35%,transparent)}
 .wedw .wkg{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--mute);pointer-events:none}
 .wph{display:flex;gap:8px}
+/* п.82: загальні калорії програми (і бігу) — у верхній смужці біля часу */
+.tkc{flex:none;font-size:15px;color:var(--neo2);font-weight:600;white-space:nowrap}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -2804,7 +2806,7 @@ function renderSession(){try{renderSess0()}catch(e){const sh=$('#sheet');sh.hidd
 function renderSess0(){const s=S.sess,sh=$('#sheet');sh.hidden=false;wakeSync();const title=sessTtl(s);
  if(s.day==='R'){renderRun(s,sh);return}
  const x=s.ex[s.idx];const done=s.ex.reduce((a,z)=>a+z.sets.filter(t=>t.done).length,0),all=Math.max(1,s.ex.reduce((a,z)=>a+z.sets.length,0));const bw=x&&EX[x.id].eq==='bw',ua=x&&UA(x.id)>1,prev=x?lastSets(x.id,s.cont)||[]:[];
- sh.innerHTML=`<div class="wrap"><div class="bar ptop"><button class="ghost" data-pause>‹ Згорнути</button><div class="grow"><div class="prog"><i style="width:${done/all*100}%"></i></div></div>${btChip()}<span class="num" style="font-size:20px" id="clock"></span></div>
+ sh.innerHTML=`<div class="wrap"><div class="bar ptop"><button class="ghost" data-pause>‹ Згорнути</button><div class="grow"><div class="prog"><i style="width:${done/all*100}%"></i></div></div>${btChip()}${insKg()?`<b class="kc tkc" id="tkc" title="${KC_T}">${kcTxt(sessKcal(s))}</b>`:''}<span class="num" style="font-size:20px" id="clock"></span></div>
  <div class="hs"><div><div class="eyebrow">${esc(title.toUpperCase())}</div><div class="tag">${done} з ${all} підходів · <b class="vl" id="prvol" title="піднято за програму: вага × повтори">${volTxt(sessVol(s))}</b>${insKg()?` · <b class="kc" id="prkc" title="за всю програму; ${KC_T}">${kcTxt(sessKcal(s))}</b>`:''}</div></div><button class="ghost" data-add>+ Вправа</button></div>
  <div class="exnav">${s.ex.map((z,i)=>`<button data-jump="${i}" aria-current="${i===s.idx}"${z.sets.every(t=>t.done)?' class="ok"':''}>${EX[z.id].n}<span class="c">${z.sets.filter(t=>t.done).length}/${z.sets.length}${z.sets.every(t=>t.done)?' · '+fmtT(exSecNow(s,i)||0):''}</span></button>`).join('')}</div>
  ${x?`<div class="layout"><div>${media(x.id)}${EX[x.id].h||TECH[x.id]?`<div class="glass pad" style="margin-top:12px">${EX[x.id].h?`<p class="tag" style="margin:0"><b style="color:var(--ink)">Початок:</b> ${EX[x.id].h[0]}<br><b style="color:var(--ink)">Кінець:</b> ${EX[x.id].h[1]}</p>`:''}${tipsBox(x.id)}${TECH[x.id]?`<button class="ghost vzbtn" data-info="${x.id}">Як виконувати й поради ›</button>`:''}</div>`:''}</div>
@@ -2930,11 +2932,11 @@ function renderRun(s,sh){const r=s.run;if(r.kg==null){r.kg=lastRunKg();if(r.km||
   <div class="tag extime" id="rsum"></div>${noKg}${runKgPick(kg)}${runLast(p)}
   <div class="finch" style="margin-top:18px">${cancBtn('sess')}<button class="neo-btn rgo" data-finish>ЗБЕРЕГТИ ПРОБІЖКУ</button>${cancTag}</div>
   <div class="rman">${man?'<button class="ghost" data-rtimer>‹ Бігти з таймером</button>':'<button class="ghost" data-rgo>↺ Продовжити біг</button><span class="tag">Натиснув «Завершити» випадково — таймер піде далі</span>'}</div>`}
- sh.innerHTML=`<div class="wrap" style="max-width:680px"><div class="bar"><button class="ghost" data-pause>‹ Згорнути</button><div class="grow"></div>${btChip()}<button class="ghost" data-cancel>Скасувати</button></div><div class="eyebrow">ПРОБІЖКА</div><h1>Біг</h1>${ph==='pre'||ph==='man'?wRunOffer(true):''}${body}</div>`;runLive()}
+ sh.innerHTML=`<div class="wrap" style="max-width:680px"><div class="bar"><button class="ghost" data-pause>‹ Згорнути</button><div class="grow"></div>${btChip()}${ph==='run'&&bw?`<b class="kc tkc" id="rtkc" title="${KC_T}">≈ ${runKcLive(r,runEl(r))} ккал</b>`:''}<button class="ghost" data-cancel>Скасувати</button></div><div class="eyebrow">ПРОБІЖКА</div><h1>Біг</h1>${ph==='pre'||ph==='man'?wRunOffer(true):''}${body}</div>`;runLive()}
 // темп, калорії й порівняння з минулим бігом — поки вводиш дистанцію й час
 function runLive(){const s=S.sess;if(!s||s.day!=='R'||!s.run)return;const r=s.run,km=parseFloat(String(r.km).replace(',','.'))||0,sec=runSecIn(r.min),c=runCmp({id:null,finished:Date.now()+1,run:{km,sec}})||{},k=runKcal(km,sec,r.kg);
  const put=(id,h)=>{const e=$('#'+id);if(e)e.innerHTML=h};put('rpace',pace(km,sec));put('rpcmp',c.pc||'');put('rsum',`${k?`<b class="kc">≈ ${k} ккал</b>`:''}${c.t?`<span>${c.t}</span>`:''}`)}
-function runTick(){const s=S.sess,e=$('#rclock');if(!e||!s||!s.run)return;const el=runEl(s.run);e.textContent=fmtT(el);const k=$('#rkc');if(k)k.textContent='≈ '+runKcLive(s.run,el)+' ккал'}
+function runTick(){const s=S.sess,e=$('#rclock');if(!e||!s||!s.run)return;const el=runEl(s.run);e.textContent=fmtT(el);const k=$('#rkc'),kv='≈ '+runKcLive(s.run,el)+' ккал';if(k)k.textContent=kv;const t=$('#rtkc');if(t)t.textContent=kv}   // п.82: і вгорі біля «Згорнути»
 // калорії й додаткова вага на екрані «Зроблено»
 // є калорії з годинника — оцінку за формулою не показуємо (число з годинника — у картці «З годинника»)
 function runKcTag(r,wk){const k=+wk>0?0:runKcal(r.km,r.sec,r.kg),g=+r.kg>0;return k||g?`<div class="tag extime">${k?`<b class="kc">≈ ${k} ккал</b>`:''}${g?`<span>з додатковою вагою +${esc(r.kg)} кг</span>`:''}</div>`:''}
@@ -2954,7 +2956,7 @@ function runRec(s,fin){const r=s.run,km=parseFloat(String(r.km).replace(',','.')
 const lvlNow=x=>(t=>lvlTag(x.id,+t.w||0,+t.r||0))(x.sets.find(t=>!t.done)||x.sets[0]||{});
 function lvlLive(s){const v=$('#sheet .vzrow .vzl'),x=s&&s.ex&&s.ex[s.idx];if(v&&x)v.outerHTML=lvlNow(x)}
 // пункт 39: змінив повтори — одразу перераховуються позначка підходу, сума вправи й програми, відновлення м'язів (REC)
-const exKc=s=>{const x=s.ex[s.idx],put=(q,v)=>{const e=$(q);if(e)e.textContent=v};REC=null;put('#exkc',kcTxt(exKcal(x)));put('#prkc',kcTxt(sessKcal(s)));put('#prvol',volTxt(sessVol(s)));put('#exvol',volTxt(sxVol(x)));x.sets.forEach((t,i)=>{['l','r'].forEach(h=>{if(t.done||t['a'+h])put('#skc'+i+h,'+'+armKc(x.id,t,h)+' ккал')});if(t.done)put('#skc'+i,'+'+setKcal(x.id,t)+' ккал')})};
+const exKc=s=>{const x=s.ex[s.idx],put=(q,v)=>{const e=$(q);if(e)e.textContent=v};REC=null;put('#exkc',kcTxt(exKcal(x)));put('#prkc',kcTxt(sessKcal(s)));put('#tkc',kcTxt(sessKcal(s)));put('#prvol',volTxt(sessVol(s)));put('#exvol',volTxt(sxVol(x)));x.sets.forEach((t,i)=>{['l','r'].forEach(h=>{if(t.done||t['a'+h])put('#skc'+i+h,'+'+armKc(x.id,t,h)+' ккал')});if(t.done)put('#skc'+i,'+'+setKcal(x.id,t)+' ккал')})};
 /* ---------- events ---------- */
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-mrate]'))setTimeout(()=>menu(false),0)});   // «Оцінити нас» — посилання; меню закривається після переходу
 document.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset,s=S.sess;

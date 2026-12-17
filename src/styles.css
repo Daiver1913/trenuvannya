@@ -660,21 +660,29 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .dwr .dwv{min-width:84px;text-align:center;font-family:var(--fn,inherit);font-size:18px;color:var(--mute)}
 .dwr .dwv.on{color:var(--neo)}
 .dwr .sq[disabled]{opacity:.4}
-/* п.107: відпочинок поза екраном тренування — тонка смужка над вкладками, вкладки не перекриває */
-.rest.mini{bottom:calc(88px + var(--sa-bottom));z-index:30;padding:6px 6px 6px 8px;gap:8px;border-radius:18px;width:min(420px,calc(100% - 24px))}
-.rest.mini .rmini{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:6px 4px;color:var(--ink);font-weight:600;text-align:left;white-space:nowrap}
-.rest.mini .rmini .num{font-size:18px;color:var(--hot)}
-.rest.mini .rdot{width:10px;height:10px;border-radius:50%;background:var(--hot);box-shadow:0 0 8px var(--hot);flex:none}
-.rest.mini .ghost{flex:none;padding:8px 14px}
-.restmini #app{padding-bottom:calc(150px + var(--sa-bottom))}
+/* п.107: відпочинок поза екраном тренування — та сама повна панель, піднята над вкладками (вкладки не перекриває) */
+.rest.mini{bottom:calc(88px + var(--sa-bottom));z-index:30}
+.restmini #app{padding-bottom:calc(200px + var(--sa-bottom))}
 /* п.109: вправа на одну руку/ногу — Л і П поруч другим рядком (під вагою й повторами), під кожною — свої калорії */
-.set.ua .reps{grid-column:3/-1}
-.set.ua .tk2{grid-column:2/-1;display:flex;flex-direction:row;gap:8px;align-items:flex-start}
-.set.ua .tkh{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:3px}
-.set.ua .tk2 .tick.th,.big .set.ua .tk2 .tick.th{width:100%;height:48px}
-.set.ua .tkh small{position:static;transform:none;text-align:center;font-size:11px;line-height:1.1;color:var(--neo2);font-weight:600}
-.set.ua:has(.tk small){padding-bottom:10px}
-.set.ua:has(.rv small,.cw small) .tk2{margin-top:14px}
+/* п.109: вузький екран або великий шрифт — «Л» «П» другим рядком на всю ширину (кнопки ≥ 48 px) */
+.set.ua .reps{grid-column:3/-1}.set.ua .tk2{grid-column:2/-1;display:flex;flex-direction:row;gap:8px;align-items:flex-start}.set.ua .tkh{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:3px}.set.ua .tk2 .tick.th,.big .set.ua .tk2 .tick.th{width:100%;height:48px}.set.ua .tkh small{position:static;transform:none;text-align:center;font-size:11px;line-height:1.1;color:var(--neo2);font-weight:600}.set.ua:has(.tk small){padding-bottom:10px}.set.ua:has(.rv small,.cw small) .tk2{margin-top:14px}
+/* п.109 (Daiver: «зроби це на одній строці»): де вміщається — вага, −/+ повторів і «Л» «П» в ОДНОМУ рядку; калорії під кожною кнопкою */
+@media(min-width:381px){
+ :root:not(.big) .set.ua{grid-template-columns:20px 62px minmax(0,1fr) auto;gap:6px}:root:not(.big) .set.ua .reps{gap:0}:root:not(.big) .set.ua .reps .rv{flex:1 1 0;min-width:0;max-width:48px}:root:not(.big) .set.ua .reps input{width:100%}:root:not(.big) .set.ua .reps{grid-column:auto}:root:not(.big) .set.ua .wbtn{font-size:16px;padding:0 2px}:root:not(.big) .set.ua .wbtn::after{font-size:10px}
+ :root:not(.big) .set.ua .tk2{grid-column:auto;gap:6px}:root:not(.big) .set.ua .tkh{position:relative;flex:none;width:48px;align-items:center}:root:not(.big) .set.ua .tk2 .tick.th{width:48px}
+ :root:not(.big) .set.ua .tkh small{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:10px;line-height:1;white-space:nowrap}
+ :root:not(.big) .set.ua:has(.tk small){padding-bottom:22px}:root:not(.big) .set.ua:has(.rv small,.cw small) .tk2{margin-top:0}
+}
+@media(min-width:431px){
+ .big .set.ua{grid-template-columns:20px 62px minmax(0,1fr) auto;gap:6px}.big .set.ua .reps{gap:0}.big .set.ua .reps .rv{flex:1 1 0;min-width:0;max-width:48px}.big .set.ua .reps input{width:100%}.big .set.ua .reps{grid-column:auto}.big .set.ua .wbtn{font-size:16px;padding:0 2px}.big .set.ua .wbtn::after{font-size:10px}
+ .big .set.ua .tk2{grid-column:auto;gap:6px}.big .set.ua .tkh{position:relative;flex:none;width:48px;align-items:center}.big .set.ua .tk2 .tick.th{width:48px}
+ .big .set.ua .tkh small{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:10px;line-height:1;white-space:nowrap}
+ .big .set.ua:has(.tk small){padding-bottom:22px}.big .set.ua:has(.rv small,.cw small) .tk2{margin-top:0}
+}
 /* п.111: ручне введення ваги вгорі панелі; 4 найчастіші; решта обладнання згорнута */
 .wman{align-items:center}.wman input{font-family:Oswald,sans-serif;font-size:24px;text-align:center;padding:8px 10px}.wman .wkg{color:var(--mute);font-size:15px}
 .wall{margin-top:12px}.wall summary{cursor:pointer;color:var(--neo);font-weight:600;padding:8px 0;min-height:48px;display:flex;align-items:center}
+/* вага вводиться прямо в рядку підходу (Daiver 17.12: «де 24 кг … на цій строці») */
+.wedw{position:relative;width:100%}.wbtn.wed{display:block;padding:0 22px 0 4px;border-color:var(--neo);outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--neo) 35%,transparent)}
+.wedw .wkg{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--mute);pointer-events:none}
+.wph{display:flex;gap:8px}

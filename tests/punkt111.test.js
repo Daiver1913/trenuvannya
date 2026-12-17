@@ -22,6 +22,9 @@ test('ручне введення одразу, 4 найчастіші за іс
   assert.ok(await page.locator('#wox').evaluate(el => el === document.activeElement), 'поле ваги в фокусі — клавіатура одразу');
   assert.equal(await page.locator('#wox').getAttribute('inputmode'), 'decimal');
   assert.equal(await page.locator('#wox').inputValue(), '20', 'поточна вага в полі');
+  // Daiver 17.12: «де 24 кг … на цій строці» — поле ваги прямо в рядку підходу, не в панелі
+  assert.equal(await page.locator('#sheet .set').first().locator('#wox').count(), 1, 'поле — у рядку підходу');
+  assert.equal(await page.locator('#sheet .wpanel #wox').count(), 0, 'у панелі окремого поля немає');
   assert.doesNotMatch(await page.locator('#sheet .wpanel').innerText(), /Інша вага/);
   const pop = await page.locator('#sheet .wpop .wt b').allInnerTexts();
   assert.deepEqual(pop.map(t => parseFloat(t)), [20, 28, 12, 16], 'за кількістю підходів: 20×5, 28×2, далі по 1 — легша перша');
@@ -31,6 +34,27 @@ test('ручне введення одразу, 4 найчастіші за іс
   await page.locator('#sheet .wpanel').waitFor({ state: 'detached' });
   const s = await page.evaluate(() => JSON.parse(localStorage.getItem('gym2.sess')).ex.at(-1).sets[0]);
   assert.equal(s.w, 22.5);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('вага в рядку: вписав і вийшов з поля — збережено; дотик на готову вагу — обрано її', async () => {
+  const { page, errors, ctx } = await openApp(browser, srv.url, { profile: { name: 'Т', bkr: 'off', kb: [12, 16, 20, 24] } });
+  await page.locator('.hero [data-start]').click();
+  await page.locator('#sheet .hs [data-add]').first().click();
+  await page.locator('[data-addex="clean_press"]').first().click();
+  const last = () => page.evaluate(() => JSON.parse(localStorage.getItem('gym2.sess')).ex.at(-1).sets[0]);
+  await page.locator('#sheet [data-wp="0"]').click();
+  await page.locator('#wox').fill('18');
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  await page.waitForFunction(() => !document.querySelector('#wox'));
+  assert.equal((await last()).w, 18, 'вийшов з поля — 18 кг збережено');
+  await page.locator('#sheet [data-wp="0"]').click();
+  await page.locator('#wox').fill('7');
+  const chip = page.locator('#sheet .wpop .wt:not(.on)').first(), cw = parseFloat(await chip.locator('b').innerText());
+  await chip.click();
+  await page.locator('#sheet .wpanel').waitFor({ state: 'detached' });
+  assert.equal((await last()).w, cw, 'дотик на готову вагу переміг недописане');
   assert.deepEqual(errors, []);
   await ctx.close();
 });

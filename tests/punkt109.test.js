@@ -1,4 +1,4 @@
-// п.109 (17.12.2026, Daiver): вправа на одну руку — «Л» і «П» поруч в одному рядку, під кожною — свої калорії. Вигадані дані.
+// п.109 (17.12.2026, Daiver): вправа на одну руку — «Л» і «П» поруч; де вміщається — в одному рядку з вагою й повторами; під кожною — свої калорії. Вигадані дані.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startServer, launch, openApp } from './helpers.js';
@@ -14,6 +14,10 @@ for (const [w, z] of [[390, null], [320, 130]]) test(`Л і П поруч, ка�
   const L = page.locator('#sheet [data-tick2="0|l"]'), P = page.locator('#sheet [data-tick2="0|r"]');
   const [a, b] = [await L.boundingBox(), await P.boundingBox()];
   assert.ok(Math.abs(a.y - b.y) < 2 && b.x > a.x + a.width - 1, `поруч: ${JSON.stringify([a, b])}`);
+  // Daiver: «зроби це на одній строці» — де вміщається (390 px), «Л» «П» в одному рядку з вагою й повторами; на 320 px з великим шрифтом — другим рядком
+  const rp = await page.locator('#sheet #r0').boundingBox(), one = Math.abs((a.y + a.height / 2) - (rp.y + rp.height / 2)) < 2;
+  assert.equal(one, w >= 390, `в одному рядку з повторами: ${JSON.stringify([a, rp])}`);
+  assert.ok(a.width >= 47.5 && a.height >= 47.5 && b.width >= 47.5, 'кнопки ≥ 48 px');
   await L.click();
   await page.evaluate(() => document.querySelector('#rest [data-rest="0"]')?.click());
   const kl = await page.locator('#sheet #skc0l').innerText();

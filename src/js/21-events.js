@@ -177,6 +177,8 @@ function route(){const h=location.hash.slice(1);if(TN[h])S.view=h}
 // пункт 35: запам'ятати (поки на екрані), які розділи Налаштувань відкриті — подія toggle не спливає, тож ловимо на захопленні
 document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset)return;if(d.dataset.libsec)(S.libShut=S.libShut||{})[d.dataset.libsec]=!d.open;if(d.dataset.sec&&S.view==='set')(S.setOpen=S.setOpen||{})[d.dataset.sec]=d.open;if(d.dataset.nrow&&S.view==='nal')(S.nalOpen=S.nalOpen||{})[d.dataset.nrow]=d.open;if(d.dataset.note)(S.noteOpen=S.noteOpen||{})[d.dataset.note]=d.open},true);
 addEventListener('hashchange',()=>{if(S.menu)menu(false);route();render()});
+// вага в рядку підходу: вийшли з поля (не на кнопку вибору ваги) — змінене значення зберігаємо
+addEventListener('focusout',e=>{const t=e.target;if(!t||t.id!=='wox')return;const r=e.relatedTarget;if(r&&r.closest&&r.closest('.wpanel,.wpbg'))return;const s=S.sess,z=s&&s.ex[s.idx]&&s.ex[s.idx].sets[+t.dataset.woxi],v=parseFloat(String(t.value).replace(',','.'));if(z&&v>0&&v<=100&&Math.abs(v-(+z.w||0))>1e-6)wOther(+t.dataset.woxi)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&S.menu)menu(false,true);if(e.key==='Enter'&&e.target&&e.target.dataset&&e.target.dataset.woxi!==undefined){e.preventDefault();wOther(+e.target.dataset.woxi)}});
 // «Назад» на телефоні: закрити відкрите (меню ☰, панель ваги, вибір вправи, вікно; тренування згортається й лишається) →
 // попередня вкладка → головна → «натисни ще раз, щоб вийти»

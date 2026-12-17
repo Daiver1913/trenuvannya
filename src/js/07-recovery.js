@@ -135,11 +135,11 @@ function recExample(now){now=now||Date.now();const tf=trainF(now),sim=(d,m)=>{co
    p=h=>Math.round((1-Math.max(0,s-h/T))*(1-f*Math.pow(.5,h/FAST_HL))*100);return{p0:p(0),p24:p(24),h:Math.ceil(Math.max(s*T,FAST_HL*Math.log2(f/.005)))}};
  return{s:['chest','quads'].map(m=>sim(1-Math.pow(1-D_SET*tf,10),m)),r:[3,5,10].map(km=>[km,sim(runFat(runLoad({id:'~',finished:now,run:{km}})),'quads').p0])}}
 /* Крок 3 (12.12.2026): «Як м'язи?» — твоя оцінка 0–10 перед програмою (шкала відновлення PRS: 0 — втомлені,
-   10 — відновлені; формулювання — Daiver 16.12.2026) для головних м'язів програми. Діє сьогодні, доки не почнеш чи не збережеш тренування.
+   10 — відновлені; формулювання — Daiver 16.12.2026) для головних м'язів програми. Діє сьогодні, доки не збережеш тренування (п.108: і під час програми — підсвічена).
    Відсоток м'яза = половина оцінки застосунку + половина твоєї (оцінка × 10). Відповіді зберігаються лише на телефоні
    (gym2.feelLog) — для самоналаштування (крок 4). */
 function feelGet(){const f=LSobj('gym2.feel');if(f.d!==dk(Date.now())||!f.m||typeof f.m!=='object'||Array.isArray(f.m))return null;if(!f.ks||typeof f.ks!=='object')f.ks={};
- if(hist.some(w=>w.finished>f.t)||(S.sess&&S.sess.started>f.t))return null;return f}
+ if(hist.some(w=>w.finished>f.t))return null;return f}   // п.108 (Daiver 17.12.2026): оцінка тримається до завершення програми, а не до її початку
 function feelSet(k,v){const now=Date.now(),M=dayMain(k),R0=recovery(now),f=feelGet()||{d:dk(now),m:{},ks:{},t0:now};
  M.forEach(m=>f.m[m]=v);f.ks[k]=v;f.t=now;LS.set('gym2.feel',f);
  const L=LSlist('gym2.feelLog'),e={t:now,k,v,m:Object.fromEntries(M.map(m=>[m,R0[m].p])),c:calSnap()};

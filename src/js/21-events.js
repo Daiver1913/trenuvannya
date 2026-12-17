@@ -1,5 +1,5 @@
 // пункт 39: змінив повтори — одразу перераховуються позначка підходу, сума вправи й програми, відновлення м'язів (REC)
-const exKc=s=>{const x=s.ex[s.idx],put=(q,v)=>{const e=$(q);if(e)e.textContent=v};REC=null;put('#exkc',kcTxt(exKcal(x)));put('#prkc',kcTxt(sessKcal(s)));put('#prvol',volTxt(sessVol(s)));put('#exvol',volTxt(sxVol(x)));x.sets.forEach((t,i)=>{if(t.done)put('#skc'+i,'+'+setKcal(x.id,t)+' ккал')})};
+const exKc=s=>{const x=s.ex[s.idx],put=(q,v)=>{const e=$(q);if(e)e.textContent=v};REC=null;put('#exkc',kcTxt(exKcal(x)));put('#prkc',kcTxt(sessKcal(s)));put('#tkc',kcTxt(sessKcal(s)));put('#prvol',volTxt(sessVol(s)));put('#exvol',volTxt(sxVol(x)));x.sets.forEach((t,i)=>{['l','r'].forEach(h=>{if(t.done||t['a'+h])put('#skc'+i+h,'+'+armKc(x.id,t,h)+' ккал')});if(t.done)put('#skc'+i,'+'+setKcal(x.id,t)+' ккал')})};
 /* ---------- events ---------- */
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-mrate]'))setTimeout(()=>menu(false),0)});   // «Оцінити нас» — посилання; меню закривається після переходу
 document.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset,s=S.sess;
@@ -144,7 +144,7 @@ S.hc={st:'load',msg:'Додаю '+ws.length+' тренувань…'};reSet();co
  else if(d.nav){s.idx=Math.max(0,Math.min(s.ex.length-1,s.idx+ +d.nav));saveSess();renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.jump!==undefined){s.idx=+d.jump;S.wp=null;saveSess();renderSession();if(d.next!==undefined)$('#sheet').scrollTo(0,0)}
  else if(d.wox!==undefined)wOther(+d.wox);
- else if(d.wp!==undefined||d.wpclose!==undefined||d.wsel){if(d.wsel){const[i,w,...k]=d.wsel.split('|'),z=s.ex[s.idx].sets[+i];z.w=+w;z.k=k.join('|');saveSess();REC=null}S.wp=d.wp!==undefined?+d.wp:null;const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y}
+ else if(d.wp!==undefined||d.wpclose!==undefined||d.wsel){if(d.wsel){const[i,w,...k]=d.wsel.split('|'),z=s.ex[s.idx].sets[+i];z.w=+w;z.k=k.join('|');saveSess();REC=null}S.wp=d.wp!==undefined?+d.wp:null;const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y;if(S.wp!=null){const el=$('#wox');if(el){el.focus();el.select()}}}   // п.111: одразу ручне введення
  else if(d.restlen!==undefined){const id=s.ex[s.idx].id,o=[60,90,120,150,180],c=restFor(id);setRestEx(id,o.find(v=>v>c)||o[0]);b.textContent='Відпочинок '+restFor(id)+' с'}
  else if(d.rest){if(!rest)return;if(+d.rest===0)rest.end=0;else{rest.end+=+d.rest*1000;rest.total=Math.max(rest.total,(rest.end-Date.now())/1000);if(rest.ex&&EX[rest.ex]){setRestEx(rest.ex,restFor(rest.ex)+ +d.rest);const rb=$('#sheet [data-restlen]');if(rb&&s&&s.ex&&s.ex[s.idx]&&s.ex[s.idx].id===rest.ex)rb.textContent='Відпочинок '+restFor(rest.ex)+' с'}}drawRest()}
  else if(d.rstart!==undefined){const n=Date.now();Object.assign(s.run,{t0:n,go:n,acc:0,end:0,m:''});S.rkgx=false;saveSess();renderSession();$('#sheet').scrollTo(0,0)}   // біг (пункт 24): таймер — мітки часу
@@ -177,6 +177,8 @@ function route(){const h=location.hash.slice(1);if(TN[h])S.view=h}
 // пункт 35: запам'ятати (поки на екрані), які розділи Налаштувань відкриті — подія toggle не спливає, тож ловимо на захопленні
 document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset)return;if(d.dataset.libsec)(S.libShut=S.libShut||{})[d.dataset.libsec]=!d.open;if(d.dataset.sec&&S.view==='set')(S.setOpen=S.setOpen||{})[d.dataset.sec]=d.open;if(d.dataset.nrow&&S.view==='nal')(S.nalOpen=S.nalOpen||{})[d.dataset.nrow]=d.open;if(d.dataset.note)(S.noteOpen=S.noteOpen||{})[d.dataset.note]=d.open},true);
 addEventListener('hashchange',()=>{if(S.menu)menu(false);route();render()});
+// вага в рядку підходу: вийшли з поля (не на кнопку вибору ваги) — змінене значення зберігаємо
+addEventListener('focusout',e=>{const t=e.target;if(!t||t.id!=='wox')return;const r=e.relatedTarget;if(r&&r.closest&&r.closest('.wpanel,.wpbg'))return;const s=S.sess,z=s&&s.ex[s.idx]&&s.ex[s.idx].sets[+t.dataset.woxi],v=parseFloat(String(t.value).replace(',','.'));if(z&&v>0&&v<=100&&Math.abs(v-(+z.w||0))>1e-6)wOther(+t.dataset.woxi)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&S.menu)menu(false,true);if(e.key==='Enter'&&e.target&&e.target.dataset&&e.target.dataset.woxi!==undefined){e.preventDefault();wOther(+e.target.dataset.woxi)}});
 // «Назад» на телефоні: закрити відкрите (меню ☰, панель ваги, вибір вправи, вікно; тренування згортається й лишається) →
 // попередня вкладка → головна → «натисни ще раз, щоб вийти»

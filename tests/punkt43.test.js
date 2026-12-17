@@ -1,4 +1,4 @@
-// Пункт 43 (ZAVDANNYA.md): пробна примітка «Як правильно» біля назви вправи — поки лише для жиму вгору. Вигадані дані.
+// Пункт 43 (ZAVDANNYA.md): примітка «Як правильно» біля назви вправи (пробна — жим угору; партія 1 — ще 20 вправ). Вигадані дані.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startServer, launch, openApp, tick } from './helpers.js';
@@ -29,9 +29,10 @@ test('п.43: «Як правильно» — згорнуто; відкрив �
   assert.doesNotMatch(t, /Дихання/, 'дихання не вказуємо, доки немає надійного правила');
   await tick(page, 0);
   assert.equal(await page.locator('#sheet details.enote').evaluate(d => d.open), true, 'після підходу не згорнулось');
-  // інша вправа — примітки поки немає
+  // інша вправа — своя примітка (партія 1, 17.12.2026) або жодної, але не від жиму вгору
   await page.locator(`#sheet .exnav [data-jump="${i ? 0 : 1}"]`).click();
-  assert.equal(await page.locator('#sheet details.enote').count(), 0);
+  assert.ok(await page.locator('#sheet details.enote').count() <= 1);
+  if (await page.locator('#sheet details.enote').count()) assert.doesNotMatch(await page.locator('#sheet details.enote').evaluate(d => d.textContent), /лікоть притиснутий/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -41,10 +42,19 @@ test('п.43: вузький екран і великий шрифт — прим
     const { page, errors, ctx } = await openApp(browser, srv.url, { width, textZoom: 130 });
     await toPress(page);
     await page.locator('#sheet details.enote summary').click();
+    await page.evaluate(() => document.fonts.ready);   // міряємо з завантаженим шрифтом (під навантаженням запасний шрифт ширший)
     // ширина батьківського блоку (з великим системним шрифтом емулятор розширює всю шторку — це не від примітки)
     const r = await page.locator('#sheet details.enote').evaluate(d => { const b = d.getBoundingClientRect(), p = d.parentElement.getBoundingClientRect(); return { right: b.right, pr: p.right, sw: d.scrollWidth, cw: d.clientWidth }; });
     assert.ok(r.right <= r.pr + 0.5 && r.sw <= r.cw + 1, `${width} px: ${JSON.stringify(r)}`);
     assert.deepEqual(errors, []);
     await ctx.close();
   }
+});
+
+test('п.43 партія 1: примітки для 20 вправ — початок, рух, помилки; без дихання', async () => {
+  const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html' });
+  const r = await page.evaluate(() => { const ids = ['pushup', 'decline_pushup', 'deep_pushup', 'squat', 'jump_squat', 'lunge', 'glute_bridge', 'superman', 'crunch', 'pike_pushup', 'burpee', 'goblet', 'floor_press', 'row', 'halo', 'suitcase', 'swing', 'snatch', 'windmill', 'twist'];
+    return ids.map(id => { const n = __T.NOTE[id]; return [id, !!n && !!n.s && !!n.m && !!n.e && !/дих|вдих|видих/i.test(n.s + n.m + n.e)]; }).filter(x => !x[1]); });
+  assert.deepEqual(r, []);
+  assert.deepEqual(errors, []); await ctx.close();
 });

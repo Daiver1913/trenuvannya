@@ -17,7 +17,7 @@ const LEQI={mach:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const libGrp=k=>LGRP.find(g=>g[0]===k),libEqn=k=>(LEQM.find(q=>q[0]===k)||[k,k])[1],
  libEqi=k=>LEQI[k]||(EQN[k]||[])[1]||'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/></svg>';
 // п.80 доповнення (16.12.2026, Daiver): ще фільтр за важкістю (можна кілька рівнів); м'яз, снаряд і важкість діють разом
-const libLv=e=>lvlOf(e);   // п.87: з урахуванням ваги з останнього разу
+const libLv=e=>lvlOf(e);   // п.87: за найкращим підходом минулого разу відносно твоєї історії
 const libHit=(e,m,q,v)=>(!m||EX[e].pr.some(x=>libGrp(m)[3].includes(x)))&&(!q||EX[e].eq===q||q==='kb'&&EX[e].eq==='kb2')   // «Гиря» — і вправи з двома гирями
  &&(!v||!v.length||v.includes(libLv(e)));
 const libFig=g=>BUILD==='claude'?anatomy(g[3],[],g[2]):holo1(g[3],[],g[2]);

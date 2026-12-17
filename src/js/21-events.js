@@ -132,7 +132,7 @@ S.hc={st:'load',msg:'Додаю '+ws.length+' тренувань…'};reSet();co
   // пункт 63: підхід виконано, коли відмічено обидві руки; одна рука — лише позначка, відпочинок ще не починається
   if(!!(t.al&&t.ar)!==!!t.done)tickSet(s,+i,1);else{saveSess();const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y}}
  else if(d.tick!==undefined)tickSet(s,+d.tick);
- else if(d.rp){const[i,k]=d.rp.split('|');const t=s.ex[s.idx].sets[+i];t.r=Math.max(0,(parseInt(t.r)||0)+ +k);saveSess();const inp=$('#r'+i);if(inp)inp.value=t.r;exKc(s)}
+ else if(d.rp){const[i,k]=d.rp.split('|');const t=s.ex[s.idx].sets[+i];t.r=Math.max(0,(parseInt(t.r)||0)+ +k);saveSess();const inp=$('#r'+i);if(inp)inp.value=t.r;exKc(s);lvlLive(s)}
  else if(d.addset!==undefined){const z=s.ex[s.idx],l=z.sets[z.sets.length-1];z.sets.push({w:l.w,k:l.k,r:l.r,done:false});saveSess();renderSession()}
  else if(d.rmset!==undefined){const z=s.ex[s.idx];if(z.sets.length>1)z.sets.pop();saveSess();renderSession()}
  else if(d.rmex!==undefined){s.ex.splice(s.idx,1);s.idx=Math.max(0,Math.min(s.idx,s.ex.length-1));saveSess();renderSession()}
@@ -167,7 +167,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
   S.restore=R;reSet()});return}
 });
 document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.pf){PROF[t.dataset.pf]=t.value.slice(0,60);saveProf();return}if(t.id==='onbkg'&&S.onb){S.onb.kg=t.value.trim();const k=$('#onbkgt');if(k)k.textContent=onbKgT(S.onb);return}if(t.id==='mypn'&&S.myp){S.myp.n=t.value.slice(0,40);S.myp.dirty=1;return}if(!s)return;
- if(t.dataset.r!==undefined){s.ex[s.idx].sets[+t.dataset.r].r=t.value;saveSess();exKc(s)}
+ if(t.dataset.r!==undefined){s.ex[s.idx].sets[+t.dataset.r].r=t.value;saveSess();exKc(s);lvlLive(s)}
  if(t.id==='rkm'||t.id==='rmin'||t.id==='rhr'){s.run[{rkm:'km',rmin:'min',rhr:'hr'}[t.id]]=t.value;saveSess();runLive()}
  if(t.id==='rkgx'){s.run.kg=runKgV(t.value);saveSess();runLive()}});
 const pro=new ResizeObserver(()=>{if(S.view==='stats')drawProg()});pro.observe(document.body);

@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-n3RrIIYXI6KOilyc21BvrJzZRBWiinmRhTFM9JSTJ5M=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hHHK4LHPcIQgLAUeZSBJm6gxPz8QybwD4if0xerIi7o=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -880,20 +880,34 @@ seesaw:{l:2,k:['Візьми дві гирі на груди, стопи на ш
 hip_thrust:{l:1,k:['Сядь на підлогу спиною до лавки, лопатки на її краю; гирю тримай обома руками на тазі.','Ноги зігнуті, стопи на ширині таза.','Видих — підніми таз, стискаючи сідниці, до прямої лінії від колін до плечей.','Затримайся на мить; вдих — повільно опусти таз.'],p:['Угорі не прогинайся в попереку — підборіддя трохи до грудей.','Тисни п’ятами в підлогу; угорі гомілки вертикальні.','Відчуття — у сідницях; тримай гирю, щоб не скотилася.']},
 side_bend:{l:1,k:['Стань рівно, гиря в одній руці, друга рука на поясі.','Вдих — нахилися в бік гирі.','Видих — повернись у вертикальне положення силою бічних м’язів живота.','Зроби підходи на обидва боки.'],p:['Нахиляйся лише вбік — не вперед і не назад.','Рух повільний, без ривків.','Відчуття — у бічних м’язах живота.']},
 sumo:{l:2,k:['Стопи широко, носки розвернуті назовні, гиря обома руками між ногами.','Вдих — сідай униз, коліна в бік носків, спина рівна.','Опустись, доки стегна паралельні підлозі.','Видих — встань, стиснувши сідниці.'],p:['Коліна не завалюються всередину.','Груди підняті, спина рівна.','Відчуття — у внутрішній поверхні стегон і сідницях.']}};
-// мітка важкості: кольорова плашка з 1–3 рисками й словом
 // пункти 71 і 87 (Daiver, 16.12.2026): важкість — 4 риски одного кольору (варіант 5), без слів; рівень = кількість заповнених.
-// Рахується з вправи й ваги: база — оцінка самої вправи (TECH.l, 1–3); REFW — звична робоча вага вправи, кг (для двох гир — разом).
-// Вага ≤ 60 % звичної — на рівень легше; більша за звичну — +1; більша за півтори звичної — ще +1; межі 1…4. Повтори не враховуються.
-// Напр. жим гирі лежачи (база 1, звична 16): 16 кг — 1, 24 кг — 2, 32 кг — 3.
+// База — оцінка самої вправи (TECH.l, 1–3). Далі — зусилля підходу E = вага × (1 + повтори/30) (формула Еплі; для власної ваги —
+// лише повтори), порівняне з еталоном: E ≤ 60 % еталона — на рівень легше; більше за еталон на 10 % — +1; більше ніж у півтора
+// раза — ще +1; межі 1…4.
+// п.87 (Daiver, 17.12.2026: «правильно було брати дані з історії», «враховуй повтори теж»): еталон — твоя історія: медіана
+// найкращого підходу в останніх 8 виконаннях вправи (якщо їх щонайменше 3). Поки історії менше — звична вага REFW і 10 повторів
+// (для власної ваги — 15 повторів); тоді жим гирі лежачи (база 1, звична 16 кг) на 10 повторів: 16 кг — 1, 24 кг — 2, 32 кг — 3.
+// REFW — звична робоча вага вправи, кг (для двох гир — разом).
 const REFW={floor_press:16,side_press:16,push_press:20,jerk:20,long_cycle:20,clean:20,clean_press:16,bent_press:16,situp_press:12,tgu:16,windmill:16,
  snatch:16,high_pull:16,swing1:20,sdhp:20,suitcase:24,row:20,sl_rdl:16,bulgarian_kb:16,cossack:12,goblet:20,oh_lunge:12,halo:12,around_world:12,pullover:12,
  twist:12,hip_thrust:24,deadlift:48,gorilla:40,calf_shrug:48,thruster:32,front_squat:32,lunge_kb2:32,seesaw:32,oh_ext:12,wrist:8};
-function lvlW(e,w){const t=TECH[e];if(!t)return 0;const r=REFW[e];let n=t.l;if(r&&w>0){if(w<=.6*r)n--;if(w>r)n++;if(w>1.5*r)n++}return Math.max(1,Math.min(4,n))}
-// вага, з якою рахувати: задана, інакше — найбільша з останнього разу (у списках), інакше база
-const lvlLastW=e=>{try{const l=lastSets(e);return l&&l.length?Math.max(...l.map(s=>+s.w||0)):0}catch(x){return 0}};
-const lvlOf=(e,w)=>lvlW(e,w===undefined?lvlLastW(e):w);
+const LV_R0=e=>EX[e]&&EX[e].eq==='bw'?15:10;
+// зусилля підходу; без ваги у вправі з вагою — звична вага, без повторів — звичні повтори
+const lvlE=(e,w,r)=>(REFW[e]?(+w>0?+w:REFW[e]):1)*(1+(+r>0?+r:LV_R0(e))/30);
+const lvlE0=e=>lvlE(e,0,0);
+// рівень за відношенням k зусилля до еталона; lvlW — для підходу (вага, повтори) відносно ref (без ref — звичний еталон)
+function lvlN(e,k){const t=TECH[e];if(!t)return 0;let n=t.l;if(k<=.6)n--;if(k>1.1)n++;if(k>1.5)n++;return Math.max(1,Math.min(4,n))}
+const lvlW=(e,w,r,ref)=>lvlN(e,lvlE(e,w,r)/(ref||lvlE0(e)));
+// з історії: найкращий підхід кожного з останніх 8 виконань (найновіше — першим); кеш до наступної зміни історії чи render()
+let LVC=null,LVK=null;
+function lvlHist(e){const k=hist.length+'|'+(hist[0]&&hist[0].finished);if(LVK!==k||!LVC){LVK=k;LVC={}}if(LVC[e])return LVC[e];const b=[];
+ try{for(const w of hist){if(b.length>=8)break;if(w.run)continue;const x=(w.ex||[]).find(z=>z.id===e);if(!x||!x.sets)continue;const s=x.sets.filter(t=>!t.bad&&t.done!==false&&+t.r>0);if(s.length)b.push(Math.max(...s.map(t=>lvlE(e,t.w,t.r))))}}catch(x){}
+ let ref=lvlE0(e);if(b.length>=3){const c=b.slice().sort((x,y)=>x-y),m=c.length>>1;ref=c.length%2?c[m]:(c[m-1]+c[m])/2}
+ return LVC[e]={ref,last:b[0]||0,n:b.length}}
+// рівень: для заданого підходу (вага, повтори), інакше — за найкращим підходом минулого разу; еталон — з історії
+function lvlOf(e,w,r){if(!TECH[e])return 0;const h=lvlHist(e);return w===undefined&&r===undefined?lvlN(e,h.last?h.last/h.ref:1):lvlW(e,w,r,h.ref)}
 const vzBars=n=>`<span class="vzb" aria-hidden="true">${[1,2,3,4].map(i=>`<i${i<=n?' class="on"':''}></i>`).join('')}</span>`;
-function lvlTag(e,w){const n=lvlOf(e,w);return n?`<span class="vzl" title="Важкість ${n} з 4" aria-label="Важкість ${n} з 4" data-lv="${n}">${vzBars(n)}</span>`:''}
+function lvlTag(e,w,r){const n=lvlOf(e,w,r);return n?`<span class="vzl" title="Важкість ${n} з 4" aria-label="Важкість ${n} з 4" data-lv="${n}">${vzBars(n)}</span>`:''}
 // розгортні блоки «Як виконувати» і «Як робити правильно»; відкритий блок лишається відкритим (S.how)
 function howBlocks(e){const t=TECH[e];if(!t)return'';const o=S.how||{};
  return`<div class="howw"><details class="how" data-how="k"${o.k?' open':''}><summary>Як виконувати</summary><ol>${t.k.map(x=>`<li>${x}</li>`).join('')}</ol></details>`+
@@ -1665,7 +1679,7 @@ const LEQI={mach:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const libGrp=k=>LGRP.find(g=>g[0]===k),libEqn=k=>(LEQM.find(q=>q[0]===k)||[k,k])[1],
  libEqi=k=>LEQI[k]||(EQN[k]||[])[1]||'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/></svg>';
 // п.80 доповнення (16.12.2026, Daiver): ще фільтр за важкістю (можна кілька рівнів); м'яз, снаряд і важкість діють разом
-const libLv=e=>lvlOf(e);   // п.87: з урахуванням ваги з останнього разу
+const libLv=e=>lvlOf(e);   // п.87: за найкращим підходом минулого разу відносно твоєї історії
 const libHit=(e,m,q,v)=>(!m||EX[e].pr.some(x=>libGrp(m)[3].includes(x)))&&(!q||EX[e].eq===q||q==='kb'&&EX[e].eq==='kb2')   // «Гиря» — і вправи з двома гирями
  &&(!v||!v.length||v.includes(libLv(e)));
 const libFig=g=>BUILD==='claude'?anatomy(g[3],[],g[2]):holo1(g[3],[],g[2]);
@@ -1758,7 +1772,7 @@ function renderMypTo(e){const sh=$('#sheet');S.open='mypto';S.mypToE=e;sh.hidden
 function mypToAdd(k){const e=S.mypToE,D=DAYS[k];if(!D||!EX[e]||Object.hasOwn(D.x,e))return;mypPut({k,n:D.n,x:Object.assign({},D.x,{[e]:mypDefN(e)})});
  toast(`Додано до «${D.n}»`);S.open='detail';S.detail=e;renderDetail()}
 /* ---------- render ---------- */
-function render(){mypApply();if(S.view!=='set')S.setOpen=null;if(S.view!=='nal')S.nalOpen=null;if(S.view!=='gen'&&S.view!=='nal')S.onbArm=0;if(S.view!=='rmd')S.rmDel=null;   // пункт 35: вийшов з Налаштувань — розділи знову закриті
+function render(){LVC=null;mypApply();if(S.view!=='set')S.setOpen=null;if(S.view!=='nal')S.nalOpen=null;if(S.view!=='gen'&&S.view!=='nal')S.onbArm=0;if(S.view!=='rmd')S.rmDel=null;   // пункт 35: вийшов з Налаштувань — розділи знову закриті
  applyLook();wakeSync();tabs();$('#app').innerHTML={home:vHome,train:vTrain,stats:vStats,hist:vHist,lib:vLib,dev:vDev,set:vSet,gen:vGen,nal:vNal,rmd:vRmd,bkp:vBkp,faq:vFaq,about:vAbout}[S.view]();if(S.view==='stats')requestAnimationFrame(drawProg);if(S.view==='train')calSync()}
 
 /* ---------- detail ---------- */
@@ -2421,7 +2435,7 @@ function renderSess0(){const s=S.sess,sh=$('#sheet');sh.hidden=false;wakeSync();
  <div class="hs"><div><div class="eyebrow">${esc(title.toUpperCase())}</div><div class="tag">${done} з ${all} підходів · <b class="vl" id="prvol" title="піднято за програму: вага × повтори">${volTxt(sessVol(s))}</b>${insKg()?` · <b class="kc" id="prkc" title="за всю програму; ${KC_T}">${kcTxt(sessKcal(s))}</b>`:''}</div></div><button class="ghost" data-add>+ Вправа</button></div>
  <div class="exnav">${s.ex.map((z,i)=>`<button data-jump="${i}" aria-current="${i===s.idx}"${z.sets.every(t=>t.done)?' class="ok"':''}>${EX[z.id].n}<span class="c">${z.sets.filter(t=>t.done).length}/${z.sets.length}${z.sets.every(t=>t.done)?' · '+fmtT(exSecNow(s,i)||0):''}</span></button>`).join('')}</div>
  ${x?`<div class="layout"><div>${media(x.id)}${EX[x.id].h||TECH[x.id]?`<div class="glass pad" style="margin-top:12px">${EX[x.id].h?`<p class="tag" style="margin:0"><b style="color:var(--ink)">Початок:</b> ${EX[x.id].h[0]}<br><b style="color:var(--ink)">Кінець:</b> ${EX[x.id].h[1]}</p>`:''}${tipsBox(x.id)}${TECH[x.id]?`<button class="ghost vzbtn" data-info="${x.id}">Як виконувати й поради ›</button>`:''}</div>`:''}</div>
- <div><div class="hs" style="align-items:flex-start"><div style="min-width:0"><div class="vzrow">${eqb(x.id)}${lvlTag(x.id,(x.sets.find(t=>!t.done)||x.sets[0]||{}).w||0)}${tyTag(x.id)}${ua?`<span class="uat">${EX[x.id].ua==='n'?'на кожну ногу':'на кожну руку'}</span>`:''}</div><h2 style="font-size:26px">${EX[x.id].n}</h2>${exGoal(s,x)}${(()=>{const p=prevExTime(x.id,s.started);return`<div class="tag extime"><span>Час вправи <b class="num" id="exclock">${fmtT(exSecNow(s,s.idx)||0)}</b>${bw?'':` · <b class="vl" id="exvol" title="піднято у вправі: вага × повтори">${volTxt(sxVol(x))}</b>`}${insKg()?` · <b class="kc" id="exkc" title="за виконані підходи вправи; ${KC_T}">${kcTxt(exKcal(x))}</b>`:''}</span>${p?`<span>минулого разу <b>${fmtT(p.sec)}</b> · ${p.n} ${pl(p.n,'підхід','підходи','підходів')}</span>`:''}</div>`})()}</div><button class="ghost" style="flex:none" data-rmex>Прибрати</button></div>${noteBox(x.id)}${insKg()?'':'<div class="tag" style="margin-top:6px">Щоб бачити калорії вправи — вкажи вагу тіла в профілі.</div>'}
+ <div><div class="hs" style="align-items:flex-start"><div style="min-width:0"><div class="vzrow">${eqb(x.id)}${lvlNow(x)}${tyTag(x.id)}${ua?`<span class="uat">${EX[x.id].ua==='n'?'на кожну ногу':'на кожну руку'}</span>`:''}</div><h2 style="font-size:26px">${EX[x.id].n}</h2>${exGoal(s,x)}${(()=>{const p=prevExTime(x.id,s.started);return`<div class="tag extime"><span>Час вправи <b class="num" id="exclock">${fmtT(exSecNow(s,s.idx)||0)}</b>${bw?'':` · <b class="vl" id="exvol" title="піднято у вправі: вага × повтори">${volTxt(sxVol(x))}</b>`}${insKg()?` · <b class="kc" id="exkc" title="за виконані підходи вправи; ${KC_T}">${kcTxt(exKcal(x))}</b>`:''}</span>${p?`<span>минулого разу <b>${fmtT(p.sec)}</b> · ${p.n} ${pl(p.n,'підхід','підходи','підходів')}</span>`:''}</div>`})()}</div><button class="ghost" style="flex:none" data-rmex>Прибрати</button></div>${noteBox(x.id)}${insKg()?'':'<div class="tag" style="margin-top:6px">Щоб бачити калорії вправи — вкажи вагу тіла в профілі.</div>'}
  ${x.sets.map((t,i)=>`<div class="set ${bw?'bw':''} ${t.done?'done':''}"><div class="i">${i+1}</div>${bw?'':`<div class="cw"><button class="in wbtn" data-wp="${i}" aria-label="Вага, підхід ${i+1}: ${esc(wtxt(t))}">${esc(wtxt(t))}</button>${prev[i]&&prev[i].w!==t.w?`<small>було <b>${esc(wlabel(prev[i]))}</b></small>`:''}</div>`}<div class="reps"><button class="sq" data-rp="${i}|-1" aria-label="Менше">−</button><div class="rv"><input id="r${i}" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" value="${esc(t.r)}" data-r="${i}" aria-label="Повтори">${prev[i]?`<small>було <b>${esc(prev[i].r)}</b></small>`:''}</div><button class="sq" data-rp="${i}|1" aria-label="Більше">+</button></div><div class="tk${ua?' tk2':''}">${ua?`<button class="tick th" data-tick2="${i}|l" aria-pressed="${!!(t.done||t.al)}" aria-label="Підхід ${i+1}, ліва рука виконано">Л</button><button class="tick th" data-tick2="${i}|r" aria-pressed="${!!(t.done||t.ar)}" aria-label="Підхід ${i+1}, права рука виконано">П</button>`:`<button class="tick" data-tick="${i}" aria-pressed="${t.done}" aria-label="Підхід виконано">✓</button>`}${t.done&&insKg()?`<small class="kc" id="skc${i}" title="${KC_T}">+${setKcal(x.id,t)} ккал</small>`:''}</div></div>`).join('')}
  <div class="setbtns"><button class="ghost" data-addset>+ Підхід</button><button class="ghost" data-rmset ${x.sets.length>1?'':'disabled'}>− Підхід</button><button class="ghost" data-restlen aria-label="Відпочинок ${restFor(x.id)} с"><span class="rlw">Відпочинок </span><span class="rli" aria-hidden="true">⏱ </span>${restFor(x.id)} с</button></div>
  ${exDone(s)}${(()=>{const nx=nextEx(s);return done===all?`<div style="margin-top:16px"><button class="neo-btn" data-finish>ЗАВЕРШИТИ ПРОГРАМУ</button></div>`:nx!=null?`<div style="margin-top:16px"><button class="neo-btn" data-jump="${nx}" data-next>НАСТУПНА ВПРАВА ›</button></div>`:''})()}${exList(s)}${done<all?`<div style="margin-top:16px"><button class="fin-btn" data-finish>ЗАВЕРШИТИ ПРОГРАМУ · ${done}/${all}</button><div class="tag" style="margin-top:6px;text-align:center">Завершує всю програму на сьогодні</div></div>`:''}</div></div>`:`<div class="glass empty">Додай вправу кнопкою «+ Вправа».</div>`}
@@ -2547,6 +2561,10 @@ function runRec(s,fin){const r=s.run,km=parseFloat(String(r.km).replace(',','.')
  if(isNaN(st)||isNaN(f2)){st=fin-sec0*1000;f2=fin}
  if(f2>fin+6e4){toast('Пробіжка ще не закінчилась — перевір дату й початок');return null}
  return{id:'a'+f2,title:'Біг',day:'R',started:st,finished:f2,dur:sec0,volume:0,ex:[],run:{km,sec:sec0,hr,kg}}}
+
+// п.87 (17.12.2026): важкість поточного підходу (вага й повтори); після зміни повторів мітка оновлюється на місці, без перемальовування
+const lvlNow=x=>(t=>lvlTag(x.id,+t.w||0,+t.r||0))(x.sets.find(t=>!t.done)||x.sets[0]||{});
+function lvlLive(s){const v=$('#sheet .vzrow .vzl'),x=s&&s.ex&&s.ex[s.idx];if(v&&x)v.outerHTML=lvlNow(x)}
 // пункт 39: змінив повтори — одразу перераховуються позначка підходу, сума вправи й програми, відновлення м'язів (REC)
 const exKc=s=>{const x=s.ex[s.idx],put=(q,v)=>{const e=$(q);if(e)e.textContent=v};REC=null;put('#exkc',kcTxt(exKcal(x)));put('#prkc',kcTxt(sessKcal(s)));put('#prvol',volTxt(sessVol(s)));put('#exvol',volTxt(sxVol(x)));x.sets.forEach((t,i)=>{if(t.done)put('#skc'+i,'+'+setKcal(x.id,t)+' ккал')})};
 /* ---------- events ---------- */
@@ -2681,7 +2699,7 @@ S.hc={st:'load',msg:'Додаю '+ws.length+' тренувань…'};reSet();co
   // пункт 63: підхід виконано, коли відмічено обидві руки; одна рука — лише позначка, відпочинок ще не починається
   if(!!(t.al&&t.ar)!==!!t.done)tickSet(s,+i,1);else{saveSess();const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y}}
  else if(d.tick!==undefined)tickSet(s,+d.tick);
- else if(d.rp){const[i,k]=d.rp.split('|');const t=s.ex[s.idx].sets[+i];t.r=Math.max(0,(parseInt(t.r)||0)+ +k);saveSess();const inp=$('#r'+i);if(inp)inp.value=t.r;exKc(s)}
+ else if(d.rp){const[i,k]=d.rp.split('|');const t=s.ex[s.idx].sets[+i];t.r=Math.max(0,(parseInt(t.r)||0)+ +k);saveSess();const inp=$('#r'+i);if(inp)inp.value=t.r;exKc(s);lvlLive(s)}
  else if(d.addset!==undefined){const z=s.ex[s.idx],l=z.sets[z.sets.length-1];z.sets.push({w:l.w,k:l.k,r:l.r,done:false});saveSess();renderSession()}
  else if(d.rmset!==undefined){const z=s.ex[s.idx];if(z.sets.length>1)z.sets.pop();saveSess();renderSession()}
  else if(d.rmex!==undefined){s.ex.splice(s.idx,1);s.idx=Math.max(0,Math.min(s.idx,s.ex.length-1));saveSess();renderSession()}
@@ -2716,7 +2734,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
   S.restore=R;reSet()});return}
 });
 document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.pf){PROF[t.dataset.pf]=t.value.slice(0,60);saveProf();return}if(t.id==='onbkg'&&S.onb){S.onb.kg=t.value.trim();const k=$('#onbkgt');if(k)k.textContent=onbKgT(S.onb);return}if(t.id==='mypn'&&S.myp){S.myp.n=t.value.slice(0,40);S.myp.dirty=1;return}if(!s)return;
- if(t.dataset.r!==undefined){s.ex[s.idx].sets[+t.dataset.r].r=t.value;saveSess();exKc(s)}
+ if(t.dataset.r!==undefined){s.ex[s.idx].sets[+t.dataset.r].r=t.value;saveSess();exKc(s);lvlLive(s)}
  if(t.id==='rkm'||t.id==='rmin'||t.id==='rhr'){s.run[{rkm:'km',rmin:'min',rhr:'hr'}[t.id]]=t.value;saveSess();runLive()}
  if(t.id==='rkgx'){s.run.kg=runKgV(t.value);saveSess();runLive()}});
 const pro=new ResizeObserver(()=>{if(S.view==='stats')drawProg()});pro.observe(document.body);

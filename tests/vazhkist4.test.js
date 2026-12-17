@@ -1,5 +1,5 @@
 // Пункт 87 (ZAVDANNYA.md, разом з п.71): важкість — 4 риски одного кольору; рівень рахується від вправи і ваги
-// (одна шкала для всіх, без повторень). Базовий рівень вправи 1–3, вага змінює його на −1…+2 (межі 1–4).
+// п.87 (17.12.2026): еталон — з твоєї історії, повтори теж враховуються; без історії — звична вага й 10 повторів.
 // Вигадані дані.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -36,7 +36,7 @@ test('п.87: під час тренування риски показують р
   assert.ok(await sh.locator('[data-wp="0"]').count(), 'є вправа з вагою');
   assert.equal(await sh.locator('.vzrow .vzl .vzb i').count(), 4);
   const now = () => page.evaluate(() => { const s = window.__T.S.sess; const x = s.ex[s.idx]; const t = x.sets.find(q => !q.done) || x.sets[0];
-    return { calc: window.__T.lvlW(x.id, +t.w || 0), shown: +document.querySelector('#sheet .vzrow .vzl').dataset.lv }; });
+    return { calc: window.__T.lvlOf(x.id, +t.w || 0, +t.r || 0), shown: +document.querySelector('#sheet .vzrow .vzl').dataset.lv }; });
   let r = await now();
   assert.equal(r.shown, r.calc, 'рівень — для вибраної ваги');
   await sh.locator('[data-wp="0"]').click();

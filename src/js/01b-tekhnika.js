@@ -74,20 +74,34 @@ seesaw:{l:2,k:['Візьми дві гирі на груди, стопи на ш
 hip_thrust:{l:1,k:['Сядь на підлогу спиною до лавки, лопатки на її краю; гирю тримай обома руками на тазі.','Ноги зігнуті, стопи на ширині таза.','Видих — підніми таз, стискаючи сідниці, до прямої лінії від колін до плечей.','Затримайся на мить; вдих — повільно опусти таз.'],p:['Угорі не прогинайся в попереку — підборіддя трохи до грудей.','Тисни п’ятами в підлогу; угорі гомілки вертикальні.','Відчуття — у сідницях; тримай гирю, щоб не скотилася.']},
 side_bend:{l:1,k:['Стань рівно, гиря в одній руці, друга рука на поясі.','Вдих — нахилися в бік гирі.','Видих — повернись у вертикальне положення силою бічних м’язів живота.','Зроби підходи на обидва боки.'],p:['Нахиляйся лише вбік — не вперед і не назад.','Рух повільний, без ривків.','Відчуття — у бічних м’язах живота.']},
 sumo:{l:2,k:['Стопи широко, носки розвернуті назовні, гиря обома руками між ногами.','Вдих — сідай униз, коліна в бік носків, спина рівна.','Опустись, доки стегна паралельні підлозі.','Видих — встань, стиснувши сідниці.'],p:['Коліна не завалюються всередину.','Груди підняті, спина рівна.','Відчуття — у внутрішній поверхні стегон і сідницях.']}};
-// мітка важкості: кольорова плашка з 1–3 рисками й словом
 // пункти 71 і 87 (Daiver, 16.12.2026): важкість — 4 риски одного кольору (варіант 5), без слів; рівень = кількість заповнених.
-// Рахується з вправи й ваги: база — оцінка самої вправи (TECH.l, 1–3); REFW — звична робоча вага вправи, кг (для двох гир — разом).
-// Вага ≤ 60 % звичної — на рівень легше; більша за звичну — +1; більша за півтори звичної — ще +1; межі 1…4. Повтори не враховуються.
-// Напр. жим гирі лежачи (база 1, звична 16): 16 кг — 1, 24 кг — 2, 32 кг — 3.
+// База — оцінка самої вправи (TECH.l, 1–3). Далі — зусилля підходу E = вага × (1 + повтори/30) (формула Еплі; для власної ваги —
+// лише повтори), порівняне з еталоном: E ≤ 60 % еталона — на рівень легше; більше за еталон на 10 % — +1; більше ніж у півтора
+// раза — ще +1; межі 1…4.
+// п.87 (Daiver, 17.12.2026: «правильно було брати дані з історії», «враховуй повтори теж»): еталон — твоя історія: медіана
+// найкращого підходу в останніх 8 виконаннях вправи (якщо їх щонайменше 3). Поки історії менше — звична вага REFW і 10 повторів
+// (для власної ваги — 15 повторів); тоді жим гирі лежачи (база 1, звична 16 кг) на 10 повторів: 16 кг — 1, 24 кг — 2, 32 кг — 3.
+// REFW — звична робоча вага вправи, кг (для двох гир — разом).
 const REFW={floor_press:16,side_press:16,push_press:20,jerk:20,long_cycle:20,clean:20,clean_press:16,bent_press:16,situp_press:12,tgu:16,windmill:16,
  snatch:16,high_pull:16,swing1:20,sdhp:20,suitcase:24,row:20,sl_rdl:16,bulgarian_kb:16,cossack:12,goblet:20,oh_lunge:12,halo:12,around_world:12,pullover:12,
  twist:12,hip_thrust:24,deadlift:48,gorilla:40,calf_shrug:48,thruster:32,front_squat:32,lunge_kb2:32,seesaw:32,oh_ext:12,wrist:8};
-function lvlW(e,w){const t=TECH[e];if(!t)return 0;const r=REFW[e];let n=t.l;if(r&&w>0){if(w<=.6*r)n--;if(w>r)n++;if(w>1.5*r)n++}return Math.max(1,Math.min(4,n))}
-// вага, з якою рахувати: задана, інакше — найбільша з останнього разу (у списках), інакше база
-const lvlLastW=e=>{try{const l=lastSets(e);return l&&l.length?Math.max(...l.map(s=>+s.w||0)):0}catch(x){return 0}};
-const lvlOf=(e,w)=>lvlW(e,w===undefined?lvlLastW(e):w);
+const LV_R0=e=>EX[e]&&EX[e].eq==='bw'?15:10;
+// зусилля підходу; без ваги у вправі з вагою — звична вага, без повторів — звичні повтори
+const lvlE=(e,w,r)=>(REFW[e]?(+w>0?+w:REFW[e]):1)*(1+(+r>0?+r:LV_R0(e))/30);
+const lvlE0=e=>lvlE(e,0,0);
+// рівень за відношенням k зусилля до еталона; lvlW — для підходу (вага, повтори) відносно ref (без ref — звичний еталон)
+function lvlN(e,k){const t=TECH[e];if(!t)return 0;let n=t.l;if(k<=.6)n--;if(k>1.1)n++;if(k>1.5)n++;return Math.max(1,Math.min(4,n))}
+const lvlW=(e,w,r,ref)=>lvlN(e,lvlE(e,w,r)/(ref||lvlE0(e)));
+// з історії: найкращий підхід кожного з останніх 8 виконань (найновіше — першим); кеш до наступної зміни історії чи render()
+let LVC=null,LVK=null;
+function lvlHist(e){const k=hist.length+'|'+(hist[0]&&hist[0].finished);if(LVK!==k||!LVC){LVK=k;LVC={}}if(LVC[e])return LVC[e];const b=[];
+ try{for(const w of hist){if(b.length>=8)break;if(w.run)continue;const x=(w.ex||[]).find(z=>z.id===e);if(!x||!x.sets)continue;const s=x.sets.filter(t=>!t.bad&&t.done!==false&&+t.r>0);if(s.length)b.push(Math.max(...s.map(t=>lvlE(e,t.w,t.r))))}}catch(x){}
+ let ref=lvlE0(e);if(b.length>=3){const c=b.slice().sort((x,y)=>x-y),m=c.length>>1;ref=c.length%2?c[m]:(c[m-1]+c[m])/2}
+ return LVC[e]={ref,last:b[0]||0,n:b.length}}
+// рівень: для заданого підходу (вага, повтори), інакше — за найкращим підходом минулого разу; еталон — з історії
+function lvlOf(e,w,r){if(!TECH[e])return 0;const h=lvlHist(e);return w===undefined&&r===undefined?lvlN(e,h.last?h.last/h.ref:1):lvlW(e,w,r,h.ref)}
 const vzBars=n=>`<span class="vzb" aria-hidden="true">${[1,2,3,4].map(i=>`<i${i<=n?' class="on"':''}></i>`).join('')}</span>`;
-function lvlTag(e,w){const n=lvlOf(e,w);return n?`<span class="vzl" title="Важкість ${n} з 4" aria-label="Важкість ${n} з 4" data-lv="${n}">${vzBars(n)}</span>`:''}
+function lvlTag(e,w,r){const n=lvlOf(e,w,r);return n?`<span class="vzl" title="Важкість ${n} з 4" aria-label="Важкість ${n} з 4" data-lv="${n}">${vzBars(n)}</span>`:''}
 // розгортні блоки «Як виконувати» і «Як робити правильно»; відкритий блок лишається відкритим (S.how)
 function howBlocks(e){const t=TECH[e];if(!t)return'';const o=S.how||{};
  return`<div class="howw"><details class="how" data-how="k"${o.k?' open':''}><summary>Як виконувати</summary><ol>${t.k.map(x=>`<li>${x}</li>`).join('')}</ol></details>`+

@@ -172,6 +172,22 @@ wait_for(r'Головна|Тренування', '1-zapusk')
 time.sleep(3)
 if not alive():
     fail('застосунок закрився одразу після запуску', '1-zapusk')
+# п.92: при першому запуску — «знайомство» (7 кроків); воно мусить з'явитись, пропускаємо його
+onb = wait_for(r'^Пропустити$', '1a-znayomstvo', sec=20, soft=True)
+if onb is None:
+    fail('при першому запуску не з’явилось «знайомство»', '1a-znayomstvo')
+tap(onb)
+if wait_for(r'Крок 1 з|Рівень підготовки', '1a-znayomstvo', sec=4, soft=True) is not None:
+    fail('«Пропустити» не закрило знайомство', '1a-znayomstvo')
+
+# п.85: на «Головній» тепер лише готові програми; «ПОЧАТИ/ПРОДОВЖИТИ» — у вкладці «Тренування»
+HOME = r'Готові програми|ПОЧАТИ|ПРОДОВЖ'
+
+
+def train(name):
+    tap(wait_for(r'^Тренування$', name, last=True))
+    return wait_for(r'ПОЧАТИ|ПРОДОВЖ', name)
+
 
 # 1б. низ екрана з прокрученим вмістом: жестова навігація і три кнопки
 scrolled('1b-zhesty')
@@ -183,7 +199,8 @@ time.sleep(4)
 # після зміни навігації WebView інколи перестає віддавати свої елементи для перевірки — перезапуск (дані зберігаються)
 adb('shell', 'am', 'force-stop', PKG)
 start()
-wait_for(r'ПОЧАТИ|ПРОДОВЖ', '1d-perezapusk')
+wait_for(HOME, '1d-perezapusk')
+train('1d-perezapusk')
 
 # 2. натискання: вкладка «Статистика»
 tap(wait_for(r'Статистика', '2-vkladky', last=True))
@@ -194,7 +211,7 @@ if wait_for(r'Твій прогрес|СТАТИСТИКА', '2-statystyka', sec
 
 # 2б. системна кнопка «Назад» (плагін @capacitor/app): зі «Статистики» — на головну, застосунок не закривається
 adb('shell', 'input', 'keyevent', '4')
-wait_for(r'ПОЧАТИ|ПРОДОВЖ', '2b-nazad')
+wait_for(HOME, '2b-nazad')
 
 # 2в. пункт 26: «Пристрої» → майстер «＋ Додати пристрій». Справжніх дозволів не даємо (системні вікна не відкриваються):
 # перевіряємо лише, що плагіни Health і BluetoothLe є в APK і застосунок доходить до свого екрана пояснення.
@@ -237,7 +254,7 @@ if wait_for(r'Підключені пристрої', '2v-povernennya', sec=15, 
     start()
     wait_for(r'Підключені пристрої', '2v-povernennya')
 adb('shell', 'input', 'keyevent', '4')
-wait_for(r'ПОЧАТИ|ПРОДОВЖ', '2v-holovna')
+wait_for(HOME, '2v-holovna')
 
 def no_update():
     """Пакет для Play: у Налаштуваннях немає оновлення з GitHub. Гортаємо до кінця (політика конфіденційності),
@@ -292,8 +309,7 @@ if PLAY:
     sys.exit(0)
 
 # 3. оновлення поверх себе зберігає дані
-tap(wait_for(r'Головна', '3-golovna', last=True))   # п.30: перша вкладка тепер «Головна»
-tap(wait_for(r'ПОЧАТИ', '3-golovna'), r'ПОЧАТИ', '3-golovna')
+tap(train('3-trenuvannya'), r'ПОЧАТИ', '3-trenuvannya')   # п.85: «ПОЧАТИ» — у вкладці «Тренування»
 # п.68: на початку першої програми застосунок один раз питає дозвіл на сповіщення (Android 13+, системне вікно) —
 # вікно має з'явитись; дозволяємо, інакше воно закриває екран програми
 ntf = wait_for(r'^(Allow|Дозволити)$', '3-dozvil', sec=20, soft=True)
@@ -307,7 +323,10 @@ time.sleep(2)
 adb('shell', 'am', 'force-stop', PKG)
 adb('install', '-r', APK)
 start()
-wait_for(r'Продовжити незавершене|ПРОДОВЖ', '3-pislya-onovlennya')
+wait_for(HOME, '3-pislya-onovlennya')
+n = train('3-pislya-onovlennya')
+if 'ПРОДОВЖ' not in (n.get('text') or '') + (n.get('content-desc') or ''):
+    fail('після оновлення поверх незавершене тренування не збереглося', '3-pislya-onovlennya')
 
 # 4. кнопка «Перевірити оновлення» (плагін AppUpdate, мережа до GitHub)
 # п.30: «Налаштування» — у меню ☰ зверху зліва (кнопка з підписом «Меню» для читачів екрана)

@@ -133,6 +133,7 @@ S.hc={st:'load',msg:'Додаю '+ws.length+' тренувань…'};reSet();co
   // пункт 63: підхід виконано, коли відмічено обидві руки; одна рука — лише позначка, відпочинок ще не починається
   if(!!(t.al&&t.ar)!==!!t.done)tickSet(s,+i,1);else{saveSess();const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y}}
  else if(d.tick!==undefined)tickSet(s,+d.tick);
+ else if(d.dw){const x=s.ex[s.idx];if(!x||!EX[x.id]||EX[x.id].eq!=='bw')return;const w=Math.min(DW_MAX,Math.max(0,Math.round((dwCur(x)+ +d.dw*DW_ST)*10)/10)),L=x.sets.some(t=>!t.done)?x.sets.filter(t=>!t.done):x.sets;L.forEach(t=>{t.w=w;t.k=dwK(w)});saveSess();const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y}   // п.106
  else if(d.rp){const[i,k]=d.rp.split('|');const t=s.ex[s.idx].sets[+i];t.r=Math.max(0,(parseInt(t.r)||0)+ +k);saveSess();const inp=$('#r'+i);if(inp)inp.value=t.r;exKc(s);lvlLive(s)}
  else if(d.addset!==undefined){const z=s.ex[s.idx],l=z.sets[z.sets.length-1];z.sets.push({w:l.w,k:l.k,r:l.r,done:false});saveSess();renderSession()}
  else if(d.rmset!==undefined){const z=s.ex[s.idx];if(z.sets.length>1)z.sets.pop();saveSess();renderSession()}

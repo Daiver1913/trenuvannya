@@ -276,7 +276,7 @@ const REFW={floor_press:16,side_press:16,push_press:20,jerk:20,long_cycle:20,cle
  twist:12,hip_thrust:24,deadlift:48,gorilla:40,calf_shrug:48,thruster:32,front_squat:32,lunge_kb2:32,seesaw:32,oh_ext:12,wrist:8};
 const LV_R0=e=>EX[e]&&EX[e].eq==='bw'?15:10;
 // зусилля підходу; без ваги у вправі з вагою — звична вага, без повторів — звичні повтори
-const lvlE=(e,w,r)=>(REFW[e]?(+w>0?+w:REFW[e]):1)*(1+(+r>0?+r:LV_R0(e))/30);
+const lvlE=(e,w,r)=>(REFW[e]?(+w>0?+w:REFW[e]):EX[e]&&EX[e].eq==='bw'&&+w>0?1+ +w/40:1)*(1+(+r>0?+r:LV_R0(e))/30);
 const lvlE0=e=>lvlE(e,0,0);
 // рівень за відношенням k зусилля до еталона; lvlW — для підходу (вага, повтори) відносно ref (без ref — звичний еталон)
 function lvlN(e,k){const t=TECH[e];if(!t)return 0;let n=t.l;if(k<=.6)n--;if(k>1.1)n++;if(k>1.5)n++;return Math.max(1,Math.min(4,n))}

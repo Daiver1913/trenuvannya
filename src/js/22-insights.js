@@ -10,8 +10,9 @@ const BWF={decline_pushup:.65};              // частка ваги тіла �
 // і кожен повтор важчий), тож 24 кг × 12 не менше за 16 кг × 20. Дві гирі («2×24», «16+24») — вага на одну руку. Власна вага — 1.
 // Відпочинок — той, що був у мить виконання підходу (t.rs): зміна відпочинку вправи на виконані підходи не впливає.
 const KB_REF=16;
-const kgHeavy=(id,t)=>{const E=EX[id];if(E&&E.eq==='bw')return 1;const w=Math.max(0,+t.w||0)/(/[×+]/.test(t.k||'')?2:1);return Math.pow(w/KB_REF,1.5)};
-function kcalSet(id,t,rest,kg){if(!kg||!t)return null;return Math.max(1,Math.round((MET_WORK*(parseInt(t.r)||0)*UA(id)*TEMPO*kgHeavy(id,t)+MET_REST*(+rest||0))*kg/3600))}
+const kgHeavy=(id,t,kg)=>{const E=EX[id];if(E&&E.eq==='bw')return 1+Math.max(0,+t.w||0)/((BWF[id]||.6)*(+kg||70));   // п.106: додаткова вага — частка від піднятої ваги тіла
+ const w=Math.max(0,+t.w||0)/(/[×+]/.test(t.k||'')?2:1);return Math.pow(w/KB_REF,1.5)};
+function kcalSet(id,t,rest,kg){if(!kg||!t)return null;return Math.max(1,Math.round((MET_WORK*(parseInt(t.r)||0)*UA(id)*TEMPO*kgHeavy(id,t,kg)+MET_REST*(+rest||0))*kg/3600))}
 const insKg=()=>{const b=PROF.bw||[];return b.length?+b[b.length-1].kg||null:null};
 const insProf=()=>({sex:PROF.sex==='f'?'f':PROF.sex==='m'?'m':null,age:age(),kg:insKg(),hrmax:hrMax(),rest:+PROF.rest||90});
 // ккал/хв за пульсом (Keytel 2005): вага кг, вік роки
@@ -44,7 +45,7 @@ function insights(w,p,prev){if(!w||w.run||!(w.ex||[]).length)return null;p=p||in
   carb=kcal*carbFr(null)/4;Object.values(per).forEach(e=>{e.kcal=by[e.id]||0})}
  const T=exTimes(w),perEx=order.map(id=>{const e=per[id];return{id,sec:Math.round(T.per[id]!=null?T.per[id]:e.sec),n:T.n[id]||0,kcal:p.kg?Math.round(e.kcal):null,avgHr:e.hn?Math.round(e.hs/e.hn):null,maxHr:e.hmax?Math.round(e.hmax):null}});
  // навантаження на м'язи: кг×повтори (допоміжні — половина) і час під навантаженням
- const mus={};sets.forEach(s=>{const E=EX[s.id];if(!E)return;const kg=s.w||(E.eq==='bw'&&p.kg?(BWF[s.id]||.6)*p.kg:0),L=kg*s.r,T=s.r*TEMPO;
+ const mus={};sets.forEach(s=>{const E=EX[s.id];if(!E)return;const kg=E.eq==='bw'?(+s.w||0)+(p.kg?(BWF[s.id]||.6)*p.kg:0):s.w||0,L=kg*s.r,T=s.r*TEMPO;
   E.pr.forEach(m=>{const o=mus[m]||(mus[m]={m,load:0,tut:0});o.load+=L;o.tut+=T});E.se.forEach(m=>{const o=mus[m]||(mus[m]={m,load:0,tut:0});o.load+=L/2;o.tut+=T/2})});
  const muscles=Object.values(mus).map(o=>({m:o.m,load:Math.round(o.load),tut:Math.round(o.tut)})).sort((a,b)=>b.load-a.load||b.tut-a.tut);
  // відновлення пульсу за хвилину після підходу (якщо відпочинок довший за 70 с)

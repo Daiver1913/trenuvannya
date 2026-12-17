@@ -35,7 +35,7 @@ export const launch = () => chromium.launch(process.env.PW_CHROMIUM ? { executab
 // у Chromium те саме дає мобільний режим + text-size-adjust (напр. 130 — шрифт 130 %)
 export async function openApp(browser, base, { file = 'index.html', hash = 'train', history = makeHistory(), profile = { name: 'Тест', bkr: 'off' }, width = 390, now = NOW, init = null, textZoom = null, secs = true, onb = false, wu0 = true } = {}) {
   if (wu0 && profile) profile = { wu: 0, wuv: 1, ...profile };      // п.105: руханка тепер увімкнена за замовчуванням — у старих тестах вимикаємо
-  const ctx = await browser.newContext({ viewport: { width, height: 900 }, timezoneId: 'Europe/Kyiv', locale: 'uk-UA', serviceWorkers: 'block', colorScheme: 'dark',
+  const ctx = await browser.newContext({ deviceScaleFactor: +process.env.SHOT_DPR || 1, viewport: { width, height: 900 }, timezoneId: 'Europe/Kyiv', locale: 'uk-UA', serviceWorkers: 'block', colorScheme: 'dark',
     ...(textZoom ? { isMobile: true, hasTouch: true } : {}) });
   if (textZoom) await ctx.addInitScript(z => {                     // з самого початку, як на телефоні — до першого малювання
     const add = () => { if (!document.head) return false; const st = document.createElement('style');

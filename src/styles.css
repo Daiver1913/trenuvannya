@@ -675,3 +675,6 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .set.ua .tkh small{position:static;transform:none;text-align:center;font-size:11px;line-height:1.1;color:var(--neo2);font-weight:600}
 .set.ua:has(.tk small){padding-bottom:10px}
 .set.ua:has(.rv small,.cw small) .tk2{margin-top:14px}
+/* п.111: ручне введення ваги вгорі панелі; 4 найчастіші; решта обладнання згорнута */
+.wman{align-items:center}.wman input{font-family:Oswald,sans-serif;font-size:24px;text-align:center;padding:8px 10px}.wman .wkg{color:var(--mute);font-size:15px}
+.wall{margin-top:12px}.wall summary{cursor:pointer;color:var(--neo);font-weight:600;padding:8px 0;min-height:48px;display:flex;align-items:center}

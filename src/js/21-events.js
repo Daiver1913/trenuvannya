@@ -144,7 +144,7 @@ S.hc={st:'load',msg:'Додаю '+ws.length+' тренувань…'};reSet();co
  else if(d.nav){s.idx=Math.max(0,Math.min(s.ex.length-1,s.idx+ +d.nav));saveSess();renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.jump!==undefined){s.idx=+d.jump;S.wp=null;saveSess();renderSession();if(d.next!==undefined)$('#sheet').scrollTo(0,0)}
  else if(d.wox!==undefined)wOther(+d.wox);
- else if(d.wp!==undefined||d.wpclose!==undefined||d.wsel){if(d.wsel){const[i,w,...k]=d.wsel.split('|'),z=s.ex[s.idx].sets[+i];z.w=+w;z.k=k.join('|');saveSess();REC=null}S.wp=d.wp!==undefined?+d.wp:null;const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y}
+ else if(d.wp!==undefined||d.wpclose!==undefined||d.wsel){if(d.wsel){const[i,w,...k]=d.wsel.split('|'),z=s.ex[s.idx].sets[+i];z.w=+w;z.k=k.join('|');saveSess();REC=null}S.wp=d.wp!==undefined?+d.wp:null;const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y;if(S.wp!=null){const el=$('#wox');if(el){el.focus();el.select()}}}   // п.111: одразу ручне введення
  else if(d.restlen!==undefined){const id=s.ex[s.idx].id,o=[60,90,120,150,180],c=restFor(id);setRestEx(id,o.find(v=>v>c)||o[0]);b.textContent='Відпочинок '+restFor(id)+' с'}
  else if(d.rest){if(!rest)return;if(+d.rest===0)rest.end=0;else{rest.end+=+d.rest*1000;rest.total=Math.max(rest.total,(rest.end-Date.now())/1000);if(rest.ex&&EX[rest.ex]){setRestEx(rest.ex,restFor(rest.ex)+ +d.rest);const rb=$('#sheet [data-restlen]');if(rb&&s&&s.ex&&s.ex[s.idx]&&s.ex[s.idx].id===rest.ex)rb.textContent='Відпочинок '+restFor(rest.ex)+' с'}}drawRest()}
  else if(d.rstart!==undefined){const n=Date.now();Object.assign(s.run,{t0:n,go:n,acc:0,end:0,m:''});S.rkgx=false;saveSess();renderSession();$('#sheet').scrollTo(0,0)}   // біг (пункт 24): таймер — мітки часу

@@ -23,11 +23,13 @@ test('інша вага — «було —» під повторами; пове
   assert.equal(await was(page, 1), 'було 20');
   assert.equal(await wasW(page).count(), 0, 'вага та сама — «було» під вагою немає');
   await page.click('#sheet [data-wp="0"]');
+  await page.evaluate(() => document.querySelectorAll('.wpanel details').forEach(d => { d.open = true; }));
   await page.click('[data-wsel="0|24|24"]');
   assert.equal(await was(page, 0), 'було —', 'нова вага — прочерк');
   assert.equal(await wasW(page).innerText(), 'було 32');
   assert.equal(await was(page, 1), 'було 20', 'інші підходи не змінились');
   await page.click('#sheet [data-wp="0"]');
+  await page.evaluate(() => document.querySelectorAll('.wpanel details').forEach(d => { d.open = true; }));
   await page.click('[data-wsel="0|32|32"]');
   assert.equal(await was(page, 0), 'було 26', 'повернув вагу — знову повтори');
   assert.deepEqual(errors, []);

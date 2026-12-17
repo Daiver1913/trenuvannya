@@ -82,11 +82,16 @@ const DW_ST=2.5,DW_MAX=100,dwK=w=>w>0?'+'+String(w).replace('.',',')+' кг':'в
 // п.110 (Daiver: «якщо нова вага — прочерк»): та сама вага (і одна/дві гирі) — тоді «було» повторів порівнюємо, інакше «—»
 const sameW=(a,b)=>Math.abs((+a.w||0)-(+b.w||0))<1e-6&&/[×+]/.test(a.k||'')===/[×+]/.test(b.k||'');
 const wtxt=t=>(t.k||String(t.w)).replace(' гантеля','')+(t.w?' кг':'');
+// п.111 (Daiver 17.12.2026): дотик на вагу — одразу ручне введення (цифрова клавіатура); під ним 4 найчастіші ваги цієї вправи
+// (за кількістю підходів в історії; бракує — з «Моє обладнання»); решта обладнання — згорнуто. Поле «Інша вага» прибрано.
+function popW(e){const c=new Map();for(const w of hist)for(const x of w.ex||[])if(x.id===e)for(const t of x.sets||[]){if(t.bad||!(+t.w>0))continue;const k=t.k||String(t.w),o=c.get(k)||{w:+t.w,k,n:0};o.n++;c.set(k,o)}
+ const L=[...c.values()].sort((a,b)=>b.n-a.n||a.w-b.w).slice(0,4);for(const o of optsFor(e)){if(L.length>=4)break;if(!L.some(q=>q.k===o.k))L.push(o)}return L}
 function wpick(x,i,prev){const t=x.sets[i],pv=prev[i]||prev[prev.length-1];
- const sub=o=>/гантеля/.test(o.k)?'гантеля':/^\d+(\.\d+)?$/.test(o.k)?'гиря':o.k;
+ const sub=o=>/гантеля/.test(o.k)?'гантеля':/^\d+(\.\d+)?$/.test(o.k)?'гиря':o.k,tile=o=>`<button class="wt${o.k===t.k?' on':''}" data-wsel="${i}|${o.w}|${esc(o.k)}" aria-pressed="${o.k===t.k}"><b>${o.w}<small> кг</small></b><span>${esc(sub(o))}</span>${pv&&pv.k===o.k?'<i>було</i>':''}</button>`,P=popW(x.id),rest=optsFor(x.id).filter(o=>!P.some(q=>q.k===o.k));
  return`<button class="wpbg" data-wpclose aria-label="Закрити вибір ваги"></button><div class="wpanel glass" role="dialog" aria-label="Вибір ваги"><div class="hs"><h3 style="margin:0">Вага · підхід ${i+1}</h3><button class="ghost" data-wpclose>Закрити</button></div>
- <div class="wgrid">${optsFor(x.id).map(o=>`<button class="wt${o.k===t.k?' on':''}" data-wsel="${i}|${o.w}|${esc(o.k)}" aria-pressed="${o.k===t.k}"><b>${o.w}<small> кг</small></b><span>${esc(sub(o))}</span>${pv&&pv.k===o.k?'<i>було</i>':''}</button>`).join('')}</div>
- <div class="wox"><input id="wox" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="Інша вага, кг" aria-label="Інша вага, кг" data-woxi="${i}"><button class="ghost" data-wox="${i}">Обрати</button></div>
+ <div class="wox wman"><input id="wox" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${+t.w>0?esc(String(t.w).replace('.',',')):''}" placeholder="Вага, кг" aria-label="Вага, кг" data-woxi="${i}"><span class="wkg">кг</span><button class="ghost" data-wox="${i}">Готово</button></div>
+ <div class="tag" style="margin-top:12px">Найчастіше у цій вправі</div><div class="wgrid wpop">${P.map(tile).join('')}</div>
+ ${rest.length?`<details class="wall"><summary>Усе обладнання</summary><div class="wgrid">${rest.map(tile).join('')}</div></details>`:''}
  <div class="tag" style="margin-top:8px">Нова вага запам’ятається в «Мій профіль» → «Моє обладнання».</div></div>`}
 // пункт 61: будь-яка вага вручну (з комою чи крапкою); запам’ятовується в набір гир або гантель
 function wOther(i){const s=S.sess,x=s&&s.ex[s.idx],z=x&&x.sets[i],el=$('#wox');if(!z||!el)return;const v=Math.round(parseFloat(String(el.value).replace(',','.'))*10)/10,db=EX[x.id].eq==='db',lo=db?.5:1;

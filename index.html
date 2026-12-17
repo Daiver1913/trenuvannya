@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wlU1EoTpF4EIvp1Yer2jYxx/tJ3MgsGWT7P5nwZLCRw=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UxrQ56cIWeebdIHrV/y04++B0ZzRi0VwOBgmykH6hF8=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -682,6 +682,9 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .set.ua .tkh small{position:static;transform:none;text-align:center;font-size:11px;line-height:1.1;color:var(--neo2);font-weight:600}
 .set.ua:has(.tk small){padding-bottom:10px}
 .set.ua:has(.rv small,.cw small) .tk2{margin-top:14px}
+/* п.111: ручне введення ваги вгорі панелі; 4 найчастіші; решта обладнання згорнута */
+.wman{align-items:center}.wman input{font-family:Oswald,sans-serif;font-size:24px;text-align:center;padding:8px 10px}.wman .wkg{color:var(--mute);font-size:15px}
+.wall{margin-top:12px}.wall summary{cursor:pointer;color:var(--neo);font-weight:600;padding:8px 0;min-height:48px;display:flex;align-items:center}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -2820,11 +2823,16 @@ const DW_ST=2.5,DW_MAX=100,dwK=w=>w>0?'+'+String(w).replace('.',',')+' кг':'в
 // п.110 (Daiver: «якщо нова вага — прочерк»): та сама вага (і одна/дві гирі) — тоді «було» повторів порівнюємо, інакше «—»
 const sameW=(a,b)=>Math.abs((+a.w||0)-(+b.w||0))<1e-6&&/[×+]/.test(a.k||'')===/[×+]/.test(b.k||'');
 const wtxt=t=>(t.k||String(t.w)).replace(' гантеля','')+(t.w?' кг':'');
+// п.111 (Daiver 17.12.2026): дотик на вагу — одразу ручне введення (цифрова клавіатура); під ним 4 найчастіші ваги цієї вправи
+// (за кількістю підходів в історії; бракує — з «Моє обладнання»); решта обладнання — згорнуто. Поле «Інша вага» прибрано.
+function popW(e){const c=new Map();for(const w of hist)for(const x of w.ex||[])if(x.id===e)for(const t of x.sets||[]){if(t.bad||!(+t.w>0))continue;const k=t.k||String(t.w),o=c.get(k)||{w:+t.w,k,n:0};o.n++;c.set(k,o)}
+ const L=[...c.values()].sort((a,b)=>b.n-a.n||a.w-b.w).slice(0,4);for(const o of optsFor(e)){if(L.length>=4)break;if(!L.some(q=>q.k===o.k))L.push(o)}return L}
 function wpick(x,i,prev){const t=x.sets[i],pv=prev[i]||prev[prev.length-1];
- const sub=o=>/гантеля/.test(o.k)?'гантеля':/^\d+(\.\d+)?$/.test(o.k)?'гиря':o.k;
+ const sub=o=>/гантеля/.test(o.k)?'гантеля':/^\d+(\.\d+)?$/.test(o.k)?'гиря':o.k,tile=o=>`<button class="wt${o.k===t.k?' on':''}" data-wsel="${i}|${o.w}|${esc(o.k)}" aria-pressed="${o.k===t.k}"><b>${o.w}<small> кг</small></b><span>${esc(sub(o))}</span>${pv&&pv.k===o.k?'<i>було</i>':''}</button>`,P=popW(x.id),rest=optsFor(x.id).filter(o=>!P.some(q=>q.k===o.k));
  return`<button class="wpbg" data-wpclose aria-label="Закрити вибір ваги"></button><div class="wpanel glass" role="dialog" aria-label="Вибір ваги"><div class="hs"><h3 style="margin:0">Вага · підхід ${i+1}</h3><button class="ghost" data-wpclose>Закрити</button></div>
- <div class="wgrid">${optsFor(x.id).map(o=>`<button class="wt${o.k===t.k?' on':''}" data-wsel="${i}|${o.w}|${esc(o.k)}" aria-pressed="${o.k===t.k}"><b>${o.w}<small> кг</small></b><span>${esc(sub(o))}</span>${pv&&pv.k===o.k?'<i>було</i>':''}</button>`).join('')}</div>
- <div class="wox"><input id="wox" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="Інша вага, кг" aria-label="Інша вага, кг" data-woxi="${i}"><button class="ghost" data-wox="${i}">Обрати</button></div>
+ <div class="wox wman"><input id="wox" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${+t.w>0?esc(String(t.w).replace('.',',')):''}" placeholder="Вага, кг" aria-label="Вага, кг" data-woxi="${i}"><span class="wkg">кг</span><button class="ghost" data-wox="${i}">Готово</button></div>
+ <div class="tag" style="margin-top:12px">Найчастіше у цій вправі</div><div class="wgrid wpop">${P.map(tile).join('')}</div>
+ ${rest.length?`<details class="wall"><summary>Усе обладнання</summary><div class="wgrid">${rest.map(tile).join('')}</div></details>`:''}
  <div class="tag" style="margin-top:8px">Нова вага запам’ятається в «Мій профіль» → «Моє обладнання».</div></div>`}
 // пункт 61: будь-яка вага вручну (з комою чи крапкою); запам’ятовується в набір гир або гантель
 function wOther(i){const s=S.sess,x=s&&s.ex[s.idx],z=x&&x.sets[i],el=$('#wox');if(!z||!el)return;const v=Math.round(parseFloat(String(el.value).replace(',','.'))*10)/10,db=EX[x.id].eq==='db',lo=db?.5:1;
@@ -3083,7 +3091,7 @@ S.hc={st:'load',msg:'Додаю '+ws.length+' тренувань…'};reSet();co
  else if(d.nav){s.idx=Math.max(0,Math.min(s.ex.length-1,s.idx+ +d.nav));saveSess();renderSession();$('#sheet').scrollTo(0,0)}
  else if(d.jump!==undefined){s.idx=+d.jump;S.wp=null;saveSess();renderSession();if(d.next!==undefined)$('#sheet').scrollTo(0,0)}
  else if(d.wox!==undefined)wOther(+d.wox);
- else if(d.wp!==undefined||d.wpclose!==undefined||d.wsel){if(d.wsel){const[i,w,...k]=d.wsel.split('|'),z=s.ex[s.idx].sets[+i];z.w=+w;z.k=k.join('|');saveSess();REC=null}S.wp=d.wp!==undefined?+d.wp:null;const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y}
+ else if(d.wp!==undefined||d.wpclose!==undefined||d.wsel){if(d.wsel){const[i,w,...k]=d.wsel.split('|'),z=s.ex[s.idx].sets[+i];z.w=+w;z.k=k.join('|');saveSess();REC=null}S.wp=d.wp!==undefined?+d.wp:null;const y=$('#sheet').scrollTop;renderSession();$('#sheet').scrollTop=y;if(S.wp!=null){const el=$('#wox');if(el){el.focus();el.select()}}}   // п.111: одразу ручне введення
  else if(d.restlen!==undefined){const id=s.ex[s.idx].id,o=[60,90,120,150,180],c=restFor(id);setRestEx(id,o.find(v=>v>c)||o[0]);b.textContent='Відпочинок '+restFor(id)+' с'}
  else if(d.rest){if(!rest)return;if(+d.rest===0)rest.end=0;else{rest.end+=+d.rest*1000;rest.total=Math.max(rest.total,(rest.end-Date.now())/1000);if(rest.ex&&EX[rest.ex]){setRestEx(rest.ex,restFor(rest.ex)+ +d.rest);const rb=$('#sheet [data-restlen]');if(rb&&s&&s.ex&&s.ex[s.idx]&&s.ex[s.idx].id===rest.ex)rb.textContent='Відпочинок '+restFor(rest.ex)+' с'}}drawRest()}
  else if(d.rstart!==undefined){const n=Date.now();Object.assign(s.run,{t0:n,go:n,acc:0,end:0,m:''});S.rkgx=false;saveSess();renderSession();$('#sheet').scrollTo(0,0)}   // біг (пункт 24): таймер — мітки часу

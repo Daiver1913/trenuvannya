@@ -24,7 +24,7 @@ test('п.58: під час відпочинку вибір ваги доступ
   await page.locator('#sheet [data-wp="1"]').click();
   await page.locator('#sheet .wpanel').waitFor();
   assert.equal(await page.locator('#rest').isVisible(), false, 'відпочинок не перекриває панель ваги');
-  const hit = await page.evaluate(() => [...document.querySelectorAll('#sheet .wpanel .wt')].every(b => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e && b.contains(e); }));
+  const hit = await page.evaluate(() => { document.querySelectorAll('#sheet .wpanel details').forEach(d => { d.open = true; }); return [...document.querySelectorAll('#sheet .wpanel .wt')].every(b => { b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e && b.contains(e); }); });   // п.111: «Усе обладнання» розгорнуто
   assert.ok(hit, 'кожну плитку ваги можна натиснути');
   const low = await page.evaluate(() => { const p = document.querySelector('#sheet .wpanel'), r = p.getBoundingClientRect(), n = document.querySelector('.nbar').getBoundingClientRect(); return { pb: r.bottom, nt: n.top }; });
   assert.ok(low.nt >= low.pb - 1, `смуга внизу не закриває низ панелі ваги: ${JSON.stringify(low)}`);

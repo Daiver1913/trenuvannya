@@ -17,7 +17,7 @@ import os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
 PLAY = '--play' in sys.argv[1:]
-APK, PKG, OUT = [a for a in sys.argv[1:] if not a.startswith('--')][0], 'com.trenuvannya.app', 'smoke-play' if PLAY else 'smoke'
+APK, PKG, OUT = [a for a in sys.argv[1:] if not a.startswith('--')][0], 'com.kresavo.app', 'smoke-play' if PLAY else 'smoke'
 os.makedirs(OUT, exist_ok=True)
 
 

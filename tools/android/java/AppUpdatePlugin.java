@@ -1,4 +1,4 @@
-package com.trenuvannya.app;
+package com.kresavo.app;
 
 import android.content.Intent;
 import android.content.pm.PackageInfo;

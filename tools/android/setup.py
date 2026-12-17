@@ -31,7 +31,7 @@ def patch(path, old, new):
         f.write(re.sub(old, new, s))
 
 
-JAVA = os.path.join(APP, 'src', 'main', 'java', 'com', 'trenuvannya', 'app')
+JAVA = os.path.join(APP, 'src', 'main', 'java', 'com', 'kresavo', 'app')
 
 # жодного резервного копіювання й перенесення даних з телефона (правила — у tools/android/res/xml)
 NO_BACKUP = ('android:allowBackup="false"\n'
@@ -75,7 +75,7 @@ def main_activity(plugins):
         sys.exit('setup.py: не знайдено MainActivity.java')
     reg = ''.join(f'        registerPlugin({p}.class);\n' for p in plugins)
     with open(os.path.join(JAVA, 'MainActivity.java'), 'w', encoding='utf-8') as f:
-        f.write('package com.trenuvannya.app;\n\nimport android.os.Bundle;\nimport com.getcapacitor.BridgeActivity;\n\n'
+        f.write('package com.kresavo.app;\n\nimport android.os.Bundle;\nimport com.getcapacitor.BridgeActivity;\n\n'
                 'public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n'
                 + reg + '        super.onCreate(savedInstanceState);\n    }\n}\n')
 

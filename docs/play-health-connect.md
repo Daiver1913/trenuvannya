@@ -1,6 +1,6 @@
 # Health Connect і Bluetooth у Google Play (пункт 26)
 
-Що застосунок «Тренування» (`com.trenuvannya.app`) просить, навіщо, і готові тексти для Play Console.
+Що застосунок «Тренування» (`com.kresavo.app`) просить, навіщо, і готові тексти для Play Console.
 Дозволи додає `tools/android/setup.py` в **обидві** збірки (APK з GitHub і AAB для Play);
 перевіряють `tests/play-policy.test.js` і крок «Збирання для Google Play (AAB)» у `.github/workflows/test.yml`.
 

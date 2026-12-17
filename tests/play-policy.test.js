@@ -33,7 +33,7 @@ test('Play: політика конфіденційності містить у�
     [/<title>[^<]*політика конфіденційності/i, 'назва «політика конфіденційності»'],
     [/Privacy Policy/, 'англійська версія'],
     [/«Тренування»/, 'назва застосунку'],
-    [/com\.trenuvannya\.app/, 'ідентифікатор'],
+    [/com\.kresavo\.app/, 'ідентифікатор'],
     [/<h2>Безпека<\/h2>/, 'як захищені дані'],
     [/<h2>Видалення даних<\/h2>/, 'видалення даних'],
     [/не є медичним виробом/, 'медичне застереження'],
@@ -74,9 +74,9 @@ root, tmp = sys.argv[1], sys.argv[2]
 with tarfile.open(os.path.join(root, 'node_modules/@capacitor/cli/assets/android-template.tar.gz')) as t:
     for n in ('app/src/main/AndroidManifest.xml', 'app/build.gradle', 'variables.gradle'):
         t.extract(n, os.path.join(tmp, 'android'), filter='data')
-java = os.path.join(tmp, 'android/app/src/main/java/com/trenuvannya/app')
+java = os.path.join(tmp, 'android/app/src/main/java/com/kresavo/app')
 os.makedirs(java)
-open(os.path.join(java, 'MainActivity.java'), 'w').write('package com.trenuvannya.app;\\npublic class MainActivity {}\\n')
+open(os.path.join(java, 'MainActivity.java'), 'w').write('package com.kresavo.app;\\npublic class MainActivity {}\\n')
 spec = importlib.util.spec_from_file_location('setup', os.path.join(root, 'tools/android/setup.py'))
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 m.APP, m.JAVA = os.path.join(tmp, 'android/app'), java

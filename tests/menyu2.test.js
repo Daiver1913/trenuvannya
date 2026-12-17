@@ -71,7 +71,7 @@ test('«Оцінити нас»: посилання на сторінку зас
     const a = page.locator('#menu a.mitem[data-mrate]');
     assert.equal(await a.count(), n, file);
     if (n) {
-      assert.equal(await a.getAttribute('href'), 'https://play.google.com/store/apps/details?id=com.trenuvannya.app');
+      assert.equal(await a.getAttribute('href'), 'https://play.google.com/store/apps/details?id=com.kresavo.app');
       assert.match(await a.innerText(), /Оцінити нас/);
       const box = await a.boundingBox(); assert.ok(box.height >= 47.5, `висота ${box.height}`);
     }

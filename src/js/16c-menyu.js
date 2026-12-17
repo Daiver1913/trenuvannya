@@ -85,7 +85,7 @@ function vBkp(){return`${pgTop('ЗАСТОСУНОК','Резервна копі
  ${S.restore?`<div class="warn r1" style="margin-top:12px">У файлі ${S.restore.workouts.length} тренувань${S.restore.profile?' і профіль':''}.${S.restore.dropped?` <br>Пропущено ${S.restore.dropped} пошкоджених або підозрілих записів.`:''} <br><b>Додати</b> — записи з файлу додаються, ті самі оновлюються, решта історії лишається.<br><b>Замінити все</b> — історія стане точно такою, як у файлі; записів, яких у файлі немає, не буде (зараз це ${hist.filter(w=>!S.restore.workouts.some(x=>x.id===w.id)).length}).<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" data-restorego>Додати</button><button class="ghost" data-restorerep style="border-color:var(--amb);color:var(--amb)">Замінити все</button><button class="ghost" data-restorecancel>Скасувати</button></div></div>`:''}</div>
  ${updCard()}</div>`}
 // «Поділитися з друзями»: системне вікно з посиланням (Play — після публікації; сайт — для вебверсії)
-const PLAY_URL='https://play.google.com/store/apps/details?id=com.trenuvannya.app';   // «Оцінити нас»: Google радить кнопкою відкривати сторінку в Play, не вікно відгуку (ліміт показів)
+const PLAY_URL='https://play.google.com/store/apps/details?id=com.kresavo.app';   // «Оцінити нас»: Google радить кнопкою відкривати сторінку в Play, не вікно відгуку (ліміт показів)
 const SHARE_URL=()=>BUILD==='app'?PLAY_URL:'https://daiver1913.github.io/trenuvannya/';
 async function shareApp(){const r=await PLAT.share('Kresavo — застосунок для тренувань з гирею, власною вагою і бігу. Дані лишаються на телефоні.',SHARE_URL());
  if(r==='copy')toast('Посилання скопійовано — встав його в повідомлення');else if(r==='no')toast('Не вдалося відкрити «Поділитися»')}

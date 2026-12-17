@@ -21,12 +21,34 @@ function trExtra(){return`<div class="tag" style="margin-top:14px">Руханк�
 const tipsBox=e=>PROF.tips!=='off'&&TECH[e]&&TECH[e].p&&TECH[e].p.length?`<div class="tipb"><b>Порада тренера</b><ul>${TECH[e].p.slice(0,2).map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'';
 // «Руханка»: свій таймер перед силовою програмою; прості рухи без ваги; «Пропустити» чи кінець часу — починається тренування (його час — з цієї миті)
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-const WU=[['Кругові рухи плечима','30 с'],['Обертання руками вперед і назад','30 с'],['Нахили й повороти корпусу','30 с'],['Обертання тазом','30 с'],['Присідання без ваги','10–15 разів'],['Махи ногами вперед-назад','по 10'],['Нахили вперед з прямою спиною','10 разів'],['Легкий біг на місці','1 хв']];
+// п.105 (Daiver, 17.12.2026): 50 простих вправ руханки без ваги на вибір; за замовчуванням — 8 базових
+const WUG=[['neck','Шия й плечі'],['arms','Руки'],['core','Корпус'],['hips','Таз і стегна'],['legs','Ноги'],['cardio','Легке кардіо']];
+const WUL=[
+ ['neck_tilt','neck','Нахили голови в боки','по 5'],['neck_turn','neck','Повороти голови','по 5'],['sh_circ','neck','Кругові рухи плечима','30 с'],['sh_up','neck','Підйоми плечей','10 разів'],
+ ['arm_circ','neck','Обертання руками вперед і назад','30 с'],['arm_cross','neck','Махи руками схрещуванням перед грудьми','10 разів'],['arm_open','neck','Розведення рук у боки','10 разів'],['arm_scis','neck','«Ножиці» руками над головою','20 с'],
+ ['elb_circ','arms','Обертання ліктями','по 10'],['wr_circ','arms','Обертання зап’ястями','по 10'],['fist','arms','Стискання й розтискання кулаків','20 с'],['arm_back','arms','Відведення прямих рук назад','10 разів'],
+ ['punch','arms','Удари руками в повітря','30 с'],['mill','arms','«Млинок» руками','по 10'],
+ ['side_tilt','core','Нахили корпусу в боки','по 10'],['torso_turn','core','Повороти корпусу','по 10'],['hinge','core','Нахили вперед з прямою спиною','10 разів'],['cat_cow','core','«Кішка-корова» на четвереньках','10 разів'],
+ ['torso_circ','core','Обертання корпусом','по 5'],['plank','core','Планка на прямих руках','20 с'],['dead_bug','core','«Мертвий жук» лежачи','по 8'],['knee_elb','core','Коліно до протилежного ліктя стоячи','по 10'],['superman_l','core','«Супермен» без затримки','10 разів'],
+ ['hip_circ','hips','Обертання тазом','по 10'],['leg_swing','hips','Махи ногами вперед-назад','по 10'],['leg_side','hips','Махи ногами в боки','по 10'],['gate_out','hips','«Відкриті ворота»: коліно назовні','по 8'],
+ ['gate_in','hips','«Закриті ворота»: коліно всередину','по 8'],['bridge_l','hips','Сідничний міст без ваги','10 разів'],['sq_hold','hips','Глибокий присід з утриманням','30 с'],['lunge_tw','hips','Випад із поворотом корпусу','по 5'],
+ ['side_lunge','hips','Випади в бік','по 8'],['spider','hips','Випад з опорою рукою й розворотом','по 5'],
+ ['air_sq','legs','Присідання без ваги','10–15 разів'],['calf_up','legs','Підйоми на носки','15 разів'],['ank_circ','legs','Обертання стопами','по 10'],['knee_circ','legs','Обертання колінами','по 10'],
+ ['high_knee','legs','Ходьба з високим підніманням колін','30 с'],['butt_kick','legs','Захльости гомілки назад','30 с'],['rev_lunge','legs','Випади назад без ваги','по 8'],['good_morn','legs','Нахили вперед, руки за головою','10 разів'],
+ ['jog','cardio','Легкий біг на місці','1 хв'],['jack','cardio','Стрибки «зірочка»','30 с'],['rope','cardio','Стрибки як зі скакалкою','30 с'],['side_step','cardio','Кроки в боки з махами рук','30 с'],
+ ['climber','cardio','«Скелелаз» у повільному темпі','20 с'],['skip','cardio','Стрибки з ноги на ногу','30 с'],['march','cardio','Ходьба на місці','1 хв'],['heel_toe','cardio','Перекати з п’ятки на носок','30 с'],['inchworm','cardio','«Гусениця»: руками в упор лежачи й назад','5 разів']];
+const WU_DEF=['sh_circ','arm_circ','side_tilt','torso_turn','hip_circ','air_sq','leg_swing','hinge','jog'];
+const WU_ID=new Set(WUL.map(x=>x[0]));
+const wuSel=()=>{const a=Array.isArray(PROF.wux)?PROF.wux:WU_DEF;return WUL.filter(x=>a.includes(x[0]))};
+// вибір вправ руханки в «Налаштуваннях»: групи, галочки; «Як було» — 9 базових
+function cWux(){const a=Array.isArray(PROF.wux)?PROF.wux:WU_DEF;
+ return`<div class="tag wuxh">Вправи руханки — вибрано ${a.length} з ${WUL.length}. Показуються на екрані руханки в цьому порядку.</div>${WUG.map(([g,t])=>`<div class="tag wuxg">${t}</div><div class="wuxl">${WUL.filter(x=>x[1]===g).map(([id,,n,d])=>`<button class="wuo" data-wux="${id}" aria-pressed="${a.includes(id)}"><i aria-hidden="true">${a.includes(id)?'✓':''}</i><span>${n}</span><small>${d}</small></button>`).join('')}</div>`).join('')}
+ <button class="ghost wuxr" data-wuxdef>Як було — 9 базових</button>`}
 function wuStart(){const n=+PROF.wu||0,s=S.sess;if(!n||!s||s.day==='R')return;const end=Date.now()+n*6e4,o=document.createElement('div');o.id='wuov';o.setAttribute('role','dialog');o.setAttribute('aria-label','Руханка');document.body.appendChild(o);
  const left=()=>Math.max(0,Math.ceil((end-Date.now())/1000)),fin=()=>{clearInterval(t);o.remove();if(S.sess===s){s.started=Date.now();saveSess();if(S.open==='sess')renderSession()}},
   tick=()=>{const l=left(),el=o.querySelector('.wut');if(el)el.textContent=mmss(l);const b=o.querySelector('.wubar i');if(b)b.style.width=(100-l/(n*60)*100).toFixed(1)+'%';if(!l){try{restSignal()}catch(e){}fin()}};
  o.innerHTML=`<div class="wrap wuw"><div class="eyebrow">РУХАНКА · ${n} ХВ</div><div class="wut">${mmss(n*60)}</div><div class="wubar"><i></i></div><div class="tag">Розігрій суглоби й м'язи перед тренуванням — спокійно, без ваги.</div>
- <ol class="glass wul">${WU.map(([a,b])=>`<li><div class="wur"><span>${a}</span><b>${b}</b></div></li>`).join('')}</ol><div class="wubt"><button class="ghost" data-wuskip>Пропустити</button><button class="neo-btn" data-wugo>ПОЧАТИ ТРЕНУВАННЯ</button></div></div>`;
+ ${wuSel().length?`<ol class="glass wul">${wuSel().map(([,,a,b])=>`<li><div class="wur"><span>${a}</span><b>${b}</b></div></li>`).join('')}</ol>`:''}<div class="wubt"><button class="ghost" data-wuskip>Пропустити</button><button class="neo-btn" data-wugo>ПОЧАТИ ТРЕНУВАННЯ</button></div></div>`;
  const t=setInterval(tick,1000);o.addEventListener('click',ev=>{if(ev.target.closest('[data-wuskip],[data-wugo]')){ev.stopPropagation();fin()}})}
 // «Загальні»: тема й розмір тексту (перенесено), початок тижня (нове), мова, знайомство
 function vGen(){return`${pgTop('НАЛАШТУВАННЯ','Загальні')}<div class="setw"><div class="glass pad"><div class="tag">Тема</div>${cTheme('margin:8px 0 14px')}<div class="tag">Розмір тексту</div>${cFs('margin:8px 0 0')}

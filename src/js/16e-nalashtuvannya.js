@@ -41,7 +41,7 @@ function vNal(){const P=PROF,a=age(),bw=bodyKg(),lv=ONB_LV.find(q=>q[0]===P.lvl)
   nGo('data-tab="rmd"',ICON.rmd,'Нагадування',on.length?on[0].t+(on.length>1?` · ще ${on.length-1}`:''):'вимкнено'),
   nRow('rest',NI.rest,'Відпочинок між підходами',`${+P.rest||90} с`,cRest()),
   nRow('rec',NI.rec,'Відновлення м\'язів',lab([[.8,'швидко'],[1,'звичайно'],[1.25,'повільно']],+P.recov||1),`<div class="tag" style="margin-bottom:8px">Як швидко відновлюються м'язи (впливає на відсотки готовності)</div>${cRecov()}<details class="how smore"><summary>Як рахується відновлення</summary><div class="tag">${recHow()}</div></details>${calInfo()}`),
-  nRow('wu',NI.wu,'Руханка перед програмою',+P.wu?P.wu+' хв':'без руханки',cWu()),
+  nRow('wu',NI.wu,'Руханка перед програмою',+P.wu?P.wu+' хв':'без руханки',cWu()+(+P.wu?cWux():'')),
   nRow('tips',NI.tips,'Поради тренера',P.tips==='off'?'не показувати':'показувати',`<div class="tag" style="margin-bottom:8px">Під час вправи — з «Як робити правильно»</div>${cTips()}`),
   nRow('wake',NI.wake,'Екран не гасне',(P.wake||'on')==='on'?'увімкнено':'вимкнено',`<div class="tag" style="margin-bottom:8px">Під час силового тренування</div>${cWake()}`),
   nRow('sig',NI.sig,'Сигнал після відпочинку',lab([['both','звук і вібрація'],['snd','звук'],['vib','вібрація'],['off','без сигналу']],P.sig,'both'),`${cSig('margin-bottom:8px')}<button class="ghost" data-sigtest>▶ Перевірити сигнал</button>`)])}

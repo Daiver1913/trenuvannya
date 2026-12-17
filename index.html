@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QFAGs1g/xTdDvtdYp4I/sy9cZA040F58S1XvozK/6Gk=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/LadzuWBavt1dA2jebLHSO8RqYeounsNxOVfieguVU0=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -652,6 +652,13 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 /* п.104: цитата дня */
 .qod{position:relative;margin:4px 0 18px;padding:16px 18px 16px 46px}.qodm{position:absolute;left:14px;top:4px;font-size:44px;line-height:1;color:var(--neo);font-family:Georgia,serif;opacity:.8}
 .qod blockquote{margin:0;font-size:16px;line-height:1.45;font-style:italic;color:var(--ink)}.qod figcaption{margin-top:6px;font-size:12px;color:var(--mute)}
+
+/* п.105: вибір вправ руханки */
+.wuxh{margin:12px 0 2px}.wuxg{margin:12px 0 6px;font-weight:700;color:var(--ink)}.wuxl{display:grid;gap:6px}
+.wuo{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--glass2);font-size:14px;min-height:44px}
+.wuo i{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:13px;color:var(--bg)}
+.wuo[aria-pressed=true]{border-color:color-mix(in srgb,var(--neo) 55%,transparent)}.wuo[aria-pressed=true] i{background:var(--neo);border-color:var(--neo)}
+.wuo small{color:var(--mute);white-space:nowrap}.wuxr{margin-top:12px}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1180,13 +1187,13 @@ function quoteOfDay(now=Date.now()){const d=new Date(now),n=Math.floor(Date.UTC(
 function qodCard(){if(PROF.qod==='off')return'';const q=quoteOfDay();
  return`<figure class="glass qod"><span class="qodm" aria-hidden="true">“</span><blockquote>${esc(q.t)}</blockquote>${q.a?`<figcaption>— ${esc(q.a)}, ${esc(q.w)}</figcaption>`:''}</figure>`}
 /* ---------- profile ---------- */
-const PDEF={name:'',born:'',height:'',hrmax:'',sex:'',kb:[16,24,32],db:[10],plan:{s:3,r:2,km:10},rest:90,recov:1,bw:[],meas:[],goals:[],wake:'on',sig:'both',theme:'auto',fs:'n',bkr:'on',upd:'on',bk:0,bkNext:0,heq:'',lvl:'',aim:[],rmds:[],wu:0,tips:'on',wk:'mon',qod:'on'};
+const PDEF={name:'',born:'',height:'',hrmax:'',sex:'',kb:[16,24,32],db:[10],plan:{s:3,r:2,km:10},rest:90,recov:1,bw:[],meas:[],goals:[],wake:'on',sig:'both',theme:'auto',fs:'n',bkr:'on',upd:'on',bk:0,bkNext:0,heq:'',lvl:'',aim:[],rmds:[],wu:5,tips:'on',wk:'mon',qod:'on'};
 // профіль з пам'яті: поле не того типу (напр. {} замість списку) — типове значення, а не падіння екрана
 function profFix(p){const o=Object.assign({},PDEF,p&&typeof p==='object'&&!Array.isArray(p)?p:{}),obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
  for(const k of ['kb','db','clOk'])if(k in o&&!Array.isArray(o[k]))o[k]=Array.isArray(PDEF[k])?PDEF[k].slice():[];
  if(!['','bb','db','kb','bw','mach','band'].includes(o.heq))o.heq='';
  // п.92 знайомство: рівень, мети, обмеження, час нагадування
- if(!['','0','1','2'].includes(o.lvl))o.lvl='';delete o.lim;o.wu=[0,3,5,10].includes(+o.wu)?+o.wu:0;delete o.cd;if(o.tips!=='off')o.tips='on';if(o.qod!=='off')o.qod='on';if(!['sun','any'].includes(o.wk))o.wk='mon';o.wkd=[0,1,2,3,4,5,6].includes(+o.wkd)?+o.wkd:1;if(!['s','l'].includes(o.fs))o.fs='n';
+ if(!['','0','1','2'].includes(o.lvl))o.lvl='';delete o.lim;o.wu=[0,3,5,10].includes(+o.wu)?+o.wu:5;if(o.wuv!==1){if(!+o.wu)o.wu=5;o.wuv=1}if(Array.isArray(o.wux))o.wux=[...new Set(o.wux.filter(x=>typeof x==='string'&&/^[a-z_]{2,20}$/.test(x)))].slice(0,60);else delete o.wux;   // п.105: руханка за замовчуванням 5 хв (один раз і для наявних); свій вибір вправdelete o.cd;if(o.tips!=='off')o.tips='on';if(o.qod!=='off')o.qod='on';if(!['sun','any'].includes(o.wk))o.wk='mon';o.wkd=[0,1,2,3,4,5,6].includes(+o.wkd)?+o.wkd:1;if(!['s','l'].includes(o.fs))o.fs='n';
  {const D=[0,1,2,3,4,5,6],T=/^([01]\d|2[0-3]):[0-5]\d$/,seen=new Set();let a=Array.isArray(o.rmds)?o.rmds:[];   // нагадування (меню ☰): час, дні тижня (getDay), вмикач, тренування/біг; старе rmd (знайомство) → перше нагадування
   if(!a.length&&typeof o.rmd==='string'&&T.test(o.rmd))a=[{id:'r1',t:o.rmd,d:D.slice(),on:true,k:'tr'}];
   o.rmds=a.filter(r=>r&&typeof r==='object'&&T.test(r.t)).slice(0,10).map((r,i)=>{let id=/^[a-z0-9]{1,12}$/.test(r.id)&&!seen.has(r.id)?r.id:'r'+i+'x';seen.add(id);return{id,t:r.t,d:Array.isArray(r.d)?[...new Set(r.d.filter(x=>D.includes(x)))].sort():D.slice(),on:r.on!==false,k:r.k==='run'?'run':'tr'}});delete o.rmd}
@@ -2167,12 +2174,34 @@ function trExtra(){return`<div class="tag" style="margin-top:14px">Руханк�
 const tipsBox=e=>PROF.tips!=='off'&&TECH[e]&&TECH[e].p&&TECH[e].p.length?`<div class="tipb"><b>Порада тренера</b><ul>${TECH[e].p.slice(0,2).map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'';
 // «Руханка»: свій таймер перед силовою програмою; прості рухи без ваги; «Пропустити» чи кінець часу — починається тренування (його час — з цієї миті)
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-const WU=[['Кругові рухи плечима','30 с'],['Обертання руками вперед і назад','30 с'],['Нахили й повороти корпусу','30 с'],['Обертання тазом','30 с'],['Присідання без ваги','10–15 разів'],['Махи ногами вперед-назад','по 10'],['Нахили вперед з прямою спиною','10 разів'],['Легкий біг на місці','1 хв']];
+// п.105 (Daiver, 17.12.2026): 50 простих вправ руханки без ваги на вибір; за замовчуванням — 8 базових
+const WUG=[['neck','Шия й плечі'],['arms','Руки'],['core','Корпус'],['hips','Таз і стегна'],['legs','Ноги'],['cardio','Легке кардіо']];
+const WUL=[
+ ['neck_tilt','neck','Нахили голови в боки','по 5'],['neck_turn','neck','Повороти голови','по 5'],['sh_circ','neck','Кругові рухи плечима','30 с'],['sh_up','neck','Підйоми плечей','10 разів'],
+ ['arm_circ','neck','Обертання руками вперед і назад','30 с'],['arm_cross','neck','Махи руками схрещуванням перед грудьми','10 разів'],['arm_open','neck','Розведення рук у боки','10 разів'],['arm_scis','neck','«Ножиці» руками над головою','20 с'],
+ ['elb_circ','arms','Обертання ліктями','по 10'],['wr_circ','arms','Обертання зап’ястями','по 10'],['fist','arms','Стискання й розтискання кулаків','20 с'],['arm_back','arms','Відведення прямих рук назад','10 разів'],
+ ['punch','arms','Удари руками в повітря','30 с'],['mill','arms','«Млинок» руками','по 10'],
+ ['side_tilt','core','Нахили корпусу в боки','по 10'],['torso_turn','core','Повороти корпусу','по 10'],['hinge','core','Нахили вперед з прямою спиною','10 разів'],['cat_cow','core','«Кішка-корова» на четвереньках','10 разів'],
+ ['torso_circ','core','Обертання корпусом','по 5'],['plank','core','Планка на прямих руках','20 с'],['dead_bug','core','«Мертвий жук» лежачи','по 8'],['knee_elb','core','Коліно до протилежного ліктя стоячи','по 10'],['superman_l','core','«Супермен» без затримки','10 разів'],
+ ['hip_circ','hips','Обертання тазом','по 10'],['leg_swing','hips','Махи ногами вперед-назад','по 10'],['leg_side','hips','Махи ногами в боки','по 10'],['gate_out','hips','«Відкриті ворота»: коліно назовні','по 8'],
+ ['gate_in','hips','«Закриті ворота»: коліно всередину','по 8'],['bridge_l','hips','Сідничний міст без ваги','10 разів'],['sq_hold','hips','Глибокий присід з утриманням','30 с'],['lunge_tw','hips','Випад із поворотом корпусу','по 5'],
+ ['side_lunge','hips','Випади в бік','по 8'],['spider','hips','Випад з опорою рукою й розворотом','по 5'],
+ ['air_sq','legs','Присідання без ваги','10–15 разів'],['calf_up','legs','Підйоми на носки','15 разів'],['ank_circ','legs','Обертання стопами','по 10'],['knee_circ','legs','Обертання колінами','по 10'],
+ ['high_knee','legs','Ходьба з високим підніманням колін','30 с'],['butt_kick','legs','Захльости гомілки назад','30 с'],['rev_lunge','legs','Випади назад без ваги','по 8'],['good_morn','legs','Нахили вперед, руки за головою','10 разів'],
+ ['jog','cardio','Легкий біг на місці','1 хв'],['jack','cardio','Стрибки «зірочка»','30 с'],['rope','cardio','Стрибки як зі скакалкою','30 с'],['side_step','cardio','Кроки в боки з махами рук','30 с'],
+ ['climber','cardio','«Скелелаз» у повільному темпі','20 с'],['skip','cardio','Стрибки з ноги на ногу','30 с'],['march','cardio','Ходьба на місці','1 хв'],['heel_toe','cardio','Перекати з п’ятки на носок','30 с'],['inchworm','cardio','«Гусениця»: руками в упор лежачи й назад','5 разів']];
+const WU_DEF=['sh_circ','arm_circ','side_tilt','torso_turn','hip_circ','air_sq','leg_swing','hinge','jog'];
+const WU_ID=new Set(WUL.map(x=>x[0]));
+const wuSel=()=>{const a=Array.isArray(PROF.wux)?PROF.wux:WU_DEF;return WUL.filter(x=>a.includes(x[0]))};
+// вибір вправ руханки в «Налаштуваннях»: групи, галочки; «Як було» — 9 базових
+function cWux(){const a=Array.isArray(PROF.wux)?PROF.wux:WU_DEF;
+ return`<div class="tag wuxh">Вправи руханки — вибрано ${a.length} з ${WUL.length}. Показуються на екрані руханки в цьому порядку.</div>${WUG.map(([g,t])=>`<div class="tag wuxg">${t}</div><div class="wuxl">${WUL.filter(x=>x[1]===g).map(([id,,n,d])=>`<button class="wuo" data-wux="${id}" aria-pressed="${a.includes(id)}"><i aria-hidden="true">${a.includes(id)?'✓':''}</i><span>${n}</span><small>${d}</small></button>`).join('')}</div>`).join('')}
+ <button class="ghost wuxr" data-wuxdef>Як було — 9 базових</button>`}
 function wuStart(){const n=+PROF.wu||0,s=S.sess;if(!n||!s||s.day==='R')return;const end=Date.now()+n*6e4,o=document.createElement('div');o.id='wuov';o.setAttribute('role','dialog');o.setAttribute('aria-label','Руханка');document.body.appendChild(o);
  const left=()=>Math.max(0,Math.ceil((end-Date.now())/1000)),fin=()=>{clearInterval(t);o.remove();if(S.sess===s){s.started=Date.now();saveSess();if(S.open==='sess')renderSession()}},
   tick=()=>{const l=left(),el=o.querySelector('.wut');if(el)el.textContent=mmss(l);const b=o.querySelector('.wubar i');if(b)b.style.width=(100-l/(n*60)*100).toFixed(1)+'%';if(!l){try{restSignal()}catch(e){}fin()}};
  o.innerHTML=`<div class="wrap wuw"><div class="eyebrow">РУХАНКА · ${n} ХВ</div><div class="wut">${mmss(n*60)}</div><div class="wubar"><i></i></div><div class="tag">Розігрій суглоби й м'язи перед тренуванням — спокійно, без ваги.</div>
- <ol class="glass wul">${WU.map(([a,b])=>`<li><div class="wur"><span>${a}</span><b>${b}</b></div></li>`).join('')}</ol><div class="wubt"><button class="ghost" data-wuskip>Пропустити</button><button class="neo-btn" data-wugo>ПОЧАТИ ТРЕНУВАННЯ</button></div></div>`;
+ ${wuSel().length?`<ol class="glass wul">${wuSel().map(([,,a,b])=>`<li><div class="wur"><span>${a}</span><b>${b}</b></div></li>`).join('')}</ol>`:''}<div class="wubt"><button class="ghost" data-wuskip>Пропустити</button><button class="neo-btn" data-wugo>ПОЧАТИ ТРЕНУВАННЯ</button></div></div>`;
  const t=setInterval(tick,1000);o.addEventListener('click',ev=>{if(ev.target.closest('[data-wuskip],[data-wugo]')){ev.stopPropagation();fin()}})}
 // «Загальні»: тема й розмір тексту (перенесено), початок тижня (нове), мова, знайомство
 function vGen(){return`${pgTop('НАЛАШТУВАННЯ','Загальні')}<div class="setw"><div class="glass pad"><div class="tag">Тема</div>${cTheme('margin:8px 0 14px')}<div class="tag">Розмір тексту</div>${cFs('margin:8px 0 0')}
@@ -2307,7 +2336,7 @@ function vNal(){const P=PROF,a=age(),bw=bodyKg(),lv=ONB_LV.find(q=>q[0]===P.lvl)
   nGo('data-tab="rmd"',ICON.rmd,'Нагадування',on.length?on[0].t+(on.length>1?` · ще ${on.length-1}`:''):'вимкнено'),
   nRow('rest',NI.rest,'Відпочинок між підходами',`${+P.rest||90} с`,cRest()),
   nRow('rec',NI.rec,'Відновлення м\'язів',lab([[.8,'швидко'],[1,'звичайно'],[1.25,'повільно']],+P.recov||1),`<div class="tag" style="margin-bottom:8px">Як швидко відновлюються м'язи (впливає на відсотки готовності)</div>${cRecov()}<details class="how smore"><summary>Як рахується відновлення</summary><div class="tag">${recHow()}</div></details>${calInfo()}`),
-  nRow('wu',NI.wu,'Руханка перед програмою',+P.wu?P.wu+' хв':'без руханки',cWu()),
+  nRow('wu',NI.wu,'Руханка перед програмою',+P.wu?P.wu+' хв':'без руханки',cWu()+(+P.wu?cWux():'')),
   nRow('tips',NI.tips,'Поради тренера',P.tips==='off'?'не показувати':'показувати',`<div class="tag" style="margin-bottom:8px">Під час вправи — з «Як робити правильно»</div>${cTips()}`),
   nRow('wake',NI.wake,'Екран не гасне',(P.wake||'on')==='on'?'увімкнено':'вимкнено',`<div class="tag" style="margin-bottom:8px">Під час силового тренування</div>${cWake()}`),
   nRow('sig',NI.sig,'Сигнал після відпочинку',lab([['both','звук і вібрація'],['snd','звук'],['vib','вібрація'],['off','без сигналу']],P.sig,'both'),`${cSig('margin-bottom:8px')}<button class="ghost" data-sigtest>▶ Перевірити сигнал</button>`)])}
@@ -2927,6 +2956,8 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(d.hcgo!==undefined){const ws=SAN(hcPick().map(hcWork)).workouts;   // та сама чистка, що й для резервної копії (аудит безпеки)
 S.hc={st:'load',msg:'Додаю '+ws.length+' тренувань…'};reSet();const ok=await addMany(ws,n=>{S.hc.msg='Додаю… '+n+' з '+ws.length;reSet()});S.hc=ok===null?{st:'err',msg:FULL}:{st:'done',ok};reSet()}
  else if(d.hmore!==undefined){S.hn=(S.hn||120)+200;render()}
+ else if(d.wux){const a=(Array.isArray(PROF.wux)?PROF.wux:WU_DEF).slice(),k=a.indexOf(d.wux);if(k>=0)a.splice(k,1);else if(WU_ID.has(d.wux))a.push(d.wux);PROF.wux=WUL.map(x=>x[0]).filter(x=>a.includes(x));saveProf();const y=scrollY;reSet();scrollTo(0,y)}   // п.105
+ else if(d.wuxdef!==undefined){PROF.wux=WU_DEF.slice();saveProf();const y=scrollY;reSet();scrollTo(0,y)}
  else if(d.pset){const i=d.pset.indexOf('|');PROF[d.pset.slice(0,i)]=d.pset.slice(i+1);saveProf();reSet()}
  else if(d.sigtest!==undefined){audioOn();restSignal(true)}
  else if(d.bklater!==undefined){PROF.bkNext=Date.now()+7*864e5;saveProf();render()}

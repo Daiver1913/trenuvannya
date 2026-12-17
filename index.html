@@ -695,8 +695,9 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .wph{display:flex;gap:8px}
 /* п.82: загальні калорії програми (і бігу) — у верхній смужці біля часу */
 .tkc{flex:none;font-size:15px;color:var(--neo2);font-weight:600;white-space:nowrap}
-/* п.82: біг на вузькому екрані з великим шрифтом — «Згорнути» і «Скасувати» займають рядок; калорії — під ними, праворуч */
-@media(max-width:380px){.big .bar:has(#rtkc){flex-wrap:wrap;row-gap:4px}.big #rtkc{order:9;flex-basis:100%;text-align:right}}
+/* п.82: біг на вузькому екрані (≤ 380 px; системний шрифт телефона теж може бути збільшений) — «Згорнути» і «Скасувати» займають рядок;
+   калорії — під ними, праворуч (збірка №164: на 360 px із шрифтом 130 % «Скасувати» виходило за край) */
+@media(max-width:380px){.bar:has(#rtkc){flex-wrap:wrap;row-gap:4px}#rtkc{order:9;flex-basis:100%;text-align:right}}
 .rmid.dchk{fill:none;stroke:var(--neo2);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 

@@ -58,3 +58,10 @@ test('п.43 партія 1: примітки для 20 вправ — почат
   assert.deepEqual(r, []);
   assert.deepEqual(errors, []); await ctx.close();
 });
+
+test('п.43 партія 2: примітка «Як правильно» є для кожної вправи (крім бігу), без дихання', async () => {
+  const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html' });
+  const r = await page.evaluate(() => Object.keys(__T.EX).filter(e => e !== 'run').filter(e => { const n = __T.NOTE[e]; return !(n && n.s && n.m && n.e) || /дих/i.test(n.s + n.m + n.e); }));
+  assert.deepEqual(r, []);
+  assert.deepEqual(errors, []); await ctx.close();
+});

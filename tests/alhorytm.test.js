@@ -128,7 +128,7 @@ test('крок 3: оцінка 25 % — головні м’язи програ�
   await ctx.close();
 });
 
-test('крок 3: оцінка вчорашня або після початку тренування — не діє', async () => {
+test('крок 3: учорашня оцінка не діє; після початку тренування — діє до завершення (п.108)', async () => {
   const D = await dayX();
   const hist = [P('a', 'A', 40, D.A)];
   const old = await openApp(browser, srv.url, { file: '_test.html', history: hist, init: [t => localStorage.setItem('gym2.feel', JSON.stringify({ d: '2026-12-09', t: t - 864e5, m: { chest: 0, triceps: 0 }, ks: { A: 0 } })), T] });
@@ -143,7 +143,7 @@ test('крок 3: оцінка вчорашня або після початку
   await page.locator('.hero [data-start]').click();
   await page.locator('#sheet [data-pause]').click();
   const after = await page.evaluate(() => { window.__T.recovery(); return window.__T.dayRead('A'); });
-  assert.ok(after > low, `почав тренування — оцінка більше не діє: ${low}% → ${after}%`);
+  assert.equal(after, low, `п.108: почав тренування — оцінка діє до завершення: ${low}% → ${after}%`);
   await ctx.close();
 });
 

@@ -19,6 +19,7 @@ const NI={
  fs:'<path d="M3.5 18 8 6l4.5 12M5 14h6M14 18l3-7.5 3 7.5M15 16h4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
  wk:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="7" y="13" width="3.5" height="3.5" rx=".8" fill="currentColor"/>',
  lang:'<circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.3 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.3-3.5-8.5s1.1-6.1 3.5-8.5z" stroke="currentColor" stroke-width="1.8" fill="none"/>',
+ walk:'<circle cx="13" cy="4.5" r="2" fill="currentColor"/><path d="M10.5 21l2-6-2.5-2.5 1-5 3 2.5h3M10 9.5 7 11v3M12.5 15l3 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
  priv:'<path d="M12 3.5 5 6.3v5.2c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6.3z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.3 10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'};
 const nIc=ic=>`<span class="nic" aria-hidden="true"><svg viewBox="0 0 24 24">${ic}</svg></span>`;
 const nOpen=k=>S.nalOpen&&S.nalOpen[k]?' open':'';
@@ -48,6 +49,7 @@ function vNal(){const P=PROF,a=age(),bw=bodyKg(),lv=ONB_LV.find(q=>q[0]===P.lvl)
   nRow('wk',NI.wk,'Початок тижня',WKN[wk0()],cWk()),
   nRow('lang',NI.lang,'Мова','українська',cLang())])}
  ${nGrp('Пристрої й дані',[nGo('data-tab="dev"',ICON.dev,'Годинник і пульс','Health Connect'),
+  nRow('walk',NI.walk,'Ходьба з годинника',wCfg().use.walk?'рахувати':'не рахувати',`<div class="dvsws">${wSw('walk',wCfg().use.walk,'wuse','прогулянки окремо від бігу й силових — у Статистиці та Історії; читаються, коли годинник підключено')}</div>`),   // п.99
   nGo('data-tab="bkp"',ICON.bkp,BUILD==='claude'?'Резервна копія':'Резервна копія й оновлення',P.bk?'остання '+fmtD(P.bk):'ще не було')])}
  ${nGrp('Допомога',[nGo('data-tab="faq"',ICON.faq,'Часті питання'),
   ...(BUILD==='claude'?[]:[`<a class="nrow ngo" href="https://daiver1913.github.io/trenuvannya/privacy.html"${BUILD==='app'?'':' target="_blank" rel="noopener"'}>${nIc(NI.priv)}<span class="ntv"><span class="nt">Політика конфіденційності</span><span class="nv"></span></span><i class="nch" aria-hidden="true">›</i></a>`]),

@@ -110,7 +110,6 @@ S.hc={st:'load',msg:'Додаю '+ws.length+' тренувань…'};reSet();co
  else if(d.onbu){onbRead();const o=S.onb,v=parseFloat(String(o.kg).replace(',','.'));if(d.onbu!==o.u&&v>0)o.kg=String(Math.round((d.onbu==='lb'?v/LB:v*LB)*10)/10);o.u=d.onbu;renderOnb(1)}
  else if(d.onbr){onbRead();S.onb.rOn=d.onbr==='on';renderOnb(1)}
  else if(d.onbwalk){onbRead();S.onb.walk=d.onbwalk==='on';renderOnb(1)}
- else if(d.onbeq){S.onb.heq=d.onbeq;renderOnb(1)}
  else if(d.onbagain!==undefined){if(!S.onbArm){S.onbArm=1;reSet();return}S.onbArm=0;onbStart()}
  else if(d.pre){if(S.open==='onb'&&S.onb){onbSave();onbEnd()}renderPre(d.pre)}
  else if(d.prego){if(!preGet(d.prego))return;if(s&&!b.dataset.armed){b.dataset.armed=1;b.textContent='Є незавершена програма. Натисни ще раз — почати цю';return}S.sess=preSess(d.prego);saveSess();wuStart();S.open='sess';btAuto();renderSession();$('#sheet').scrollTo(0,0)}

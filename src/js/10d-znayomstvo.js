@@ -1,20 +1,13 @@
 /* ---------- пункт 92: знайомство перед першим запуском (рішення Daiver 16.12.2026) ---------- */
-// Кроки: рівень → мета → про тебе (стать, рік) → зріст і вага (кг/фунти одним екраном) → нагадування → «Твій план».
+// Кроки: рівень → мета → про тебе (стать, рік) → зріст і вага (кг/фунти одним екраном) → нагадування (кроки «Фізичні обмеження» і «Твій план» прибрано, Daiver 17.12.2026); далі — «Головна».
 // Кожен крок необов'язковий; нічого наявного не стирає: поля підставляються з профілю, «Далі» зберігає лише те, що вибрано/вписано.
 // Показується саме один раз — коли ще немає жодного тренування; повторно — з «Налаштувань». Усе лише на телефоні.
 const ONB_LV=[['0','Початківець','Тренуюсь недавно або після довгої перерви'],['1','Середній','Тренуюсь регулярно кілька місяців'],['2','Досвідчений','Тренуюсь давно, знаю техніку']];
 const ONB_AIM=[['lose','Схуднути','Більше руху й кардіо'],['gain','Набрати м\'язи','Силові з поступовим збільшенням ваги'],['keep','Підтримувати форму','Збалансовано: сила й біг'],['str','Стати сильнішим','Важкі підходи, менше повторів'],['end','Витривалість / біг','Біг і кардіо, довші тренування']];
-const ONB_LIM=[['','Без обмежень','Усі вправи'],['low','Низьке навантаження','Без стрибків і ривкових вправ з гирею']];   // «Без стрибків» прибрано (Daiver, 16.12.2026)
-const ONB_N=6,LB=0.45359237;
-// обмеження (пункт 92): які вправи прибрати з готових програм і чим замінити (якщо заміни ще немає в програмі)
-const LIM_X={low:['jump_squat','burpee','snatch','swing1','clean','clean_press','push_press','jerk','long_cycle','thruster','high_pull']};
-const LIM_ALT={jump_squat:'squat',burpee:'crunch',snatch:'goblet'};
-function limEx(ex){const L=LIM_X[PROF.lim];if(!L)return ex;const o={};
- for(const[e,n]of Object.entries(ex)){let k=e;if(L.includes(e)){k=LIM_ALT[e];if(!k||k in ex||k in o||L.includes(k))continue}o[k]=n}
- return o}
+const ONB_N=5,LB=0.45359237;
 const onbNeed=()=>!hist.length&&!LS.get('gym2.onb',0);
 function onbStart(){const bw=bodyKg();
- S.onb={i:0,lvl:PROF.lvl||'',aim:(PROF.aim||[]).slice(),sex:PROF.sex||'',born:PROF.born||'',h:PROF.height||'',kg:bw?String(bw):'',u:'kg',rOn:!!(rmdTr()&&rmdTr().on),rmd:rmdTr()?rmdTr().t:'18:00',heq:PROF.heq||'',walk:!!wCfg().use.walk};
+ S.onb={i:0,lvl:PROF.lvl||'',aim:(PROF.aim||[]).slice(),sex:PROF.sex||'',born:PROF.born||'',h:PROF.height||'',kg:bw?String(bw):'',u:'kg',rOn:!!(rmdTr()&&rmdTr().on),rmd:rmdTr()?rmdTr().t:'18:00',walk:!!wCfg().use.walk};
  renderOnb()}
 const onbOpt=(da,v,t,s,on)=>`<button class="glass onbo${on?' on':''}" data-${da}="${v}" aria-pressed="${on}"><span><b>${t}</b>${s?`<span class="tag">${s}</span>`:''}</span><i>${on?'✓':''}</i></button>`;
 const onbKgT=o=>(onbW(o)?`≈ ${onbW(o)} кг. `:'')+'У застосунку вага записується в кілограмах.';
@@ -36,12 +29,7 @@ function onbStep(o){const i=o.i,yr=new Date().getFullYear();
   ${PLAT.notify.can()?'':'<div class="tag" style="margin-top:12px">Нагадування працюють у застосунку на телефоні; тут час лише запам\'ятається.</div>'}
   <div class="tag onbh">Ходьба з годинника</div><div class="seg">${[['on','Рахувати'],['off','Не рахувати']].map(q=>`<button data-onbwalk="${q[0]}" aria-pressed="${!!o.walk===(q[0]==='on')}">${q[1]}</button>`).join('')}</div>
   <div class="tag" style="margin-top:6px">Прогулянки окремо від тренувань — на екрані «Тренування» та в Історії, якщо підключиш годинник. Змінити можна в «Налаштуваннях».</div>`;   // п.99
- const lv=ONB_LV.find(q=>q[0]===PROF.lvl),k=o.heq,am=ONB_AIM.filter(q=>(PROF.aim||[]).includes(q[0])).map(q=>q[1].toLowerCase()),lm=ONB_LIM.find(q=>q[0]&&q[0]===PROF.lim);
- const sum=[lv?'рівень: '+lv[1].toLowerCase():'',am.length?'мета: '+am.join(', '):'',lm?lm[1].toLowerCase():''].filter(Boolean).join(' · ');
- return`<h1>Твій план</h1><div class="tag onbi">${sum?esc(sum[0].toUpperCase()+sum.slice(1))+'. ':''}Обери снаряд — ось готові програми для нього. Натисни програму — побачиш склад і почнеш.</div>
-  <div class="lrows hrows">${LEQM.map(q=>eqPill(q,PRE[q[0]]?PRE_LV.length:0,k===q[0],'onbeq')).join('')}</div>
-  ${!k?'':PRE[k]?`<div class="prgrid">${PRE_LV.map((_,l)=>preCard(k,l)).join('')}</div>`:`<div class="glass pad tag hpick">Готових програм ${HEQ_Z[k]} поки немає — з'являться разом з новими вправами.</div>`}
-  <div class="tag" style="margin-top:12px">Програми під кожну мету додамо згодом. Змінити відповіді — меню ☰ → «Загальні» → «Знайомство».</div>`}
+ return''}
 function renderOnb(keep){const o=S.onb,sh=$('#sheet');if(!o)return;S.open='onb';sh.hidden=false;
  sh.innerHTML=`<div class="wrap onb" style="max-width:640px"><div class="bar">${o.i?'<button class="ghost" data-onbback>‹ Назад</button>':'<span></span>'}<button class="ghost" data-onbskip>Пропустити</button></div>
  <div class="onbp" aria-label="Крок ${o.i+1} з ${ONB_N}">${Array.from({length:ONB_N},(_,j)=>`<i${j<=o.i?' class="on"':''}></i>`).join('')}</div>
@@ -61,7 +49,6 @@ function onbSave(){const o=S.onb,i=o.i;onbRead();
   if(o.rOn){if(r){r.t=t;r.on=true}else PROF.rmds=[...PROF.rmds,{id:rmdNew(),t,d:[0,1,2,3,4,5,6],on:true,k:'tr'}]}else if(r)r.on=false;
   if(o.rOn&&PLAT.notify.can()){LS.set('gym2.ntfAsk',1);PLAT.notify.ask().then(()=>rmdSync())}else rmdSync();
   const u=wCfg();if(!!u.use.walk!==!!o.walk){u.use.walk=!!o.walk;wSet({use:u.use})}}   // п.99: ходьба з годинника
- if(i===5)PROF.heq=o.heq;
  saveProf(1);return true}
 function onbEnd(){LS.set('gym2.onb',1);const sh=$('#sheet');S.onb=null;S.open=null;sh.hidden=true;sh.innerHTML='';S.view='home';try{history.replaceState(null,'','#home')}catch(e){}render();scrollTo(0,0)}
 function onbNext(){if(!onbSave())return;if(S.onb.i>=ONB_N-1){onbEnd();return}S.onb.i++;renderOnb()}

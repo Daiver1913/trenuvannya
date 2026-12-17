@@ -1,5 +1,5 @@
 // Пункти 92 і 93 (Daiver, 16.12.2026). 92: знайомство перед першим запуском — рівень, мета (кілька), стать і рік, зріст і вага
-// (кг/фунти одним екраном), нагадування (крок «Фізичні обмеження» прибрано 17.12.2026), «Твій план» (готові програми під снаряд і рівень); нічого наявного не стирає;
+// (кг/фунти одним екраном), нагадування (кроки «Фізичні обмеження» і «Твій план» прибрано 17.12.2026); нічого наявного не стирає;
 // повторно — з «Налаштувань». 93: жіноча картинка вправи, коли стать «жінка» і картинка є, інакше чоловіча. Вигадані дані.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,10 +14,10 @@ const onbOn = page => page.evaluate(() => !document.querySelector('#sheet').hidd
 const h1 = page => page.locator('#sheet .onb h1').innerText();
 const next = page => page.locator('#sheet [data-onbnext]').click();
 
-test('п.92: перший запуск — знайомство з 6 кроків, відповіді в профілі, далі «Головна» і більше не показується', async () => {
+test('п.92: перший запуск — знайомство з 5 кроків, відповіді в профілі, далі «Головна» і більше не показується', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', hash: 'home', history: [], profile: {}, onb: true });
   assert.ok(await onbOn(page));
-  assert.equal(await page.locator('#sheet .onbp i').count(), 6);
+  assert.equal(await page.locator('#sheet .onbp i').count(), 5);
   assert.equal(await h1(page), 'Рівень підготовки');
   assert.match(await page.locator('#sheet .onbi').innerText(), /тільки на цьому телефоні/);
   await page.click('#sheet [data-onblvl="1"]'); await next(page);
@@ -32,22 +32,17 @@ test('п.92: перший запуск — знайомство з 6 крокі�
   // кроку «Фізичні обмеження» немає (Daiver, 17.12.2026)
   assert.equal(await h1(page), 'Нагадування');
   await page.click('#sheet [data-onbr="on"]'); await page.click('#onbrmd'); await page.click('#selp [data-tmh="7"]'); await page.click('#selp [data-tmm="30"]'); await page.click('#selp [data-tmok]');
-  assert.match(await page.locator('#onbrmd').innerText(), /07:30/); await next(page);
-  assert.equal(await h1(page), 'Твій план');
-  assert.match(await page.locator('#sheet .onbi').innerText(), /Рівень: середній · мета: схуднути, стати сильнішим, витривалість \/ біг/);
-  assert.doesNotMatch(await page.locator('#sheet .onb').innerText(), /обмежен|навантаження/i);
-  await page.click('#sheet [data-onbeq="bw"]');
-  assert.equal(await page.locator('#sheet .prc').count(), 3);
-  assert.equal(await page.locator('#sheet .prc').nth(1).locator('.prme').count(), 1);   // середній рівень — «твій рівень»
-  assert.equal(await page.locator('#sheet .prme').count(), 1);
+  assert.match(await page.locator('#onbrmd').innerText(), /07:30/);
+  // нагадування — останній крок: кроку «Твій план» немає (Daiver, 17.12.2026)
   assert.equal(await page.locator('#sheet [data-onbnext]').innerText(), 'ГОТОВО');
+  assert.equal(await page.locator('#sheet [data-onbeq]').count(), 0);
   await next(page);
   assert.equal(await onbOn(page), false);
   assert.equal(await page.evaluate(() => __T.S.view), 'home');
   const p = await prof(page);
   assert.equal(p.lvl, '1'); assert.deepEqual(p.aim, ['lose', 'str', 'end']); assert.equal(p.sex, 'f'); assert.equal(p.born, '1990');
   assert.equal(p.height, '170'); assert.equal(p.bw.length, 1); assert.equal(p.bw[0].kg, 69.9);   // 154 фунти ≈ 69,9 кг
-  assert.ok(!p.lim); assert.deepEqual(p.rmds, [{ id: 'r1', t: '07:30', d: [0, 1, 2, 3, 4, 5, 6], on: true, k: 'tr' }]); assert.equal(p.heq, 'bw');
+  assert.ok(!p.lim); assert.deepEqual(p.rmds, [{ id: 'r1', t: '07:30', d: [0, 1, 2, 3, 4, 5, 6], on: true, k: 'tr' }]); assert.ok(!p.heq);
   assert.equal(await page.evaluate(() => localStorage.getItem('gym2.onb')), '1');
   await page.reload(); await page.waitForSelector('#app .topbar');
   assert.equal(await onbOn(page), false);
@@ -99,7 +94,7 @@ test('п.92: є історія — знайомство само не з\'явл
   assert.equal(await page.locator('#sheet [data-onbsex="m"]').getAttribute('aria-pressed'), 'true');
   await next(page);
   assert.equal(await page.inputValue('#onbh'), '180'); assert.equal(await page.inputValue('#onbkg'), '82');
-  for (let i = 0; i < 3; i++) await next(page);
+  for (let i = 0; i < 2; i++) await next(page);
   assert.equal(await onbOn(page), false);
   const p = await prof(page);
   assert.deepEqual(await hist(page), h0);
@@ -108,11 +103,11 @@ test('п.92: є історія — знайомство само не з\'явл
   assert.deepEqual(errors, []); await ctx.close();
 });
 
-test('п.92: обмеження міняють готові програми; нагадування — 7 днів поспіль о вибраній годині, лише в майбутньому', async () => {
+test('п.92: обмежень більше немає (скинуто, Daiver 17.12.2026) — готові програми повні; нагадування — 7 днів поспіль о вибраній годині, лише в майбутньому', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', hash: 'home', profile: { name: 'Тест', bkr: 'off', lim: 'low', rmd: '07:30' } });
   const ex = (k, l) => page.evaluate(([k, l]) => Object.keys(__T.preGet(k + '|' + l).ex), [k, l]);
-  assert.deepEqual(await ex('kb', 2), ['goblet', 'windmill', 'side_press', 'row', 'suitcase', 'twist']);   // ривок → гоблет
-  assert.deepEqual(await ex('bw', 2), ['squat', 'decline_pushup', 'lunge', 'pike_pushup', 'crunch', 'superman']);
+  assert.ok((await ex('kb', 2)).includes('snatch'), 'ривок лишається');
+  assert.ok((await ex('bw', 2)).includes('jump_squat') || (await ex('bw', 2)).includes('burpee'), 'стрибкові лишаються');
   assert.deepEqual(await ex('kb', 0), ['goblet', 'floor_press', 'row', 'halo', 'suitcase']);   // без змін
   const calls = await page.evaluate(async () => {
     const out = [], N = __T.PLAT.notify; N.can = () => true; N.off = () => Promise.resolve(); N.at = (id, t) => { out.push([id, t]); return Promise.resolve(); };

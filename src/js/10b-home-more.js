@@ -22,13 +22,13 @@ const PRE={
  bw:[{squat:3,pushup:3,glute_bridge:3,superman:3,crunch:3},{squat:4,pushup:5,lunge:4,glute_bridge:4,crunch:5},{jump_squat:5,decline_pushup:6,lunge:6,pike_pushup:5,burpee:5,superman:5}]};
 const PRE_TIP=['Для початку або легкого дня: 5 вправ по 3 підходи, простіші рухи.','Звичайне тренування: 5 вправ по 4–5 підходів.','Для підготовлених: 5–6 вправ по 5–6 підходів, є складні вправи.'];
 // 'kb|0' → {k,l,ex,ttl}; чужий чи зіпсований ключ → null
-function preGet(key){const m=/^(kb|bw)\|([0-2])$/.exec(String(key||''));if(!m)return null;const k=m[1],l=+m[2],ex=limEx(PRE[k][l]);return{k,l,ex,ttl:PRE_EQ[k]+' · '+PRE_LV[l]}}
+function preGet(key){const m=/^(kb|bw)\|([0-2])$/.exec(String(key||''));if(!m)return null;const k=m[1],l=+m[2],ex={...PRE[k][l]};return{k,l,ex,ttl:PRE_EQ[k]+' · '+PRE_LV[l]}}
 // опис готової програми: вправи × підходи і «Почати»
 function renderPre(key){const p=preGet(key);if(!p)return;const sh=$('#sheet');S.open='pre';S.pre=key;sh.hidden=false;const ids=Object.keys(p.ex),n=ids.reduce((a,e)=>a+p.ex[e],0);
  sh.innerHTML=`<div class="wrap" style="max-width:640px"><div class="bar"><button class="ghost" data-close>‹ Назад</button></div><div class="eyebrow">ГОТОВА ПРОГРАМА</div><h1 style="margin:4px 0 6px">${esc(p.ttl)}</h1>
  <div class="tag">${ids.length} ${pl(ids.length,'вправа','вправи','вправ')} · ${n} ${pl(n,'підхід','підходи','підходів')}. ${PRE_TIP[p.l]}</div>
  <div class="glass prelist" style="margin-top:14px">${ids.map((e,i)=>`<button class="prex" data-info="${e}"><span class="pri">${i+1}</span><span class="prn"><b>${EX[e].n}</b>${lvlTag(e)}</span><span class="prs">${p.ex[e]}<small> ${pl(p.ex[e],"підхід","підходи","підходів")}</small></span></button>`).join('')}</div>
- ${LIM_X[PROF.lim]?`<div class="tag" style="margin-top:10px">З урахуванням обмежень: ${ONB_LIM.find(q=>q[0]===PROF.lim)[1].toLowerCase()}.</div>`:''}<div class="tag" style="margin-top:10px">Вагу й повтори підставимо з твоїх минулих разів, змінити можна під час тренування. Рівень — орієнтовний, слухай своє тіло.</div>
+ <div class="tag" style="margin-top:10px">Вагу й повтори підставимо з твоїх минулих разів, змінити можна під час тренування. Рівень — орієнтовний, слухай своє тіло.</div>
  <button class="neo-btn" data-prego="${key}" style="width:100%;margin-top:16px">ПОЧАТИ</button></div>`;sh.scrollTo(0,0)}
 function preSess(key){const p=preGet(key);return{day:'F',ttl:p.ttl,started:Date.now(),idx:0,ex:Object.entries(p.ex).map(([e,n])=>({id:e,sets:setsFor(e,n)}))}}
 const homeMore=()=>homeAll()+homeAch()+homeCal();   // досягнення — під «Усе твоє тренування» (пункт 83); готові програми — на «Головній» (пункт 85)

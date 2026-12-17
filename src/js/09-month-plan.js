@@ -17,7 +17,8 @@ function mSplit(seg,p,k){const full=seg.filter(g=>g.days===7),part=seg.filter(g=
 // пункт 20: відставання / випередження графіка — числом усередині кільця (повний текст — у підказці для читалки екрана)
 // пункт 51: ✓ — лише коли виконано весь план (3 з 3); за графіком, але план ще не виконано — нічого не показуємо
 const pmark=(v,p,due)=>v>=p?{t:'✓',c:'ah',w:'План виконано'}:v<due?{t:'−'+(due-v),c:'bh',w:'Відстаєш від графіка на '+(due-v)}:v>due?{t:'+'+(v-due),c:'ah',w:'Випереджаєш графік на '+(v-due)}:null;
-const sched=(v,p,due)=>{const m=pmark(v,p,due);return m?`<text class="rmid ${m.c}" x="32" y="33" text-anchor="middle" dominant-baseline="central"><title>${m.w}</title>${m.t}</text>`:''};
+// Daiver 17.12.2026 (змінює п.51 для кілець): «якщо все за планом — усередині кільця зелена галочка» — ✓ і тоді, коли рівно за графіком (графік на сьогодні > 0)
+const sched=(v,p,due)=>{const m=pmark(v,p,due)||(due>0&&v===due?{t:'✓',c:'ah',w:'Йдеш за графіком'}:null);return m?`<text class="rmid ${m.c}" x="32" y="33" text-anchor="middle" dominant-baseline="central"><title>${m.w}</title>${m.t}</text>`:''};
 function monthCard(){const M=monthPlan(Date.now()),mn=new Date(M.m0).toLocaleDateString('uk-UA',{month:'long'}),last=new Date(M.m1-864e5).toLocaleDateString('uk-UA',{day:'numeric',month:'long'});
  const dS=Math.max(0,M.ts-M.s),dR=Math.max(0,M.tr-M.r),closed=!dS&&!dR;
  const nS=(n)=>n+' '+pl(n,'силове','силові','силових'),nR=(n)=>n+' '+pl(n,'пробіжку','пробіжки','пробіжок');

@@ -21,12 +21,12 @@ test('п.17: графік на сьогодні — минулі тижні + ч
   await ctx.close();
 });
 
-test('п.17/20/51: відстаю — «−2» червоним усередині кільця; за графіком без ✓', async () => {
+test('п.17/20/51: відстаю — «−2» червоним усередині кільця; рівно за графіком — зелена ✓', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url, { now: NOW, history: [S(4, 'B'), Rn(3), Rn(8)] });
   const t = await rings(page);
   assert.match(t, /Силові за місяць 1 \/ 12/);
   assert.doesNotMatch(t, /від графіка|за графіком/, 'підпису під числом немає (п.20)');
-  assert.deepEqual(await mids(page), [['−2', 'bh', 'Відстаєш від графіка на 2']], 'біг за графіком, але план місяця не виконано — без ✓ (п.51)');
+  assert.deepEqual(await mids(page), [['−2', 'bh', 'Відстаєш від графіка на 2'], ['✓', 'ah', 'Йдеш за графіком']], 'біг рівно за графіком — зелена ✓ у кільці (Daiver 17.12: змінює п.51 для кілець)');
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -46,4 +46,10 @@ test('п.51: план місяця виконано — «✓ План вико�
   const a = await openApp(browser, srv.url, { now: NOW, history: [...Array(M.ts)].map((_, i) => S(1 + i, 'ABC'[i % 3])), profile });
   assert.deepEqual((await mids(a.page))[0], ['✓', 'ah', 'План виконано']);
   await a.ctx.close();
+});
+
+test('Daiver 17.12: перші дні місяця, графік ще 0 — у кільці нічого (галочка лише коли є що виконувати)', async () => {
+  const { page, ctx } = await openApp(browser, srv.url, { now: '2026-12-01T09:00:00+02:00', history: [] });
+  assert.deepEqual(await mids(page), []);
+  await ctx.close();
 });

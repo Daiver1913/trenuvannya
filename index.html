@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7yZ0eGXNUkH425xJ1nj7ii/WWPCe6HknvuLx5LYX5xs=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Znszmm4wdI1LBIHbz8OS6IbEt5I3MLmkGb66CfUEOCA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -1683,7 +1683,8 @@ function mSplit(seg,p,k){const full=seg.filter(g=>g.days===7),part=seg.filter(g=
 // пункт 20: відставання / випередження графіка — числом усередині кільця (повний текст — у підказці для читалки екрана)
 // пункт 51: ✓ — лише коли виконано весь план (3 з 3); за графіком, але план ще не виконано — нічого не показуємо
 const pmark=(v,p,due)=>v>=p?{t:'✓',c:'ah',w:'План виконано'}:v<due?{t:'−'+(due-v),c:'bh',w:'Відстаєш від графіка на '+(due-v)}:v>due?{t:'+'+(v-due),c:'ah',w:'Випереджаєш графік на '+(v-due)}:null;
-const sched=(v,p,due)=>{const m=pmark(v,p,due);return m?`<text class="rmid ${m.c}" x="32" y="33" text-anchor="middle" dominant-baseline="central"><title>${m.w}</title>${m.t}</text>`:''};
+// Daiver 17.12.2026 (змінює п.51 для кілець): «якщо все за планом — усередині кільця зелена галочка» — ✓ і тоді, коли рівно за графіком (графік на сьогодні > 0)
+const sched=(v,p,due)=>{const m=pmark(v,p,due)||(due>0&&v===due?{t:'✓',c:'ah',w:'Йдеш за графіком'}:null);return m?`<text class="rmid ${m.c}" x="32" y="33" text-anchor="middle" dominant-baseline="central"><title>${m.w}</title>${m.t}</text>`:''};
 function monthCard(){const M=monthPlan(Date.now()),mn=new Date(M.m0).toLocaleDateString('uk-UA',{month:'long'}),last=new Date(M.m1-864e5).toLocaleDateString('uk-UA',{day:'numeric',month:'long'});
  const dS=Math.max(0,M.ts-M.s),dR=Math.max(0,M.tr-M.r),closed=!dS&&!dR;
  const nS=(n)=>n+' '+pl(n,'силове','силові','силових'),nR=(n)=>n+' '+pl(n,'пробіжку','пробіжки','пробіжок');

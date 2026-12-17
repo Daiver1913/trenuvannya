@@ -24,6 +24,13 @@ async function start(page) {
   await page.locator('#sheet .exnav [data-jump="1"]').click();   // «Жим гирі лежачи» — з гирею
 }
 const val = (page, sel) => page.locator(sel).innerText();
+// п.109: у вправі на одну руку калорії підходу — під Л і П окремо (#skcNl, #skcNr); разом = калорії підходу
+const skc = async (page, i) => {
+  await page.locator(`#sheet #skc${i}, #sheet #skc${i}l`).first().waitFor();
+  if (await page.locator(`#sheet #skc${i}`).count()) return val(page, `#sheet #skc${i}`);
+  const n = s => page.locator(`#sheet #skc${i}${s}`).innerText().then(t => parseInt(t.slice(1)));
+  return `+${(await n('l')) + (await n('r'))} ккал`;
+};
 const kgOf = async (page, i) => num(await page.locator(`#sheet [data-wp="${i}"]`).innerText());
 const repsOf = async (page, i) => +(await page.locator(`#sheet #r${i}`).inputValue());
 
@@ -57,12 +64,12 @@ test('п.37: після кожного виконаного підходу — �
   for (let i = 0; i < 3; i++) {
     const w = await kgOf(page, i), r = await repsOf(page, i);
     await tick(page, i);
-    const mark = await val(page, `#sheet #skc${i}`);
+    const mark = await skc(page, i);
     assert.equal(mark, `+${KU(w, r)} ккал`, `підхід ${i + 1}: ${w} кг × ${r}`);
     ex += KU(w, r); prog += KU(w, r);
     assert.equal(await val(page, '#sheet #exkc'), `≈ ${ex} ккал`);
     assert.equal(await val(page, '#sheet #prkc'), `≈ ${prog} ккал`);
-    assert.equal(await page.locator('#sheet .tk small').count(), i + 1, 'позначки лише біля виконаних');
+    assert.equal(await page.locator('#sheet .set:has(.tk small)').count(), i + 1, 'позначки лише біля виконаних');
   }
   // інша вправа: її сума з нуля, сума програми — вже набрана, і росте далі
   await page.locator('#sheet .exnav [data-jump="2"]').click();
@@ -89,21 +96,21 @@ test('п.39: 30 → 20 повторів виконаного підходу зм
   const w = await kgOf(page, 1);
   await tick(page, 1);
   const before = { ex: num(await val(page, '#sheet #exkc')), pr: num(await val(page, '#sheet #prkc')) };
-  assert.equal(await val(page, '#sheet #skc1'), `+${KU(w, 30)} ккал`);
+  assert.equal(await skc(page, 1), `+${KU(w, 30)} ккал`);
   // сам змінив повтори вже виконаного підходу — перераховано одразу, без перемальовування екрана
   await page.locator('#sheet #r1').fill('20');
-  assert.equal(await val(page, '#sheet #skc1'), `+${KU(w, 20)} ккал`, 'позначка підходу');
+  assert.equal(await skc(page, 1), `+${KU(w, 20)} ккал`, 'позначка підходу');
   assert.equal(num(await val(page, '#sheet #exkc')), before.ex - (KU(w, 30) - KU(w, 20)), 'сума вправи');
   assert.equal(num(await val(page, '#sheet #prkc')), before.pr - (KU(w, 30) - KU(w, 20)), 'сума програми');
   // кнопками «−»/«+» — так само
   await page.locator('#sheet [data-rp="1|-1"]').click();
-  assert.equal(await val(page, '#sheet #skc1'), `+${KU(w, 19)} ккал`);
+  assert.equal(await skc(page, 1), `+${KU(w, 19)} ккал`);
   await page.locator('#sheet [data-rp="1|1"]').click();
   // вага виконаного підходу: важча гиря — більше калорій (пункт 39, уточнення: так само перераховувати)
   const heavier = await page.locator('#sheet [data-wp="1"]').click().then(() => page.locator('#sheet .wt:not(.on)').evaluateAll(b => b.map(x => x.dataset.wsel).filter(s => +s.split('|')[1] > 0)));
   const sel = heavier.sort((a, b) => +b.split('|')[1] - +a.split('|')[1])[0], w2 = +sel.split('|')[1];
   await page.locator(`#sheet [data-wsel="${sel}"]`).click();
-  assert.equal(await val(page, '#sheet #skc1'), `+${KU(w2, 20)} ккал`, `вага ${w} → ${w2} кг`);
+  assert.equal(await skc(page, 1), `+${KU(w2, 20)} ккал`, `вага ${w} → ${w2} кг`);
   const shown = num(await val(page, '#sheet #prkc'));
   // завершити: в історії — 20 повторів і нова вага; «Аналіз програми» без пульсу — та сама сума, що була на екрані
   await page.locator('#sheet .fin-btn').click(); await page.locator('#sheet .fin-btn.armed').click();
@@ -148,13 +155,13 @@ test('п.40: зміна відпочинку вправи не змінює ка
   await page.locator('[data-rest="0"]').click();
   await page.locator('#sheet .exnav [data-jump="1"]').click();   // перемалювати екран
   assert.equal(await val(page, '#sheet #exkc'), ex0, 'сума вправи та сама');
-  assert.equal(await val(page, '#sheet #skc0'), `+${KU(w, r)} ккал`, 'підхід — з відпочинком 90 с, як у мить виконання');
+  assert.equal(await skc(page, 0), `+${KU(w, r)} ккал`, 'підхід — з відпочинком 90 с, як у мить виконання');
   const rest = num(await page.locator('#sheet [data-restlen]').innerText());
   assert.equal(rest, 45);
   const w1 = await kgOf(page, 1), r1 = await repsOf(page, 1);
   await tick(page, 1);
-  assert.equal(await val(page, '#sheet #skc1'), `+${KU(w1, r1, rest)} ккал`, 'новий підхід — з новим відпочинком');
-  assert.equal(await val(page, '#sheet #skc0'), `+${KU(w, r)} ккал`);
+  assert.equal(await skc(page, 1), `+${KU(w1, r1, rest)} ккал`, 'новий підхід — з новим відпочинком');
+  assert.equal(await skc(page, 0), `+${KU(w, r)} ккал`);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

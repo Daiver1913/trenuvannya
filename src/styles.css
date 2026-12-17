@@ -667,3 +667,11 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .rest.mini .rdot{width:10px;height:10px;border-radius:50%;background:var(--hot);box-shadow:0 0 8px var(--hot);flex:none}
 .rest.mini .ghost{flex:none;padding:8px 14px}
 .restmini #app{padding-bottom:calc(150px + var(--sa-bottom))}
+/* п.109: вправа на одну руку/ногу — Л і П поруч другим рядком (під вагою й повторами), під кожною — свої калорії */
+.set.ua .reps{grid-column:3/-1}
+.set.ua .tk2{grid-column:2/-1;display:flex;flex-direction:row;gap:8px;align-items:flex-start}
+.set.ua .tkh{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:3px}
+.set.ua .tk2 .tick.th,.big .set.ua .tk2 .tick.th{width:100%;height:48px}
+.set.ua .tkh small{position:static;transform:none;text-align:center;font-size:11px;line-height:1.1;color:var(--neo2);font-weight:600}
+.set.ua:has(.tk small){padding-bottom:10px}
+.set.ua:has(.rv small,.cw small) .tk2{margin-top:14px}

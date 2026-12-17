@@ -30,6 +30,9 @@ function exImg(e,t){return`<img class="exi" src="${exImgSrc(e)}" alt="${EX[e].n}
 function media(e){const v=vidOf(e);if(v)return`<div class="media"><video src="${v}" autoplay loop muted playsinline preload="auto"></video></div>`;
  if(IMG[e])return`<div class="media mimg">${exImg(e,'Відео як виконувати — скоро')}</div>`;
  return`<div class="media">${noVid(e,'Відео як виконувати — скоро')}</div>`}
+// п.62 (Daiver, 17.12.2026): на картці вправи з картинкою — два стовпці: ліворуч м'язи (основні яскраво, допоміжні приглушено), праворуч картинка
+function mediaMus(e){const E=EX[e];if(vidOf(e)||!IMG[e])return null;
+ return`<div class="mrow"><div class="mmus"><div class="tag">Основні м'язи</div>${mchips(E.pr,[])}${E.se.length?`<div class="tag">Допоміжні</div>${mchips([],E.se)}`:''}</div><div class="media mimg">${exImg(e,'Відео як виконувати — скоро')}</div></div>`}
 // картинки немає (збірка для Google Play, артефакт Claude) — замість неї звичайна заглушка
 document.addEventListener('error',ev=>{const t=ev.target;if(t&&t.tagName==='IMG'&&t.dataset&&t.dataset.exi){const p=t.parentNode;if(p&&p.classList)p.classList.remove('mimg');t.outerHTML=noVid(t.dataset.exi,t.dataset.nov)}},true);
 

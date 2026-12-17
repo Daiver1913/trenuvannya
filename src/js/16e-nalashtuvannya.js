@@ -49,7 +49,7 @@ function vNal(){const P=PROF,a=age(),bw=bodyKg(),lv=ONB_LV.find(q=>q[0]===P.lvl)
   nRow('wk',NI.wk,'Початок тижня',WKN[wk0()],cWk()),
   nRow('lang',NI.lang,'Мова','українська',cLang())])}
  ${nGrp('Пристрої й дані',[nGo('data-tab="dev"',ICON.dev,'Годинник і пульс','Health Connect'),
-  nRow('walk',NI.walk,'Ходьба з годинника',wCfg().use.walk?'рахувати':'не рахувати',`<div class="dvsws">${wSw('walk',wCfg().use.walk,'wuse','прогулянки окремо від бігу й силових — у Статистиці та Історії; читаються, коли годинник підключено')}</div>`),   // п.99
+  nRow('walk',NI.walk,'Ходьба з годинника',wCfg().use.walk?'рахувати':'не рахувати',`<div class="dvsws">${wSw('walk',wCfg().use.walk,'wuse','прогулянки окремо від бігу й силових — на екрані «Тренування» та в Історії; читаються, коли годинник підключено')}</div>`),   // п.99
   nGo('data-tab="bkp"',ICON.bkp,BUILD==='claude'?'Резервна копія':'Резервна копія й оновлення',P.bk?'остання '+fmtD(P.bk):'ще не було')])}
  ${nGrp('Допомога',[nGo('data-tab="faq"',ICON.faq,'Часті питання'),
   ...(BUILD==='claude'?[]:[`<a class="nrow ngo" href="https://daiver1913.github.io/trenuvannya/privacy.html"${BUILD==='app'?'':' target="_blank" rel="noopener"'}>${nIc(NI.priv)}<span class="ntv"><span class="nt">Політика конфіденційності</span><span class="nv"></span></span><i class="nch" aria-hidden="true">›</i></a>`]),

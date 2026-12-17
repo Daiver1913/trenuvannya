@@ -12,7 +12,7 @@ const WUSE=[['hr','Пульс і калорії на тренуванні й п�
  ['sleep','Сон',['SleepSession'],'скільки спав минулої ночі — для відновлення'],
  ['rest','Пульс у спокої вранці',['RestingHeartRate'],'чи відпочив організм — для відновлення'],
  ['day','Кроки й калорії за день',['Steps','TotalCaloriesBurned'],'активність поза тренуваннями — у Статистиці'],
- ['walk','Ходьба',['ExerciseSession','Distance'],'прогулянки окремо від бігу й силових — у Статистиці та Історії']];   // п.99: за замовчуванням вимкнено
+ ['walk','Ходьба',['ExerciseSession','Distance'],'прогулянки окремо від бігу й силових — на екрані «Тренування» та в Історії']];   // п.99: за замовчуванням вимкнено
 const wTypes=k=>(WUSE.find(x=>x[0]===k)||[,,[]])[2];
 const wCfg=()=>{const o=LSobj('gym2.watch');return{on:!!o.on,at:+o.at||0,err:o.err||'',granted:Array.isArray(o.granted)?o.granted:[],skip:Array.isArray(o.skip)?o.skip:[],
  use:Object.assign({hr:true,runs:true,sleep:true,rest:true,day:true,walk:false},o.use&&typeof o.use==='object'?o.use:{})}};
@@ -137,7 +137,7 @@ async function wHistImport(){if(S.wh&&S.wh.st==='run')return;const u=wCfg();if(!
   if(S.wh===W)S.wh={st:'done',n:ok,runs:ws.filter(w=>w.run).length,gym:ws.filter(w=>!w.run).length,nw,dup,all,from:ws.length?old:0}}
  catch(e){if(S.wh===W)S.wh={st:'err',msg:(e&&e.message)||'помилка'}}wRedraw()}
 function whCard(){const W=S.wh;let b;
- if(!W)b=`<button class="ghost" data-whist>⤓ Перенести історію з годинника</button><div class="tag" style="margin-top:6px">Біг і силові за весь час, що є в Health Connect. ${walkOn()?'Ходьба — окремо від тренувань (у Статистиці та Історії)':'Ходьба не переноситься (увімкнути — «Ходьба» вище)'}; тренування, яке перетинається за часом із уже записаним, рахується один раз.</div>`;
+ if(!W)b=`<button class="ghost" data-whist>⤓ Перенести історію з годинника</button><div class="tag" style="margin-top:6px">Біг і силові за весь час, що є в Health Connect. ${walkOn()?'Ходьба — окремо від тренувань (на екрані «Тренування» та в Історії)':'Ходьба не переноситься (увімкнути — «Ходьба» вище)'}; тренування, яке перетинається за часом із уже записаним, рахується один раз.</div>`;
  else if(W.st==='run')b=`<div class="tag dvwait"><b style="color:var(--neo)">${esc(W.msg)}</b> Довга історія може читатися кілька хвилин.</div>`;
  else if(W.st==='err')b=`<div class="warn r0">Не вдалося перенести історію: ${esc(W.msg)}</div><div class="dvbtns"><button class="ghost" data-whist>Спробувати ще</button><button class="ghost" data-whx>Закрити</button></div>`;
  else b=`<div class="tag"><b style="color:var(--neo2)">${W.n?`Додано тренувань: ${W.n}`:'Нових тренувань не знайдено'}</b>${W.n?` (біг — ${W.runs}, силові — ${W.gym}${W.from?'; найдавніше — '+fmtD(W.from):''})`:''}.${W.nw?` Прогулянок додано: ${W.nw}.`:''}${W.dup?` Пропущено дублів: ${W.dup}.`:''} ${W.n?'Вони вже в Історії, календарі й статистиці.':''}</div>

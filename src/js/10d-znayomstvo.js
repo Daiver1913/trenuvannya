@@ -37,7 +37,7 @@ function onbStep(o){const i=o.i,yr=new Date().getFullYear();
   <div class="onbl">${onbOpt('onbr','on','Нагадувати','Щодня, крім днів, коли вже потренувався',o.rOn)}${o.rOn?`<div class="fl onbf onbt">О котрій${selBtn('rmd','onbrmd')}</div>`:''}${onbOpt('onbr','off','Не треба','',!o.rOn)}</div>
   ${PLAT.notify.can()?'':'<div class="tag" style="margin-top:12px">Нагадування працюють у застосунку на телефоні; тут час лише запам\'ятається.</div>'}
   <div class="tag onbh">Ходьба з годинника</div><div class="seg">${[['on','Рахувати'],['off','Не рахувати']].map(q=>`<button data-onbwalk="${q[0]}" aria-pressed="${!!o.walk===(q[0]==='on')}">${q[1]}</button>`).join('')}</div>
-  <div class="tag" style="margin-top:6px">Прогулянки окремо від тренувань — у Статистиці та Історії, якщо підключиш годинник. Змінити можна в «Налаштуваннях».</div>`;   // п.99
+  <div class="tag" style="margin-top:6px">Прогулянки окремо від тренувань — на екрані «Тренування» та в Історії, якщо підключиш годинник. Змінити можна в «Налаштуваннях».</div>`;   // п.99
  const lv=ONB_LV.find(q=>q[0]===PROF.lvl),k=o.heq,am=ONB_AIM.filter(q=>(PROF.aim||[]).includes(q[0])).map(q=>q[1].toLowerCase()),lm=ONB_LIM.find(q=>q[0]&&q[0]===PROF.lim);
  const sum=[lv?'рівень: '+lv[1].toLowerCase():'',am.length?'мета: '+am.join(', '):'',lm?lm[1].toLowerCase():''].filter(Boolean).join(' · ');
  return`<h1>Твій план</h1><div class="tag onbi">${sum?esc(sum[0].toUpperCase()+sum.slice(1))+'. ':''}Обери снаряд — ось готові програми для нього. Натисни програму — побачиш склад і почнеш.</div>

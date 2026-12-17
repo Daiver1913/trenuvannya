@@ -37,13 +37,13 @@ test('п.99: за замовчуванням ходьба вимкнена — �
   const t = await run(page);
   assert.doesNotMatch(t, /Прогулянок/);
   assert.equal(await LSj(page, 'gym2.walks'), null);
-  await page.evaluate(() => { location.hash = 'stats'; }); await page.waitForTimeout(150);
+  await page.evaluate(() => { location.hash = 'train'; }); await page.waitForTimeout(150);
   assert.equal(await page.locator('#app .wlk').count(), 0);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
-test('п.99: увімкнено — прогулянки окремо від тренувань: у Статистиці й Історії, не в історії тренувань', async () => {
+test('п.99: увімкнено — прогулянки окремо від тренувань: на Тренуванні й в Історії, не в історії тренувань', async () => {
   const { page, errors, ctx } = await app(true);
   assert.equal(await page.locator('[data-wuse="walk"]').getAttribute('aria-pressed'), 'true');
   assert.match(await text(page, '#app .dvhist'), /Ходьба — окремо від тренувань/);
@@ -58,7 +58,7 @@ test('п.99: увімкнено — прогулянки окремо від т�
   await page.locator('[data-whx]').click(); await page.waitForSelector('#app [data-whist]');
   assert.doesNotMatch(await run(page), /Прогулянок додано/, 'повторно — без дублів');
   assert.equal((await LSj(page, 'gym2.walks')).length, 2);
-  await page.evaluate(() => { location.hash = 'stats'; }); await page.waitForSelector('#app .wlk');
+  await page.evaluate(() => { location.hash = 'train'; }); await page.waitForSelector('#app .wlk');
   assert.match(await text(page, '#app .wlk'), /Ходьба[\s\S]*Цей тиждень[\s\S]*Цей місяць[\s\S]*1 прогулянка/);
   await page.evaluate(() => { location.hash = 'hist'; }); await page.waitForSelector('#app .wlkl');
   assert.match(await text(page, '#app .wlkl'), /4,5 км[\s\S]*60 хв · 210 ккал/);

@@ -48,6 +48,6 @@ function homeEq(){const k=PROF.heq||'';
  return`<div class="lrows hrows">${LEQM.map(q=>eqPill(q,PRE[q[0]]?PRE_LV.length:0,k===q[0],'heq')).join('')}</div>${body}`}
 function vHome(){const ini=(PROF.name||'').trim().split(/\s+/).filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase()||'Я';
  return`<div class="topbar"><div class="hd">${mbtn()}<div><div class="eyebrow">ГОЛОВНА</div><h1 style="font-size:26px;margin-top:2px">${PROF.name?'Привіт, '+esc(PROF.name.trim().split(/\s+/)[0]):'Привіт!'}</h1></div></div><button class="ava" data-prof aria-label="Мій профіль">${esc(ini)}</button></div>
- <h2 style="margin:6px 2px 4px">Готові програми</h2><div class="tag" style="margin:0 2px 12px">Обери снаряд. Рівень — орієнтовно, за твоєю підготовкою. Натисни програму — побачиш склад і почнеш.</div>
+ ${qodCard()}<h2 style="margin:6px 2px 4px">Готові програми</h2><div class="tag" style="margin:0 2px 12px">Обери снаряд. Рівень — орієнтовно, за твоєю підготовкою. Натисни програму — побачиш склад і почнеш.</div>
  ${homeEq()}
  <div class="tag" style="margin-top:14px">Твої програми на сьогодні — у вкладці «Тренування».</div>`}

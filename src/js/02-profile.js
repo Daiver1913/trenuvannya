@@ -1,11 +1,11 @@
 /* ---------- profile ---------- */
-const PDEF={name:'',born:'',height:'',hrmax:'',sex:'',kb:[16,24,32],db:[10],plan:{s:3,r:2,km:10},rest:90,recov:1,bw:[],meas:[],goals:[],wake:'on',sig:'both',theme:'auto',fs:'n',bkr:'on',upd:'on',bk:0,bkNext:0,heq:'',lvl:'',aim:[],rmds:[],wu:0,tips:'on',wk:'mon'};
+const PDEF={name:'',born:'',height:'',hrmax:'',sex:'',kb:[16,24,32],db:[10],plan:{s:3,r:2,km:10},rest:90,recov:1,bw:[],meas:[],goals:[],wake:'on',sig:'both',theme:'auto',fs:'n',bkr:'on',upd:'on',bk:0,bkNext:0,heq:'',lvl:'',aim:[],rmds:[],wu:0,tips:'on',wk:'mon',qod:'on'};
 // профіль з пам'яті: поле не того типу (напр. {} замість списку) — типове значення, а не падіння екрана
 function profFix(p){const o=Object.assign({},PDEF,p&&typeof p==='object'&&!Array.isArray(p)?p:{}),obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
  for(const k of ['kb','db','clOk'])if(k in o&&!Array.isArray(o[k]))o[k]=Array.isArray(PDEF[k])?PDEF[k].slice():[];
  if(!['','bb','db','kb','bw','mach','band'].includes(o.heq))o.heq='';
  // п.92 знайомство: рівень, мети, обмеження, час нагадування
- if(!['','0','1','2'].includes(o.lvl))o.lvl='';delete o.lim;o.wu=[0,3,5,10].includes(+o.wu)?+o.wu:0;delete o.cd;if(o.tips!=='off')o.tips='on';if(!['sun','any'].includes(o.wk))o.wk='mon';o.wkd=[0,1,2,3,4,5,6].includes(+o.wkd)?+o.wkd:1;if(!['s','l'].includes(o.fs))o.fs='n';
+ if(!['','0','1','2'].includes(o.lvl))o.lvl='';delete o.lim;o.wu=[0,3,5,10].includes(+o.wu)?+o.wu:0;delete o.cd;if(o.tips!=='off')o.tips='on';if(o.qod!=='off')o.qod='on';if(!['sun','any'].includes(o.wk))o.wk='mon';o.wkd=[0,1,2,3,4,5,6].includes(+o.wkd)?+o.wkd:1;if(!['s','l'].includes(o.fs))o.fs='n';
  {const D=[0,1,2,3,4,5,6],T=/^([01]\d|2[0-3]):[0-5]\d$/,seen=new Set();let a=Array.isArray(o.rmds)?o.rmds:[];   // нагадування (меню ☰): час, дні тижня (getDay), вмикач, тренування/біг; старе rmd (знайомство) → перше нагадування
   if(!a.length&&typeof o.rmd==='string'&&T.test(o.rmd))a=[{id:'r1',t:o.rmd,d:D.slice(),on:true,k:'tr'}];
   o.rmds=a.filter(r=>r&&typeof r==='object'&&T.test(r.t)).slice(0,10).map((r,i)=>{let id=/^[a-z0-9]{1,12}$/.test(r.id)&&!seen.has(r.id)?r.id:'r'+i+'x';seen.add(id);return{id,t:r.t,d:Array.isArray(r.d)?[...new Set(r.d.filter(x=>D.includes(x)))].sort():D.slice(),on:r.on!==false,k:r.k==='run'?'run':'tr'}});delete o.rmd}

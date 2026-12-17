@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oS0drck0OoLSY+7RkMrfoEVHh9C0sUHkQz1kmLyyCYo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8G8avAMi/ihbA2p9ZigZAHdsDocYNKuJZXyMns5K5dw=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -648,6 +648,10 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 /* п.62: картка вправи — м'язи ліворуч, картинка праворуч */
 .mrow{display:grid;grid-template-columns:minmax(0,1fr) min(54%,300px);gap:12px;align-items:center}.mrow .media.mimg{width:100%;margin:0}
 .mmus .tag{font-size:12px;margin-top:10px}.mmus .tag:first-child{margin-top:0}.mmus .mchips{margin-top:5px}
+
+/* п.104: цитата дня */
+.qod{position:relative;margin:4px 0 18px;padding:16px 18px 16px 46px}.qodm{position:absolute;left:14px;top:4px;font-size:44px;line-height:1;color:var(--neo);font-family:Georgia,serif;opacity:.8}
+.qod blockquote{margin:0;font-size:16px;line-height:1.45;font-style:italic;color:var(--ink)}.qod figcaption{margin-top:6px;font-size:12px;color:var(--mute)}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1008,14 +1012,53 @@ function lvlTag(e,w,r){const n=lvlOf(e,w,r);return n?`<span class="vzl" title="�
 function howBlocks(e){const t=TECH[e];if(!t)return'';const o=S.how||{};
  return`<div class="howw"><details class="how" data-how="k"${o.k?' open':''}><summary>Як виконувати</summary><ol>${t.k.map(x=>`<li>${x}</li>`).join('')}</ol></details>`+
  `<details class="how" data-how="p"${o.p?' open':''}><summary>Як робити правильно</summary><ul>${t.p.map(x=>`<li>${x}</li>`).join('')}</ul><div class="tag">Загальні поради, не медичні. При болю зупинись; якщо біль не минає — порадься з лікарем.</div></details></div>`}
+/* ---------- пункт 104 (Daiver, 17.12.2026; експеримент 🧪): цитата дня на «Головній» ---------- */
+// Власні цитати — без підпису (30, затверджено Daiver). Відомі — лише суспільне надбання, з перевіреним джерелом і підписом (a — автор, w — твір).
+// Порядок: номер дня від 1970 р. → цитата по колу (та сама весь день, наступного дня — інша, без повторів підряд). Поповнювати — тут.
+const QUOTES=[
+ {t:'Сьогодні достатньо просто почати.'},
+ {t:'Спорт — це розмова з собою без слів.'},
+ {t:'Молитися слід про те, щоб у здоровому тілі був здоровий дух.',a:'Ювенал',w:'«Сатири», X, 356'},
+ {t:'Не поспішай: крок за кроком — теж дорога.'},
+ {t:'Тіло слухає тоді, коли ти не здаєшся.'},
+ {t:'Найважчий підхід — той, що перед першим.'},
+ {t:'Сила починається в голові, а виявляється в руках.'},
+ {t:'Вчорашній ти — єдиний суперник, якого варто переганяти.'},
+ {t:'Відпочинок — теж частина тренування.'},
+ {t:'Маленький прогрес — усе одно прогрес.'},
+ {t:'Не порівнюй свій перший день із чужим сотим.'},
+ {t:'Дисципліна — це турбота про себе.'},
+ {t:'Рух робить думки чистішими.'},
+ {t:'Навіть повільний біг — це біг.'},
+ {t:'Звичка сильніша за настрій.'},
+ {t:'Терпіння — теж м\'яз.'},
+ {t:'Без надії таки сподіватись, буду жити! Геть думи сумні!',a:'Леся Українка',w:'«Contra spem spero!», 1890'},
+ {t:'Спорт — не покарання, а подарунок собі.'},
+ {t:'Дихай, рухайся, продовжуй.'},
+ {t:'Один підхід — і день уже інший.'},
+ {t:'Сьогоднішнє зусилля — завтрашня легкість.'},
+ {t:'Не чекай ідеального дня: починай у звичайний.'},
+ {t:'Сила — це те, що лишається після втоми.'},
+ {t:'Спорт учить повертатися після падінь.'},
+ {t:'Слухай тіло, але не слухай відмовок.'},
+ {t:'Для тренування підходить будь-який день.'},
+ {t:'Спокій у русі — теж сила.'},
+ {t:'Кожне тренування — цеглинка твого характеру.'},
+ {t:'Біжи не від чогось, а до себе.'},
+ {t:'Втома мине, а задоволення від зробленого залишиться.'},
+ {t:'Тримай свій темп — він у тебе єдиний.'},
+ {t:'Спорт — не лише про тіло, він про душу, яка тримає тіло.'}];
+function quoteOfDay(now=Date.now()){const d=new Date(now),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);return QUOTES[((n%QUOTES.length)+QUOTES.length)%QUOTES.length]}
+function qodCard(){if(PROF.qod==='off')return'';const q=quoteOfDay();
+ return`<figure class="glass qod"><span class="qodm" aria-hidden="true">“</span><blockquote>${esc(q.t)}</blockquote>${q.a?`<figcaption>— ${esc(q.a)}, ${esc(q.w)}</figcaption>`:''}</figure>`}
 /* ---------- profile ---------- */
-const PDEF={name:'',born:'',height:'',hrmax:'',sex:'',kb:[16,24,32],db:[10],plan:{s:3,r:2,km:10},rest:90,recov:1,bw:[],meas:[],goals:[],wake:'on',sig:'both',theme:'auto',fs:'n',bkr:'on',upd:'on',bk:0,bkNext:0,heq:'',lvl:'',aim:[],rmds:[],wu:0,tips:'on',wk:'mon'};
+const PDEF={name:'',born:'',height:'',hrmax:'',sex:'',kb:[16,24,32],db:[10],plan:{s:3,r:2,km:10},rest:90,recov:1,bw:[],meas:[],goals:[],wake:'on',sig:'both',theme:'auto',fs:'n',bkr:'on',upd:'on',bk:0,bkNext:0,heq:'',lvl:'',aim:[],rmds:[],wu:0,tips:'on',wk:'mon',qod:'on'};
 // профіль з пам'яті: поле не того типу (напр. {} замість списку) — типове значення, а не падіння екрана
 function profFix(p){const o=Object.assign({},PDEF,p&&typeof p==='object'&&!Array.isArray(p)?p:{}),obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
  for(const k of ['kb','db','clOk'])if(k in o&&!Array.isArray(o[k]))o[k]=Array.isArray(PDEF[k])?PDEF[k].slice():[];
  if(!['','bb','db','kb','bw','mach','band'].includes(o.heq))o.heq='';
  // п.92 знайомство: рівень, мети, обмеження, час нагадування
- if(!['','0','1','2'].includes(o.lvl))o.lvl='';delete o.lim;o.wu=[0,3,5,10].includes(+o.wu)?+o.wu:0;delete o.cd;if(o.tips!=='off')o.tips='on';if(!['sun','any'].includes(o.wk))o.wk='mon';o.wkd=[0,1,2,3,4,5,6].includes(+o.wkd)?+o.wkd:1;if(!['s','l'].includes(o.fs))o.fs='n';
+ if(!['','0','1','2'].includes(o.lvl))o.lvl='';delete o.lim;o.wu=[0,3,5,10].includes(+o.wu)?+o.wu:0;delete o.cd;if(o.tips!=='off')o.tips='on';if(o.qod!=='off')o.qod='on';if(!['sun','any'].includes(o.wk))o.wk='mon';o.wkd=[0,1,2,3,4,5,6].includes(+o.wkd)?+o.wkd:1;if(!['s','l'].includes(o.fs))o.fs='n';
  {const D=[0,1,2,3,4,5,6],T=/^([01]\d|2[0-3]):[0-5]\d$/,seen=new Set();let a=Array.isArray(o.rmds)?o.rmds:[];   // нагадування (меню ☰): час, дні тижня (getDay), вмикач, тренування/біг; старе rmd (знайомство) → перше нагадування
   if(!a.length&&typeof o.rmd==='string'&&T.test(o.rmd))a=[{id:'r1',t:o.rmd,d:D.slice(),on:true,k:'tr'}];
   o.rmds=a.filter(r=>r&&typeof r==='object'&&T.test(r.t)).slice(0,10).map((r,i)=>{let id=/^[a-z0-9]{1,12}$/.test(r.id)&&!seen.has(r.id)?r.id:'r'+i+'x';seen.add(id);return{id,t:r.t,d:Array.isArray(r.d)?[...new Set(r.d.filter(x=>D.includes(x)))].sort():D.slice(),on:r.on!==false,k:r.k==='run'?'run':'tr'}});delete o.rmd}
@@ -1557,7 +1600,7 @@ function homeEq(){const k=PROF.heq||'';
  return`<div class="lrows hrows">${LEQM.map(q=>eqPill(q,PRE[q[0]]?PRE_LV.length:0,k===q[0],'heq')).join('')}</div>${body}`}
 function vHome(){const ini=(PROF.name||'').trim().split(/\s+/).filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase()||'Я';
  return`<div class="topbar"><div class="hd">${mbtn()}<div><div class="eyebrow">ГОЛОВНА</div><h1 style="font-size:26px;margin-top:2px">${PROF.name?'Привіт, '+esc(PROF.name.trim().split(/\s+/)[0]):'Привіт!'}</h1></div></div><button class="ava" data-prof aria-label="Мій профіль">${esc(ini)}</button></div>
- <h2 style="margin:6px 2px 4px">Готові програми</h2><div class="tag" style="margin:0 2px 12px">Обери снаряд. Рівень — орієнтовно, за твоєю підготовкою. Натисни програму — побачиш склад і почнеш.</div>
+ ${qodCard()}<h2 style="margin:6px 2px 4px">Готові програми</h2><div class="tag" style="margin:0 2px 12px">Обери снаряд. Рівень — орієнтовно, за твоєю підготовкою. Натисни програму — побачиш склад і почнеш.</div>
  ${homeEq()}
  <div class="tag" style="margin-top:14px">Твої програми на сьогодні — у вкладці «Тренування».</div>`}
 /* ---------- досягнення з рівнями й нагородами (пункт 83, Daiver 16.12.2026: «добавити треба досягнення і поділити їх
@@ -1987,6 +2030,7 @@ const WKN=['неділя','понеділок','вівторок','середа'
 const cWk=st=>`<div class="seg sg3"${segS(st)}>${segB('wk','mon','Понеділок')}${segB('wk','sun','Неділя')}${segB('wk','any','На вибір')}</div>${PROF.wk==='any'?`<div class="seg wkd" role="group" aria-label="День початку тижня">${WD.map(q=>`<button data-pset="wkd|${q[0]}" aria-pressed="${wk0()===q[0]}" aria-label="${WKN[q[0]]}">${q[1]}</button>`).join('')}</div>`:''}`;
 const cLang=st=>`<div class="seg"${segS(st)}><button aria-pressed="true">Українська</button></div><div class="tag" style="margin-top:6px">Інших мов у застосунку поки немає — з'являться згодом.</div>`;
 const cWu=st=>`<div class="seg"${segS(st)}>${[[0,'Без руханки'],[3,'3 хв'],[5,'5 хв'],[10,'10 хв']].map(([v,l])=>segB('wu',v,l)).join('')}</div>`;
+const cQod=st=>`<div class="seg"${segS(st)}>${segB('qod','on','Показувати')}${segB('qod','off','Не показувати')}</div>`;   // п.104
 const cTips=st=>`<div class="seg"${segS(st)}>${segB('tips','on','Показувати')}${segB('tips','off','Не показувати')}</div>`;
 // «Налаштування тренування»: руханка перед силовою програмою (Daiver: замість відліку — «Руханка» зі своїм часом) і поради тренера — під наявними
 function trExtra(){return`<div class="tag" style="margin-top:14px">Руханка перед силовою програмою</div>${cWu('margin:8px 0 14px')}
@@ -2097,6 +2141,7 @@ function tmOk(){const t=S.tm,D=SEL_DEF[S.sel],v=p2(t.h)+':'+p2(t.m);selClose();S
 // Рядок — значок, назва, поточне значення праворуч і ›. Натиснув — рядок розгортається з тим самим керуванням, що й на старих
 // сторінках (одна реалізація, п.81), або веде на свою сторінку. Без акаунта й ШІ (рішення Daiver). «Обмеження» не показуємо (п.101).
 const NI={
+ qod:'<path d="M5 17c0-4 1.5-7 5-9M13 17c0-4 1.5-7 5-9M5 17h4v-4H5zM13 17h4v-4h-4z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>',
  user:'<circle cx="12" cy="8" r="3.6" stroke="currentColor" stroke-width="2" fill="none"/><path d="M5 20a7 7 0 0 1 14 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
  lvl:'<path d="M5 19v-4M10 19v-8M15 19v-11M20 19V5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
  aim:'<circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
@@ -2141,7 +2186,8 @@ function vNal(){const P=PROF,a=age(),bw=bodyKg(),lv=ONB_LV.find(q=>q[0]===P.lvl)
  ${nGrp('Вигляд',[nRow('theme',NI.theme,'Тема',lab([['auto','як у телефоні'],['dark','темна'],['light','світла']],P.theme,'auto'),cTheme()),
   nRow('fs',NI.fs,'Розмір тексту',lab([['s','малий'],['n','звичайний'],['l','великий']],P.fs,'n'),cFs()),
   nRow('wk',NI.wk,'Початок тижня',WKN[wk0()],cWk()),
-  nRow('lang',NI.lang,'Мова','українська',cLang())])}
+  nRow('lang',NI.lang,'Мова','українська',cLang()),
+  nRow('qod',NI.qod,'Цитата дня',P.qod==='off'?'не показувати':'показувати',`<div class="tag" style="margin-bottom:8px">Коротка цитата вгорі «Головної», нова щодня</div>${cQod()}`)])}
  ${nGrp('Пристрої й дані',[nGo('data-tab="dev"',ICON.dev,'Годинник і пульс','Health Connect'),
   nRow('walk',NI.walk,'Ходьба з годинника',wCfg().use.walk?'рахувати':'не рахувати',`<div class="dvsws">${wSw('walk',wCfg().use.walk,'wuse','прогулянки окремо від бігу й силових — на екрані «Тренування» та в Історії; читаються, коли годинник підключено')}</div>`),   // п.99
   nGo('data-tab="bkp"',ICON.bkp,BUILD==='claude'?'Резервна копія':'Резервна копія й оновлення',P.bk?'остання '+fmtD(P.bk):'ще не було')])}

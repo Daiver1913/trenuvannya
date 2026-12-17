@@ -12,6 +12,7 @@ const WKN=['неділя','понеділок','вівторок','середа'
 const cWk=st=>`<div class="seg sg3"${segS(st)}>${segB('wk','mon','Понеділок')}${segB('wk','sun','Неділя')}${segB('wk','any','На вибір')}</div>${PROF.wk==='any'?`<div class="seg wkd" role="group" aria-label="День початку тижня">${WD.map(q=>`<button data-pset="wkd|${q[0]}" aria-pressed="${wk0()===q[0]}" aria-label="${WKN[q[0]]}">${q[1]}</button>`).join('')}</div>`:''}`;
 const cLang=st=>`<div class="seg"${segS(st)}><button aria-pressed="true">Українська</button></div><div class="tag" style="margin-top:6px">Інших мов у застосунку поки немає — з'являться згодом.</div>`;
 const cWu=st=>`<div class="seg"${segS(st)}>${[[0,'Без руханки'],[3,'3 хв'],[5,'5 хв'],[10,'10 хв']].map(([v,l])=>segB('wu',v,l)).join('')}</div>`;
+const cQod=st=>`<div class="seg"${segS(st)}>${segB('qod','on','Показувати')}${segB('qod','off','Не показувати')}</div>`;   // п.104
 const cTips=st=>`<div class="seg"${segS(st)}>${segB('tips','on','Показувати')}${segB('tips','off','Не показувати')}</div>`;
 // «Налаштування тренування»: руханка перед силовою програмою (Daiver: замість відліку — «Руханка» зі своїм часом) і поради тренера — під наявними
 function trExtra(){return`<div class="tag" style="margin-top:14px">Руханка перед силовою програмою</div>${cWu('margin:8px 0 14px')}

@@ -3,6 +3,7 @@
 // Рядок — значок, назва, поточне значення праворуч і ›. Натиснув — рядок розгортається з тим самим керуванням, що й на старих
 // сторінках (одна реалізація, п.81), або веде на свою сторінку. Без акаунта й ШІ (рішення Daiver). «Обмеження» не показуємо (п.101).
 const NI={
+ qod:'<path d="M5 17c0-4 1.5-7 5-9M13 17c0-4 1.5-7 5-9M5 17h4v-4H5zM13 17h4v-4h-4z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>',
  user:'<circle cx="12" cy="8" r="3.6" stroke="currentColor" stroke-width="2" fill="none"/><path d="M5 20a7 7 0 0 1 14 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
  lvl:'<path d="M5 19v-4M10 19v-8M15 19v-11M20 19V5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
  aim:'<circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
@@ -47,7 +48,8 @@ function vNal(){const P=PROF,a=age(),bw=bodyKg(),lv=ONB_LV.find(q=>q[0]===P.lvl)
  ${nGrp('Вигляд',[nRow('theme',NI.theme,'Тема',lab([['auto','як у телефоні'],['dark','темна'],['light','світла']],P.theme,'auto'),cTheme()),
   nRow('fs',NI.fs,'Розмір тексту',lab([['s','малий'],['n','звичайний'],['l','великий']],P.fs,'n'),cFs()),
   nRow('wk',NI.wk,'Початок тижня',WKN[wk0()],cWk()),
-  nRow('lang',NI.lang,'Мова','українська',cLang())])}
+  nRow('lang',NI.lang,'Мова','українська',cLang()),
+  nRow('qod',NI.qod,'Цитата дня',P.qod==='off'?'не показувати':'показувати',`<div class="tag" style="margin-bottom:8px">Коротка цитата вгорі «Головної», нова щодня</div>${cQod()}`)])}
  ${nGrp('Пристрої й дані',[nGo('data-tab="dev"',ICON.dev,'Годинник і пульс','Health Connect'),
   nRow('walk',NI.walk,'Ходьба з годинника',wCfg().use.walk?'рахувати':'не рахувати',`<div class="dvsws">${wSw('walk',wCfg().use.walk,'wuse','прогулянки окремо від бігу й силових — на екрані «Тренування» та в Історії; читаються, коли годинник підключено')}</div>`),   // п.99
   nGo('data-tab="bkp"',ICON.bkp,BUILD==='claude'?'Резервна копія':'Резервна копія й оновлення',P.bk?'остання '+fmtD(P.bk):'ще не було')])}

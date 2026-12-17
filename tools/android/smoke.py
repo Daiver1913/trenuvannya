@@ -9,7 +9,8 @@
 2в. «Пристрої» → «＋ Додати пристрій»: є вибір типу; нативні плагіни Health і BluetoothLe є в APK (без системних запитів);
     екран пояснення дозволів Health Connect відкривається (вбудована політика конфіденційності).
 --play — пакет для Google Play (універсальний APK, зроблений з AAB): чиста установка, кроки 1, 2, 2б, 2в, а замість 3 і 4 —
-перевірка, що в Налаштуваннях НЕМАЄ оновлення з GitHub (у Play-збірці його бути не може).
+перевірка, що на сторінці «Резервна копія» НЕМАЄ оновлення з GitHub (у Play-збірці його бути не може),
+а в «Про застосунок» є політика конфіденційності.
 Знімки екрана й дерево елементів — у папці smoke/ (або smoke-play/; викладаються як артефакт).
 """
 import os, re, subprocess, sys, time
@@ -256,35 +257,43 @@ if wait_for(r'Підключені пристрої', '2v-povernennya', sec=15, 
 adb('shell', 'input', 'keyevent', '4')
 wait_for(HOME, '2v-holovna')
 
-def no_update():
-    """Пакет для Play: у Налаштуваннях немає оновлення з GitHub. Гортаємо до кінця (політика конфіденційності),
-    збираючи всі тексти, — ні кнопки «Перевірити оновлення», ні картки «Оновлення застосунку»."""
-    menu('4p-menyu')
-    tap(wait_for(r'^Налаштування(\s|$)', '4p-nalashtuvannya'))
-    wait_for(r'Тренування|Вигляд|Резервна копія', '4p-nalashtuvannya')
+def collect(name, until=None):
+    """Гортає поточну сторінку до кінця, збираючи всі тексти (або доки не знайдеться until)."""
     W, H = map(int, re.findall(r'(\d+)x(\d+)', adb('shell', 'wm', 'size'))[-1])
-    seen, opened = [], False
-    for k in range(14):
-        root = snap(f'4p-nalashtuvannya-{k}')
-        seen += [t for t in texts(root) if t]
-        if any(re.search(r'Політика конфіденційності|не є медичним виробом', t) for t in seen):
+    seen, last = [], None
+    for k in range(10):
+        root = snap(f'{name}-{k}')
+        t = [x for x in texts(root) if x]
+        seen += t
+        if until and any(re.search(until, x) for x in seen):
             break
-        # п.35: розділи Налаштувань згорнуті — розгортаємо «Про застосунок», щоб побачити політику
-        ab = None if opened else next((n for n in root.iter('node') if re.search(r'^Про застосунок', (n.get('text') or n.get('content-desc') or '').strip())), None)
-        if ab is not None and center(ab) != (0, 0):
-            opened = True
-            tap(ab)
-            time.sleep(1.5)
-            continue
+        if t == last:   # сторінка більше не гортається — кінець
+            break
+        last = t
         adb('shell', 'input', 'swipe', str(W // 2), str(int(H * .75)), str(W // 2), str(int(H * .3)), '400')
         time.sleep(1.5)
-    else:
-        fail('не догорнув Налаштування до політики конфіденційності', f'4p-nalashtuvannya-{k}')
+    return seen
+
+
+def no_update():
+    """Пакет для Play: на сторінці «Резервна копія» (п.94: там і оновлення) немає оновлення з GitHub,
+    а в «Про застосунок» є політика конфіденційності й застереження, що це не медичний виріб."""
+    menu('4p-menyu')
+    tap(wait_for(r'^Резервна копія', '4p-kopiya', last=True))
+    wait_for(r'Резервна копія й оновлення|Зберегти копію', '4p-kopiya')
+    seen = collect('4p-kopiya')
     bad = [t for t in seen if re.search(r'Перевірити оновлення|Оновлення застосунку', t)]
     if bad:
-        fail(f'у пакеті для Google Play є оновлення з GitHub: {bad[:3]}', f'4p-nalashtuvannya-{k}')
-    show(f'4p-nalashtuvannya-{k}')
-    print('Пакет для Google Play: оновлення з GitHub немає ✓')
+        fail(f'у пакеті для Google Play є оновлення з GitHub: {bad[:3]}', '4p-kopiya')
+    menu('4p-menyu2')
+    tap(wait_for(r'^Про застосунок', '4p-about', last=True))
+    seen = collect('4p-about', r'Політика конфіденційності')
+    if not any(re.search(r'Політика конфіденційності', t) for t in seen):
+        fail('у «Про застосунок» немає політики конфіденційності', '4p-about')
+    if not any(re.search(r'не є медичним виробом', t) for t in seen):
+        fail('у «Про застосунок» немає застереження «не є медичним виробом»', '4p-about')
+    show('4p-about')
+    print('Пакет для Google Play: оновлення з GitHub немає, політика й застереження є ✓')
 
 
 def logs_ok():
@@ -329,11 +338,10 @@ if 'ПРОДОВЖ' not in (n.get('text') or '') + (n.get('content-desc') or '')
     fail('після оновлення поверх незавершене тренування не збереглося', '3-pislya-onovlennya')
 
 # 4. кнопка «Перевірити оновлення» (плагін AppUpdate, мережа до GitHub)
-# п.30: «Налаштування» — у меню ☰ зверху зліва (кнопка з підписом «Меню» для читачів екрана)
+# п.94: «Резервна копія й оновлення» — у меню ☰ зверху зліва (кнопка з підписом «Меню» для читачів екрана)
 # запасний шлях у menu(): WebView не віддав підпис кнопки — беремо клікабельний елемент у лівому верхньому куті
 menu('4-menyu')
-# пункт меню — підпис, що починається словом «Налаштування» (а не підказка «…меню ☰ → «Налаштування» → …» на головній)
-tap(wait_for(r'^Налаштування(\s|$)', '4-nalashtuvannya'))
+tap(wait_for(r'^Резервна копія', '4-kopiya', last=True))   # п.94: оновлення — на сторінці «Резервна копія»
 tap(wait_for(r'Перевірити оновлення', '4-nalashtuvannya'), r'Перевірити оновлення', '4-nalashtuvannya')
 # натискання одразу після прокрутки може промахнутись (екран ще рухається) — тоді натискаємо ще раз
 if wait_for(r'Перевіряю|остання версія|Є нова версія|Немає з’єднання|Не вдалося перевірити', '4-onovlennya', sec=15, soft=True) is None:

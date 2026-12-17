@@ -574,7 +574,7 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .wubar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:12px}.wubar i{display:block;height:100%;width:0;background:var(--neo);transition:width 1s linear}
 .wul{margin:14px 0 0;padding:6px 14px 6px 34px}.wul li{padding:9px 0;border-bottom:1px solid var(--line)}.wul li:last-child{border:0}.wul li span{font-weight:600}.wur{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.wul li b{flex:none;color:var(--mute);font-weight:500;font-size:14px}
 .wubt{display:flex;gap:10px;margin-top:16px}.wubt .ghost{flex:none;border-radius:18px;padding:14px 16px}.wubt .neo-btn{flex:1;font-size:18px}
-.rmr{display:grid;gap:12px}.rmr.off{opacity:.6}.rmh{display:flex;align-items:center;gap:10px}.rmh .seg{flex:1;flex-wrap:nowrap}.rmh .seg button{padding:8px 10px;font-size:13px}
+.rmr{display:grid;gap:12px}.rmr.off{opacity:.6}.rmh{display:flex;align-items:center;justify-content:space-between;gap:10px}.rmk{display:grid;grid-template-columns:1fr 1fr}.rmk button{min-width:0;padding:10px 8px;font-size:14px}
 .rmt{font:600 22px Oswald,sans-serif;padding:6px 12px;color:var(--neo)}
 .rmd{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.rmd button{padding:8px 0;border-radius:10px;border:1px solid var(--line);background:var(--glass2);font-size:13px;font-weight:600}
 .rmd button[aria-pressed=true]{border-color:var(--neo);color:var(--neo);background:color-mix(in srgb,var(--neo) 12%,transparent)}

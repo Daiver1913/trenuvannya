@@ -27,12 +27,13 @@ const WD=[[1,'Пн'],[2,'Вт'],[3,'Ср'],[4,'Чт'],[5,'Пт'],[6,'Сб'],[0,'
 const rmdTr=()=>PROF.rmds.find(r=>r.k==='tr'),rmdOn=()=>PROF.rmds.some(r=>r.on&&r.d.length),rmdGet=id=>PROF.rmds.find(r=>r.id===id);
 const rmdNew=()=>{let i=1;while(PROF.rmds.some(r=>r.id==='r'+i))i++;return'r'+i};
 function rmdPut(){PROF=profFix(PROF);saveProf(1);rmdSync();render()}
+// п.102 (Daiver, 17.12.2026): картка нагадування в два рядки — зверху час і вмикач, нижче «Тренування / Пробіжка» на всю ширину (без накладання)
 function vRmd(){const L=PROF.rmds,can=PLAT.notify.can(),wd=S.view==='rmd'?(PROF.wk==='sun'?[WD[6],...WD.slice(0,6)]:WD):WD;
  return`${pgTop('НАЛАШТУВАННЯ','Нагадування')}<div class="setw">
  <div class="glass pad tag" style="line-height:1.45">Нагадаю про тренування чи пробіжку у вибрані дні. Якщо сьогодні вже тренувався — нагадування не прийде. Час приблизний: телефон може трохи зсунути, щоб берегти батарею.${can?' Щоб нагадування приходили, телефон один раз попросить дозвіл на сповіщення.':' Нагадування працюють у застосунку на телефоні; тут вони лише запам\'ятовуються.'}</div>
  ${L.map(r=>`<div class="glass pad rmr${r.on?'':' off'}"><div class="rmh"><button class="ghost rmt" data-rmt="${r.id}" aria-label="Змінити час">${r.t}</button>
-  <div class="seg">${[['tr','Тренування'],['run','Пробіжка']].map(([k,l])=>`<button data-rmk="${r.id}|${k}" aria-pressed="${r.k===k}">${l}</button>`).join('')}</div>
   <button class="rmsw" data-rmon="${r.id}" role="switch" aria-checked="${r.on}" aria-label="Увімкнено"><i></i></button></div>
+  <div class="seg rmk">${[['tr','Тренування'],['run','Пробіжка']].map(([k,l])=>`<button data-rmk="${r.id}|${k}" aria-pressed="${r.k===k}">${l}</button>`).join('')}</div>
   <div class="rmd">${wd.map(([d,l])=>`<button data-rmday="${r.id}|${d}" aria-pressed="${r.d.includes(d)}">${l}</button>`).join('')}</div>
   <button class="ghost rmx" data-rmdel="${r.id}">${S.rmDel===r.id?'Натисни ще раз — видалити':'Видалити'}</button></div>`).join('')}
  ${L.length<10?'<button class="ghost rmadd" data-rmadd>＋ Додати нагадування</button>':''}</div>`}

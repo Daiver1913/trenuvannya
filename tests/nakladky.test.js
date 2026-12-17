@@ -102,7 +102,9 @@ for (const width of [360, 412]) CASES.push({ width, fs: 'n', theme: 'dark', text
 for (const { width, fs, theme, textZoom } of CASES) {
   test(`накладки ${width} px, шрифт ${fs === 'l' ? 'великий' : 'звичайний'}${textZoom ? `, системний шрифт Android ${textZoom} %` : ''}, тема ${theme}: усі екрани й нові кнопки`, async () => {
     const { page, errors, ctx } = await openApp(browser, srv.url, { file: 'www/index.html', width, textZoom, init: [PHONE, [SA.top, SA.bottom]],
-      profile: { name: 'Тест', bkr: 'off', theme, fs, sex: 'm', born: '1990', rest: 90, bw: [{ t: Date.parse('2026-12-01T09:00:00+02:00'), kg: 82 }] } });
+      profile: { name: 'Тест', bkr: 'off', theme, fs, sex: 'm', born: '1990', rest: 90, bw: [{ t: Date.parse('2026-12-01T09:00:00+02:00'), kg: 82 }],
+        // п.102: два нагадування (тренування й пробіжка), щоб екран «Нагадування» перевірявся з картками
+        rmds: [{ id: 'r1', t: '14:00', d: [0, 1, 2, 3, 4, 5, 6], on: true, k: 'tr' }, { id: 'r2', t: '07:00', d: [1, 3, 5], on: false, k: 'run' }] } });
     await page.setViewportSize({ width, height: H });
     const problems = new Set();
     for (const v of ['train', 'stats', 'hist', 'lib', 'dev', 'set', 'gen', 'rmd', 'bkp', 'faq', 'about']) {

@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BMzvjG0HFhF2uGM81JvdBurVX9qOizGVpZfHPU2Y71o=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-O+RqGDPHuUrmagPWJpZXailL9NSOqclxo9vApg66rm4=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -581,7 +581,7 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .wubar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:12px}.wubar i{display:block;height:100%;width:0;background:var(--neo);transition:width 1s linear}
 .wul{margin:14px 0 0;padding:6px 14px 6px 34px}.wul li{padding:9px 0;border-bottom:1px solid var(--line)}.wul li:last-child{border:0}.wul li span{font-weight:600}.wur{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.wul li b{flex:none;color:var(--mute);font-weight:500;font-size:14px}
 .wubt{display:flex;gap:10px;margin-top:16px}.wubt .ghost{flex:none;border-radius:18px;padding:14px 16px}.wubt .neo-btn{flex:1;font-size:18px}
-.rmr{display:grid;gap:12px}.rmr.off{opacity:.6}.rmh{display:flex;align-items:center;gap:10px}.rmh .seg{flex:1;flex-wrap:nowrap}.rmh .seg button{padding:8px 10px;font-size:13px}
+.rmr{display:grid;gap:12px}.rmr.off{opacity:.6}.rmh{display:flex;align-items:center;justify-content:space-between;gap:10px}.rmk{display:grid;grid-template-columns:1fr 1fr}.rmk button{min-width:0;padding:10px 8px;font-size:14px}
 .rmt{font:600 22px Oswald,sans-serif;padding:6px 12px;color:var(--neo)}
 .rmd{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.rmd button{padding:8px 0;border-radius:10px;border:1px solid var(--line);background:var(--glass2);font-size:13px;font-weight:600}
 .rmd button[aria-pressed=true]{border-color:var(--neo);color:var(--neo);background:color-mix(in srgb,var(--neo) 12%,transparent)}
@@ -1867,12 +1867,13 @@ const WD=[[1,'Пн'],[2,'Вт'],[3,'Ср'],[4,'Чт'],[5,'Пт'],[6,'Сб'],[0,'
 const rmdTr=()=>PROF.rmds.find(r=>r.k==='tr'),rmdOn=()=>PROF.rmds.some(r=>r.on&&r.d.length),rmdGet=id=>PROF.rmds.find(r=>r.id===id);
 const rmdNew=()=>{let i=1;while(PROF.rmds.some(r=>r.id==='r'+i))i++;return'r'+i};
 function rmdPut(){PROF=profFix(PROF);saveProf(1);rmdSync();render()}
+// п.102 (Daiver, 17.12.2026): картка нагадування в два рядки — зверху час і вмикач, нижче «Тренування / Пробіжка» на всю ширину (без накладання)
 function vRmd(){const L=PROF.rmds,can=PLAT.notify.can(),wd=S.view==='rmd'?(PROF.wk==='sun'?[WD[6],...WD.slice(0,6)]:WD):WD;
  return`${pgTop('НАЛАШТУВАННЯ','Нагадування')}<div class="setw">
  <div class="glass pad tag" style="line-height:1.45">Нагадаю про тренування чи пробіжку у вибрані дні. Якщо сьогодні вже тренувався — нагадування не прийде. Час приблизний: телефон може трохи зсунути, щоб берегти батарею.${can?' Щоб нагадування приходили, телефон один раз попросить дозвіл на сповіщення.':' Нагадування працюють у застосунку на телефоні; тут вони лише запам\'ятовуються.'}</div>
  ${L.map(r=>`<div class="glass pad rmr${r.on?'':' off'}"><div class="rmh"><button class="ghost rmt" data-rmt="${r.id}" aria-label="Змінити час">${r.t}</button>
-  <div class="seg">${[['tr','Тренування'],['run','Пробіжка']].map(([k,l])=>`<button data-rmk="${r.id}|${k}" aria-pressed="${r.k===k}">${l}</button>`).join('')}</div>
   <button class="rmsw" data-rmon="${r.id}" role="switch" aria-checked="${r.on}" aria-label="Увімкнено"><i></i></button></div>
+  <div class="seg rmk">${[['tr','Тренування'],['run','Пробіжка']].map(([k,l])=>`<button data-rmk="${r.id}|${k}" aria-pressed="${r.k===k}">${l}</button>`).join('')}</div>
   <div class="rmd">${wd.map(([d,l])=>`<button data-rmday="${r.id}|${d}" aria-pressed="${r.d.includes(d)}">${l}</button>`).join('')}</div>
   <button class="ghost rmx" data-rmdel="${r.id}">${S.rmDel===r.id?'Натисни ще раз — видалити':'Видалити'}</button></div>`).join('')}
  ${L.length<10?'<button class="ghost rmadd" data-rmadd>＋ Додати нагадування</button>':''}</div>`}

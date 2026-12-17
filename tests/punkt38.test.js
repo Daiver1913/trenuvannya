@@ -34,7 +34,7 @@ test('п.38: піднята вага росте після кожного під
   const w = (await hist(page)).find(x => !ids0.has(x.id));
   assert.equal(w.volume, v2 - 2 * set0.w, 'у записі те саме число');
   const card = await page.locator('#sheet .glass', { hasText: 'Піднято загалом' }).first().innerText();
-  assert.match(card, /минулого разу [\d\s]+кг · −[\d\s]+кг/);
+  assert.match(card, /минулого разу [\d\s]+кг · на [\d\s]+кг менше/);   // п.103: словами
   assert.deepEqual(errors, []);
   await ctx.close();
 });

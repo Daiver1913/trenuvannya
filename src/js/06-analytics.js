@@ -26,10 +26,17 @@ const dayVid=d=>Object.keys(DAYS[d].x).find(e=>VID[e]);
 // Оголошення функцій, а не const: Історія малюється ще до того, як виконаються пізніші модулі
 function prevRun(w){return hist.filter(x=>x.id!==w.id&&x.run&&x.finished<w.finished).sort((a,b)=>b.finished-a.finished)[0]||null}
 function dCol(d){return d<0?'var(--neo2)':'var(--mute)'}
+// п.103 (Daiver, 17.12.2026): порівняння з минулим разом — краще зеленим, гірше червоним (стриманий --hot), різниця менше 1 % — сірим.
+// up — більше краще (дистанція, піднята вага), інакше менше краще (час на ту саму дистанцію, темп)
+function cmpCol(d,base,up){if(!d||Math.abs(d)<.01*Math.abs(+base||0))return'var(--mute)';return(up?d>0:d<0)?'var(--neo2)':'var(--hot)'}
+const cmpB=(d,base,up,txt)=>`<b style="color:${cmpCol(d,base,up)}">${txt}</b>`;
+const moreW=(d,u)=>d?`на ${u(Math.abs(d))} ${d>0?'більше':'менше'}`:'так само';
+const kmTxt=k=>(Math.round(k*100)/100).toLocaleString('uk-UA')+' км';
 function runCmp(w){const p=prevRun(w);if(!p)return null;const r=w.run,q=p.run,o={p};
- // час порівнюємо лише при схожій дистанції (±10 %): 5 км проти 10 км — не «рекорд»; інакше — просто минулий час
- if(+q.sec>0&&+r.sec>0){const same=!(+q.km>0&&+r.km>0)||Math.abs(r.km-q.km)<=.1*q.km;o.t=`минулого разу ${fmtT(q.sec)}${+q.km>0?` (${esc(q.km)} км)`:''}${same?` · <b style="color:${dCol(r.sec-q.sec)}">${sgnT(r.sec-q.sec)}</b>`:''}`}
- if(+q.km>0&&+r.km>0&&+q.sec>0&&+r.sec>0){const d=Math.round(r.sec/r.km)-Math.round(q.sec/q.km);o.pc=`минулого разу ${pace(q.km,q.sec)} · <b style="color:${dCol(d)}">${sgnT(d)}</b>`}
+ // час порівнюємо лише при схожій дистанції (±10 %): 5 км проти 10 км — не «рекорд»; тоді порівнюємо темп і дистанцію
+ if(+q.sec>0&&+r.sec>0){const same=!(+q.km>0&&+r.km>0)||Math.abs(r.km-q.km)<=.1*q.km,d=r.sec-q.sec;o.t=`минулого разу ${fmtT(q.sec)}${+q.km>0?` (${esc(q.km)} км)`:''}${same?` · ${cmpB(d,q.sec,0,Math.abs(d)<1?'так само':`на ${durTxt(d)} ${d<0?'швидше':'повільніше'}`)}`:''}`}
+ if(+q.km>0&&+r.km>0&&+q.sec>0&&+r.sec>0){const a=Math.round(q.sec/q.km),d=Math.round(r.sec/r.km)-a;o.pc=`минулого разу ${pace(q.km,q.sec)} · ${cmpB(d,a,0,d?`на ${durTxt(d)}/км ${d<0?'швидше':'повільніше'}`:'так само')}`}
+ if(+q.km>0&&+r.km>0&&Math.abs(r.km-q.km)>=.01){const d=r.km-q.km;o.km=`минулого разу ${kmTxt(+q.km)} · ${cmpB(d,q.km,1,moreW(d,kmTxt))}`}
  return o}
 // біг (пункт 24): калорії — формула ACSM для бігу (кисень 0,2 мл/кг на метр + 3,5 мл/кг/хв спокою, 5 ккал на літр),
 // маса — тіло + додаткова вага (жилет, рюкзак). Без дистанції (імпорт без км) чи ваги тіла — не рахуємо, як і раніше

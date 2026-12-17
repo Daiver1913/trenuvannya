@@ -24,8 +24,13 @@ const libFig=g=>BUILD==='claude'?anatomy(g[3],[],g[2]):holo1(g[3],[],g[2]);
 // п.80 (16.12.2026, Daiver): вправ стає більше — без вибору м'яза всі вправи розділами за м'язами (кожна — один раз, за першим головним
 // м'язом pr), розділ згортається. Порядок: фігури → снаряди → вправи. Пошук за назвою прибрано (Daiver, 16.12.2026).
 const libSec=e=>(LGRP.find(g=>g[3].includes(EX[e].pr[0]))||LGRP[LGRP.length-1])[0];
-// pk — вибір вправ для своєї програми (п.89): той самий вигляд картки, натиск додає/прибирає вправу, ✓ — вибрана
-const libCard=(e,pk)=>`<button class="glass card${pk?' pkc'+(pk.includes(e)?' on':''):''}" ${pk?`data-mypt="${e}" aria-pressed="${pk.includes(e)}"`:`data-info="${e}"`}>${pk?'<span class="ck" aria-hidden="true">✓</span>':''}<div class="thumb">${VID[e]?`<video src="${vidOf(e)}" autoplay loop muted playsinline preload="metadata"></video>`:IMG[e]?exImg(e,'Відео скоро'):noVid(e,'Відео скоро')}</div><b>${EX[e].n}</b>${lvlTag(e)}${mchips(EX[e].pr,[],3)}</button>`;
+// мініатюра вправи — одна для рядка «Бібліотеки» і блоку «Залишилось вправ» (п.70, п.81)
+const exThumb=e=>`<div class="xt">${VID[e]?`<video src="${vidOf(e)}" autoplay loop muted playsinline preload="metadata"></video>`:IMG[e]?exImg(e):noVid(e)}</div>`;
+// маленька мітка снаряда в рядку вправи
+const eqTag=e=>{const q=EQN[EX[e].eq];return q?`<span class="eqt">${q[1]}${q[0]}</span>`:''};
+// п.70 (15.12.2026, Daiver): вправи — плитками-рядками, як у «Залишилось вправ»: ліворуч мініатюра, праворуч назва, важкість,
+// снаряд, тип вправи й головні м'язи (підходи й вагу не показуємо). pk — вибір вправ для своєї програми (п.89): натиск додає/прибирає, ✓ — вибрана
+const libCard=(e,pk)=>`<button class="glass card xcard${pk?' pkc'+(pk.includes(e)?' on':''):''}" ${pk?`data-mypt="${e}" aria-pressed="${pk.includes(e)}"`:`data-info="${e}"`}>${pk?'<span class="ck" aria-hidden="true">✓</span>':''}${exThumb(e)}<span class="xn"><b>${EX[e].n}</b><span class="xmeta">${lvlTag(e)}${eqTag(e)}${tyTag(e)}</span>${mchips(EX[e].pr,[],3)}</span></button>`;
 // плитка снаряда — одна для «Бібліотеки» і «Головної» (п.81): значок, назва, число; da — назва data-атрибута
 const eqPill=(q,n,on,da)=>`<button class="glass lrow${on?' on':''}${n?'':' lnone'}" data-${da}="${q[0]}" aria-pressed="${on}"${q[2]?` title="${q[2]}"`:''}><i>${libEqi(q[0])}</i><b>${q[1]}</b><span class="lgn">${n||'—'}</span></button>`;
 const libWord=n=>n%10===1&&n%100!==11?'вправа':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'вправи':'вправ';

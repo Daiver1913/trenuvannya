@@ -123,7 +123,7 @@ td{padding:9px 6px;border-top:1px solid var(--line)}
 td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 select.in{background:var(--glass2);border:1px solid var(--line);border-radius:12px;padding:10px 8px;color:var(--ink)}
 /* library */
-.lib{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(124px,1fr))}
+.lib{display:grid;gap:8px;grid-template-columns:1fr}
 .card{text-align:left;padding:8px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
 .card .thumb{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:1.25/1;display:grid;place-items:center;background:radial-gradient(70% 70% at 50% 40%,light-dark(#ffffff,#123247),light-dark(#d9e3ea,#071017))}
 .card .thumb svg{height:92%}
@@ -605,3 +605,19 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .nrow[open]>summary{background:color-mix(in srgb,var(--neo) 7%,transparent)}
 .nbody{padding:12px 14px 16px}.nbody .seg{margin:0}.nbody .how{margin-top:10px}
 .nrow[data-nrow=rest] .seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.nrow[data-nrow=rest] .seg button{padding:9px 0}
+
+/* п.70: вправи в «Бібліотеці» — рядки, як «Залишилось вправ» */
+.card.xcard{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:center;padding:10px;margin-top:0;border-radius:16px}
+.card.xcard b{padding:0;font-size:15px}
+.card.xcard .mchips{padding:0;margin-top:2px}
+.card.xcard .vzl{margin:0}
+.card.xcard.pkc .ck{top:6px;right:6px;width:24px;height:24px;font-size:13px}
+.card.xcard.pkc .xn{padding-right:26px}
+.xmeta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.eqt{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 6px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--neo);border:1px solid color-mix(in srgb,var(--neo) 40%,transparent)}
+.eqt svg{width:14px;height:14px;flex:none}
+.card.xcard .vzl{padding:3px 7px}
+.card.xcard .xmeta{gap:5px}
+.card.xcard .eqt,.card.xcard .tyt,.card.xcard .mc{font-size:11px;padding:2px 7px}
+.card.xcard .eqt svg{width:12px;height:12px}
+.card.xcard .mchips{gap:5px;margin-top:0}

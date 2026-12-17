@@ -32,7 +32,7 @@ test('п.32: у кожної вправи (крім бігу) є базовий 
 test('п.32: у бібліотеці мітка важкості біля назви кожної вправи (у бігу — немає)', async () => {
   const { page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', hash: 'lib' });
   const cards = await page.locator('#app .card').evaluateAll(a => a.map(c => ({ id: c.dataset.info, lv: c.querySelector('.vzl')?.dataset.lv || '',
-    on: c.querySelectorAll('.vzl .vzb i.on').length, all: c.querySelectorAll('.vzl .vzb i').length, txt: (c.querySelector('.vzl')?.textContent || '').trim(), after: c.querySelector('b')?.nextElementSibling?.classList.contains('vzl') })));
+    on: c.querySelectorAll('.vzl .vzb i.on').length, all: c.querySelectorAll('.vzl .vzb i').length, txt: (c.querySelector('.vzl')?.textContent || '').trim(), after: c.querySelector('b')?.nextElementSibling?.firstElementChild?.classList.contains('vzl') })));
   const tech = await page.evaluate(() => window.__T.TECH);
   const lv = await page.evaluate(() => Object.fromEntries(Object.keys(window.__T.TECH).map(e => [e, window.__T.lvlOf(e)])));
   assert.ok(cards.length > 30);

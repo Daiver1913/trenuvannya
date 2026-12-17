@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zrKmsEwsdZz44usJEBL3pxNuHRrExyETzHf5bgGDEnE=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yLuWUBXn38HF/FzgDK+nQFJC48lyqZuQedbhC7GnXUk=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -628,6 +628,11 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .card.xcard .eqt,.card.xcard .tyt,.card.xcard .mc{font-size:11px;padding:2px 7px}
 .card.xcard .eqt svg{width:12px;height:12px}
 .card.xcard .mchips{gap:5px;margin-top:0}
+
+/* п.99: ходьба з годинника */
+.wlk .dvdg{grid-template-columns:1fr 1fr}
+.wlkl{padding:4px 14px}.wlkr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.wlkr:last-child{border-bottom:0}
+.wlkr b{text-align:right}.wlkr .tag{grid-column:1/-1;margin:0}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1541,7 +1546,7 @@ function limEx(ex){const L=LIM_X[PROF.lim];if(!L)return ex;const o={};
  return o}
 const onbNeed=()=>!hist.length&&!LS.get('gym2.onb',0);
 function onbStart(){const bw=bodyKg();
- S.onb={i:0,lvl:PROF.lvl||'',aim:(PROF.aim||[]).slice(),sex:PROF.sex||'',born:PROF.born||'',h:PROF.height||'',kg:bw?String(bw):'',u:'kg',lim:PROF.lim||'',rOn:!!(rmdTr()&&rmdTr().on),rmd:rmdTr()?rmdTr().t:'18:00',heq:PROF.heq||''};
+ S.onb={i:0,lvl:PROF.lvl||'',aim:(PROF.aim||[]).slice(),sex:PROF.sex||'',born:PROF.born||'',h:PROF.height||'',kg:bw?String(bw):'',u:'kg',lim:PROF.lim||'',rOn:!!(rmdTr()&&rmdTr().on),rmd:rmdTr()?rmdTr().t:'18:00',heq:PROF.heq||'',walk:!!wCfg().use.walk};
  renderOnb()}
 const onbOpt=(da,v,t,s,on)=>`<button class="glass onbo${on?' on':''}" data-${da}="${v}" aria-pressed="${on}"><span><b>${t}</b>${s?`<span class="tag">${s}</span>`:''}</span><i>${on?'✓':''}</i></button>`;
 const onbKgT=o=>(onbW(o)?`≈ ${onbW(o)} кг. `:'')+'У застосунку вага записується в кілограмах.';
@@ -1562,7 +1567,9 @@ function onbStep(o){const i=o.i,yr=new Date().getFullYear();
   <div class="tag" style="margin-top:12px">Якщо є травма чи біль — перед тренуваннями порадься з лікарем.</div>`;
  if(i===5)return`<h1>Нагадування</h1><div class="tag onbi">Раз на день нагадаю про тренування. Час приблизний — телефон може трохи зсунути.</div>
   <div class="onbl">${onbOpt('onbr','on','Нагадувати','Щодня, крім днів, коли вже потренувався',o.rOn)}${o.rOn?`<div class="fl onbf onbt">О котрій${selBtn('rmd','onbrmd')}</div>`:''}${onbOpt('onbr','off','Не треба','',!o.rOn)}</div>
-  ${PLAT.notify.can()?'':'<div class="tag" style="margin-top:12px">Нагадування працюють у застосунку на телефоні; тут час лише запам\'ятається.</div>'}`;
+  ${PLAT.notify.can()?'':'<div class="tag" style="margin-top:12px">Нагадування працюють у застосунку на телефоні; тут час лише запам\'ятається.</div>'}
+  <div class="tag onbh">Ходьба з годинника</div><div class="seg">${[['on','Рахувати'],['off','Не рахувати']].map(q=>`<button data-onbwalk="${q[0]}" aria-pressed="${!!o.walk===(q[0]==='on')}">${q[1]}</button>`).join('')}</div>
+  <div class="tag" style="margin-top:6px">Прогулянки окремо від тренувань — у Статистиці та Історії, якщо підключиш годинник. Змінити можна в «Налаштуваннях».</div>`;   // п.99
  const lv=ONB_LV.find(q=>q[0]===PROF.lvl),k=o.heq,am=ONB_AIM.filter(q=>(PROF.aim||[]).includes(q[0])).map(q=>q[1].toLowerCase()),lm=ONB_LIM.find(q=>q[0]&&q[0]===PROF.lim);
  const sum=[lv?'рівень: '+lv[1].toLowerCase():'',am.length?'мета: '+am.join(', '):'',lm?lm[1].toLowerCase():''].filter(Boolean).join(' · ');
  return`<h1>Твій план</h1><div class="tag onbi">${sum?esc(sum[0].toUpperCase()+sum.slice(1))+'. ':''}Обери снаряд — ось готові програми для нього. Натисни програму — побачиш склад і почнеш.</div>
@@ -1587,7 +1594,8 @@ function onbSave(){const o=S.onb,i=o.i;onbRead();
  if(i===4)PROF.lim=o.lim;
  if(i===5){const t=/^\d\d:\d\d$/.test(o.rmd)?o.rmd:'18:00',r=rmdTr();   // перше нагадування про тренування (меню ☰ → «Нагадування»)
   if(o.rOn){if(r){r.t=t;r.on=true}else PROF.rmds=[...PROF.rmds,{id:rmdNew(),t,d:[0,1,2,3,4,5,6],on:true,k:'tr'}]}else if(r)r.on=false;
-  if(o.rOn&&PLAT.notify.can()){LS.set('gym2.ntfAsk',1);PLAT.notify.ask().then(()=>rmdSync())}else rmdSync()}
+  if(o.rOn&&PLAT.notify.can()){LS.set('gym2.ntfAsk',1);PLAT.notify.ask().then(()=>rmdSync())}else rmdSync();
+  const u=wCfg();if(!!u.use.walk!==!!o.walk){u.use.walk=!!o.walk;wSet({use:u.use})}}   // п.99: ходьба з годинника
  if(i===6)PROF.heq=o.heq;
  saveProf(1);return true}
 function onbEnd(){LS.set('gym2.onb',1);const sh=$('#sheet');S.onb=null;S.open=null;sh.hidden=true;sh.innerHTML='';S.view='home';try{history.replaceState(null,'','#home')}catch(e){}render();scrollTo(0,0)}
@@ -1632,7 +1640,7 @@ function vStats(){if(!hist.length)return`<div class="top"><div><div class="hd">$
  const ws0=weekStart(Date.now()),weeks=[...Array(10)].map((_,i)=>{const s=addWeeks(ws0,i-9),e=addWeeks(s,1);return{l:new Date(s).toLocaleDateString('uk-UA',{day:'numeric',month:'short'}),v:[hist.filter(w=>w.finished>=s&&w.finished<e).reduce((a,w)=>a+(w.volume||0),0)]}});
  const cur=Object.keys(EX).filter(e=>!EX[e].old&&e!=='run'),recs=cur.map(e=>[e,best(e)]).filter(x=>x[1]);
  return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">СТАТИСТИКА</div><h1>Твій прогрес</h1></div></div><div class="sub">Від першого записаного тренування, ${fmtD(hist[hist.length-1].finished)}</div></div></div>
- ${planCards()}${cardioCard()}<div class="kpi">${(()=>{const sr=a=>`<span style="color:var(--neo)">${a.filter(strength).length}</span><small style="margin:0 4px">/</small><span style="color:var(--neo2)">${a.filter(w=>w.run).length}</span>`;return`<div class="glass"><div class="tag">Тренувань усього · силові / біг</div><div class="num">${sr(hist)}</div></div>`})()}<div class="glass"><div class="tag">Піднято загалом</div><div class="num" style="color:var(--neo)">${vol[0]}<small>${vol[1]}</small></div></div><div class="glass"><div class="tag">Пробіжки</div><div class="num" style="color:var(--neo2)">${Math.round(km).toLocaleString('uk-UA')}<small>км</small></div></div></div>${wDayCard()}
+ ${planCards()}${cardioCard()}<div class="kpi">${(()=>{const sr=a=>`<span style="color:var(--neo)">${a.filter(strength).length}</span><small style="margin:0 4px">/</small><span style="color:var(--neo2)">${a.filter(w=>w.run).length}</span>`;return`<div class="glass"><div class="tag">Тренувань усього · силові / біг</div><div class="num">${sr(hist)}</div></div>`})()}<div class="glass"><div class="tag">Піднято загалом</div><div class="num" style="color:var(--neo)">${vol[0]}<small>${vol[1]}</small></div></div><div class="glass"><div class="tag">Пробіжки</div><div class="num" style="color:var(--neo2)">${Math.round(km).toLocaleString('uk-UA')}<small>км</small></div></div></div>${wDayCard()}${walkCard()}
  ${achStats()}
  <div class="glass pad" style="margin-top:16px"><div class="hs" style="flex-wrap:wrap"><h3 style="margin:0">Прогрес у вправі</h3>${selBtn('pe','pe')}</div><div class="tag" style="margin:6px 0">${EX[S.pe].eq==='bw'?'Сума повторень за тренування':'Обсяг вправи за тренування, кг (вага × повтори)'}</div><div class="chart" id="prog"></div></div>
  <div class="g2" style="margin-top:16px"><div class="glass pad"><h3>Обсяг за тиждень</h3>${bars(weeks,r=>tns(r.v[0]),['var(--neo)'])}</div>
@@ -1675,7 +1683,7 @@ const hrow=(w,op)=>`<details class="hrow" ${op?'open':''}><summary><div class="h
  ${w.run?`<div class="tag" style="margin-top:6px">Час ${fmtT(w.run.sec)} · темп ${pace(w.run.km,w.run.sec)} /км${w.run.hr?` · пульс <b style="color:var(--neo2)">${esc(w.run.hr)}</b>`:''}${+w.run.kg>0?' · +'+esc(w.run.kg)+' кг':''}${(()=>{if(+w.wkcal>0)return` · <b class="kc" title="з годинника">♥ ${Math.round(+w.wkcal)} ккал</b>`;const k=runKcal(w.run.km,w.run.sec,w.run.kg);return k?` · <b class="kc">≈ ${k} ккал</b>`:''})()}</div>${(()=>{const c=runCmp(w);return c&&(c.t||c.pc||c.km)?`<div class="tag runcmp" style="margin-top:4px">Час: ${c.t||'—'}${c.pc?`<br>Темп: ${c.pc}`:''}${c.km?`<br>Дистанція: ${c.km}`:''}</div>`:''})()}`:(w.ex||[]).map(x=>`<div class="tag" style="margin-top:6px"><b style="color:var(--ink)">${esc(EX[x.id]?EX[x.id].n:x.id)}</b>: ${(x.sets||[]).map(s=>`${s.w?esc(wlabel(s))+'×':''}${esc(s.r)}`).join(', ')}</div>`).join('')+(w.src==='hc'?'':`<div class="insslot" data-wid="${esc(w.id)}" style="margin-top:12px">${op?insCard(w,insights(w,null,prevSame(w))):''}</div>`)}
  ${w.src==='lyfta'?'':`<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${!w.run&&!w.src&&(w.ex||[]).length&&dk(w.finished)===dk(Date.now())&&!wFull(w)&&!(S.sess&&!S.sess.cont)?`<button class="ghost" data-cont="${esc(w.id)}">↺ Продовжити</button>`:''}<button class="ghost" data-del="${esc(w.id)}">Видалити</button></div>`}</details>`;
 function vHist(){if(!hist.length)return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ІСТОРІЯ</div><h1>Поки порожньо</h1></div></div><div class="sub">${loadNote}</div></div></div>`;
- return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ІСТОРІЯ</div><h1>${hist.length} тренувань</h1></div></div><div class="sub">Календар — у вкладці «Тренування».</div></div></div>${cleanCard()}<div class="glass">${hist.slice(0,S.hn||120).map(w=>hrow(w,false)).join('')}</div>${hist.length>(S.hn||120)?`<div style="margin-top:12px"><button class="ghost" data-hmore>Показати старіші (ще ${hist.length-(S.hn||120)})</button></div>`:''}`}
+ return`<div class="top"><div><div class="hd">${mbtn()}<div><div class="eyebrow">ІСТОРІЯ</div><h1>${hist.length} тренувань</h1></div></div><div class="sub">Календар — у вкладці «Тренування».</div></div></div>${cleanCard()}<div class="glass">${hist.slice(0,S.hn||120).map(w=>hrow(w,false)).join('')}</div>${hist.length>(S.hn||120)?`<div style="margin-top:12px"><button class="ghost" data-hmore>Показати старіші (ще ${hist.length-(S.hn||120)})</button></div>`:''}${walkHist()}`}
 /* ---------- views: exercise library ---------- */
 // п.76 (16.12.2026, Daiver): зверху — фігури з підсвіченими групами м'язів, нижче — снаряди; натиск — лише вправи цієї групи
 // (за головними м'язами) або на цьому снаряді; обидва фільтри разом. Повторний натиск — зняти фільтр.
@@ -2028,6 +2036,7 @@ const NI={
  fs:'<path d="M3.5 18 8 6l4.5 12M5 14h6M14 18l3-7.5 3 7.5M15 16h4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
  wk:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="7" y="13" width="3.5" height="3.5" rx=".8" fill="currentColor"/>',
  lang:'<circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.3 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.3-3.5-8.5s1.1-6.1 3.5-8.5z" stroke="currentColor" stroke-width="1.8" fill="none"/>',
+ walk:'<circle cx="13" cy="4.5" r="2" fill="currentColor"/><path d="M10.5 21l2-6-2.5-2.5 1-5 3 2.5h3M10 9.5 7 11v3M12.5 15l3 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
  priv:'<path d="M12 3.5 5 6.3v5.2c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6.3z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.3 10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'};
 const nIc=ic=>`<span class="nic" aria-hidden="true"><svg viewBox="0 0 24 24">${ic}</svg></span>`;
 const nOpen=k=>S.nalOpen&&S.nalOpen[k]?' open':'';
@@ -2057,6 +2066,7 @@ function vNal(){const P=PROF,a=age(),bw=bodyKg(),lv=ONB_LV.find(q=>q[0]===P.lvl)
   nRow('wk',NI.wk,'Початок тижня',P.wk==='sun'?'неділя':'понеділок',cWk()),
   nRow('lang',NI.lang,'Мова','українська',cLang())])}
  ${nGrp('Пристрої й дані',[nGo('data-tab="dev"',ICON.dev,'Годинник і пульс','Health Connect'),
+  nRow('walk',NI.walk,'Ходьба з годинника',wCfg().use.walk?'рахувати':'не рахувати',`<div class="dvsws">${wSw('walk',wCfg().use.walk,'wuse','прогулянки окремо від бігу й силових — у Статистиці та Історії; читаються, коли годинник підключено')}</div>`),   // п.99
   nGo('data-tab="bkp"',ICON.bkp,BUILD==='claude'?'Резервна копія':'Резервна копія й оновлення',P.bk?'остання '+fmtD(P.bk):'ще не було')])}
  ${nGrp('Допомога',[nGo('data-tab="faq"',ICON.faq,'Часті питання'),
   ...(BUILD==='claude'?[]:[`<a class="nrow ngo" href="https://daiver1913.github.io/trenuvannya/privacy.html"${BUILD==='app'?'':' target="_blank" rel="noopener"'}>${nIc(NI.priv)}<span class="ntv"><span class="nt">Політика конфіденційності</span><span class="nv"></span></span><i class="nch" aria-hidden="true">›</i></a>`]),
@@ -2075,10 +2085,11 @@ const WUSE=[['hr','Пульс і калорії на тренуванні й п�
  ['runs','Пробіжки з годинника',['ExerciseSession','Distance'],'дистанція й час без ручного введення'],
  ['sleep','Сон',['SleepSession'],'скільки спав минулої ночі — для відновлення'],
  ['rest','Пульс у спокої вранці',['RestingHeartRate'],'чи відпочив організм — для відновлення'],
- ['day','Кроки й калорії за день',['Steps','TotalCaloriesBurned'],'активність поза тренуваннями — у Статистиці']];
+ ['day','Кроки й калорії за день',['Steps','TotalCaloriesBurned'],'активність поза тренуваннями — у Статистиці'],
+ ['walk','Ходьба',['ExerciseSession','Distance'],'прогулянки окремо від бігу й силових — у Статистиці та Історії']];   // п.99: за замовчуванням вимкнено
 const wTypes=k=>(WUSE.find(x=>x[0]===k)||[,,[]])[2];
 const wCfg=()=>{const o=LSobj('gym2.watch');return{on:!!o.on,at:+o.at||0,err:o.err||'',granted:Array.isArray(o.granted)?o.granted:[],skip:Array.isArray(o.skip)?o.skip:[],
- use:Object.assign({hr:true,runs:true,sleep:true,rest:true,day:true},o.use&&typeof o.use==='object'?o.use:{})}};
+ use:Object.assign({hr:true,runs:true,sleep:true,rest:true,day:true,walk:false},o.use&&typeof o.use==='object'?o.use:{})}};
 const wSet=p=>{const w=Object.assign(wCfg(),p);LS.set('gym2.watch',w);return w};
 const wD=()=>{const D=LSobj('gym2.wdata');for(const k of ['runs','week'])if(k in D)D[k]=Array.isArray(D[k])?D[k].filter(x=>x&&typeof x==='object'):[];if('apps' in D&&!Array.isArray(D.apps))D.apps=[];return D};
 const DEVS=()=>{const d=LSobj('gym2.devs');if('bt' in d&&!(d.bt&&typeof d.bt==='object'))delete d.bt;return d};
@@ -2111,6 +2122,8 @@ async function wSync(manual){const u=wCfg();if(!u.on||!PLAT.health.can())return 
       const o={s:r.s,e:r.e,t:r.t,title:String(r.title||'').slice(0,60),app:String(r.app||'').slice(0,40),km:Math.round(Math.max(0,...Object.values(by))/10)/100};
       if(u.use.hr){const h=hrStat(hrOk(await rd('HeartRate',r.s,r.e)));if(h){o.hr=h.avg;o.hrmax=h.max}const k=sumIn(await rd('ActiveCaloriesBurned',r.s-6e4,r.e+6e4),r.s,r.e);if(k>0)o.kcal=Math.round(k)}
       if(o.km>0)D.runs.push(o)}}}
+   if(has('walk')){const ses=(await rd('ExerciseSession',t0-2*864e5,now)).filter(r=>r.e-r.s>=12e4&&whWalk(r));
+    if(ses.length){const dist=await rd('Distance',t0-2*864e5-36e5,now),ak=await rd('ActiveCaloriesBurned',t0-2*864e5-36e5,now);walksAdd(ses.map(r=>walkRec(r,dist,ak)))}}
    D.apps=[...apps];D.at=now;LS.set('gym2.wdata',D);wSet({at:now,granted:g,err:''});
    // пульс для силових за 3 дні, до яких годинник передав його пізніше
    if(has('hr'))for(const x of hist.filter(x=>!x.run&&x.src!=='hc'&&!x.hr&&x.finished<=now&&now-x.finished<3*864e5))await wAttach(x);
@@ -2153,17 +2166,38 @@ async function wAddRun(s){const r=(wD().runs||[]).find(x=>x.s===+s);if(!r||wDup(
 const WH_GYM=[70,81,13],WH_RE=/силов|strength|weight|гантел|гир|kettlebell/i,WH_TYPES=['History','ExerciseSession','Distance','HeartRate','ActiveCaloriesBurned'];
 const whWalk=r=>HC_WALK.includes(r.t)||/ходьб|walk|прогулян|пішк|похід/i.test(r.title||''),whKeep=r=>!whWalk(r)&&(hcIsRun(r)||WH_GYM.includes(r.t)||WH_RE.test(r.title||''));
 const whOv=(a,b)=>Math.min(a.e,b.e)>Math.max(a.s,b.s);
+// п.99 (Daiver, 17.12.2026): ходьба з годинника — окремий показник, вмикається в «Пристроях», «Налаштуваннях» і на знайомстві
+// (за замовчуванням вимкнено). Зберігається окремим списком gym2.walks [{s,e,km,kcal,app}], не в історії тренувань — тож не
+// впливає на план «силові / біг», лічильники тижня, серії й відновлення. Вимкнено — не читається й не показується.
+const walkOn=()=>{const u=wCfg();return u.on&&!!u.use.walk};
+const walkSan=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object'&&+x.s>946684800000&&+x.e>+x.s&&+x.e-+x.s<864e5).map(x=>{const o={s:+x.s,e:+x.e},km=+x.km,k=+x.kcal;
+ if(km>0&&km<300)o.km=Math.round(km*100)/100;if(k>0&&k<10000)o.kcal=Math.round(k);if(typeof x.app==='string'&&x.app)o.app=x.app.replace(/[<>`\u0000-\u001f]/g,'').slice(0,40);return o});
+const walksAll=()=>walkSan(LSlist('gym2.walks'));
+function walksAdd(a){const m=new Map(walksAll().map(x=>[x.s,x]));let n=0;walkSan(a).forEach(x=>{if(!m.has(x.s))n++;m.set(x.s,x)});LS.set('gym2.walks',[...m.values()].sort((x,y)=>x.s-y.s).slice(-3000));return n}
+// одна прогулянка з Health Connect: дистанція — найбільша з програм-джерел (як у бігу), калорії — активні за час прогулянки
+const walkRec=(r,dist,ak)=>{const by={};(dist||[]).forEach(d=>{if(d.s>=r.s-6e4&&d.e<=r.e+6e4)by[d.app||'']=(by[d.app||'']||0)+(+d.m||0)});
+ return{s:r.s,e:r.e,app:String(r.app||'').slice(0,40),km:Math.round(Math.max(0,...Object.values(by))/10)/100,kcal:Math.round(sumIn(ak,r.s,r.e))}};
+const walkMin=x=>Math.round((x.e-x.s)/6e4);
+const walkSum=(a,b)=>{const L=walksAll().filter(x=>x.s>=a&&x.s<b);return{n:L.length,km:L.reduce((t,x)=>t+(x.km||0),0),min:L.reduce((t,x)=>t+walkMin(x),0),kcal:L.reduce((t,x)=>t+(x.kcal||0),0)}};
+// Статистика: ходьба за тиждень і місяць
+function walkCard(now=Date.now()){if(!walkOn())return'';const d=new Date(now),m0=new Date(d.getFullYear(),d.getMonth(),1).getTime(),W=walkSum(weekStart(now),Infinity),M=walkSum(m0,Infinity);
+ const col=(t,x)=>`<div><div class="tag">${t}</div><div class="num" style="color:var(--neo2)">${kmUA(x.km)}<small>км</small></div><div class="tag">${x.n} ${pl(x.n,'прогулянка','прогулянки','прогулянок')} · ${x.min} хв${x.kcal?' · '+nUA(x.kcal)+' ккал':''}</div></div>`;
+ return`<div class="glass pad wlk"><div class="hs"><h3 style="margin:0">Ходьба</h3><span class="tag">з годинника</span></div><div class="dvdg">${col('Цей тиждень',W)}${col('Цей місяць',M)}</div>${!walksAll().length?'<div class="tag" style="margin-top:8px">Прогулянок поки немає: вони з’являться після оновлення з годинника.</div>':''}</div>`}
+// Історія: останні прогулянки окремим блоком
+function walkHist(){if(!walkOn())return'';const L=walksAll().slice(-20).reverse();if(!L.length)return'';
+ return`<h3 style="margin-top:22px">Ходьба</h3><div class="glass wlkl">${L.map(x=>`<div class="wlkr"><span>${fmtD(x.s)}</span><b>${x.km?kmUA(x.km)+' км':'—'}</b><span class="tag">${walkMin(x)} хв${x.kcal?' · '+nUA(x.kcal)+' ккал':''}</span></div>`).join('')}</div>`}
 async function wHistImport(){if(S.wh&&S.wh.st==='run')return;const u=wCfg();if(!u.on||!PLAT.health.can())return;
  const W=S.wh={st:'run',msg:'Питаю дозвіл Health Connect…'};wRedraw();const step=m=>{W.msg=m;if(S.wh===W)wRedraw()};
  try{let g=await PLAT.health.permissions();const need=WH_TYPES.filter(t=>!g.includes(t));
   if(need.length){try{await PLAT.health.request(need)}catch(e){}g=await PLAT.health.permissions()}
   if(!g.includes('ExerciseSession'))throw Error('Немає дозволу читати тренування. Дозволь «Kresavo» в Health Connect і спробуй ще.');
   const all=g.includes('History'),now=Date.now(),M=30*864e5,rd=(t,a,b)=>g.includes(t)?PLAT.health.read(t,a,b):Promise.resolve([]);
-  const mine=hist.map(h=>({s:+h.started||+h.finished,e:+h.finished||+h.started})).filter(x=>x.e>=x.s),skip=new Set(u.skip),got=[];let dup=0,empty=0,old=now;
+  const mine=hist.map(h=>({s:+h.started||+h.finished,e:+h.finished||+h.started})).filter(x=>x.e>=x.s),skip=new Set(u.skip),got=[],walks=[];let dup=0,empty=0,old=now;
   for(let i=0;i<(all?120:1);i++){const b=now-i*M,a=b-M;step('Читаю '+fmtD(a)+' — '+fmtD(b)+'… знайдено '+got.length);
    const ses=(await rd('ExerciseSession',a,b)).filter(r=>r.s>=a&&r.s<b);if(!ses.length){if(++empty>=12)break;continue}empty=0;
-   const keep=ses.filter(r=>r.e-r.s>=12e4&&whKeep(r));if(!keep.length)continue;
-   const dist=keep.some(hcIsRun)?await rd('Distance',a-36e5,b+36e5):[],ak=await rd('ActiveCaloriesBurned',a-36e5,b+36e5);
+   const keep=ses.filter(r=>r.e-r.s>=12e4&&whKeep(r)),wk=u.use.walk?ses.filter(r=>r.e-r.s>=12e4&&whWalk(r)):[];if(!keep.length&&!wk.length)continue;
+   const dist=keep.some(hcIsRun)||wk.length?await rd('Distance',a-36e5,b+36e5):[],ak=await rd('ActiveCaloriesBurned',a-36e5,b+36e5);
+   wk.forEach(r=>walks.push(walkRec(r,dist,ak)));   // п.99: ходьба — окремим списком
    for(const r of keep){const o={s:r.s,e:r.e,t:r.t,title:String(r.title||'').slice(0,60),app:String(r.app||'').slice(0,40)};
     if(skip.has(r.s)||hist.some(h=>h.id==='h'+r.s)||mine.some(m=>whOv(m,o))){dup++;continue}
     if(hcIsRun(r)){const by={};dist.forEach(d=>{if(d.s>=r.s-6e4&&d.e<=r.e+6e4)by[d.app||'']=(by[d.app||'']||0)+(+d.m||0)});o.km=Math.round(Math.max(0,...Object.values(by))/10)/100}
@@ -2173,13 +2207,14 @@ async function wHistImport(){if(S.wh&&S.wh.st==='run')return;const u=wCfg();if(!
     const x=got[j],better=hcIsRun(o)?(o.km||0)>(x.km||0):(o.e-o.s)>(x.e-x.s);if(better)got[j]=o}}
   const ws=SAN(got.sort((a,b)=>a.s-b.s).map(r=>{const w=hcWork(r);if(w.run){if(r.hrmax)w.run.hrmax=r.hrmax}else if(r.ser)w.hr=r.ser;if(r.kcal)w.wkcal=r.kcal;return w})).workouts;   // чистка, як для копії
   step('Додаю '+ws.length+' тренувань…');const ok=ws.length?await addMany(ws,n=>step('Додаю… '+n+' з '+ws.length)):0;if(ok===null)throw Error(FULL);
-  if(S.wh===W)S.wh={st:'done',n:ok,runs:ws.filter(w=>w.run).length,gym:ws.filter(w=>!w.run).length,dup,all,from:ws.length?old:0}}
+  const nw=walks.length?walksAdd(walks):0;
+  if(S.wh===W)S.wh={st:'done',n:ok,runs:ws.filter(w=>w.run).length,gym:ws.filter(w=>!w.run).length,nw,dup,all,from:ws.length?old:0}}
  catch(e){if(S.wh===W)S.wh={st:'err',msg:(e&&e.message)||'помилка'}}wRedraw()}
 function whCard(){const W=S.wh;let b;
- if(!W)b=`<button class="ghost" data-whist>⤓ Перенести історію з годинника</button><div class="tag" style="margin-top:6px">Біг і силові за весь час, що є в Health Connect. Ходьба не переноситься; тренування, яке перетинається за часом із уже записаним, рахується один раз.</div>`;
+ if(!W)b=`<button class="ghost" data-whist>⤓ Перенести історію з годинника</button><div class="tag" style="margin-top:6px">Біг і силові за весь час, що є в Health Connect. ${walkOn()?'Ходьба — окремо від тренувань (у Статистиці та Історії)':'Ходьба не переноситься (увімкнути — «Ходьба» вище)'}; тренування, яке перетинається за часом із уже записаним, рахується один раз.</div>`;
  else if(W.st==='run')b=`<div class="tag dvwait"><b style="color:var(--neo)">${esc(W.msg)}</b> Довга історія може читатися кілька хвилин.</div>`;
  else if(W.st==='err')b=`<div class="warn r0">Не вдалося перенести історію: ${esc(W.msg)}</div><div class="dvbtns"><button class="ghost" data-whist>Спробувати ще</button><button class="ghost" data-whx>Закрити</button></div>`;
- else b=`<div class="tag"><b style="color:var(--neo2)">${W.n?`Додано тренувань: ${W.n}`:'Нових тренувань не знайдено'}</b>${W.n?` (біг — ${W.runs}, силові — ${W.gym}${W.from?'; найдавніше — '+fmtD(W.from):''})`:''}.${W.dup?` Пропущено дублів: ${W.dup}.`:''} ${W.n?'Вони вже в Історії, календарі й статистиці.':''}</div>
+ else b=`<div class="tag"><b style="color:var(--neo2)">${W.n?`Додано тренувань: ${W.n}`:'Нових тренувань не знайдено'}</b>${W.n?` (біг — ${W.runs}, силові — ${W.gym}${W.from?'; найдавніше — '+fmtD(W.from):''})`:''}.${W.nw?` Прогулянок додано: ${W.nw}.`:''}${W.dup?` Пропущено дублів: ${W.dup}.`:''} ${W.n?'Вони вже в Історії, календарі й статистиці.':''}</div>
   ${W.all?'':'<div class="warn r1" style="margin-top:8px">Health Connect дав лише останні 30 днів: дозвіл на історію не надано. Дозволити можна в Health Connect → Дозволи застосунків → «Kresavo» → доступ до минулих даних, а тоді натиснути ще раз.</div>'}
   <div class="dvbtns"><button class="ghost" data-whx>Готово</button></div>`;
  return`<div class="dvhist"><div class="tag" style="margin:14px 0 6px"><b style="color:var(--ink)">Історія з годинника</b></div>${b}</div>`}
@@ -2649,10 +2684,10 @@ S.hc={st:'load',msg:'Додаю '+ws.length+' тренувань…'};reSet();co
  else if(d.restdef){PROF.rest=+d.restdef;saveProf();reSet()}
  else if(d.calreset!==undefined){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Точно скинути? Відповіді буде видалено';return}LS.set('gym2.feelLog',[]);calReset();reSet()}
  else if(d.recov){PROF.recov=+d.recov;REC=null;saveProf();reSet()}
- else if(d.backup!==undefined){if(!PLAT.files.can())return;const now=Date.now(),pr=Object.assign({},PROF,{bk:now,bkNext:now+30*864e5});try{await PLAT.files.save({filename:'trenuvannya-kopiya-'+dk(now)+'.json',data:JSON.stringify({app:'trenuvannya',v:1,saved:now,profile:pr,workouts:hist,feel:LSlist('gym2.feelLog')},null,1)});PROF=pr;saveProf(1);toast('Копію збережено');S.open==='prof'?renderProf(true):render()}catch(e){if(e&&e.code!=='declined')toast('Не вдалося зберегти файл')}}
+ else if(d.backup!==undefined){if(!PLAT.files.can())return;const now=Date.now(),pr=Object.assign({},PROF,{bk:now,bkNext:now+30*864e5});try{await PLAT.files.save({filename:'trenuvannya-kopiya-'+dk(now)+'.json',data:JSON.stringify({app:'trenuvannya',v:1,saved:now,profile:pr,workouts:hist,feel:LSlist('gym2.feelLog'),walks:walksAll()},null,1)});PROF=pr;saveProf(1);toast('Копію збережено');S.open==='prof'?renderProf(true):render()}catch(e){if(e&&e.code!=='declined')toast('Не вдалося зберегти файл')}}
  else if(d.restorecancel!==undefined){S.restore=null;reSet()}
- else if(d.restorerep!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Замінюю…';const keep=new Set(R.workouts.map(w=>w.id)),gone=hist.filter(w=>!keep.has(w.id)).map(w=>w.id);const ok=await addMany(R.workouts);if(ok===null){reSet();return}await delMany(gone);if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}if(R.feel)feelMerge(R.feel);toast('Історію замінено: '+ok+' тренувань, прибрано '+gone.length);reSet()}
- else if(d.restorego!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Відновлюю…';const ok=await addMany(R.workouts);if(ok===null){reSet();return}if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}if(R.feel)feelMerge(R.feel);toast('Відновлено тренувань: '+ok);reSet()}
+ else if(d.restorerep!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Замінюю…';const keep=new Set(R.workouts.map(w=>w.id)),gone=hist.filter(w=>!keep.has(w.id)).map(w=>w.id);const ok=await addMany(R.workouts);if(ok===null){reSet();return}await delMany(gone);if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}if(R.feel)feelMerge(R.feel);if(R.walks)walksAdd(R.walks);toast('Історію замінено: '+ok+' тренувань, прибрано '+gone.length);reSet()}
+ else if(d.restorego!==undefined){const R=S.restore;S.restore=null;b.disabled=true;b.textContent='Відновлюю…';const ok=await addMany(R.workouts);if(ok===null){reSet();return}if(R.profile){PROF=Object.assign({},PDEF,R.profile);saveProf(1)}if(R.feel)feelMerge(R.feel);if(R.walks)walksAdd(R.walks);toast('Відновлено тренувань: '+ok);reSet()}
  else if(d.mypnew!==undefined)mypOpen(null,d.mypnew);   // п.89: «Мої програми»
  else if(d.mypedit)mypOpen(d.mypedit);
  else if(d.mypto)renderMypTo(d.mypto);
@@ -2698,6 +2733,7 @@ S.hc={st:'load',msg:'Додаю '+ws.length+' тренувань…'};reSet();co
  else if(d.onbu){onbRead();const o=S.onb,v=parseFloat(String(o.kg).replace(',','.'));if(d.onbu!==o.u&&v>0)o.kg=String(Math.round((d.onbu==='lb'?v/LB:v*LB)*10)/10);o.u=d.onbu;renderOnb(1)}
  else if(d.onblim){onbRead();S.onb.lim=d.onblim==='none'?'':d.onblim;renderOnb(1)}
  else if(d.onbr){onbRead();S.onb.rOn=d.onbr==='on';renderOnb(1)}
+ else if(d.onbwalk){onbRead();S.onb.walk=d.onbwalk==='on';renderOnb(1)}
  else if(d.onbeq){S.onb.heq=d.onbeq;renderOnb(1)}
  else if(d.onbagain!==undefined){if(!S.onbArm){S.onbArm=1;reSet();return}S.onbArm=0;onbStart()}
  else if(d.pre){if(S.open==='onb'&&S.onb){onbSave();onbEnd()}renderPre(d.pre)}
@@ -2751,7 +2787,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
  if(t.dataset.pf){setTimeout(()=>renderProf(true),0);return}
  if(t.id==='hcfile'&&t.files&&t.files[0]){hcLoad(t.files[0]);return}
  if(t.id==='restore'&&t.files&&t.files[0]){const f=t.files[0];t.value='';if(f.size>20*1024*1024){toast('Файл завеликий для копії тренувань');return}f.text().then(x=>{let j;try{j=JSON.parse(x)}catch(e){toast('Це не файл копії');return}
-  const R=SAN(j);if(!R.workouts.length){toast('У файлі немає тренувань');return}R.feel=j&&j.feel;
+  const R=SAN(j);if(!R.workouts.length){toast('У файлі немає тренувань');return}R.feel=j&&j.feel;R.walks=j&&Array.isArray(j.walks)?walkSan(j.walks).slice(-3000):null;
   S.restore=R;reSet()});return}
 });
 document.addEventListener('input',ev=>{const t=ev.target,s=S.sess;if(t.dataset.pf){PROF[t.dataset.pf]=t.value.slice(0,60);saveProf();return}if(t.id==='onbkg'&&S.onb){S.onb.kg=t.value.trim();const k=$('#onbkgt');if(k)k.textContent=onbKgT(S.onb);return}if(t.id==='mypn'&&S.myp){S.myp.n=t.value.slice(0,40);S.myp.dirty=1;return}if(!s)return;

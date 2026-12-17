@@ -108,7 +108,6 @@ S.hc={st:'load',msg:'Додаю '+ws.length+' тренувань…'};reSet();co
  else if(d.onbaim){onbRead();const a=S.onb.aim,j=a.indexOf(d.onbaim);if(j<0)a.push(d.onbaim);else a.splice(j,1);renderOnb(1)}
  else if(d.onbsex!==undefined){onbRead();S.onb.sex=d.onbsex;renderOnb(1)}
  else if(d.onbu){onbRead();const o=S.onb,v=parseFloat(String(o.kg).replace(',','.'));if(d.onbu!==o.u&&v>0)o.kg=String(Math.round((d.onbu==='lb'?v/LB:v*LB)*10)/10);o.u=d.onbu;renderOnb(1)}
- else if(d.onblim){onbRead();S.onb.lim=d.onblim==='none'?'':d.onblim;renderOnb(1)}
  else if(d.onbr){onbRead();S.onb.rOn=d.onbr==='on';renderOnb(1)}
  else if(d.onbwalk){onbRead();S.onb.walk=d.onbwalk==='on';renderOnb(1)}
  else if(d.onbeq){S.onb.heq=d.onbeq;renderOnb(1)}

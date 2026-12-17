@@ -80,7 +80,7 @@ test('п.99: перемикач у «Налаштуваннях» і на зна
   assert.deepEqual(errors, []);
   await ctx.close();
   ({ page, errors, ctx } = await openApp(browser, srv.url, { file: '_test.html', hash: 'home', history: [], profile: {}, onb: true }));
-  for (let i = 0; i < 5; i++) await page.click('#sheet [data-onbnext]');
+  for (let i = 0; i < 4; i++) await page.click('#sheet [data-onbnext]');
   assert.equal((await page.locator('#sheet h1').innerText()).trim(), 'Нагадування');
   assert.deepEqual(await page.locator('#sheet [data-onbwalk]').allInnerTexts(), ['Рахувати', 'Не рахувати']);
   assert.equal(await page.locator('#sheet [data-onbwalk="off"]').getAttribute('aria-pressed'), 'true', 'за замовчуванням — не рахувати');

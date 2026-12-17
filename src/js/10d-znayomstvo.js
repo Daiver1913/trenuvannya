@@ -1,11 +1,11 @@
 /* ---------- пункт 92: знайомство перед першим запуском (рішення Daiver 16.12.2026) ---------- */
-// Кроки: рівень → мета → про тебе (стать, рік) → зріст і вага (кг/фунти одним екраном) → обмеження → нагадування → «Твій план».
+// Кроки: рівень → мета → про тебе (стать, рік) → зріст і вага (кг/фунти одним екраном) → нагадування → «Твій план».
 // Кожен крок необов'язковий; нічого наявного не стирає: поля підставляються з профілю, «Далі» зберігає лише те, що вибрано/вписано.
 // Показується саме один раз — коли ще немає жодного тренування; повторно — з «Налаштувань». Усе лише на телефоні.
 const ONB_LV=[['0','Початківець','Тренуюсь недавно або після довгої перерви'],['1','Середній','Тренуюсь регулярно кілька місяців'],['2','Досвідчений','Тренуюсь давно, знаю техніку']];
 const ONB_AIM=[['lose','Схуднути','Більше руху й кардіо'],['gain','Набрати м\'язи','Силові з поступовим збільшенням ваги'],['keep','Підтримувати форму','Збалансовано: сила й біг'],['str','Стати сильнішим','Важкі підходи, менше повторів'],['end','Витривалість / біг','Біг і кардіо, довші тренування']];
 const ONB_LIM=[['','Без обмежень','Усі вправи'],['low','Низьке навантаження','Без стрибків і ривкових вправ з гирею']];   // «Без стрибків» прибрано (Daiver, 16.12.2026)
-const ONB_N=7,LB=0.45359237;
+const ONB_N=6,LB=0.45359237;
 // обмеження (пункт 92): які вправи прибрати з готових програм і чим замінити (якщо заміни ще немає в програмі)
 const LIM_X={low:['jump_squat','burpee','snatch','swing1','clean','clean_press','push_press','jerk','long_cycle','thruster','high_pull']};
 const LIM_ALT={jump_squat:'squat',burpee:'crunch',snatch:'goblet'};
@@ -14,7 +14,7 @@ function limEx(ex){const L=LIM_X[PROF.lim];if(!L)return ex;const o={};
  return o}
 const onbNeed=()=>!hist.length&&!LS.get('gym2.onb',0);
 function onbStart(){const bw=bodyKg();
- S.onb={i:0,lvl:PROF.lvl||'',aim:(PROF.aim||[]).slice(),sex:PROF.sex||'',born:PROF.born||'',h:PROF.height||'',kg:bw?String(bw):'',u:'kg',lim:PROF.lim||'',rOn:!!(rmdTr()&&rmdTr().on),rmd:rmdTr()?rmdTr().t:'18:00',heq:PROF.heq||'',walk:!!wCfg().use.walk};
+ S.onb={i:0,lvl:PROF.lvl||'',aim:(PROF.aim||[]).slice(),sex:PROF.sex||'',born:PROF.born||'',h:PROF.height||'',kg:bw?String(bw):'',u:'kg',rOn:!!(rmdTr()&&rmdTr().on),rmd:rmdTr()?rmdTr().t:'18:00',heq:PROF.heq||'',walk:!!wCfg().use.walk};
  renderOnb()}
 const onbOpt=(da,v,t,s,on)=>`<button class="glass onbo${on?' on':''}" data-${da}="${v}" aria-pressed="${on}"><span><b>${t}</b>${s?`<span class="tag">${s}</span>`:''}</span><i>${on?'✓':''}</i></button>`;
 const onbKgT=o=>(onbW(o)?`≈ ${onbW(o)} кг. `:'')+'У застосунку вага записується в кілограмах.';
@@ -31,9 +31,7 @@ function onbStep(o){const i=o.i,yr=new Date().getFullYear();
   <div class="tag onbh">Вага</div><div class="onbw"><input class="pin" id="onbkg" inputmode="decimal" maxlength="5" placeholder="${o.u==='lb'?'напр. 176':'напр. 80'}" value="${esc(o.kg)}" autocomplete="off">
   <div class="seg">${[['kg','кг'],['lb','фунти']].map(q=>`<button data-onbu="${q[0]}" aria-pressed="${o.u===q[0]}">${q[1]}</button>`).join('')}</div></div>
   ${o.u==='lb'?`<div class="tag" id="onbkgt">${onbKgT(o)}</div>`:''}`;
- if(i===4)return`<h1>Фізичні обмеження</h1><div class="tag onbi">Готові програми підберемо без незручних вправ.</div><div class="onbl">${ONB_LIM.map(q=>onbOpt('onblim',q[0]||'none',q[1],q[2],o.lim===q[0])).join('')}</div>
-  <div class="tag" style="margin-top:12px">Якщо є травма чи біль — перед тренуваннями порадься з лікарем.</div>`;
- if(i===5)return`<h1>Нагадування</h1><div class="tag onbi">Раз на день нагадаю про тренування. Час приблизний — телефон може трохи зсунути.</div>
+ if(i===4)return`<h1>Нагадування</h1><div class="tag onbi">Раз на день нагадаю про тренування. Час приблизний — телефон може трохи зсунути.</div>
   <div class="onbl">${onbOpt('onbr','on','Нагадувати','Щодня, крім днів, коли вже потренувався',o.rOn)}${o.rOn?`<div class="fl onbf onbt">О котрій${selBtn('rmd','onbrmd')}</div>`:''}${onbOpt('onbr','off','Не треба','',!o.rOn)}</div>
   ${PLAT.notify.can()?'':'<div class="tag" style="margin-top:12px">Нагадування працюють у застосунку на телефоні; тут час лише запам\'ятається.</div>'}
   <div class="tag onbh">Ходьба з годинника</div><div class="seg">${[['on','Рахувати'],['off','Не рахувати']].map(q=>`<button data-onbwalk="${q[0]}" aria-pressed="${!!o.walk===(q[0]==='on')}">${q[1]}</button>`).join('')}</div>
@@ -59,12 +57,11 @@ function onbSave(){const o=S.onb,i=o.i;onbRead();
  if(i===3){const h=o.h,w=onbW(o);if(h&&!(+h>=120&&+h<=230)){toast('Зріст — від 120 до 230 см');return false}
   if(o.kg&&!(w>30&&w<250)){toast(o.u==='lb'?'Вага — від 67 до 550 фунтів':'Вага — від 30 до 250 кг');return false}
   if(h)PROF.height=h;if(w&&Math.abs(w-(bodyKg()||0))>=0.05)PROF.bw=[...(PROF.bw||[]),{t:Date.now(),kg:w}]}
- if(i===4)PROF.lim=o.lim;
- if(i===5){const t=/^\d\d:\d\d$/.test(o.rmd)?o.rmd:'18:00',r=rmdTr();   // перше нагадування про тренування (меню ☰ → «Нагадування»)
+ if(i===4){const t=/^\d\d:\d\d$/.test(o.rmd)?o.rmd:'18:00',r=rmdTr();   // перше нагадування про тренування (меню ☰ → «Нагадування»)
   if(o.rOn){if(r){r.t=t;r.on=true}else PROF.rmds=[...PROF.rmds,{id:rmdNew(),t,d:[0,1,2,3,4,5,6],on:true,k:'tr'}]}else if(r)r.on=false;
   if(o.rOn&&PLAT.notify.can()){LS.set('gym2.ntfAsk',1);PLAT.notify.ask().then(()=>rmdSync())}else rmdSync();
   const u=wCfg();if(!!u.use.walk!==!!o.walk){u.use.walk=!!o.walk;wSet({use:u.use})}}   // п.99: ходьба з годинника
- if(i===6)PROF.heq=o.heq;
+ if(i===5)PROF.heq=o.heq;
  saveProf(1);return true}
 function onbEnd(){LS.set('gym2.onb',1);const sh=$('#sheet');S.onb=null;S.open=null;sh.hidden=true;sh.innerHTML='';S.view='home';try{history.replaceState(null,'','#home')}catch(e){}render();scrollTo(0,0)}
 function onbNext(){if(!onbSave())return;if(S.onb.i>=ONB_N-1){onbEnd();return}S.onb.i++;renderOnb()}

@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zrKmsEwsdZz44usJEBL3pxNuHRrExyETzHf5bgGDEnE=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fG6FiIABkSGHpJ0O/hY6ICjGKRZc52SgSSd+eFz0ozA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -628,6 +628,13 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .card.xcard .eqt,.card.xcard .tyt,.card.xcard .mc{font-size:11px;padding:2px 7px}
 .card.xcard .eqt svg{width:12px;height:12px}
 .card.xcard .mchips{gap:5px;margin-top:0}
+
+/* п.100: «Про застосунок» — опис і можливості */
+.abt .abl{margin:6px 0 12px;line-height:1.5;color:var(--ink)}
+.abf{display:grid;gap:10px}
+.abr{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center}
+.abr b{display:block;font-size:15px}
+.abr small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:2px}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1596,10 +1603,10 @@ function onbBack(){onbRead();if(S.onb.i>0){S.onb.i--;renderOnb()}}
 // нагадування про тренування (пункт 92): наступні 7 днів, неточний час (без SCHEDULE_EXACT_ALARM); сьогодні — лише якщо ще не тренувався
 // час нагадування — власна панель вибору (п.52), кожні 30 хв з 05:00 до 23:00
 // меню ☰ → «Загальні» → «Знайомство»
-function onbSet(){const lv=ONB_LV.find(q=>q[0]===PROF.lvl),am=ONB_AIM.filter(q=>(PROF.aim||[]).includes(q[0])).map(q=>q[1]),lm=ONB_LIM.find(q=>q[0]===(PROF.lim||''));
+function onbSet(){const lv=ONB_LV.find(q=>q[0]===PROF.lvl),am=ONB_AIM.filter(q=>(PROF.aim||[]).includes(q[0])).map(q=>q[1]);
  const r=rmdTr(),rt=r&&r.on?r.t:'';
  return`<div class="glass pad"><h3>Знайомство</h3>
- <div class="tag" style="line-height:1.5">Рівень: <b>${lv?lv[1]:'не вказано'}</b><br>Мета: <b>${am.length?am.join(', '):'не вказано'}</b><br>Обмеження: <b>${lm?lm[1]:'—'}</b><br>Нагадування про тренування: <b>${rt?'о '+rt:'вимкнено'}</b></div>
+ <div class="tag" style="line-height:1.5">Рівень: <b>${lv?lv[1]:'не вказано'}</b><br>Мета: <b>${am.length?am.join(', '):'не вказано'}</b><br>Нагадування про тренування: <b>${rt?'о '+rt:'вимкнено'}</b></div>
  <button class="ghost" data-onbagain style="margin-top:12px">${S.onbArm?'Твої дані лишаться. Натисни ще раз — почати':'Пройти знайомство знову'}</button></div>`}
 /* ---------- views: statistics ---------- */
 // пункт 91 (Daiver, 16.12.2026): скрізь, де є пара «тиждень + місяць», тиждень першим («Обсяг за тиждень» над «Тренувань за місяць»)
@@ -1989,9 +1996,19 @@ const FAQ=[['Тренування',[
  ['Не приходять нагадування — чому?','Перевір, що в налаштуваннях телефону для «Kresavo» дозволені сповіщення і застосунок не обмежено в економії батареї. Час нагадування приблизний — телефон може зсунути його на кілька хвилин. Якщо того дня вже було тренування, нагадування не приходить.']]]];
 function vFaq(){let n=0;return`${pgTop('ЗАСТОСУНОК','Часті питання')}<div class="setw">${FAQ.map(([g,L])=>`<h3 class="faqg">${g}</h3>${L.map(([q,a])=>`<details class="glass pad how faq"${n++?'':' open'}><summary>${q}</summary><div class="tag">${a}</div></details>`).join('')}`).join('')}</div>`}
 // «Про застосунок»: версія, не медичний виріб, порада лікаря, політика конфіденційності
+// п.100 (Daiver, 17.12.2026): угорі — опис застосунку (узагальнено, без переліку снарядів, без медичних обіцянок), далі — історія,
+// політика, медичне застереження й версія. Той самий текст (коротший) — для сторінки в Google Play (п.55).
+const ABOUT_F=()=>[[NI.plan,'Готові програми й свої','складай власні з бібліотеки вправ із картинками й порадами'],
+ [NI.kb,'Кожен підхід під контролем','вага, повтори, відпочинок, час і калорії (орієнтовно)'],
+ [NI.rec,'Відновлення й статистика','які м’язи вже готові і як ти ростеш тиждень за тижнем'],
+ [ICON.dev,'Годинник і пульсометр','за бажанням: через Health Connect і Bluetooth'],
+ [NI.priv,'Дані лише в тебе','без реєстрації й реклами; усе зберігається на телефоні']];
 function vAbout(){if(S.ver===undefined){S.ver=null;PLAT.appInfo().then(i=>{S.ver=i&&i.version?String(i.version):'';if(S.view==='about')render()})}
- return`${pgTop('ЗАСТОСУНОК','Про застосунок')}<div class="setw"><div class="glass pad"><h3>Kresavo</h3><div class="tag" id="appver">${S.ver?'Версія '+esc(S.ver):BUILD==='app'?'':'Вебверсія'}</div></div>
- <div class="glass pad"><div class="tag">${storeNote()} Записано тренувань: <b>${hist.length}</b>.${BUILD==='claude'?'':'<a class="plink" href="https://daiver1913.github.io/trenuvannya/privacy.html" style="color:var(--neo)">Політика конфіденційності</a>'}</div>${BUILD==='claude'?'':'<div class="tag" id="medinfo" style="margin-top:8px">Застосунок не є медичним виробом і не діагностує, не лікує й не запобігає жодним захворюванням. Калорії, пульсові зони й навантаження — орієнтовні оцінки. Перед початком тренувань і з будь-яких питань здоров’я порадься з лікарем.</div>'}</div></div>`}
+ return`${pgTop('ЗАСТОСУНОК','Про застосунок')}<div class="setw"><div class="glass pad abt"><h3>Kresavo</h3><p class="abl">Застосунок для силових тренувань і бігу: програма на сьогодні, облік кожного підходу, статистика й відновлення — в одному місці.</p>
+ <div class="abf">${ABOUT_F().map(f=>`<div class="abr">${nIc(f[0])}<span><b>${f[1]}</b><small>${f[2]}</small></span></div>`).join('')}</div></div>
+ <div class="glass pad"><h3>Твоя історія</h3><div class="tag">${storeNote()} Записано тренувань: <b>${hist.length}</b>.</div></div>
+ <div class="glass pad">${BUILD==='claude'?'':'<a class="plink" href="https://daiver1913.github.io/trenuvannya/privacy.html" style="color:var(--neo)">Політика конфіденційності</a>'}${BUILD==='claude'?'':'<div class="tag" id="medinfo" style="margin-top:8px">Застосунок не є медичним виробом і не діагностує, не лікує й не запобігає жодним захворюванням. Калорії, пульсові зони й навантаження — орієнтовні оцінки. Перед початком тренувань і з будь-яких питань здоров’я порадься з лікарем.</div>'}
+ <div class="tag" id="appver" style="margin-top:10px">${S.ver?'Версія '+esc(S.ver):BUILD==='app'?'':'Вебверсія'}</div></div></div>`}
 /* ---------- вибір часу (нагадування; Daiver, 16.12.2026: не список кожні 30 хв із прокручуванням) ---------- */
 // Циферблат як у годиннику (рішення Daiver, 16.12.2026): спершу година, потім хвилини кроком 5; 24 год — зовнішнє коло 1–12, внутрішнє 13–00.
 // Системного поля часу немає (п.52).

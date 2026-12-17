@@ -86,6 +86,16 @@ const FAQ=[['Тренування',[
  ['Не приходять нагадування — чому?','Перевір, що в налаштуваннях телефону для «Kresavo» дозволені сповіщення і застосунок не обмежено в економії батареї. Час нагадування приблизний — телефон може зсунути його на кілька хвилин. Якщо того дня вже було тренування, нагадування не приходить.']]]];
 function vFaq(){let n=0;return`${pgTop('ЗАСТОСУНОК','Часті питання')}<div class="setw">${FAQ.map(([g,L])=>`<h3 class="faqg">${g}</h3>${L.map(([q,a])=>`<details class="glass pad how faq"${n++?'':' open'}><summary>${q}</summary><div class="tag">${a}</div></details>`).join('')}`).join('')}</div>`}
 // «Про застосунок»: версія, не медичний виріб, порада лікаря, політика конфіденційності
+// п.100 (Daiver, 17.12.2026): угорі — опис застосунку (узагальнено, без переліку снарядів, без медичних обіцянок), далі — історія,
+// політика, медичне застереження й версія. Той самий текст (коротший) — для сторінки в Google Play (п.55).
+const ABOUT_F=()=>[[NI.plan,'Готові програми й свої','складай власні з бібліотеки вправ із картинками й порадами'],
+ [NI.kb,'Кожен підхід під контролем','вага, повтори, відпочинок, час і калорії (орієнтовно)'],
+ [NI.rec,'Відновлення й статистика','які м’язи вже готові і як ти ростеш тиждень за тижнем'],
+ [ICON.dev,'Годинник і пульсометр','за бажанням: через Health Connect і Bluetooth'],
+ [NI.priv,'Дані лише в тебе','без реєстрації й реклами; усе зберігається на телефоні']];
 function vAbout(){if(S.ver===undefined){S.ver=null;PLAT.appInfo().then(i=>{S.ver=i&&i.version?String(i.version):'';if(S.view==='about')render()})}
- return`${pgTop('ЗАСТОСУНОК','Про застосунок')}<div class="setw"><div class="glass pad"><h3>Kresavo</h3><div class="tag" id="appver">${S.ver?'Версія '+esc(S.ver):BUILD==='app'?'':'Вебверсія'}</div></div>
- <div class="glass pad"><div class="tag">${storeNote()} Записано тренувань: <b>${hist.length}</b>.${BUILD==='claude'?'':'<a class="plink" href="https://daiver1913.github.io/trenuvannya/privacy.html" style="color:var(--neo)">Політика конфіденційності</a>'}</div>${BUILD==='claude'?'':'<div class="tag" id="medinfo" style="margin-top:8px">Застосунок не є медичним виробом і не діагностує, не лікує й не запобігає жодним захворюванням. Калорії, пульсові зони й навантаження — орієнтовні оцінки. Перед початком тренувань і з будь-яких питань здоров’я порадься з лікарем.</div>'}</div></div>`}
+ return`${pgTop('ЗАСТОСУНОК','Про застосунок')}<div class="setw"><div class="glass pad abt"><h3>Kresavo</h3><p class="abl">Застосунок для силових тренувань і бігу: програма на сьогодні, облік кожного підходу, статистика й відновлення — в одному місці.</p>
+ <div class="abf">${ABOUT_F().map(f=>`<div class="abr">${nIc(f[0])}<span><b>${f[1]}</b><small>${f[2]}</small></span></div>`).join('')}</div></div>
+ <div class="glass pad"><h3>Твоя історія</h3><div class="tag">${storeNote()} Записано тренувань: <b>${hist.length}</b>.</div></div>
+ <div class="glass pad">${BUILD==='claude'?'':'<a class="plink" href="https://daiver1913.github.io/trenuvannya/privacy.html" style="color:var(--neo)">Політика конфіденційності</a>'}${BUILD==='claude'?'':'<div class="tag" id="medinfo" style="margin-top:8px">Застосунок не є медичним виробом і не діагностує, не лікує й не запобігає жодним захворюванням. Калорії, пульсові зони й навантаження — орієнтовні оцінки. Перед початком тренувань і з будь-яких питань здоров’я порадься з лікарем.</div>'}
+ <div class="tag" id="appver" style="margin-top:10px">${S.ver?'Версія '+esc(S.ver):BUILD==='app'?'':'Вебверсія'}</div></div></div>`}

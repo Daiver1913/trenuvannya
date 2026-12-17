@@ -621,3 +621,10 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 .card.xcard .eqt,.card.xcard .tyt,.card.xcard .mc{font-size:11px;padding:2px 7px}
 .card.xcard .eqt svg{width:12px;height:12px}
 .card.xcard .mchips{gap:5px;margin-top:0}
+
+/* п.100: «Про застосунок» — опис і можливості */
+.abt .abl{margin:6px 0 12px;line-height:1.5;color:var(--ink)}
+.abf{display:grid;gap:10px}
+.abr{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center}
+.abr b{display:block;font-size:15px}
+.abr small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:2px}

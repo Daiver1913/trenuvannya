@@ -69,8 +69,8 @@ function onbBack(){onbRead();if(S.onb.i>0){S.onb.i--;renderOnb()}}
 // нагадування про тренування (пункт 92): наступні 7 днів, неточний час (без SCHEDULE_EXACT_ALARM); сьогодні — лише якщо ще не тренувався
 // час нагадування — власна панель вибору (п.52), кожні 30 хв з 05:00 до 23:00
 // меню ☰ → «Загальні» → «Знайомство»
-function onbSet(){const lv=ONB_LV.find(q=>q[0]===PROF.lvl),am=ONB_AIM.filter(q=>(PROF.aim||[]).includes(q[0])).map(q=>q[1]),lm=ONB_LIM.find(q=>q[0]===(PROF.lim||''));
+function onbSet(){const lv=ONB_LV.find(q=>q[0]===PROF.lvl),am=ONB_AIM.filter(q=>(PROF.aim||[]).includes(q[0])).map(q=>q[1]);
  const r=rmdTr(),rt=r&&r.on?r.t:'';
  return`<div class="glass pad"><h3>Знайомство</h3>
- <div class="tag" style="line-height:1.5">Рівень: <b>${lv?lv[1]:'не вказано'}</b><br>Мета: <b>${am.length?am.join(', '):'не вказано'}</b><br>Обмеження: <b>${lm?lm[1]:'—'}</b><br>Нагадування про тренування: <b>${rt?'о '+rt:'вимкнено'}</b></div>
+ <div class="tag" style="line-height:1.5">Рівень: <b>${lv?lv[1]:'не вказано'}</b><br>Мета: <b>${am.length?am.join(', '):'не вказано'}</b><br>Нагадування про тренування: <b>${rt?'о '+rt:'вимкнено'}</b></div>
  <button class="ghost" data-onbagain style="margin-top:12px">${S.onbArm?'Твої дані лишаться. Натисни ще раз — почати':'Пройти знайомство знову'}</button></div>`}

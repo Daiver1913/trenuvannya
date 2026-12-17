@@ -14,7 +14,7 @@ test('п.104: цитата дня — за датою, без повторів �
     const seq = Array.from({ length: 400 }, (_, i) => __T.quoteOfDay(d0 + i * day).t);
     return { n: Q.length, own: Q.filter(q => !q.a).length, signed: Q.filter(q => q.a).every(q => q.w), same: __T.quoteOfDay(new Date(2026, 11, 17, 0, 5).getTime()).t === __T.quoteOfDay(new Date(2026, 11, 17, 23, 55).getTime()).t,
       rep: seq.some((t, i) => i && t === seq[i - 1]), uniq: new Set(seq.slice(0, Q.length)).size, body: Q.some(q => /вага|фігур|схудн|кілограм/i.test(q.t)) }; });
-  assert.equal(r.own, 30); assert.ok(r.signed); assert.ok(r.same, 'та сама весь день'); assert.equal(r.rep, false, 'без повторів підряд');
+  assert.equal(r.own, 30); assert.ok(r.signed); assert.equal(r.n, 30, 'поки лише власні — виключно про спорт'); assert.ok(r.same, 'та сама весь день'); assert.equal(r.rep, false, 'без повторів підряд');
   assert.equal(r.uniq, r.n, 'за коло — кожна по разу'); assert.equal(r.body, false, 'без тиску на тіло');
   assert.equal(await page.locator('#app .qod blockquote').count(), 1);
   assert.deepEqual(errors, []); await ctx.close();

@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8G8avAMi/ihbA2p9ZigZAHdsDocYNKuJZXyMns5K5dw=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EbdidD3xXCjTH0LpdHf6YaiiEb6Px2MN91Q7egJb7jo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -1014,11 +1014,11 @@ function howBlocks(e){const t=TECH[e];if(!t)return'';const o=S.how||{};
  `<details class="how" data-how="p"${o.p?' open':''}><summary>Як робити правильно</summary><ul>${t.p.map(x=>`<li>${x}</li>`).join('')}</ul><div class="tag">Загальні поради, не медичні. При болю зупинись; якщо біль не минає — порадься з лікарем.</div></details></div>`}
 /* ---------- пункт 104 (Daiver, 17.12.2026; експеримент 🧪): цитата дня на «Головній» ---------- */
 // Власні цитати — без підпису (30, затверджено Daiver). Відомі — лише суспільне надбання, з перевіреним джерелом і підписом (a — автор, w — твір).
+// Правило Daiver (17.12.2026): цитати — ВИКЛЮЧНО про спорт (Ювенал і Леся Українка прибрані — не про спорт).
 // Порядок: номер дня від 1970 р. → цитата по колу (та сама весь день, наступного дня — інша, без повторів підряд). Поповнювати — тут.
 const QUOTES=[
  {t:'Сьогодні достатньо просто почати.'},
  {t:'Спорт — це розмова з собою без слів.'},
- {t:'Молитися слід про те, щоб у здоровому тілі був здоровий дух.',a:'Ювенал',w:'«Сатири», X, 356'},
  {t:'Не поспішай: крок за кроком — теж дорога.'},
  {t:'Тіло слухає тоді, коли ти не здаєшся.'},
  {t:'Найважчий підхід — той, що перед першим.'},
@@ -1027,17 +1027,16 @@ const QUOTES=[
  {t:'Відпочинок — теж частина тренування.'},
  {t:'Маленький прогрес — усе одно прогрес.'},
  {t:'Не порівнюй свій перший день із чужим сотим.'},
- {t:'Дисципліна — це турбота про себе.'},
+ {t:'Тренуватися регулярно — це турбота про себе.'},
  {t:'Рух робить думки чистішими.'},
  {t:'Навіть повільний біг — це біг.'},
- {t:'Звичка сильніша за настрій.'},
- {t:'Терпіння — теж м\'яз.'},
- {t:'Без надії таки сподіватись, буду жити! Геть думи сумні!',a:'Леся Українка',w:'«Contra spem spero!», 1890'},
+ {t:'Звичка тренуватися сильніша за настрій.'},
+ {t:'Терпіння — теж м\'яз: тренуй його разом з іншими.'},
  {t:'Спорт — не покарання, а подарунок собі.'},
  {t:'Дихай, рухайся, продовжуй.'},
  {t:'Один підхід — і день уже інший.'},
  {t:'Сьогоднішнє зусилля — завтрашня легкість.'},
- {t:'Не чекай ідеального дня: починай у звичайний.'},
+ {t:'Не чекай ідеального дня для тренування: починай у звичайний.'},
  {t:'Сила — це те, що лишається після втоми.'},
  {t:'Спорт учить повертатися після падінь.'},
  {t:'Слухай тіло, але не слухай відмовок.'},
@@ -1046,7 +1045,7 @@ const QUOTES=[
  {t:'Кожне тренування — цеглинка твого характеру.'},
  {t:'Біжи не від чогось, а до себе.'},
  {t:'Втома мине, а задоволення від зробленого залишиться.'},
- {t:'Тримай свій темп — він у тебе єдиний.'},
+ {t:'На бігу тримай свій темп — він у тебе єдиний.'},
  {t:'Спорт — не лише про тіло, він про душу, яка тримає тіло.'}];
 function quoteOfDay(now=Date.now()){const d=new Date(now),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);return QUOTES[((n%QUOTES.length)+QUOTES.length)%QUOTES.length]}
 function qodCard(){if(PROF.qod==='off')return'';const q=quoteOfDay();

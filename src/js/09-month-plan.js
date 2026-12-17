@@ -19,7 +19,9 @@ function mSplit(seg,p,k){const full=seg.filter(g=>g.days===7),part=seg.filter(g=
 const pmark=(v,p,due)=>v>=p?{t:'✓',c:'ah',w:'План виконано'}:v<due?{t:'−'+(due-v),c:'bh',w:'Відстаєш від графіка на '+(due-v)}:v>due?{t:'+'+(v-due),c:'ah',w:'Випереджаєш графік на '+(v-due)}:null;
 // Daiver 17.12.2026 (змінює п.51 для кілець): «якщо все за планом — усередині кільця зелена галочка» — ✓ і тоді, коли рівно за графіком (графік на сьогодні > 0)
 // Daiver 17.12.2026: «коли весь план виконано — подвійна зелена галочка» (у кільці; ✓ — за графіком)
-const sched=(v,p,due)=>{const m=v>=p&&p>0?{t:'✓✓',c:'ah',w:'План виконано'}:pmark(v,p,due)||(due>0&&v===due?{t:'✓',c:'ah',w:'Йдеш за графіком'}:null);return m?`<text class="rmid ${m.c}" x="32" y="33" text-anchor="middle" dominant-baseline="central"><title>${m.w}</title>${m.t}</text>`:''};
+// ✓✓ — як у месенджері: друга галочка трохи правіше й «наїжджає» на першу (Daiver 17.12: «одна галочка находить на іншу»)
+const DCHK=w=>`<g class="rmid ah dchk" data-t="✓✓"><title>${w}</title><path d="M18 33l5.5 5.5L35 27"/><path d="M27.5 37.5l1.5 1.5L41 27"/></g>`;
+const sched=(v,p,due)=>{if(v>=p&&p>0)return DCHK('План виконано');const m=pmark(v,p,due)||(due>0&&v===due?{t:'✓',c:'ah',w:'Йдеш за графіком'}:null);return m?`<text class="rmid ${m.c}" x="32" y="33" text-anchor="middle" dominant-baseline="central"><title>${m.w}</title>${m.t}</text>`:''};
 function monthCard(){const M=monthPlan(Date.now()),mn=new Date(M.m0).toLocaleDateString('uk-UA',{month:'long'}),last=new Date(M.m1-864e5).toLocaleDateString('uk-UA',{day:'numeric',month:'long'});
  const dS=Math.max(0,M.ts-M.s),dR=Math.max(0,M.tr-M.r),closed=!dS&&!dR;
  const nS=(n)=>n+' '+pl(n,'силове','силові','силових'),nR=(n)=>n+' '+pl(n,'пробіжку','пробіжки','пробіжок');

@@ -11,7 +11,7 @@ const NOW = '2026-12-10T12:00:00+02:00';             // четвер; план 3
 const S = (d, k) => { const f = Date.parse(`2026-12-${String(d).padStart(2, '0')}T19:00:00+02:00`); return { id: 's' + d + k, title: 'x', day: k, started: f - 3e6, finished: f, dur: 3000, volume: 100, ex: [{ id: 'decline_pushup', sets: [{ w: 0, k: '0', r: 10 }] }] }; };
 const Rn = d => { const f = Date.parse(`2026-12-${String(d).padStart(2, '0')}T08:00:00+02:00`); return { id: 'r' + d, title: 'Біг', day: 'R', started: f - 36e5, finished: f, dur: 3600, volume: 0, ex: [], run: { km: 10, sec: 3600 } }; };
 const rings = async page => (await page.locator('.mon .mrings').innerText()).replace(/\s+/g, ' ');
-const mids = page => page.locator('.mon .mrings svg .rmid').evaluateAll(a => a.map(t => [t.lastChild.textContent, t.classList.contains('bh') ? 'bh' : 'ah', t.querySelector('title').textContent]));
+const mids = page => page.locator('.mon .mrings svg .rmid').evaluateAll(a => a.map(t => [t.dataset.t || t.lastChild.textContent, t.classList.contains('bh') ? 'bh' : 'ah', t.querySelector('title').textContent]));
 
 test('п.17: графік на сьогодні — минулі тижні + частина поточного', async () => {
   const { page, ctx } = await openApp(browser, srv.url, { file: '_test.html', now: NOW, history: [] });

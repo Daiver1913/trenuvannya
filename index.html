@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4mMDIL6au92l5DIQVzDT0m5nJTt1OoNCl1jEqWhbcrM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-q/glzS5r47/QKTRbjphKLyTRsUHmPQPaTLLhYWSgcD0=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
@@ -603,11 +603,11 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 /* п.96: «Налаштування» — групи рядків: значок, назва, значення праворуч, › (розгортається або веде на сторінку) */
 .nal{gap:0}.ngrp{margin:18px 6px 8px;font:600 13px Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--neo)}.nal .ngrp:first-child{margin-top:4px}
 .nlist{padding:0;overflow:hidden}.nrow+.nrow{border-top:1px solid var(--line)}
-.nrow>summary,.ngo{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,auto) 14px;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px;list-style:none;cursor:pointer;text-align:left;color:inherit;background:none;border:0;border-radius:0;text-decoration:none;font:inherit}
+.nrow>summary,.ngo{display:grid;grid-template-columns:36px minmax(0,1fr) 14px;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px;list-style:none;cursor:pointer;text-align:left;color:inherit;background:none;border:0;border-radius:0;text-decoration:none;font:inherit}
 .nrow>summary::-webkit-details-marker{display:none}
 .nic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--neo);background:color-mix(in srgb,var(--neo) 12%,transparent)}.nic svg{width:21px;height:21px}
-.nt{font-size:16px;font-weight:600;line-height:1.25;min-width:0}
-.nv{font-size:14px;color:var(--mute);text-align:right;line-height:1.3;max-width:46vw;min-width:0;overflow-wrap:anywhere}
+.ntv{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:2px;min-width:0}.nt{font-size:16px;font-weight:600;line-height:1.25;min-width:0}
+.nv{margin-left:auto;font-size:14px;color:var(--mute);text-align:right;line-height:1.3;min-width:0;max-width:100%}.nv:empty{display:none}
 .nch{font-style:normal;color:var(--neo);font-size:22px;line-height:1;transition:transform .2s}.nrow[open]>summary .nch{transform:rotate(90deg)}
 .nrow[open]>summary{background:color-mix(in srgb,var(--neo) 7%,transparent)}
 .nbody{padding:12px 14px 16px}.nbody .seg{margin:0}.nbody .how{margin-top:10px}
@@ -1996,8 +1996,8 @@ const NI={
  priv:'<path d="M12 3.5 5 6.3v5.2c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6.3z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.3 10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'};
 const nIc=ic=>`<span class="nic" aria-hidden="true"><svg viewBox="0 0 24 24">${ic}</svg></span>`;
 const nOpen=k=>S.nalOpen&&S.nalOpen[k]?' open':'';
-const nRow=(k,ic,t,v,body)=>`<details class="nrow" data-nrow="${k}"${nOpen(k)}><summary>${nIc(ic)}<span class="nt">${t}</span><span class="nv">${v}</span><i class="nch" aria-hidden="true">›</i></summary><div class="nbody">${body}</div></details>`;
-const nGo=(attr,ic,t,v='')=>`<button class="nrow ngo" ${attr}>${nIc(ic)}<span class="nt">${t}</span><span class="nv">${v}</span><i class="nch" aria-hidden="true">›</i></button>`;
+const nRow=(k,ic,t,v,body)=>`<details class="nrow" data-nrow="${k}"${nOpen(k)}><summary>${nIc(ic)}<span class="ntv"><span class="nt">${t}</span><span class="nv">${v}</span></span><i class="nch" aria-hidden="true">›</i></summary><div class="nbody">${body}</div></details>`;
+const nGo=(attr,ic,t,v='')=>`<button class="nrow ngo" ${attr}>${nIc(ic)}<span class="ntv"><span class="nt">${t}</span><span class="nv">${v}</span></span><i class="nch" aria-hidden="true">›</i></button>`;
 const nGrp=(t,rows)=>`<h3 class="ngrp">${t}</h3><div class="glass nlist">${rows.join('')}</div>`;
 const nAim=()=>`<div class="seg">${ONB_AIM.map(q=>`<button data-aimt="${q[0]}" aria-pressed="${(PROF.aim||[]).includes(q[0])}">${q[1]}</button>`).join('')}</div><div class="tag" style="margin-top:6px">Можна обрати кілька.</div>`;
 function vNal(){const P=PROF,a=age(),bw=bodyKg(),lv=ONB_LV.find(q=>q[0]===P.lvl),am=ONB_AIM.filter(q=>(P.aim||[]).includes(q[0])).map(q=>q[1]),
@@ -2024,7 +2024,7 @@ function vNal(){const P=PROF,a=age(),bw=bodyKg(),lv=ONB_LV.find(q=>q[0]===P.lvl)
  ${nGrp('Пристрої й дані',[nGo('data-tab="dev"',ICON.dev,'Годинник і пульс','Health Connect'),
   nGo('data-tab="bkp"',ICON.bkp,BUILD==='claude'?'Резервна копія':'Резервна копія й оновлення',P.bk?'остання '+fmtD(P.bk):'ще не було')])}
  ${nGrp('Допомога',[nGo('data-tab="faq"',ICON.faq,'Часті питання'),
-  ...(BUILD==='claude'?[]:[`<a class="nrow ngo" href="https://daiver1913.github.io/trenuvannya/privacy.html"${BUILD==='app'?'':' target="_blank" rel="noopener"'}>${nIc(NI.priv)}<span class="nt">Політика конфіденційності</span><span class="nv"></span><i class="nch" aria-hidden="true">›</i></a>`]),
+  ...(BUILD==='claude'?[]:[`<a class="nrow ngo" href="https://daiver1913.github.io/trenuvannya/privacy.html"${BUILD==='app'?'':' target="_blank" rel="noopener"'}>${nIc(NI.priv)}<span class="ntv"><span class="nt">Політика конфіденційності</span><span class="nv"></span></span><i class="nch" aria-hidden="true">›</i></a>`]),
   nGo('data-tab="about"',ICON.about,'Про застосунок')])}
  </div>`}
 /* ---------- devices ---------- */

@@ -22,8 +22,8 @@ const NI={
  priv:'<path d="M12 3.5 5 6.3v5.2c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6.3z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.3 10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'};
 const nIc=ic=>`<span class="nic" aria-hidden="true"><svg viewBox="0 0 24 24">${ic}</svg></span>`;
 const nOpen=k=>S.nalOpen&&S.nalOpen[k]?' open':'';
-const nRow=(k,ic,t,v,body)=>`<details class="nrow" data-nrow="${k}"${nOpen(k)}><summary>${nIc(ic)}<span class="nt">${t}</span><span class="nv">${v}</span><i class="nch" aria-hidden="true">›</i></summary><div class="nbody">${body}</div></details>`;
-const nGo=(attr,ic,t,v='')=>`<button class="nrow ngo" ${attr}>${nIc(ic)}<span class="nt">${t}</span><span class="nv">${v}</span><i class="nch" aria-hidden="true">›</i></button>`;
+const nRow=(k,ic,t,v,body)=>`<details class="nrow" data-nrow="${k}"${nOpen(k)}><summary>${nIc(ic)}<span class="ntv"><span class="nt">${t}</span><span class="nv">${v}</span></span><i class="nch" aria-hidden="true">›</i></summary><div class="nbody">${body}</div></details>`;
+const nGo=(attr,ic,t,v='')=>`<button class="nrow ngo" ${attr}>${nIc(ic)}<span class="ntv"><span class="nt">${t}</span><span class="nv">${v}</span></span><i class="nch" aria-hidden="true">›</i></button>`;
 const nGrp=(t,rows)=>`<h3 class="ngrp">${t}</h3><div class="glass nlist">${rows.join('')}</div>`;
 const nAim=()=>`<div class="seg">${ONB_AIM.map(q=>`<button data-aimt="${q[0]}" aria-pressed="${(PROF.aim||[]).includes(q[0])}">${q[1]}</button>`).join('')}</div><div class="tag" style="margin-top:6px">Можна обрати кілька.</div>`;
 function vNal(){const P=PROF,a=age(),bw=bodyKg(),lv=ONB_LV.find(q=>q[0]===P.lvl),am=ONB_AIM.filter(q=>(P.aim||[]).includes(q[0])).map(q=>q[1]),
@@ -50,6 +50,6 @@ function vNal(){const P=PROF,a=age(),bw=bodyKg(),lv=ONB_LV.find(q=>q[0]===P.lvl)
  ${nGrp('Пристрої й дані',[nGo('data-tab="dev"',ICON.dev,'Годинник і пульс','Health Connect'),
   nGo('data-tab="bkp"',ICON.bkp,BUILD==='claude'?'Резервна копія':'Резервна копія й оновлення',P.bk?'остання '+fmtD(P.bk):'ще не було')])}
  ${nGrp('Допомога',[nGo('data-tab="faq"',ICON.faq,'Часті питання'),
-  ...(BUILD==='claude'?[]:[`<a class="nrow ngo" href="https://daiver1913.github.io/trenuvannya/privacy.html"${BUILD==='app'?'':' target="_blank" rel="noopener"'}>${nIc(NI.priv)}<span class="nt">Політика конфіденційності</span><span class="nv"></span><i class="nch" aria-hidden="true">›</i></a>`]),
+  ...(BUILD==='claude'?[]:[`<a class="nrow ngo" href="https://daiver1913.github.io/trenuvannya/privacy.html"${BUILD==='app'?'':' target="_blank" rel="noopener"'}>${nIc(NI.priv)}<span class="ntv"><span class="nt">Політика конфіденційності</span><span class="nv"></span></span><i class="nch" aria-hidden="true">›</i></a>`]),
   nGo('data-tab="about"',ICON.about,'Про застосунок')])}
  </div>`}

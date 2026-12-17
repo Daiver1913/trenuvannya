@@ -107,11 +107,12 @@ for (const { width, fs, theme, textZoom } of CASES) {
         rmds: [{ id: 'r1', t: '14:00', d: [0, 1, 2, 3, 4, 5, 6], on: true, k: 'tr' }, { id: 'r2', t: '07:00', d: [1, 3, 5], on: false, k: 'run' }] } });
     await page.setViewportSize({ width, height: H });
     const problems = new Set();
-    for (const v of ['train', 'stats', 'hist', 'lib', 'dev', 'set', 'gen', 'rmd', 'bkp', 'faq', 'about']) {
+    for (const v of ['train', 'stats', 'hist', 'lib', 'dev', 'set', 'gen', 'nal', 'rmd', 'bkp', 'faq', 'about']) {
       await page.evaluate(h => { location.hash = h; }, v);
       if (v === 'hist') { await page.waitForTimeout(120); await page.locator('details.hrow').first().evaluate(d => { d.open = true; }); }
       await look(page, v, problems);
       if (v === 'set') { await openSecs(page); await look(page, 'set (розділи розгорнуто)', problems); }   // п.35
+      if (v === 'nal') { await page.locator('#app details.nrow').evaluateAll(a => a.forEach(d => { d.open = true; })); await look(page, 'nal (усі рядки розгорнуто)', problems); }   // п.96
       // п.30: кнопка меню ☰ зверху зліва на кожному головному екрані; відкрите меню (на Тренуванні й Налаштуваннях — з позначеним пунктом)
       if (v === 'train' || v === 'set') {
         await page.locator('#app [data-menu]').click(); await page.locator('#menu .mpanel').waitFor();

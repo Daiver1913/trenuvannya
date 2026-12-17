@@ -83,8 +83,8 @@ const PLAT=(()=>{
   at(id,t,title,body){return nat(NTF,'schedule',{notifications:[{id,title,body,schedule:{at:new Date(t).toISOString(),allowWhileIdle:true},isExactNotification:false,smallIcon:'ic_stat_trenuvannya',iconColor:'#2FD6FF'}]}).catch(()=>{})},
   off(ids){return nat(NTF,'cancel',{notifications:ids.map(id=>({id}))}).catch(()=>{})}};
  // меню ☰: «Поділитися з друзями» — системне вікно (Android: @capacitor/share; сайт: navigator.share, інакше — копія посилання); версія застосунку
- const share=async(text,url)=>{try{if(native){await nat('Share','share',{title:'Тренування',text,url,dialogTitle:'Поділитися'});return'ok'}
-   if(navigator.share){await navigator.share({title:'Тренування',text,url});return'ok'}
+ const share=async(text,url)=>{try{if(native){await nat('Share','share',{title:'Kresavo',text,url,dialogTitle:'Поділитися'});return'ok'}
+   if(navigator.share){await navigator.share({title:'Kresavo',text,url});return'ok'}
    if(navigator.clipboard){await navigator.clipboard.writeText(text+' '+url);return'copy'}}catch(e){return'no'}return'no'};
  const appInfo=()=>native?nat('App','getInfo').catch(()=>null):Promise.resolve(null);
  return{native,os,kv,files,keepAwake,vibrate,hrm,health,update,back,notify,init,share,appInfo}})();

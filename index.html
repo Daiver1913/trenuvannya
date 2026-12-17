@@ -1,8 +1,8 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-q/glzS5r47/QKTRbjphKLyTRsUHmPQPaTLLhYWSgcD0=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-n3RrIIYXI6KOilyc21BvrJzZRBWiinmRhTFM9JSTJ5M=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06090d"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Мої тренування з гирями та біг">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
-<title>Тренування Daiver</title>
+<title>Kresavo</title>
 <link href="fonts/fonts.css" rel="stylesheet">
 <style>
 /* безпечні відступи від годинника/вирізу зверху й системних кнопок знизу (Android-застосунок, iPhone);
@@ -617,7 +617,7 @@ body:has(#sheet .wpanel) .nbar,body:has(#sheet input:focus) .nbar{height:calc(10
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs></svg>
-<div id="app" class="wrap"><div class="top"><div><div class="eyebrow">ТРЕНУВАННЯ</div><h1>Завантаження…</h1></div></div></div>
+<div id="app" class="wrap"><div class="top"><div><div class="eyebrow">KRESAVO</div><h1>Завантаження…</h1></div></div></div>
 <div class="tabs glass"><nav id="tabs"></nav></div>
 <div id="menu" class="menu" hidden></div>
 <div id="sheet" class="sheet" hidden></div>
@@ -711,8 +711,8 @@ const PLAT=(()=>{
   at(id,t,title,body){return nat(NTF,'schedule',{notifications:[{id,title,body,schedule:{at:new Date(t).toISOString(),allowWhileIdle:true},isExactNotification:false,smallIcon:'ic_stat_trenuvannya',iconColor:'#2FD6FF'}]}).catch(()=>{})},
   off(ids){return nat(NTF,'cancel',{notifications:ids.map(id=>({id}))}).catch(()=>{})}};
  // меню ☰: «Поділитися з друзями» — системне вікно (Android: @capacitor/share; сайт: navigator.share, інакше — копія посилання); версія застосунку
- const share=async(text,url)=>{try{if(native){await nat('Share','share',{title:'Тренування',text,url,dialogTitle:'Поділитися'});return'ok'}
-   if(navigator.share){await navigator.share({title:'Тренування',text,url});return'ok'}
+ const share=async(text,url)=>{try{if(native){await nat('Share','share',{title:'Kresavo',text,url,dialogTitle:'Поділитися'});return'ok'}
+   if(navigator.share){await navigator.share({title:'Kresavo',text,url});return'ok'}
    if(navigator.clipboard){await navigator.clipboard.writeText(text+' '+url);return'copy'}}catch(e){return'no'}return'no'};
  const appInfo=()=>native?nat('App','getInfo').catch(()=>null):Promise.resolve(null);
  return{native,os,kv,files,keepAwake,vibrate,hrm,health,update,back,notify,init,share,appInfo}})();
@@ -1330,7 +1330,7 @@ function mbtn(){return`<button class="ava mbtn" data-menu aria-label="Меню" 
 // меню — панель зліва поверх затемненого екрана; закривається тлом, ✕, Esc, «Назад» або вибором пункту
 function menu(on,refocus){const m=$('#menu');if(!m)return;S.menu=!!on;document.body.classList.toggle('menuon',S.menu);for(const b of document.querySelectorAll('[data-menu]'))b.setAttribute('aria-expanded',S.menu);
  if(!S.menu){m.hidden=true;m.innerHTML='';const b=refocus&&$('#app [data-menu]');if(b)b.focus({preventScroll:true});return}
- m.innerHTML=`<button class="menubg" data-menuclose aria-label="Закрити меню"></button><nav class="mpanel" tabindex="-1" role="dialog" aria-modal="true" aria-label="Меню"><div class="mhead"><div><div class="eyebrow">МЕНЮ</div><h2>Тренування</h2></div><button class="mclose" data-menuclose aria-label="Закрити меню">✕</button></div>${MGRP.map(([g,ks])=>(g?`<div class="mgrp">${g}</div>`:'<div class="mgap"></div>')+ks.map(k=>k==='rate'?`<a class="mitem" href="${PLAY_URL}"${BUILD==='app'?'':' target="_blank" rel="noopener"'} data-mrate><span class="mic"><svg viewBox="0 0 24 24">${ICON[k]}</svg></span><span><b>${MNAME[k]}</b></span><i></i></a>`:`<button class="mitem" ${k==='prof'?'data-mprof':k==='share'?'data-share':`data-tab="${k}"`} aria-current="${S.view===k}"><span class="mic"><svg viewBox="0 0 24 24">${ICON[k]}</svg></span><span><b>${MNAME[k]||TN[k]}</b></span><i>${k==='share'?'':'›'}</i></button>`).join('')).join('')}</nav>`;
+ m.innerHTML=`<button class="menubg" data-menuclose aria-label="Закрити меню"></button><nav class="mpanel" tabindex="-1" role="dialog" aria-modal="true" aria-label="Меню"><div class="mhead"><div><div class="eyebrow">МЕНЮ</div><h2>Kresavo</h2></div><button class="mclose" data-menuclose aria-label="Закрити меню">✕</button></div>${MGRP.map(([g,ks])=>(g?`<div class="mgrp">${g}</div>`:'<div class="mgap"></div>')+ks.map(k=>k==='rate'?`<a class="mitem" href="${PLAY_URL}"${BUILD==='app'?'':' target="_blank" rel="noopener"'} data-mrate><span class="mic"><svg viewBox="0 0 24 24">${ICON[k]}</svg></span><span><b>${MNAME[k]}</b></span><i></i></a>`:`<button class="mitem" ${k==='prof'?'data-mprof':k==='share'?'data-share':`data-tab="${k}"`} aria-current="${S.view===k}"><span class="mic"><svg viewBox="0 0 24 24">${ICON[k]}</svg></span><span><b>${MNAME[k]||TN[k]}</b></span><i>${k==='share'?'':'›'}</i></button>`).join('')).join('')}</nav>`;
  m.hidden=false;m.querySelector('.mpanel').focus({preventScroll:true})}
 /* ---------- month plan ---------- */
 function monthPlan(now){const n=new Date(now),m0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),m1=new Date(n.getFullYear(),n.getMonth()+1,1).getTime(),wk=weekStart(now),pS=+PROF.plan.s||3,pR=+PROF.plan.r||2,seg=[];
@@ -1929,7 +1929,7 @@ function vBkp(){return`${pgTop('ЗАСТОСУНОК','Резервна копі
 // «Поділитися з друзями»: системне вікно з посиланням (Play — після публікації; сайт — для вебверсії)
 const PLAY_URL='https://play.google.com/store/apps/details?id=com.trenuvannya.app';   // «Оцінити нас»: Google радить кнопкою відкривати сторінку в Play, не вікно відгуку (ліміт показів)
 const SHARE_URL=()=>BUILD==='app'?PLAY_URL:'https://daiver1913.github.io/trenuvannya/';
-async function shareApp(){const r=await PLAT.share('Тренування — застосунок для тренувань з гирею, власною вагою і бігу. Дані лишаються на телефоні.',SHARE_URL());
+async function shareApp(){const r=await PLAT.share('Kresavo — застосунок для тренувань з гирею, власною вагою і бігу. Дані лишаються на телефоні.',SHARE_URL());
  if(r==='copy')toast('Посилання скопійовано — встав його в повідомлення');else if(r==='no')toast('Не вдалося відкрити «Поділитися»')}
 // «Часті питання» — вбудовані, без мережі
 const FAQ=[['Тренування',[
@@ -1951,11 +1951,11 @@ const FAQ=[['Тренування',[
  ['Чи потрібен інтернет?','Ні, застосунок працює без інтернету. Він потрібен лише, щоб відкрити посилання (наприклад, політику конфіденційності) чи поділитися застосунком.'],
  ['Як рахуються калорії?','Орієнтовно — за вагою тіла, вправами, підходами й часом (для бігу — за дистанцією й темпом). Щоб калорії рахувались, вкажи вагу тіла в «Мій профіль». Якщо є дані з годинника, береться його оцінка.'],
  ['Як підключити годинник чи пульсометр?','Вкладка «Пристрої»: годинник — через Health Connect (лише читання: пробіжки, сон, пульс), нагрудний пульсометр — через Bluetooth. Усе лишається на телефоні.'],
- ['Не приходять нагадування — чому?','Перевір, що в налаштуваннях телефону для «Тренування» дозволені сповіщення і застосунок не обмежено в економії батареї. Час нагадування приблизний — телефон може зсунути його на кілька хвилин. Якщо того дня вже було тренування, нагадування не приходить.']]]];
+ ['Не приходять нагадування — чому?','Перевір, що в налаштуваннях телефону для «Kresavo» дозволені сповіщення і застосунок не обмежено в економії батареї. Час нагадування приблизний — телефон може зсунути його на кілька хвилин. Якщо того дня вже було тренування, нагадування не приходить.']]]];
 function vFaq(){let n=0;return`${pgTop('ЗАСТОСУНОК','Часті питання')}<div class="setw">${FAQ.map(([g,L])=>`<h3 class="faqg">${g}</h3>${L.map(([q,a])=>`<details class="glass pad how faq"${n++?'':' open'}><summary>${q}</summary><div class="tag">${a}</div></details>`).join('')}`).join('')}</div>`}
 // «Про застосунок»: версія, не медичний виріб, порада лікаря, політика конфіденційності
 function vAbout(){if(S.ver===undefined){S.ver=null;PLAT.appInfo().then(i=>{S.ver=i&&i.version?String(i.version):'';if(S.view==='about')render()})}
- return`${pgTop('ЗАСТОСУНОК','Про застосунок')}<div class="setw"><div class="glass pad"><h3>Тренування</h3><div class="tag" id="appver">${S.ver?'Версія '+esc(S.ver):BUILD==='app'?'':'Вебверсія'}</div></div>
+ return`${pgTop('ЗАСТОСУНОК','Про застосунок')}<div class="setw"><div class="glass pad"><h3>Kresavo</h3><div class="tag" id="appver">${S.ver?'Версія '+esc(S.ver):BUILD==='app'?'':'Вебверсія'}</div></div>
  <div class="glass pad"><div class="tag">${storeNote()} Записано тренувань: <b>${hist.length}</b>.${BUILD==='claude'?'':'<a class="plink" href="https://daiver1913.github.io/trenuvannya/privacy.html" style="color:var(--neo)">Політика конфіденційності</a>'}</div>${BUILD==='claude'?'':'<div class="tag" id="medinfo" style="margin-top:8px">Застосунок не є медичним виробом і не діагностує, не лікує й не запобігає жодним захворюванням. Калорії, пульсові зони й навантаження — орієнтовні оцінки. Перед початком тренувань і з будь-яких питань здоров’я порадься з лікарем.</div>'}</div></div>`}
 /* ---------- вибір часу (нагадування; Daiver, 16.12.2026: не список кожні 30 хв із прокручуванням) ---------- */
 // Циферблат як у годиннику (рішення Daiver, 16.12.2026): спершу година, потім хвилини кроком 5; 24 год — зовнішнє коло 1–12, внутрішнє 13–00.
@@ -2122,7 +2122,7 @@ async function wHistImport(){if(S.wh&&S.wh.st==='run')return;const u=wCfg();if(!
  const W=S.wh={st:'run',msg:'Питаю дозвіл Health Connect…'};wRedraw();const step=m=>{W.msg=m;if(S.wh===W)wRedraw()};
  try{let g=await PLAT.health.permissions();const need=WH_TYPES.filter(t=>!g.includes(t));
   if(need.length){try{await PLAT.health.request(need)}catch(e){}g=await PLAT.health.permissions()}
-  if(!g.includes('ExerciseSession'))throw Error('Немає дозволу читати тренування. Дозволь «Тренування» в Health Connect і спробуй ще.');
+  if(!g.includes('ExerciseSession'))throw Error('Немає дозволу читати тренування. Дозволь «Kresavo» в Health Connect і спробуй ще.');
   const all=g.includes('History'),now=Date.now(),M=30*864e5,rd=(t,a,b)=>g.includes(t)?PLAT.health.read(t,a,b):Promise.resolve([]);
   const mine=hist.map(h=>({s:+h.started||+h.finished,e:+h.finished||+h.started})).filter(x=>x.e>=x.s),skip=new Set(u.skip),got=[];let dup=0,empty=0,old=now;
   for(let i=0;i<(all?120:1);i++){const b=now-i*M,a=b-M;step('Читаю '+fmtD(a)+' — '+fmtD(b)+'… знайдено '+got.length);
@@ -2145,7 +2145,7 @@ function whCard(){const W=S.wh;let b;
  else if(W.st==='run')b=`<div class="tag dvwait"><b style="color:var(--neo)">${esc(W.msg)}</b> Довга історія може читатися кілька хвилин.</div>`;
  else if(W.st==='err')b=`<div class="warn r0">Не вдалося перенести історію: ${esc(W.msg)}</div><div class="dvbtns"><button class="ghost" data-whist>Спробувати ще</button><button class="ghost" data-whx>Закрити</button></div>`;
  else b=`<div class="tag"><b style="color:var(--neo2)">${W.n?`Додано тренувань: ${W.n}`:'Нових тренувань не знайдено'}</b>${W.n?` (біг — ${W.runs}, силові — ${W.gym}${W.from?'; найдавніше — '+fmtD(W.from):''})`:''}.${W.dup?` Пропущено дублів: ${W.dup}.`:''} ${W.n?'Вони вже в Історії, календарі й статистиці.':''}</div>
-  ${W.all?'':'<div class="warn r1" style="margin-top:8px">Health Connect дав лише останні 30 днів: дозвіл на історію не надано. Дозволити можна в Health Connect → Дозволи застосунків → «Тренування» → доступ до минулих даних, а тоді натиснути ще раз.</div>'}
+  ${W.all?'':'<div class="warn r1" style="margin-top:8px">Health Connect дав лише останні 30 днів: дозвіл на історію не надано. Дозволити можна в Health Connect → Дозволи застосунків → «Kresavo» → доступ до минулих даних, а тоді натиснути ще раз.</div>'}
   <div class="dvbtns"><button class="ghost" data-whx>Готово</button></div>`;
  return`<div class="dvhist"><div class="tag" style="margin:14px 0 6px"><b style="color:var(--ink)">Історія з годинника</b></div>${b}</div>`}
 // Статистика: кроки й калорії за день
@@ -2222,7 +2222,7 @@ function addHc(A){const st=A.st;let b='';
  else if(st==='check')b='<div class="glass pad"><div class="tag dvwait">Перевіряю, чи встановлено Health Connect…</div></div>';
  else if(st==='none')b=`<div class="glass pad"><h3>${A.upd?'Health Connect треба оновити':'Health Connect не встановлено'}</h3><div class="tag">Health Connect — безкоштовний застосунок Google: через нього OHealth передає дані годинника іншим застосункам.</div>
   <div class="dvbtns"><button class="neo-btn" data-hcinst>${A.upd?'ОНОВИТИ':'ВСТАНОВИТИ'} З GOOGLE PLAY</button><button class="ghost" data-addk="hc">Я встановив — перевірити ще раз</button></div><div class="tag" style="margin-top:8px">Відкриється сторінка в Google Play; сам застосунок нічого не завантажує.</div></div>`;
- else if(st==='why')b=`<div class="glass pad dvwhy"><h3>Дані з годинника</h3><div class="tag">Твій годинник передає дані в OHealth, а OHealth — у Health Connect на телефоні. Застосунок «Тренування» читатиме з Health Connect лише те, що ти увімкнеш нижче.</div>
+ else if(st==='why')b=`<div class="glass pad dvwhy"><h3>Дані з годинника</h3><div class="tag">Твій годинник передає дані в OHealth, а OHealth — у Health Connect на телефоні. Застосунок «Kresavo» читатиме з Health Connect лише те, що ти увімкнеш нижче.</div>
   <div class="dvsafe"><b>Дані лишаються лише на цьому телефоні.</b> Застосунок нічого не передає в інтернет, не записує в Health Connect і ні з ким не ділиться. Відкликати дозвіл можна будь-коли: Health Connect → Дозволи застосунків.</div>
   <h4 class="insh">Навіщо</h4><ul class="dvul"><li><b>Відновлення</b> — сон і пульс у спокої показують, як відпочив організм.</li><li><b>Калорії</b> — точніший підрахунок за пульсом під час тренування.</li><li><b>Пробіжки</b> — дистанція, час і пульс без ручного введення.</li></ul>
   <h4 class="insh">Що читати</h4><div class="dvsws">${WUSE.map(([k,,,why])=>wSw(k,A.use[k],'auuse',why)).join('')}</div>

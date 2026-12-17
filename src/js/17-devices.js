@@ -93,7 +93,7 @@ async function wHistImport(){if(S.wh&&S.wh.st==='run')return;const u=wCfg();if(!
  const W=S.wh={st:'run',msg:'Питаю дозвіл Health Connect…'};wRedraw();const step=m=>{W.msg=m;if(S.wh===W)wRedraw()};
  try{let g=await PLAT.health.permissions();const need=WH_TYPES.filter(t=>!g.includes(t));
   if(need.length){try{await PLAT.health.request(need)}catch(e){}g=await PLAT.health.permissions()}
-  if(!g.includes('ExerciseSession'))throw Error('Немає дозволу читати тренування. Дозволь «Тренування» в Health Connect і спробуй ще.');
+  if(!g.includes('ExerciseSession'))throw Error('Немає дозволу читати тренування. Дозволь «Kresavo» в Health Connect і спробуй ще.');
   const all=g.includes('History'),now=Date.now(),M=30*864e5,rd=(t,a,b)=>g.includes(t)?PLAT.health.read(t,a,b):Promise.resolve([]);
   const mine=hist.map(h=>({s:+h.started||+h.finished,e:+h.finished||+h.started})).filter(x=>x.e>=x.s),skip=new Set(u.skip),got=[];let dup=0,empty=0,old=now;
   for(let i=0;i<(all?120:1);i++){const b=now-i*M,a=b-M;step('Читаю '+fmtD(a)+' — '+fmtD(b)+'… знайдено '+got.length);
@@ -116,7 +116,7 @@ function whCard(){const W=S.wh;let b;
  else if(W.st==='run')b=`<div class="tag dvwait"><b style="color:var(--neo)">${esc(W.msg)}</b> Довга історія може читатися кілька хвилин.</div>`;
  else if(W.st==='err')b=`<div class="warn r0">Не вдалося перенести історію: ${esc(W.msg)}</div><div class="dvbtns"><button class="ghost" data-whist>Спробувати ще</button><button class="ghost" data-whx>Закрити</button></div>`;
  else b=`<div class="tag"><b style="color:var(--neo2)">${W.n?`Додано тренувань: ${W.n}`:'Нових тренувань не знайдено'}</b>${W.n?` (біг — ${W.runs}, силові — ${W.gym}${W.from?'; найдавніше — '+fmtD(W.from):''})`:''}.${W.dup?` Пропущено дублів: ${W.dup}.`:''} ${W.n?'Вони вже в Історії, календарі й статистиці.':''}</div>
-  ${W.all?'':'<div class="warn r1" style="margin-top:8px">Health Connect дав лише останні 30 днів: дозвіл на історію не надано. Дозволити можна в Health Connect → Дозволи застосунків → «Тренування» → доступ до минулих даних, а тоді натиснути ще раз.</div>'}
+  ${W.all?'':'<div class="warn r1" style="margin-top:8px">Health Connect дав лише останні 30 днів: дозвіл на історію не надано. Дозволити можна в Health Connect → Дозволи застосунків → «Kresavo» → доступ до минулих даних, а тоді натиснути ще раз.</div>'}
   <div class="dvbtns"><button class="ghost" data-whx>Готово</button></div>`;
  return`<div class="dvhist"><div class="tag" style="margin:14px 0 6px"><b style="color:var(--ink)">Історія з годинника</b></div>${b}</div>`}
 // Статистика: кроки й калорії за день
@@ -193,7 +193,7 @@ function addHc(A){const st=A.st;let b='';
  else if(st==='check')b='<div class="glass pad"><div class="tag dvwait">Перевіряю, чи встановлено Health Connect…</div></div>';
  else if(st==='none')b=`<div class="glass pad"><h3>${A.upd?'Health Connect треба оновити':'Health Connect не встановлено'}</h3><div class="tag">Health Connect — безкоштовний застосунок Google: через нього OHealth передає дані годинника іншим застосункам.</div>
   <div class="dvbtns"><button class="neo-btn" data-hcinst>${A.upd?'ОНОВИТИ':'ВСТАНОВИТИ'} З GOOGLE PLAY</button><button class="ghost" data-addk="hc">Я встановив — перевірити ще раз</button></div><div class="tag" style="margin-top:8px">Відкриється сторінка в Google Play; сам застосунок нічого не завантажує.</div></div>`;
- else if(st==='why')b=`<div class="glass pad dvwhy"><h3>Дані з годинника</h3><div class="tag">Твій годинник передає дані в OHealth, а OHealth — у Health Connect на телефоні. Застосунок «Тренування» читатиме з Health Connect лише те, що ти увімкнеш нижче.</div>
+ else if(st==='why')b=`<div class="glass pad dvwhy"><h3>Дані з годинника</h3><div class="tag">Твій годинник передає дані в OHealth, а OHealth — у Health Connect на телефоні. Застосунок «Kresavo» читатиме з Health Connect лише те, що ти увімкнеш нижче.</div>
   <div class="dvsafe"><b>Дані лишаються лише на цьому телефоні.</b> Застосунок нічого не передає в інтернет, не записує в Health Connect і ні з ким не ділиться. Відкликати дозвіл можна будь-коли: Health Connect → Дозволи застосунків.</div>
   <h4 class="insh">Навіщо</h4><ul class="dvul"><li><b>Відновлення</b> — сон і пульс у спокої показують, як відпочив організм.</li><li><b>Калорії</b> — точніший підрахунок за пульсом під час тренування.</li><li><b>Пробіжки</b> — дистанція, час і пульс без ручного введення.</li></ul>
   <h4 class="insh">Що читати</h4><div class="dvsws">${WUSE.map(([k,,,why])=>wSw(k,A.use[k],'auuse',why)).join('')}</div>

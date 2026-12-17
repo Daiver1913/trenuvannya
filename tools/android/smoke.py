@@ -87,9 +87,9 @@ ANR = {'n': 0}
 def system_anr(root):
     """Вікно «… isn't responding» від системи емулятора (Pixel Launcher, System UI) — не наш застосунок: натискаємо «Wait».
     Якщо після двох «Wait» вікно з’являється знову — «Close app» (система перезапустить свій екран) і знову відкриваємо
-    «Тренування» (дані зберігаються). Якщо не відповідає сам застосунок «Тренування» — це помилка, і вікно не закриваємо."""
+    «Тренування» (дані зберігаються). Якщо не відповідає сам застосунок «Kresavo» — це помилка, і вікно не закриваємо."""
     t = ' '.join(texts(root))
-    if not re.search(r"isn.t responding|не відповідає", t) or re.search(r'Тренування', t):
+    if not re.search(r"isn.t responding|не відповідає", t) or re.search(r'Kresavo', t):
         return False
     ANR['n'] += 1
     close = ANR['n'] > 2

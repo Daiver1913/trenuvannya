@@ -343,7 +343,7 @@ jobs:
           N: ${{ github.run_number }}
           MSG: ${{ github.event.head_commit.message }}
         run: |
-          gh release create "v0.1.$N" "out/trenuvannya-$N.apk" --repo "$REPO" --title "Тренування 0.1.$N" \
+          gh release create "v0.1.$N" "out/trenuvannya-$N.apk" --repo "$REPO" --title "Kresavo 0.1.$N" \
             --notes "$(printf '%s\n' "$MSG" | head -1)" --latest
           gh release list --repo "$REPO" --limit 100 --json tagName --jq '.[5:][].tagName' |
             xargs -r -I{} gh release delete {} --repo "$REPO" --yes --cleanup-tag
